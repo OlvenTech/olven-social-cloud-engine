@@ -1,0 +1,8 @@
+Shoppers loaded their cart on Black Friday and stared at a spinning wheel for 11.4 seconds.
+
+The villain was not server size. One foreign key column on a 92-million-row Postgres table had no index, forcing full-table scans on every single page click.
+
+We built a concurrent partial index with zero downtime.
+Query speed jumped 600x from 11.4 seconds to 19ms. DB IOPS plunged 94%.
+
+Eliminate hidden database bottlenecks: contact@olventech.com

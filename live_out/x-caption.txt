@@ -1,3 +1,3 @@
-Postgres 18.6 -> 19.0: 100,000 foreign-key inserts dropped from 202.0 ms to 119.0 ms.
-41.1% lower write latency with zero SQL changes, plus 24.5% faster NOT IN checks.
+1 missing Postgres index scanned 92M rows per cart load (11.4s).
+Concurrent partial index -> 19ms P95 (600x faster).
 contact@olventech.com

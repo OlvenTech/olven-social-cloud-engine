@@ -1,7 +1,8 @@
-Bulk-loading child tables with foreign keys usually punishes Postgres write latency.
+Shoppers loaded their cart on Black Friday and stared at a spinning wheel for 11.4 seconds.
 
-Side-by-side benchmarks from PostgreSQL 18.6 to 19.0 tell a sharp story: inserting 100,000 foreign-key rows dropped from 202.0 ms to 119.0 ms, a 41.1% gain with zero SQL changes.
+The villain was not server size. One foreign key column on a 92-million-row Postgres table had no index, forcing full-table scans on every single page click.
 
-Counting 250,000 missing IDs via NOT IN also fell 24.5%, from 51.1 ms to 38.6 ms.
+We built a concurrent partial index with zero downtime.
+Query speed jumped 600x from 11.4 seconds to 19ms. DB IOPS plunged 94%.
 
-Engine upgrades beat brittle app workarounds: contact@olventech.com
+Eliminate hidden database bottlenecks: contact@olventech.com

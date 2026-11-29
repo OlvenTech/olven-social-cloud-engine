@@ -1,0 +1,3 @@
+Before upgrading to an expensive database cluster, check your missing foreign key indexes.
+One concurrent partial index cut a 92M-row Postgres cart scan from 11.4s to 19ms.
+contact@olventech.com

@@ -1,3 +1,0 @@
-When one bad character in a midnight SFTP batch freezes 400 valid orders, big-box retailers bill you $95,000/yr in fines.
-Event-driven EDI isolation cut penalties to $0 and notices to 90s.
-contact@olventech.com

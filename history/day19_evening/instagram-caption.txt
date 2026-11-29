@@ -1,0 +1,3 @@
+One unindexed foreign key forced Postgres to scan 92M rows on every cart load (11.4s freeze).
+One concurrent partial index dropped latency 600x to 19ms with zero downtime.
+contact@olventech.com
