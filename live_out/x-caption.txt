@@ -1,3 +1,3 @@
-A 20TB drive jumped from $12.50/TB to $27.50/TB in two years.
-We cut 10-disk server pools to 5 slots without cloud storage bloat.
+Postgres 18.6 -> 19.0: 100,000 foreign-key inserts dropped from 202.0 ms to 119.0 ms.
+41.1% lower write latency with zero SQL changes, plus 24.5% faster NOT IN checks.
 contact@olventech.com

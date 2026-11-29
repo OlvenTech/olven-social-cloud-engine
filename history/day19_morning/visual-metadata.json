@@ -1,0 +1,6 @@
+{
+  "engine": "olven-5.0-transatlantic-european-atelier",
+  "visual_archetype": "wall_street_wire_slip",
+  "scene_key": "wall_street_wire_slip",
+  "poster_headline": "100K Foreign-Key Rows.\nCut Latency 41.1%."
+}

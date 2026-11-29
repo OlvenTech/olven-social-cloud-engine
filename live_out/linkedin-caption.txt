@@ -1,7 +1,7 @@
-A 20TB enterprise drive that cost $249.99 in 2024 now runs $549.99 on sale. Storage jumped from $12.50/TB to $27.50/TB in two years.
+Bulk-loading child tables with foreign keys usually punishes Postgres write latency.
 
-If your server fleet still treats raw disk and cloud retention as cheap, your bill just doubled. Tight ZFS pool planning cuts ten spinners down to five slots without downtime.
+Side-by-side benchmarks from PostgreSQL 18.6 to 19.0 tell a sharp story: inserting 100,000 foreign-key rows dropped from 202.0 ms to 119.0 ms, a 41.1% gain with zero SQL changes.
 
-Want storage FinOps audited before hardware renewals hit?
+Counting 250,000 missing IDs via NOT IN also fell 24.5%, from 51.1 ms to 38.6 ms.
 
-contact@olventech.com
+Engine upgrades beat brittle app workarounds: contact@olventech.com
