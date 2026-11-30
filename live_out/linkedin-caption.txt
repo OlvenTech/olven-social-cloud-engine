@@ -1,8 +1,8 @@
-Shoppers loaded their cart on Black Friday and stared at a spinning wheel for 11.4 seconds.
+Canceling happy SaaS customers because their corporate card hit a Sunday limit is the fastest way to donate $112,000 a year.
 
-The villain was not server size. One foreign key column on a 92-million-row Postgres table had no index, forcing full-table scans on every single page click.
+Their billing cron hammered declined cards blindly at 3 AM three days in a row, then locked accounts out.
 
-We built a concurrent partial index with zero downtime.
-Query speed jumped 600x from 11.4 seconds to 19ms. DB IOPS plunged 94%.
+We wired issuer-aware Stripe retry windows, network token updates, and 1-click renewal links.
+68% of soft declines now self-heal. $112K/yr in ARR stayed on the books.
 
-Eliminate hidden database bottlenecks: contact@olventech.com
+Stop involuntary billing churn: contact@olventech.com

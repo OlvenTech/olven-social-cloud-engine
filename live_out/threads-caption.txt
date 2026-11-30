@@ -1,3 +1,3 @@
-Their Black Friday checkout froze for 11.4 seconds because 1 Postgres foreign key lacked an index across 92M rows.
-Concurrent partial index -> 19ms P95 (600x faster).
+Locking out paying B2B customers because a card failed at 3 AM on Sunday cost them $112K/yr.
+Smart Stripe retry windows + network tokens -> 68% auto-recovery.
 contact@olventech.com

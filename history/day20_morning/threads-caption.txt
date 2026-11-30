@@ -1,0 +1,3 @@
+Locking out paying B2B customers because a card failed at 3 AM on Sunday cost them $112K/yr.
+Smart Stripe retry windows + network tokens -> 68% auto-recovery.
+contact@olventech.com
