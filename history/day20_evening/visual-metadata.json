@@ -1,0 +1,9 @@
+{
+  "engine": "olven-7.0-editorial-comic-zine",
+  "visual_archetype": "zine_ink_midnight_comic",
+  "scene_key": "zine_ink_midnight_comic",
+  "comic_scene": "spaghetti_bot_vs_clean_button",
+  "content_pillar": "P1_MARKET_STORY",
+  "art_engine": "procedural-zine-comic",
+  "poster_headline": "97% of Model Weights,\nZero Gradient Descent."
+}

@@ -1,0 +1,5 @@
+An LLM wrote a compiler filling 97% of a model's weights with 31.8B tokens and zero gradient descent.
+
+Just 103M parameters trained on 1 GPU, dropping perplexity 11%.
+
+Are huge GPU clusters just hiding lazy model architectures?

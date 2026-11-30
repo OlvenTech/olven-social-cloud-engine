@@ -1,3 +1,5 @@
-Hammering soft-declined corporate cards blindly at 3 AM costs B2B teams six figures in accidental churn.
-Our issuer-window Stripe retry engine recovered $112K/yr automatically.
-contact@olventech.com
+Imagine an LLM where 97% of the weights come from a compiler, not gradient descent.
+
+Researchers trained just 103M parameters on top of 7.96 GiB of frozen tables on 1 GPU, cutting perplexity 11%.
+
+Is brute-force pretraining finally getting a reality check?

@@ -1,0 +1,7 @@
+Why burn a small power plant training every neural network weight from scratch?
+
+A new weight-space programming experiment had Gemini 4 write a compiler that turns 31.8B tokens into 7.96 GiB of frozen sparse tables. That covers 97% of the model's bytes with zero gradient descent.
+
+Gradient descent only trains a tiny 103M-parameter network on top, hitting 11% lower perplexity on a single GPU while allowing instant fact edits later.
+
+Are giant end-to-end pretraining runs about to look weirdly wasteful?

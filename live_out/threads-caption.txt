@@ -1,3 +1,5 @@
-Locking out paying B2B customers because a card failed at 3 AM on Sunday cost them $112K/yr.
-Smart Stripe retry windows + network tokens -> 68% auto-recovery.
-contact@olventech.com
+An LLM wrote a compiler filling 97% of a model's weights with 31.8B tokens and zero gradient descent.
+
+Just 103M parameters trained on 1 GPU, dropping perplexity 11%.
+
+Are huge GPU clusters just hiding lazy model architectures?

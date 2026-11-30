@@ -1,0 +1,5 @@
+Gemini 4 wrote a compiler filling 97% of an LLM's weights without gradient descent.
+
+It packs 31.8B tokens into 7.96 GiB tables, trains 103M parameters on 1 GPU, and cuts perplexity 11%.
+
+Would you bet on compiled weights over brute-force GPU clusters?
