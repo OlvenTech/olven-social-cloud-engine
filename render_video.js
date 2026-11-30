@@ -55,31 +55,31 @@ const REEL_THEMES = {
     bg: '#FAF2E1', ink: '#161616', subInk: '#3D3730', accent: '#E04726',
     tagBg: '#FFE36E', tagInk: '#161616', pillL: '#FDE6DF', pillR: '#C6F6E0',
     calmBg: '#D7F5E5', endBg: '#181B26', endInk: '#FFF9EE', endAccent: '#FFE36E',
-    isDarkCover: false, audio: 'physics_bottleneck',
+    isDarkCover: false, audio: 'zine_lofi_rhodes_coffee',
   },
   zine_reel_butter: {
     bg: '#FFE47A', ink: '#141414', subInk: '#38311F', accent: '#1D4ED8',
     tagBg: '#FFFDF5', tagInk: '#141414', pillL: '#FFD6E5', pillR: '#C6F6E0',
     calmBg: '#FAF2E1', endBg: '#1D4ED8', endInk: '#FFFDF5', endAccent: '#FFE47A',
-    isDarkCover: false, audio: 'laser_cash_shredder',
+    isDarkCover: false, audio: 'zine_vulf_indie_funk',
   },
   zine_reel_mint: {
     bg: '#D7F5E5', ink: '#121A16', subInk: '#2D3E35', accent: '#1D4ED8',
     tagBg: '#FFE36E', tagInk: '#121A16', pillL: '#FFE2D6', pillR: '#FFF9CC',
     calmBg: '#FAF2E1', endBg: '#141820', endInk: '#FFF9EE', endAccent: '#4ADE80',
-    isDarkCover: false, audio: 'domino_chain_reaction',
+    isDarkCover: false, audio: 'zine_tokyo_jazzhop_mint',
   },
   zine_reel_coral: {
     bg: '#FFC9B0', ink: '#1A120E', subInk: '#402E25', accent: '#1E40AF',
     tagBg: '#FFF2A6', tagInk: '#1A120E', pillL: '#FFFDF7', pillR: '#C6F6E0',
     calmBg: '#D9ECFF', endBg: '#181B26', endInk: '#FFF9EE', endAccent: '#FF6B4A',
-    isDarkCover: false, audio: 'retry_storm_wave',
+    isDarkCover: false, audio: 'zine_bossa_studio_wink',
   },
   zine_reel_midnight: {
     bg: '#181B26', ink: '#FFF9EE', subInk: '#CBD5E1', accent: '#FFE36E',
     tagBg: '#FF6B4A', tagInk: '#141414', pillL: '#FFDDD2', pillR: '#C6F6E0',
     calmBg: '#FAF2E1', endBg: '#181B26', endInk: '#FFF9EE', endAccent: '#4ADE80',
-    isDarkCover: true, audio: 'alarm_storm_signal',
+    isDarkCover: true, audio: 'zine_midnight_groove_neon',
   },
 };
 
@@ -751,7 +751,7 @@ async function main() {
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
   const cfg = resolveReelConfig(spec);
 
-  const audioMode = cfg.theme.audio || 'physics_bottleneck';
+  const audioMode = cfg.theme.audio || 'zine_lofi_rhodes_coffee';
   const audioPath = path.join(outDir, '_score_70.m4a');
   execFileSync('python3', [path.join(__dirname, 'mix_reel_sfx.py'), String(DURATION), audioPath, audioMode], { stdio: 'inherit' });
 
