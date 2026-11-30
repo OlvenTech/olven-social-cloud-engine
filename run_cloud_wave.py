@@ -110,14 +110,17 @@ def main():
     spec_path = wave_dir / "spec.json"
     spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
 
-    print(f"[2/6] Rendering 2x Retina bespoke visuals [archetype={spec.get('visual_archetype')}, art={spec.get('art_engine', 'procedural-atelier')}] via Playwright...")
+    print(
+        f"[2/6] Rendering Olven 7.0 Editorial Comic / Zine visuals "
+        f"[pillar={spec.get('content_pillar')}, palette={spec.get('visual_archetype')}, art={spec.get('art_engine', 'procedural-zine-comic')}] via Playwright..."
+    )
     run_cmd(["node", str(BASE_DIR / "render_case_study.js"), str(spec_path), str(wave_dir)])
 
-    print(f"[3/6] Writing platform captions for {day_label}...")
+    print(f"[3/6] Writing witty platform captions for {day_label}...")
     for plat, txt in spec["captions"].items():
         (wave_dir / f"{plat}-caption.txt").write_text(txt.strip() + "\n", encoding="utf-8")
 
-    print(f"[4/6] Running 3-Layer Anti-AI, Anti-Generic & Visual Uniqueness Blocker on {wave_dir}...")
+    print(f"[4/6] Running Olven 7.0 Zero-AI, 50/35/15 & Visual Uniqueness Blocker on {wave_dir}...")
     max_attempts = 6
     for attempt in range(1, max_attempts + 1):
         res = subprocess.run(
@@ -135,7 +138,7 @@ def main():
         raise RuntimeError(f"3-Layer Quality Gate blocked {day_label} after {max_attempts} self-healing attempts.")
 
     if media_type == "video":
-        print(f"[5/6] Rendering 9:16 (1080x1920) 30fps Physics-Cinema Reel [seq={seq_index}, world={spec.get('reel_mode', 'flow_bottleneck_zurich')}]...")
+        print(f"[5/6] Rendering 9:16 (1080x1920) 30fps Animated Editorial Comic Reel [seq={seq_index}, world={spec.get('reel_mode', 'zine_reel_cream')}]...")
         os.environ["OLVEN_SEQ_INDEX"] = str(seq_index)
         run_cmd(["node", str(BASE_DIR / "render_video.js"), str(spec_path), str(wave_dir)])
     else:
@@ -165,7 +168,7 @@ def main():
     wave_slug = f"day{day_num}_{slot.lower()}"
     wave_cdn_base = f"https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/{wave_slug}"
     wave_raw_base = f"https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/{wave_slug}"
-    hn_top = (signals.get("hn_frontpage") or [{"title": "Live B2B Systems Architecture"}])[0].get("title", "")
+    hn_top = (signals.get("hn_frontpage") or [{"title": "Live AI & Software Industry Signals"}])[0].get("title", "")
     # Immutable per-wave path guarantees jsDelivr NEVER serves a stale cached @main/live_out video!
     video_url = f"{wave_cdn_base}/walkthrough-video.mp4" if media_type == "video" else ""
     instagram_img_url = f"{wave_raw_base}/instagram.png?v={v_tag}"
@@ -179,7 +182,7 @@ def main():
         media_type=media_type,
         spec=spec,
         linkedin_text=linkedin_final,
-        generation_mode=spec.get("generation_mode", "CURATED_FALLBACK"),
+        generation_mode=spec.get("generation_mode", "CURATED_ZINE_FALLBACK"),
     )
 
     manifest = {
@@ -188,8 +191,10 @@ def main():
         "slot": slot,
         "seq_index": seq_index,
         "media_type": media_type,
-        "generation_mode": spec.get("generation_mode", "CURATED_FALLBACK"),
-        "art_engine": spec.get("art_engine", "procedural-atelier"),
+        "content_pillar": spec.get("content_pillar", "P1_MARKET_STORY"),
+        "comic_scene": spec.get("comic_scene", "saas_tower_vs_chill"),
+        "generation_mode": spec.get("generation_mode", "CURATED_ZINE_FALLBACK"),
+        "art_engine": spec.get("art_engine", "procedural-zine-comic"),
         "source_signal": spec.get("source_signal", hn_top),
         "source_url": spec.get("source_url", ""),
         "generated_at_utc": now_utc,
@@ -227,8 +232,8 @@ def main():
 
     save_next_cursor(day_num, slot, seq_index, media_type)
     print(
-        f"SUCCESS: {day_label} [mode={spec.get('generation_mode')}, media_type={media_type}, "
-        f"archetype={spec.get('visual_archetype')}] rendered, verified, and staged to ./live_out/manifest.json"
+        f"SUCCESS: {day_label} [pillar={spec.get('content_pillar')}, mode={spec.get('generation_mode')}, "
+        f"media_type={media_type}, palette={spec.get('visual_archetype')}] rendered, verified, and staged to ./live_out/manifest.json"
     )
 
 

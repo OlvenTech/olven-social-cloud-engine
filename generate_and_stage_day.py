@@ -280,29 +280,31 @@ def get_next_day_slot(slot_override=None):
     return day_num, slot, seq_index
 
 
-DARK_ARCHETYPES = [
-    "milanese_oxblood_atelier",
-    "palantir_monolith",
-    "mayfair_racing_green",
-    "geneva_chronograph_noir",
-]
-# Safe universal light archetypes (never hijack non-bottleneck topics onto swiss_zurich_flow 32-sphere art)
-SAFE_LIGHT_ARCHETYPES = [
+from olven7_zine_library import (
+    ZINE_ARCHETYPE_ROTATION,
+    ZINE_LIGHT_WORLDS,
+    ZINE_POP_WORLDS,
+    get_pillar_for_seq,
+)
+
+LEGACY_LIGHT_WORLDS = {
     "parisian_ivory_monograph",
     "wall_street_wire_slip",
     "nordic_stockholm_slate",
-]
-LIGHT_ARCHETYPES = SAFE_LIGHT_ARCHETYPES + ["swiss_zurich_flow"]
+    "swiss_zurich_flow",
+}
 
 
-def _is_dark_arch(arch: str) -> bool:
-    return arch in DARK_ARCHETYPES
+def _is_light_zine(arch: str) -> bool:
+    return arch in ZINE_LIGHT_WORLDS or arch in LEGACY_LIGHT_WORLDS
 
 
 def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="image"):
     from live_content_generator import (
+        choose_next_visual_worlds,
         gather_fresh_industry_signals,
         generate_live_spec_with_llm,
+        load_topic_memory,
         pick_unposted_curated_fallback,
     )
 
@@ -312,8 +314,8 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
     dev_count = len(signals.get("devto_architecture", []))
     lob_count = len(signals.get("lobsters_active", []))
     print(
-        f"[R&D 6.0] Pulled live signals: {fp_count} HN front-page, {ops_count} HN fresh infra/AI, "
-        f"{dev_count} Dev.to architecture, {lob_count} Lobsters engineering articles."
+        f"[R&D 7.0] Pulled live signals: {fp_count} HN front-page, {ops_count} HN fresh AI/SaaS, "
+        f"{dev_count} Dev.to AI/software, {lob_count} Lobsters discussions."
     )
 
     lookup_idx = seq_index if seq_index is not None else day_num
@@ -325,67 +327,43 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
         media_type=media_type,
     )
     if spec is not None:
-        print(f"[R&D 6.0] LIVE autonomous post generated via {gen_mode}: {spec.get('headline')}")
+        print(
+            f"[R&D 7.0] LIVE autonomous post generated via {gen_mode} "
+            f"[pillar={spec.get('content_pillar')}]: {spec.get('headline')}"
+        )
         return spec, signals
 
-    print(f"[R&D 6.0] Live LLM unavailable ({gen_mode}) — selecting next unposted story from 45-study archive...")
+    print(f"[R&D 7.0] Live LLM unavailable ({gen_mode}) — selecting next unposted Olven 7.0 Zine story...")
     spec = pick_unposted_curated_fallback(CASE_NOTES, lookup_idx, media_type=media_type)
-    spec["doc_id"] = re.sub(r"CASE NOTE #\d+", f"DAY {day_num:02d} ({slot.upper()})", spec["doc_id"])
+    spec["doc_id"] = f"DAY {day_num:02d} ({slot.upper()}) · {spec.get('zine_tag', 'OLVEN ZINE')}"
+    spec.setdefault("content_pillar", get_pillar_for_seq(lookup_idx))
 
-    default_arch = spec.get("visual_archetype")
-    chosen_arch = default_arch if default_arch in ARCHETYPE_ROTATION else ARCHETYPE_ROTATION[(lookup_idx - 7) % len(ARCHETYPE_ROTATION)]
-
-    # Proactively enforce Dark <-> Light alternation against the last wave and avoid repeating the last 2 flavours
-    hist_dir = BASE_DIR / "history"
-    if hist_dir.exists():
-        recent_list = []
-        def _hist_key(p: Path):
-            m = re.match(r"^day(\d+)(?:_(morning|evening))?$", p.name.lower())
-            return (int(m.group(1)), 0 if m.group(2) == "morning" else 1) if m else (0, 0)
-        hist_folders = sorted(
-            [p for p in hist_dir.glob("day*") if p.is_dir() and (p / "visual-metadata.json").exists()],
-            key=_hist_key,
-        )[-2:]
-        for hf in hist_folders:
-            try:
-                arch_name = json.loads((hf / "visual-metadata.json").read_text(encoding="utf-8")).get("visual_archetype")
-                if arch_name:
-                    recent_list.append(arch_name)
-            except Exception:
-                pass
-        recent_archs = set(recent_list)
-        last_arch = recent_list[-1] if recent_list else None
-        same_luminance = last_arch is not None and (_is_dark_arch(chosen_arch) == _is_dark_arch(last_arch))
-        if chosen_arch in recent_archs or same_luminance:
-            target_pool = SAFE_LIGHT_ARCHETYPES if (last_arch and _is_dark_arch(last_arch)) else DARK_ARCHETYPES
-            candidates = [c for c in target_pool if c not in recent_archs] or target_pool
-            chosen_arch = candidates[lookup_idx % len(candidates)]
-
-    if chosen_arch != default_arch:
-        # Clear custom accent hex so the newly rotated flavour uses its high-contrast default accent
-        spec.pop("poster_accent_hex", None)
+    memory = load_topic_memory()
+    chosen_arch, chosen_reel = choose_next_visual_worlds(memory, lookup_idx, media_type=media_type)
     spec["visual_archetype"] = chosen_arch
     spec["editorial_mode"] = chosen_arch
+    spec["reel_mode"] = chosen_reel
+    if isinstance(spec.get("physics_reel"), dict):
+        spec["physics_reel"]["mode"] = chosen_reel
+        spec["physics_reel"]["comicScene"] = spec.get("comic_scene", "saas_tower_vs_chill")
     return spec, signals
 
 
 def auto_remediate_captions(day_dir: Path, spec_path: Path, spec: dict, lint_output: str, attempt: int):
     """
-    Olven Tech 5.1 self-healing remediation engine:
-    - Rotates visual_archetype/editorial_mode to an opposite-luminance European atelier flavour
-      if Visual Uniqueness blocks (never hijacking onto swiss_zurich_flow 32-sphere art).
-    - Strips any AI punctuation, banned buzzwords, hashtag overflow, or Anti-Newspaper char/line overflow.
+    Olven Tech 7.0 self-healing remediation engine:
+    - Rotates visual_archetype to the opposite-contrast World B Zine palette if Visual Uniqueness blocks.
+    - Strips AI punctuation, banned buzzwords, hashtag overflow, and enforces Pillar-Aware CTAs & char caps.
     """
     rerender_needed = False
 
     if "VISUAL DUPLICATE BLOCK" in lint_output or "ARCHETYPE REPEAT BLOCK" in lint_output:
-        cur_arch = spec.get("visual_archetype", ARCHETYPE_ROTATION[0])
-        pool = SAFE_LIGHT_ARCHETYPES if _is_dark_arch(cur_arch) else DARK_ARCHETYPES
+        cur_arch = spec.get("visual_archetype", ZINE_ARCHETYPE_ROTATION[0])
+        pool = ZINE_POP_WORLDS if _is_light_zine(cur_arch) else ZINE_LIGHT_WORLDS
         next_arch = pool[(attempt - 1) % len(pool)]
-        print(f"  [Self-Heal] Rotating editorial flavour from '{cur_arch}' -> '{next_arch}' for maximum grid contrast...")
+        print(f"  [Self-Heal] Rotating Zine palette from '{cur_arch}' -> '{next_arch}' for maximum grid contrast...")
         spec["visual_archetype"] = next_arch
         spec["editorial_mode"] = next_arch
-        spec.pop("poster_accent_hex", None)
         with open(spec_path, "w", encoding="utf-8") as f:
             json.dump(spec, f, indent=2)
         rerender_needed = True
@@ -407,21 +385,22 @@ def auto_remediate_captions(day_dir: Path, spec_path: Path, spec: dict, lint_out
         r"\bholistic\b": "full",
         r"\bseamless(?:ly)?\b": "clean",
         r"\brobust\b": "solid",
-        r"\bin\s+today's\s+fast-paced\b": "in high-volume",
+        r"\bin\s+today's\s+fast-paced\b": "in modern",
         r"\bin\s+the\s+ever-evolving\b": "in modern",
         r"\blet\s+that\s+sink\s+in\b": "",
-        r"\bhere's\s+the\s+truth\b": "in production",
+        r"\bhere's\s+the\s+truth\b": "in reality",
         r"\bmoreover\b": "also",
         r"\bfurthermore\b": "plus",
     }
 
     char_caps = {
-        "linkedin-caption.txt": 550,
-        "instagram-caption.txt": 275,
-        "facebook-caption.txt": 275,
-        "threads-caption.txt": 255,
-        "x-caption.txt": 235,
+        "linkedin-caption.txt": 665,
+        "instagram-caption.txt": 325,
+        "facebook-caption.txt": 325,
+        "threads-caption.txt": 275,
+        "x-caption.txt": 250,
     }
+    pillar = spec.get("content_pillar", "P1_MARKET_STORY")
 
     for cap_file in day_dir.glob("*-caption.txt"):
         txt = cap_file.read_text(encoding="utf-8")
@@ -430,7 +409,7 @@ def auto_remediate_captions(day_dir: Path, spec_path: Path, spec: dict, lint_out
             txt = re.sub(pat, rep, txt, flags=re.IGNORECASE)
 
         if "REPETITIVE HOOK OPENING BLOCK" in lint_output and cap_file.name == "linkedin-caption.txt":
-            m0 = spec["metrics"][0]
+            m0 = (spec.get("metrics") or [{"value": "2026", "label": "REALITY"}])[0]
             txt = f"{m0['value']} {m0['label'].lower()}: " + txt
 
         tags = list(re.finditer(r"(?:^|\s)(#[A-Za-z0-9_]+)", txt))
@@ -438,20 +417,26 @@ def auto_remediate_captions(day_dir: Path, spec_path: Path, spec: dict, lint_out
             for m in reversed(tags[2:]):
                 txt = txt[:m.start(1)] + txt[m.end(1):]
 
-        if "olventech.com" not in txt.lower():
-            txt = txt.rstrip() + "\ncontact@olventech.com"
+        if pillar == "P3_DIRECT_OFFER":
+            if "contact@olventech.com" not in txt.lower():
+                txt = txt.rstrip() + "\ncontact@olventech.com"
+        elif pillar == "P1_MARKET_STORY":
+            txt = re.sub(r"\s*contact@olventech\.com\s*", " ", txt, flags=re.IGNORECASE).strip()
 
-        cap_limit = char_caps.get(cap_file.name, 275)
+        cap_limit = char_caps.get(cap_file.name, 320)
         if len(txt.strip()) > cap_limit:
-            suffix = "\ncontact@olventech.com"
-            body = txt.strip().replace("contact@olventech.com", "").strip()
-            txt = body[: cap_limit - len(suffix) - 3].rstrip() + "..." + suffix
+            if pillar == "P3_DIRECT_OFFER":
+                suffix = "\ncontact@olventech.com"
+                body = txt.strip().replace("contact@olventech.com", "").strip()
+                txt = body[: cap_limit - len(suffix) - 3].rstrip() + "..." + suffix
+            else:
+                txt = txt.strip()[: cap_limit - 3].rstrip() + "..."
 
         cap_file.write_text(txt.strip() + "\n", encoding="utf-8")
 
     for img_name in ["linkedin.png", "facebook.png", "instagram.png", "x.png"]:
         img_path = day_dir / img_name
-        if not img_path.exists() or img_path.stat().st_size < 50000:
+        if not img_path.exists() or img_path.stat().st_size < 30000:
             rerender_needed = True
             break
 

@@ -18,22 +18,20 @@ PKT = ZoneInfo("Asia/Karachi")
 # 8 radically distinct global art-direction worlds alternating light/dark/warm/cool
 # so consecutive posts ALWAYS clear the 8x8 spatial RGB distance gate with zero grid fatigue.
 ARCHETYPE_ROTATION = [
-    "milanese_oxblood_atelier",  # 1. Deep Venetian Bordeaux + Gold (Dark)
-    "wall_street_wire_slip",     # 2. Warm Cotton Alabaster + Oxblood (Light)
-    "palantir_monolith",         # 3. Aerospace Obsidian + Titanium (Dark)
-    "nordic_stockholm_slate",    # 4. Cool Nordic Mist + Slate (Light)
-    "mayfair_racing_green",      # 5. British Racing Green + 24K Gold (Dark)
-    "parisian_ivory_monograph",  # 6. Warm Parisian Limestone + Terracotta (Light)
-    "geneva_chronograph_noir",   # 7. Midnight Sapphire Ink + Emerald (Dark)
-    "swiss_zurich_flow",         # 8. Warm Swiss Linen + Anodized Hardware (Light)
+    "zine_cream_tangerine",     # 1. Warm Risograph Cream + Coral + Butter Pill (Light)
+    "zine_butter_sunday",       # 2. Sunny Sunday Comic Yellow + Electric Cobalt (Pop)
+    "zine_mint_notebook",       # 3. Fresh Mint Paper + Cobalt + Tangerine (Light)
+    "zine_coral_zine",          # 4. Warm Apricot Zine + Deep Cobalt + Mint (Pop)
+    "zine_sky_blueprint",       # 5. Crisp Sky Comic Paper + Tangerine + Mint (Light)
+    "zine_ink_midnight_comic",  # 6. Midnight Ink Comic Panel + Cream + Butter Yellow (Pop)
 ]
 
 REEL_WORLD_ROTATION = [
-    "flow_bottleneck_zurich",
-    "flow_wire_ledger_geneva",
-    "flow_monolith_milan",
-    "flow_optics_milan",
-    "flow_chronograph_geneva",
+    "zine_reel_cream",
+    "zine_reel_butter",
+    "zine_reel_mint",
+    "zine_reel_coral",
+    "zine_reel_midnight",
 ]
 
 
@@ -2389,36 +2387,42 @@ def write_research_dossier(day_num, spec, signals, out_dir):
         for item in signals.get("lobsters_active", [])[:5]
     ) or "- Cross-checked active engineering community discussions."
 
-    archetype = spec.get("visual_archetype", "swiss_zurich_flow")
-    reel_mode = spec.get("reel_mode", "flow_bottleneck_zurich")
+    archetype = spec.get("visual_archetype", "zine_cream_tangerine")
+    reel_mode = spec.get("reel_mode", "zine_reel_cream")
+    pillar = spec.get("content_pillar", "P1_MARKET_STORY")
+    comic_scene = spec.get("comic_scene", "saas_tower_vs_chill")
+    art_engine = spec.get("art_engine", "procedural-zine-comic")
     gen_mode = spec.get("generation_mode", "LIVE_AUTONOMOUS")
-    source_sig = spec.get("source_signal", "Live T-60m multi-source engineering briefing")
+    source_sig = spec.get("source_signal", "Live T-45m multi-source AI & software briefing")
     metrics = spec.get("metrics", [{"label": "IMPACT", "value": "VERIFIED"}, {"label": "SPEED", "value": "FAST"}])
     m0 = metrics[0]
     m1 = metrics[1] if len(metrics) > 1 else metrics[0]
+    cta_line = "Direct conversion CTA (`contact@olventech.com`)" if pillar == "P3_DIRECT_OFFER" else "Reach-first discussion / brand-recognition hook (`olventech.com`)"
 
-    content = f"""# Olven Tech 6.0 — Live T-60m Autonomous R&D, European Atelier & Cinema Dossier (`Day {day_num}`)
+    content = f"""# Olven Tech 7.0 — World B Editorial Comic / Zine & 50/35/15 Strategy Dossier (`Day {day_num}`)
 
 - **R&D Execution Timestamp (PKT):** `{signals.get('timestamp_pkt')}`
 - **Generation Engine Mode:** `{gen_mode}` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
+- **Content Pillar (50/35/15 Mix):** `{pillar}`
 - **Live Trigger Signal:** *{source_sig}*
-- **Selected Case Study:** `{spec['doc_id']}` — *{spec['headline']}*
-- **Editorial Poster Flavour:** `{archetype}` *(8-World European Atelier; strict Dark <-> Light alternation & RGB distance >= 22.0)*
-- **Cinema Reel World:** `{reel_mode}` *(480-frame 30fps Flow Style 1 animation with sharp Frame-0 editorial cover)*
-- **Target Buyer Persona:** CTOs, VPs of Engineering, Heads of RevOps / Finance Ops, High-Volume Commerce Founders
-- **Conversion CTA:** `contact@olventech.com` (`https://olventech.com`)
+- **Selected Story:** `{spec.get('doc_id', '')}` — *{spec.get('headline', '')}*
+- **Editorial Comic Zine Palette:** `{archetype}` *(6-World World B Zine; Light Pastel <-> Vivid Pop alternation, RGB distance >= 22.0)*
+- **Illustration Engine & Scene:** `{art_engine}` (`comic_scene={comic_scene}`)
+- **Animated Comic Strip Reel World:** `{reel_mode}` *(480-frame 30fps World B Comic Reel with Frame-0 Zine Cover)*
+- **Voice & Tone:** Smart, witty & slightly cheeky (PostHog x Ramp x Oatly)
+- **CTA Strategy:** {cta_line}
 
 ---
 
-## 1. Live Engineering & Market Signals Scanned Today
+## 1. Live AI, SaaS & Software Signals Scanned Today
 
 ### Hacker News Front-Page Signals
 {hn_lines}
 
-### Recent High-Signal Tech & Infrastructure Signals
+### Recent High-Signal Tech & AI Stories
 {ops_lines}
 
-### Architecture Community Discussions (Dev.to)
+### Dev.to AI & Software Discussions
 {dev_lines}
 
 ### Active Engineering Threads (Lobsters)
@@ -2426,16 +2430,14 @@ def write_research_dossier(day_num, spec, signals, out_dir):
 
 ---
 
-## 2. Olven Tech 6.0 Creative & Conversion Strategy
+## 2. Olven Tech 7.0 Editorial Comic & Reach Strategy
 
-1. **Concrete Financial / Operational Pain (`{spec.get('before_badge', 'PRODUCTION FAILURE')}`):**
-   - Buyers stop scrolling for sharp visual metaphors that expose the exact failure mode hurting their stack (*{spec.get('before_title', spec['headline'])}*).
-2. **Global Visual Flavour Contrast (`{archetype}`):**
-   - Full-bleed European Atelier editorial poster with ONLY 1 bold 4-6 word headline and subtle Olven logo (zero UI boxes, zero charts, zero text walls).
-3. **Anti-Newspaper Punchy Voice:**
-   - Funny, bold Duolingo/Ramp cadence strictly enforcing <= 85 words on LinkedIn and 2-3 punchy lines on IG/X/Threads/FB.
-4. **Quantified Business Outcome (`{m0['label']}: {m0['value']}`, `{m1['label']}: {m1['value']}`):**
-   - Closes directly with verifiable engineering proof and low-friction invite to `contact@olventech.com`.
+1. **Non-Serious, High-Craft Visual Identity (`{archetype}`):**
+   - Expressive black-ink editorial comic art + flat risograph pop colors + tilted ink-bordered sticker pills + bold `Plus Jakarta Sans` & italic `Playfair Display` typography.
+2. **Smart, Witty & Cheeky Copy:**
+   - Human, observant, zero AI buzzwords, zero em-dashes, strictly respecting Anti-Newspaper limits across LinkedIn, Instagram, Facebook, Threads, and X.
+3. **50/35/15 Reach-First Balance (`{pillar}`):**
+   - Concrete takeaway (`{m0['label']}: {m0['value']}`, `{m1['label']}: {m1['value']}`) designed for shares, saves, and brand recognition before pitching.
 """
     dossier_path = out_dir / "research-dossier.md"
     dossier_path.write_text(content, encoding="utf-8")

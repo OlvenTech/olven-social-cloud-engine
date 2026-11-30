@@ -1,24 +1,28 @@
 #!/usr/bin/env python3
 """
-Olven Tech 2.0 — Anti-Newspaper, Zero-AI & Visual Uniqueness Quality Gate (lint_human_quality.py)
+Olven Tech 7.0 — Editorial Comic / Zine, Zero-AI & 50/35/15 Quality Gate (lint_human_quality.py)
 
 Blocks any post from staging or publishing if ANY asset in a Day folder fails:
 1. LAYER 1 (Visual Uniqueness & Anti-Template Gate):
    - Computes 8x8 spatial RGB/luminance grid distance against the preceding Day folder(s).
    - Blocks cookie-cutter reuse (mean spatial RGB diff < 22.0 or identical visual_archetype/scene_key).
    - Enforces >= 1080px shortest side and zero AI generator EXIF metadata markers.
-2. LAYER 2 (Anti-Newspaper MAX Length & Punchy Duolingo/Ramp Voice Gate):
-   - REMOVED old 600-char LinkedIn newspaper minimum!
-   - STRICT MAX length limits:
-       * LinkedIn  : <= 85 words AND <= 560 chars (punchy beat rhythm, zero essays!)
-       * Instagram : <= 280 chars AND <= 4 non-empty lines (ultra-short 2-3 line punch!)
-       * Facebook  : <= 280 chars AND <= 4 non-empty lines
-       * Threads   : <= 260 chars AND <= 4 non-empty lines
-       * X         : <= 240 chars AND <= 4 non-empty lines
-   - Requires concrete quantified metric/number + system/business anchor + CTA (contact@olventech.com).
-   - Blocks repetitive 3-word opening hooks and >18% 4-gram overlap against previous waves.
+2. LAYER 2 (Punchy PostHog/Ramp Voice & Pillar-Aware CTA Gate):
+   - STRICT Anti-Newspaper MAX length limits:
+       * LinkedIn  : <= 105 words AND <= 680 chars (witty punchy beats, zero corporate essays!)
+       * Instagram : <= 58 words AND <= 330 chars AND <= 5 non-empty lines
+       * Facebook  : <= 58 words AND <= 330 chars AND <= 5 non-empty lines
+       * Threads   : <= 50 words AND <= 280 chars AND <= 4 non-empty lines
+       * X         : <= 45 words AND <= 255 chars AND <= 4 non-empty lines
+   - Requires concrete number/metric + concrete tech/AI/business anchor.
+   - Pillar-aware CTA (50/35/15 reach-first strategy):
+       * P1_MARKET_STORY (50% Reach): blocks sales-spammy `contact@olventech.com`!
+       * P2_AI_BUILD     (35% Authority): `contact@olventech.com` optional.
+       * P3_DIRECT_OFFER (15% Conversion): REQUIRES `contact@olventech.com`.
+   - Blocks repetitive 3-word opening hooks and >18% 4-gram overlap against previous waves & forever memory.
 3. LAYER 3 (Zero-AI Tell & Algorithm Reach Gate):
-   - Blocks LLM buzzwords, em-dashes (—), contrast clichés ("Not X. Y."), outbound URLs, and >2 hashtags.
+   - Blocks LLM buzzwords, em-dashes (—), spaced en-dashes ( – ), contrast clichés ("Not X. Y."),
+     outbound URLs, and >2 hashtags.
 """
 import json
 import re
@@ -58,6 +62,21 @@ AI_METADATA_MARKERS = [
 ]
 
 CONCRETE_ANCHORS = [
+    # Modern AI, SaaS, software studio & product terms (Olven 7.0)
+    "ai", "llm", "agent", "agents", "saas", "software", "app", "apps", "mobile",
+    "web", "custom", "workflow", "workflows", "automation", "automate", "demo",
+    "prototype", "mvp", "startup", "startups", "founder", "founders", "team",
+    "teams", "ops", "production", "code", "codebase", "sprint", "sprints",
+    "pilot", "pilots", "dashboard", "spreadsheet", "spreadsheets", "excel",
+    "openai", "claude", "gemini", "chatgpt", "copilot", "chatbot", "prompt",
+    "prompts", "zapier", "zaps", "notion", "figma", "linear", "github", "agency",
+    "agencies", "engineer", "engineers", "engineering", "subscription",
+    "subscriptions", "tool", "tools", "product", "users", "customers", "clients",
+    "support", "olven", "olventech", "backend", "full-stack", "stack", "pricing",
+    "seat", "seats", "renewal", "renewals", "tabs", "slides", "deck", "decks",
+    "chat", "chats", "whatsapp", "tickets", "ticket", "policy", "guardrail",
+    "guardrails", "launch", "traffic",
+    # Core backend, infra & fintech engineering anchors
     "postgres", "stripe", "netsuite", "shopify", "hubspot", "salesforce",
     "erp", "crm", "3pl", "wms", "webhook", "idempotency", "sha-256", "sha256",
     "dlq", "outbox", "cursor", "graphql", "lock", "ocr", "sku", "invoice",
@@ -66,23 +85,22 @@ CONCRETE_ANCHORS = [
     "retry", "retries", "bulkhead", "slo", "pagerduty", "concurrency", "jitter",
     "uptime", "cpu", "outage", "ddos", "rls", "tenant", "redis", "kafka", "sql",
     "api", "ach", "wire", "ledger", "uuid", "pipeline", "schema", "index",
-    "cache", "circuit", "quota", "aws", "s3", "alert", "burn-rate", "edi",
-    "sftp", "cron", "pdf", "llm", "ai", "token", "quickbooks", "soc-2", "audit",
-    "slack", "alarm", "server", "bot", "worker", "checkout", "search", "billing",
-    "gpu", "cluster", "staging", "cloud", "replica", "csv", "card", "okta",
-    "saas", "zendesk", "jira", "tax", "avalara", "avif", "cdn", "datadog",
-    "excel", "smtp", "inbox", "seat", "vendor", "kyb", "scraper", "deploy",
-    "ssl", "tls", "cert", "interchange", "fx", "refund", "forecast", "trial",
-    "pixel", "capi", "roas", "microservice", "sigterm", "billing", "license",
+    "cache", "circuit", "quota", "aws", "s3", "alert", "alerts", "burn-rate",
+    "edi", "sftp", "cron", "pdf", "pdfs", "token", "quickbooks", "soc-2",
+    "audit", "slack", "alarm", "server", "servers", "bot", "worker", "checkout",
+    "search", "billing", "gpu", "cluster", "staging", "cloud", "replica", "csv",
+    "card", "okta", "zendesk", "jira", "tax", "avalara", "avif", "cdn",
+    "datadog", "smtp", "inbox", "vendor", "kyb", "scraper", "deploy", "ssl",
+    "tls", "cert", "interchange", "fx", "refund", "refunds", "forecast",
+    "trial", "pixel", "capi", "roas", "microservice", "sigterm", "license",
 ]
 
-# Olven Tech 2.0 STRICT Anti-Newspaper Limits
 PLATFORM_LIMITS = {
-    "linkedin-caption.txt":  {"max_words": 85, "min_words": 18, "max_chars": 560, "max_lines": 12},
-    "instagram-caption.txt": {"max_words": 52, "min_words": 10, "max_chars": 280, "max_lines": 4},
-    "facebook-caption.txt":  {"max_words": 52, "min_words": 10, "max_chars": 280, "max_lines": 4},
-    "threads-caption.txt":   {"max_words": 48, "min_words": 10, "max_chars": 260, "max_lines": 4},
-    "x-caption.txt":         {"max_words": 44, "min_words": 10, "max_chars": 240, "max_lines": 4},
+    "linkedin-caption.txt":  {"max_words": 105, "min_words": 18, "max_chars": 680, "max_lines": 14},
+    "instagram-caption.txt": {"max_words": 58,  "min_words": 10, "max_chars": 330, "max_lines": 5},
+    "facebook-caption.txt":  {"max_words": 58,  "min_words": 10, "max_chars": 330, "max_lines": 5},
+    "threads-caption.txt":   {"max_words": 50,  "min_words": 10, "max_chars": 280, "max_lines": 4},
+    "x-caption.txt":         {"max_words": 45,  "min_words": 10, "max_chars": 255, "max_lines": 4},
 }
 
 
@@ -123,25 +141,49 @@ def get_ordered_day_folders() -> list[Path]:
     return [f[1] for f in folders]
 
 
-def lint_visual_uniqueness(folder: Path) -> list[str]:
+def _detect_folder_pillar(folder: Path, explicit_pillar: str | None = None) -> str:
+    if explicit_pillar:
+        return explicit_pillar
+    meta_path = folder / "visual-metadata.json"
+    if meta_path.exists():
+        try:
+            meta = json.loads(meta_path.read_text(encoding="utf-8"))
+            if meta.get("content_pillar"):
+                return str(meta["content_pillar"])
+        except Exception:
+            pass
+    spec_path = folder / "spec.json"
+    if spec_path.exists():
+        try:
+            sp = json.loads(spec_path.read_text(encoding="utf-8"))
+            if sp.get("content_pillar"):
+                return str(sp["content_pillar"])
+        except Exception:
+            pass
+    return "P3_DIRECT_OFFER"
+
+
+def lint_visual_uniqueness(folder: Path, prev_override: list[Path] | None = None) -> list[str]:
     errors = []
     ig_path = folder / "instagram.png"
     if not ig_path.exists():
         return errors
 
-    ordered = get_ordered_day_folders()
-    prev_folders = []
-    for i, candidate in enumerate(ordered):
-        if candidate.resolve() == folder.resolve():
-            if i > 0:
-                prev_folders.append(ordered[i - 1])
-            if i > 1:
-                prev_folders.append(ordered[i - 2])
-            break
+    if prev_override is not None:
+        prev_folders = prev_override
     else:
-        if ordered:
-            # Ordered newest-first so idx == 0 is ALWAYS the immediately preceding wave
-            prev_folders = list(reversed(ordered[-2:]))
+        ordered = get_ordered_day_folders()
+        prev_folders = []
+        for i, candidate in enumerate(ordered):
+            if candidate.resolve() == folder.resolve():
+                if i > 0:
+                    prev_folders.append(ordered[i - 1])
+                if i > 1:
+                    prev_folders.append(ordered[i - 2])
+                break
+        else:
+            if ordered:
+                prev_folders = list(reversed(ordered[-2:]))
 
     cur_sig = compute_spatial_rgb_signature(ig_path)
     cur_meta_path = folder / "visual-metadata.json"
@@ -157,15 +199,13 @@ def lint_visual_uniqueness(folder: Path) -> list[str]:
         prev_ig = prev / "instagram.png"
         if not prev_ig.exists():
             continue
-        # Enforce strict spatial RGB contrast against the immediately preceding post (idx == 0)
-        # so Dark -> Light -> Dark -> Light alternation never falsely blocks a distinct i-2 dark world.
         if idx == 0:
             dist = spatial_signature_distance(cur_sig, compute_spatial_rgb_signature(prev_ig))
             min_dist = 22.0
             if dist < min_dist:
                 errors.append(
                     f"[VISUAL DUPLICATE BLOCK] {folder.name}/instagram.png is visually too similar to {prev.name}/instagram.png "
-                    f"(spatial RGB distance = {dist:.1f}, min = {min_dist:.1f}). Rotate poster palette!"
+                    f"(spatial RGB distance = {dist:.1f}, min = {min_dist:.1f}). Rotate Zine palette!"
                 )
 
         prev_meta_path = prev / "visual-metadata.json"
@@ -190,13 +230,14 @@ def four_grams(text: str) -> set[tuple[str, ...]]:
     return {tuple(words[i : i + 4]) for i in range(len(words) - 3)}
 
 
-def lint_caption(file_path: Path, folder: Path) -> list[str]:
+def lint_caption(file_path: Path, folder: Path, content_pillar: str | None = None) -> list[str]:
     errors = []
     text = file_path.read_text(encoding="utf-8").strip()
     lower = text.lower()
     words = re.findall(r"\S+", text)
     word_count = len(words)
     non_empty_lines = [ln for ln in text.splitlines() if ln.strip()]
+    pillar = _detect_folder_pillar(folder, content_pillar)
 
     # 1. Banned AI phrases & syntax
     for phrase in BANNED_AI_PHRASES:
@@ -207,13 +248,13 @@ def lint_caption(file_path: Path, folder: Path) -> list[str]:
         if re.search(pattern, text, flags=re.IGNORECASE):
             errors.append(f"[{file_path.name}] {reason}")
 
-    # 2. STRICT Anti-Newspaper MAX Length Limits (Olven Tech 2.0!)
+    # 2. STRICT Anti-Newspaper MAX Length Limits
     lim = PLATFORM_LIMITS.get(file_path.name)
     if lim:
         if word_count > lim["max_words"]:
             errors.append(
                 f"[ANTI-NEWSPAPER BLOCK] [{file_path.name}] Too long ({word_count} words > {lim['max_words']} max). "
-                "Cut the fluff — keep it Duolingo/Ramp punchy!"
+                "Cut the fluff — keep it PostHog/Ramp punchy!"
             )
         if word_count < lim["min_words"]:
             errors.append(f"[{file_path.name}] Too sparse ({word_count} words < {lim['min_words']} min).")
@@ -223,19 +264,25 @@ def lint_caption(file_path: Path, folder: Path) -> list[str]:
             )
         if len(non_empty_lines) > lim["max_lines"]:
             errors.append(
-                f"[ANTI-NEWSPAPER BLOCK] [{file_path.name}] Too many lines ({len(non_empty_lines)} > {lim['max_lines']} max). "
-                "Keep IG/X/Threads/FB strictly 2-3 punchy lines!"
+                f"[ANTI-NEWSPAPER BLOCK] [{file_path.name}] Too many lines ({len(non_empty_lines)} > {lim['max_lines']} max)."
             )
 
-    # 3. Concrete proof & CTA checks
+    # 3. Concrete proof & Pillar-Aware CTA checks
     has_num = bool(re.search(r"\d", text))
     has_anchor = any(a in lower for a in CONCRETE_ANCHORS)
     if not has_num:
         errors.append(f"[{file_path.name}] Missing concrete number/metric for punchy proof.")
     if not has_anchor:
-        errors.append(f"[{file_path.name}] Missing concrete system/business anchor.")
-    if "contact@olventech.com" not in lower:
-        errors.append(f"[{file_path.name}] Missing direct conversion CTA 'contact@olventech.com'.")
+        errors.append(f"[{file_path.name}] Missing concrete tech/AI/business anchor.")
+
+    if pillar == "P3_DIRECT_OFFER":
+        if "contact@olventech.com" not in lower:
+            errors.append(f"[{file_path.name}] Direct Offer (P3) caption missing CTA 'contact@olventech.com'.")
+    elif pillar == "P1_MARKET_STORY":
+        if "contact@olventech.com" in lower:
+            errors.append(
+                f"[{file_path.name}] Market Story (P1 reach post) should NOT spam 'contact@olventech.com' — end with a sharp discussion hook instead."
+            )
 
     # 4. Algorithm reach rules (zero outbound URLs, <= 2 hashtags)
     hashtags = re.findall(r"(?:^|\s)(#[A-Za-z0-9_]+)", text)
@@ -270,7 +317,7 @@ def lint_caption(file_path: Path, folder: Path) -> list[str]:
                         f"[REPETITIVE HOOK OPENING BLOCK] {folder.name} starts with '{my_open}...', matching {other_dir.name}."
                     )
 
-        # Also enforce forever deduplication against state/topic_memory.json (survives history/ pruning)
+        # Forever deduplication against state/topic_memory.json
         mem_file = BASE_DIR / "state" / "topic_memory.json"
         if mem_file.exists():
             try:
@@ -280,7 +327,6 @@ def lint_caption(file_path: Path, folder: Path) -> list[str]:
                 folder_slug = folder.name.lower()
                 for entry in mem_data.get("entries", []):
                     edl = (entry.get("day_label") or "").lower()
-                    # Skip self if re-linting an already recorded day folder
                     m_cur = re.match(r"^day(\d+)_(morning|evening)$", folder_slug)
                     if m_cur and edl == f"day {int(m_cur.group(1))} ({m_cur.group(2)})":
                         continue
@@ -318,7 +364,7 @@ def lint_image(file_path: Path) -> list[str]:
     return errors
 
 
-def validate_day_folder(folder: Path) -> tuple[bool, list[str]]:
+def validate_day_folder(folder: Path, prev_override: list[Path] | None = None) -> tuple[bool, list[str]]:
     errors = []
     if not folder.exists():
         return False, [f"Folder does not exist: {folder}"]
@@ -336,7 +382,7 @@ def validate_day_folder(folder: Path) -> tuple[bool, list[str]]:
     for img in images:
         errors.extend(lint_image(img))
 
-    errors.extend(lint_visual_uniqueness(folder))
+    errors.extend(lint_visual_uniqueness(folder, prev_override=prev_override))
     return len(errors) == 0, errors
 
 
@@ -344,7 +390,7 @@ if __name__ == "__main__":
     target = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("/home/antigravity/day14_evening")
     passed, issues = validate_day_folder(target)
     if passed:
-        print(f"PASS: {target} passed Olven 2.0 Anti-Newspaper, Zero-AI & Visual Uniqueness checks.")
+        print(f"PASS: {target} passed Olven 7.0 Editorial Comic, Zero-AI & Visual Uniqueness checks.")
         sys.exit(0)
     else:
         print(f"FAIL: {target} blocked by Quality Gate ({len(issues)} issue(s)):")

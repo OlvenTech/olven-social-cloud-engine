@@ -66,7 +66,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
 
-      - name: Execute Olven 6.5 Gemini 4 Grounded R&D, Nano Banana 2.1 Art & 5-World Cinema Render + Quality Gate
+      - name: Execute Olven 7.0 World B Editorial Comic / Zine, 50/35/15 AI R&D & Animated Reel + Quality Gate
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

@@ -1,17 +1,17 @@
 #!/usr/bin/env node
 /**
- * Olven Tech 5.1 — 5-World Transatlantic Executive "Flow Style 1" 30fps Cinema Reel Engine
+ * Olven Tech 7.0 — World B Animated Editorial Comic Strip Reel Engine
  * (16.0s, 480 real animated frames @ 30fps, 1080x1920, H.264 High Rec.709 + 192k AAC)
  *
- * CRITICAL INSTAGRAM GRID FIX (v5.1):
- *   - Frame 0 (t = 0.00s) ALWAYS renders the giant bold European headline at 100% opacity
- *     so Instagram's auto-selected Reel cover thumbnail is ALWAYS a sharp, unmistakable poster!
- *   - All 5 Reel worlds start in RADICALLY DIFFERENT signature palettes (zero twin white covers!):
- *       1. flow_bottleneck_zurich   — Warm Zurich Linen (#F4F1EA) -> Obsidian Emerald
- *       2. flow_wire_ledger_geneva  — Deep Mayfair Racing Green (#082118) + 24K Gold -> Obsidian Gold
- *       3. flow_monolith_milan      — Pitch Aerospace Obsidian (#050608) + Titanium -> Emerald/Gold
- *       4. flow_optics_milan        — Deep Venetian Oxblood (#26070D) + Platinum Laser -> Emerald
- *       5. flow_chronograph_geneva  — Cool Nordic Silver-Slate (#E9EEF4) + Chronograph -> Midnight Emerald Sweep
+ * Frame 0 (t = 0.00s) ALWAYS renders the sharp, unmistakable Editorial Comic Zine cover
+ * at 100% opacity so Instagram's auto-selected Reel cover matches static Zine posts 1:1.
+ *
+ * 4 Beat-Synced Comic Acts synchronized to mix_reel_sfx.py:
+ *   Act 1 (0.00s - 3.20s): Crisp Comic Zine Cover + live wobbling/ringing comic chaos
+ *   Act 2 (3.20s - 6.10s): Cheeky sticker stat slam + escalating comic motion
+ *   Act 2b(6.10s - 7.45s): Vinyl-stop comedic freeze-frame + diagonal punch banner
+ *   Act 3 (7.45s - 12.55s): Risograph paper wipe -> Calm smiling comic solution + sparkles
+ *   Act 4 (12.55s - 16.00s): Graphic-novel payoff card + Olventech vector mark + domain/CTA
  */
 const fs = require('fs');
 const path = require('path');
@@ -27,7 +27,7 @@ const WIDTH = 1080;
 const HEIGHT = 1920;
 const FPS = 30;
 const DURATION = 16.0;
-const TOTAL_FRAMES = Math.round(FPS * DURATION); // 480 real animated frames
+const TOTAL_FRAMES = Math.round(FPS * DURATION); // 480 frames
 const ASSETS_DIR = path.join(__dirname, 'assets');
 
 const b64File = (fp) => fs.readFileSync(fp).toString('base64');
@@ -35,7 +35,7 @@ const RAW_LOGO_SVG = fs.readFileSync(path.join(ASSETS_DIR, 'horizontal_dark.svg'
   .replace(/<\?xml[\s\S]*?\?>/g, '')
   .replace(/<path[^>]*id="path1-3"[^>]*\/>/g, '');
 
-function logoDataUri(inkHex = '#FFFFFF', cutoutHex = '#070B14') {
+function logoDataUri(inkHex = '#161616', cutoutHex = '#FAF2E1') {
   const svg = RAW_LOGO_SVG
     .replace(/style="fill:#000000;/g, `style="fill:${cutoutHex};`)
     .replace(/style="fill:#ffffff;/g, `style="fill:${inkHex};`)
@@ -50,640 +50,692 @@ function detectChrome() {
   return undefined;
 }
 
-const MODE_ALIAS = {
-  physics_bottleneck: 'flow_bottleneck_zurich',
-  domino_chain_reaction: 'flow_wire_ledger_geneva',
-  alarm_storm_signal: 'flow_chronograph_geneva',
-  laser_cash_shredder: 'flow_optics_milan',
-  retry_storm_wave: 'flow_monolith_milan',
+const REEL_THEMES = {
+  zine_reel_cream: {
+    bg: '#FAF2E1', ink: '#161616', subInk: '#3D3730', accent: '#E04726',
+    tagBg: '#FFE36E', tagInk: '#161616', pillL: '#FDE6DF', pillR: '#C6F6E0',
+    calmBg: '#D7F5E5', endBg: '#181B26', endInk: '#FFF9EE', endAccent: '#FFE36E',
+    isDarkCover: false, audio: 'physics_bottleneck',
+  },
+  zine_reel_butter: {
+    bg: '#FFE47A', ink: '#141414', subInk: '#38311F', accent: '#1D4ED8',
+    tagBg: '#FFFDF5', tagInk: '#141414', pillL: '#FFD6E5', pillR: '#C6F6E0',
+    calmBg: '#FAF2E1', endBg: '#1D4ED8', endInk: '#FFFDF5', endAccent: '#FFE47A',
+    isDarkCover: false, audio: 'laser_cash_shredder',
+  },
+  zine_reel_mint: {
+    bg: '#D7F5E5', ink: '#121A16', subInk: '#2D3E35', accent: '#1D4ED8',
+    tagBg: '#FFE36E', tagInk: '#121A16', pillL: '#FFE2D6', pillR: '#FFF9CC',
+    calmBg: '#FAF2E1', endBg: '#141820', endInk: '#FFF9EE', endAccent: '#4ADE80',
+    isDarkCover: false, audio: 'domino_chain_reaction',
+  },
+  zine_reel_coral: {
+    bg: '#FFC9B0', ink: '#1A120E', subInk: '#402E25', accent: '#1E40AF',
+    tagBg: '#FFF2A6', tagInk: '#1A120E', pillL: '#FFFDF7', pillR: '#C6F6E0',
+    calmBg: '#D9ECFF', endBg: '#181B26', endInk: '#FFF9EE', endAccent: '#FF6B4A',
+    isDarkCover: false, audio: 'retry_storm_wave',
+  },
+  zine_reel_midnight: {
+    bg: '#181B26', ink: '#FFF9EE', subInk: '#CBD5E1', accent: '#FFE36E',
+    tagBg: '#FF6B4A', tagInk: '#141414', pillL: '#FFDDD2', pillR: '#C6F6E0',
+    calmBg: '#FAF2E1', endBg: '#181B26', endInk: '#FFF9EE', endAccent: '#4ADE80',
+    isDarkCover: true, audio: 'alarm_storm_signal',
+  },
 };
 
-const AUDIO_MODE_MAP = {
-  flow_bottleneck_zurich: 'physics_bottleneck',
-  flow_wire_ledger_geneva: 'domino_chain_reaction',
-  flow_monolith_milan: 'retry_storm_wave',
-  flow_optics_milan: 'laser_cash_shredder',
-  flow_chronograph_geneva: 'alarm_storm_signal',
+const LEGACY_REEL_ALIAS = {
+  flow_bottleneck_zurich: 'zine_reel_cream',
+  flow_wire_ledger_geneva: 'zine_reel_butter',
+  flow_monolith_milan: 'zine_reel_midnight',
+  flow_optics_milan: 'zine_reel_coral',
+  flow_chronograph_geneva: 'zine_reel_mint',
+  physics_bottleneck: 'zine_reel_cream',
+  domino_chain_reaction: 'zine_reel_mint',
+  alarm_storm_signal: 'zine_reel_midnight',
+  laser_cash_shredder: 'zine_reel_butter',
+  retry_storm_wave: 'zine_reel_coral',
 };
 
 function resolveReelConfig(spec) {
   const rc = spec.physics_reel || {};
-  const rawMode = rc.mode || spec.reel_mode || 'flow_bottleneck_zurich';
-  const mode = AUDIO_MODE_MAP[rawMode] ? rawMode : (MODE_ALIAS[rawMode] || 'flow_bottleneck_zurich');
-  const m0 = (spec.metrics && spec.metrics[0]) || { value: '9.4x', label: 'FASTER' };
-  const m1 = (spec.metrics && spec.metrics[1]) || { value: '26 MINS', label: 'DELAY' };
-  const defaultStuck = {
-    flow_bottleneck_zurich: '4.2 HRS STALLED',
-    flow_wire_ledger_geneva: '2.0 SEC LAG · RETRY FIRED',
-    flow_monolith_milan: '400 ORDERS FROZEN',
-    flow_optics_milan: 'TOKENS BURNING',
-    flow_chronograph_geneva: 'ALERT FATIGUE',
-  }[mode] || 'SYSTEM STALLED';
+  const rawMode = rc.mode || spec.reel_mode || 'zine_reel_cream';
+  const mode = REEL_THEMES[rawMode] ? rawMode : (LEGACY_REEL_ALIAS[rawMode] || 'zine_reel_cream');
+  const lines = String(spec.poster_headline || 'You don\'t need 11 SaaS\napps in a trench coat.').split('\n');
+  const m0 = (spec.metrics && spec.metrics[0]) || { value: '1 APP', label: 'CLEAN' };
+  const pillar = spec.content_pillar || 'P1_MARKET_STORY';
+
   return {
     mode,
-    setupLine1: rc.setupLine1 || '32 workers added',
-    setupLine2: rc.setupLine2 || 'to move faster.',
-    doorLabel:  rc.doorLabel  || '1 TINY LOCK',
-    stuckStat:  rc.stuckStat  || defaultStuck,
-    twistPunch: rc.twistPunch || '9x Slower.',
-    fixLine1:   rc.fixLine1   || '$0 New Servers.',
-    fixLine2:   rc.fixLine2   || '8 Express Lanes.',
-    payoffBig:  rc.payoffBig  || `${m0.value}`.toUpperCase() + ' FASTER.',
-    payoffSub:  rc.payoffSub  || `${m1.value}`.toUpperCase() + ' · ZERO HARDWARE.',
-    wireVal:    rc.wireVal    || '$32K',
-    doubleStat: rc.doubleStat || '$64,000 SETTLED (2X)',
-    safeStat:   rc.safeStat   || '$14M/MO · $0.00 DUPLICATES',
-    faultSym:   rc.faultSym   || ',',
-    faultStat:  rc.faultStat  || '400 ORDERS FROZEN',
-    pageTag:    rc.pageTag    || 'BLANK PAGE',
-    signalTop:  rc.signalTop  || 'REAL',
-    signalBot:  rc.signalBot  || 'OUTAGE',
-    cta:        rc.cta        || 'contact@olventech.com',
+    theme: REEL_THEMES[mode],
+    comicScene: rc.comicScene || spec.comic_scene || 'saas_tower_vs_chill',
+    zineTag: String(rc.zineTag || spec.zine_tag || 'OLVEN TECH ZINE').toUpperCase().slice(0, 28),
+    setupLine1: rc.setupLine1 || (lines[0] || 'Too many tools.').trim(),
+    setupLine2: rc.setupLine2 || (lines[1] || 'One clean fix.').trim(),
+    subline: String(rc.subline || spec.poster_subline || '').trim(),
+    accentWord: rc.accentWord || spec.poster_accent_word || (lines[1] || '').trim(),
+    pillLeft: String(rc.pillLeft || spec.comic_pill_left || 'OLD CHAOS').toUpperCase().slice(0, 26),
+    pillRight: String(rc.pillRight || spec.comic_pill_right || '1 CLEAN AI APP').toUpperCase().slice(0, 26),
+    stuckStat: String(rc.stuckStat || spec.before_badge || 'STUCK IN CHAOS').toUpperCase().slice(0, 26),
+    twistPunch: String(rc.twistPunch || 'SOMETHING BROKE.').toUpperCase().slice(0, 26),
+    fixLine1: String(rc.fixLine1 || '1 CLEAN AI SYSTEM.').slice(0, 26),
+    fixLine2: String(rc.fixLine2 || 'ZERO DUCT TAPE.').slice(0, 26),
+    payoffBig: String(rc.payoffBig || `${m0.value} WIN.`).toUpperCase().slice(0, 20),
+    payoffSub: String(rc.payoffSub || 'BUILT TO ACTUALLY WORK.').toUpperCase().slice(0, 28),
+    bottomPunch: String(rc.bottomPunch || spec.bottom_punch || 'Custom AI & software, minus the circus.').slice(0, 50),
+    cta: pillar === 'P3_DIRECT_OFFER' ? 'contact@olventech.com' : (rc.cta || 'olventech.com'),
   };
 }
 
-function buildCinemaHtml(cfg) {
+function buildComicCinemaHtml(cfg) {
   const fJakarta = b64File(path.join(ASSETS_DIR, 'PlusJakartaSans.woff2'));
   const fMono = b64File(path.join(ASSETS_DIR, 'IBMPlexMono.woff2'));
-  const fPlayB = b64File(path.join(ASSETS_DIR, 'PlayfairDisplay-Bold.woff2'));
   const fPlayBI = b64File(path.join(ASSETS_DIR, 'PlayfairDisplay-BoldItalic.woff2'));
-  const fCormBI = b64File(path.join(ASSETS_DIR, 'CormorantGaramond-BoldItalic.woff2'));
-  const logoUri = logoDataUri('#FFFFFF', '#070B14');
-  const logoDarkUri = logoDataUri('#0D1017', '#F4F1EA');
+
+  const th = cfg.theme;
+  const logoLightUri = logoDataUri('#FFF9EE', th.endBg);
+  const logoCoverUri = logoDataUri(th.ink, th.bg);
+  const logoCalmUri = logoDataUri('#161616', th.calmBg);
 
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
     @font-face { font-family: 'Plus Jakarta Sans'; src: url(data:font/woff2;base64,${fJakarta}) format('woff2'); font-weight: 500 800; }
     @font-face { font-family: 'IBM Plex Mono'; src: url(data:font/woff2;base64,${fMono}) format('woff2'); font-weight: 500 700; }
-    @font-face { font-family: 'Playfair Display'; src: url(data:font/woff2;base64,${fPlayB}) format('woff2'); font-weight: 700; font-style: normal; }
     @font-face { font-family: 'Playfair Display'; src: url(data:font/woff2;base64,${fPlayBI}) format('woff2'); font-weight: 700; font-style: italic; }
-    @font-face { font-family: 'Cormorant Garamond'; src: url(data:font/woff2;base64,${fCormBI}) format('woff2'); font-weight: 700; font-style: italic; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; background: #070B14; }
+    html, body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; background: ${th.bg}; }
     canvas { display: block; width: ${WIDTH}px; height: ${HEIGHT}px; }
   </style></head><body>
-  <canvas id="stage" width="${WIDTH}" height="${HEIGHT}"></canvas>
+  <canvas id="c" width="${WIDTH}" height="${HEIGHT}"></canvas>
   <script>
-  const W = ${WIDTH}, H = ${HEIGHT}, FPS = ${FPS};
   const CFG = ${JSON.stringify(cfg)};
-  const canvas = document.getElementById('stage');
+  const TH = CFG.theme;
+  const W = ${WIDTH}, H = ${HEIGHT}, FPS = ${FPS};
+  const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d');
-  const logoImg = new Image(); logoImg.src = ${JSON.stringify(logoUri)};
-  const logoDarkImg = new Image(); logoDarkImg.src = ${JSON.stringify(logoDarkUri)};
 
-  function mkRng(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; }; }
-  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t, 0, 1), 3);
-  const easeInOutQuart = (t) => { const x = clamp(t, 0, 1); return x < 0.5 ? 8*x*x*x*x : 1 - Math.pow(-2*x+2, 4)/2; };
+  const imgCoverLogo = new Image(); imgCoverLogo.src = ${JSON.stringify(logoCoverUri)};
+  const imgCalmLogo  = new Image(); imgCalmLogo.src  = ${JSON.stringify(logoCalmUri)};
+  const imgEndLogo   = new Image(); imgEndLogo.src   = ${JSON.stringify(logoLightUri)};
 
-  function drawSphere(x, y, r, topC, midC, botC, label = '', labelCol = '#FFFFFF', alpha = 1, sx = 1, sy = 1) {
-    if (alpha <= 0.01) return;
-    ctx.save(); ctx.globalAlpha = clamp(alpha, 0, 1); ctx.translate(x, y); ctx.scale(sx, sy);
-    ctx.fillStyle = 'rgba(11, 15, 25, 0.26)';
-    ctx.beginPath(); ctx.ellipse(4, r * 0.28, r * 0.94, r * 0.86, 0, 0, Math.PI * 2); ctx.fill();
-    const g = ctx.createRadialGradient(-r * 0.34, -r * 0.36, r * 0.08, 0, 0, r * 1.05);
-    g.addColorStop(0, topC); g.addColorStop(0.32, midC); g.addColorStop(0.86, botC); g.addColorStop(1, '#080B12');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.34)'; ctx.lineWidth = 1.6; ctx.stroke();
-    if (label) {
-      ctx.fillStyle = labelCol; ctx.font = '800 ' + Math.round(r * 0.42) + 'px "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, 0, 2);
-    }
-    ctx.restore();
-  }
+  const INK = '#161616';
+  const BLUE = '#2E67F8';
+  const ORANGE = '#F57A31';
+  const CORAL = '#F25A44';
+  const YELLOW = '#FFE169';
+  const MINT = '#7CE5B8';
+  const LILAC = '#C6B8FF';
+  const SKY = '#BFE2FF';
+  const PAPER = '#FFFDF7';
 
-  function drawExecText(lines, yCenter, size, color, alpha, yOff = 0, darkBg = false) {
-    if (alpha <= 0.01) return;
-    ctx.save(); ctx.globalAlpha = clamp(alpha, 0, 1);
-    let sz = size;
-    const maxW = W - 110;
-    while (sz > 38) {
-      let widest = 0;
-      for (const ln of lines) {
-        const isIt = typeof ln !== 'string' && ln.italic;
-        ctx.font = isIt
-          ? ('italic 700 ' + Math.round(sz * 1.06) + 'px "Playfair Display", Georgia, serif')
-          : ('800 ' + sz + 'px "Plus Jakarta Sans", sans-serif');
-        widest = Math.max(widest, ctx.measureText(typeof ln === 'string' ? ln : ln.text).width);
-      }
-      if (widest <= maxW) break;
-      sz -= 4;
-    }
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    if (darkBg) { ctx.shadowColor = 'rgba(0,0,0,0.68)'; ctx.shadowBlur = 24; }
-    const lh = sz * 1.12;
-    const y0 = yCenter - ((lines.length - 1) * lh) / 2 + yOff;
-    lines.forEach((ln, idx) => {
-      const isIt = typeof ln !== 'string' && ln.italic;
-      ctx.font = isIt
-        ? ('italic 700 ' + Math.round(sz * 1.06) + 'px "Playfair Display", Georgia, serif')
-        : ('800 ' + sz + 'px "Plus Jakarta Sans", sans-serif');
-      ctx.fillStyle = typeof ln === 'string' ? color : ln.color;
-      ctx.fillText(typeof ln === 'string' ? ln : ln.text, W * 0.5, y0 + idx * lh);
-    });
-    ctx.restore();
-  }
-
-  function drawCornerLogo(isLight = false) {
-    const img = isLight ? logoDarkImg : logoImg;
-    if (!img.complete || img.naturalWidth <= 0) return;
-    ctx.save(); ctx.globalAlpha = 0.85;
-    const lh = 28, lw = lh * (img.naturalWidth / img.naturalHeight);
-    ctx.drawImage(img, W - lw - 56, H - lh - 56, lw, lh);
-    ctx.restore();
-  }
-
-  function drawAct4Payoff(t, accentHex = '#F5C451', bgCenter = '#11221C', bgEdge = '#05080B') {
-    if (t < 12.35) return;
-    const fbg = easeInOutQuart((t - 12.35) / 0.52);
-    ctx.save(); ctx.globalAlpha = fbg;
-    const bg = ctx.createRadialGradient(W * 0.5, H * 0.44, 50, W * 0.5, H * 0.5, H * 0.72);
-    bg.addColorStop(0, bgCenter); bg.addColorStop(0.55, bgEdge); bg.addColorStop(1, '#030406');
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    ctx.strokeStyle = 'rgba(229, 198, 126, 0.22)'; ctx.lineWidth = 1.5;
-    ctx.strokeRect(48, 48, W - 96, H - 96);
-    ctx.restore();
-
-    const p1 = easeOutCubic((t - 12.60) / 0.48);
-    const p2 = easeOutCubic((t - 13.00) / 0.48);
-    const p3 = easeOutCubic((t - 13.45) / 0.48);
-
-    drawExecText([{ text: CFG.payoffBig, color: accentHex, italic: true }], 840, 114, accentHex, p1, (1 - p1) * 32, true);
-    drawExecText([{ text: CFG.payoffSub, color: '#FAF6EE' }], 985, 62, '#FAF6EE', p2, (1 - p2) * 24, true);
-
-    ctx.save(); ctx.globalAlpha = p3;
-    if (logoImg.complete && logoImg.naturalWidth > 0) {
-      const lh = 44, lw = lh * (logoImg.naturalWidth / logoImg.naturalHeight);
-      ctx.drawImage(logoImg, (W - lw) / 2, 1255, lw, lh);
-    }
-    ctx.fillStyle = '#94A3B8'; ctx.font = '500 32px "Plus Jakarta Sans", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillText(CFG.cta, W * 0.5, 1345);
-    ctx.restore();
-  }
-
-  // =========================================================================
-  // WORLD 1: ZURICH ARCHITECTURAL BOTTLENECK (Warm Swiss Linen -> Obsidian Emerald)
-  // =========================================================================
-  const W1 = (() => {
-    const rng = mkRng(2104);
-    const wallY = 1040, wallH = 68, gapW = 86, cx = W * 0.5;
-    const spheres = [];
-    for (let i = 0; i < 32; i++) {
-      spheres.push({
-        id: i, lane: i % 8, isJam: i === 0,
-        x: i === 0 ? cx : cx + (rng() - 0.5) * 700,
-        y: i === 0 ? wallY + wallH * 0.5 : 1190 + (i / 32) * 560,
-        vx: 0, vy: -90 - rng() * 60, r: 36,
-      });
-    }
-    const history = [];
-    const cur = spheres.map((s) => ({ ...s }));
-    for (let f = 0; f < ${TOTAL_FRAMES}; f++) {
-      const t = f / FPS;
-      const isExpress = t >= 7.55;
-      for (const b of cur) {
-        if (!isExpress) {
-          if (b.isJam) {
-            b.x = lerp(b.x, cx, 0.2); b.y = lerp(b.y, wallY + wallH * 0.5, 0.2);
-          } else {
-            const dx = cx - b.x, dy = (wallY + wallH + 34) - b.y;
-            const d = Math.hypot(dx, dy) + 1;
-            b.vx = b.vx * 0.86 + (dx / d) * 14; b.vy = b.vy * 0.86 + (dy / d) * 14;
-            b.x = clamp(b.x + b.vx * 0.55, 78, W - 78);
-            b.y = clamp(b.y + b.vy * 0.55, wallY + wallH + b.r + 4, H - 110);
-          }
-        } else {
-          const laneX = 110 + (b.lane / 7) * (W - 220);
-          b.x = lerp(b.x, laneX, 0.14);
-          b.y -= 28 + (b.lane % 3) * 4;
-          if (b.y < 520) b.y = H - 80 + (b.id % 4) * 35;
-        }
-      }
-      if (!isExpress) {
-        for (let i = 1; i < cur.length; i++) for (let j = i + 1; j < cur.length; j++) {
-          const a = cur[i], b = cur[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, minD = a.r + b.r + 3;
-          if (d < minD) { const push = (minD - d) * 0.45; a.x -= (dx / d) * push; a.y -= (dy / d) * push; b.x += (dx / d) * push; b.y += (dy / d) * push; }
-        }
-      }
-      history.push(cur.map((s) => ({ x: s.x, y: s.y, isJam: s.isJam, lane: s.lane, r: s.r })));
-    }
-
-    return function render(frameIdx, t) {
-      const darkT = easeInOutQuart((t - 7.25) / 0.65);
-      const r = Math.round(lerp(244, 8, darkT)), g = Math.round(lerp(241, 16, darkT)), b = Math.round(lerp(234, 20, darkT));
-      ctx.fillStyle = 'rgb(' + r + ',' + g + ',' + b + ')'; ctx.fillRect(0, 0, W, H);
-
-      ctx.strokeStyle = darkT > 0.5 ? 'rgba(52,211,153,0.06)' : 'rgba(15,23,42,0.05)'; ctx.lineWidth = 1;
-      for (let x = 54; x < W; x += 54) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
-      for (let y = 54; y < H; y += 54) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
-
-      if (t < 12.6) {
-        const alphaAll = t > 12.1 ? 1 - (t - 12.1) / 0.5 : 1;
-        ctx.save(); ctx.globalAlpha = alphaAll;
-        if (darkT > 0.1) {
-          ctx.save(); ctx.globalAlpha = darkT * 0.45 * alphaAll;
-          for (let l = 0; l < 8; l++) {
-            const lx = 110 + (l / 7) * (W - 220);
-            ctx.strokeStyle = '#34D399'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.moveTo(lx, 540); ctx.lineTo(lx, H - 80); ctx.stroke();
-          }
-          ctx.restore();
-        }
-        const halfGap = lerp(gapW / 2, W * 0.55, easeInOutQuart((t - 7.45) / 0.65));
-        if (halfGap < W * 0.52) {
-          const wg = ctx.createLinearGradient(0, wallY, 0, wallY + wallH);
-          wg.addColorStop(0, '#1B202C'); wg.addColorStop(1, '#07090E');
-          ctx.fillStyle = wg;
-          ctx.fillRect(0, wallY, cx - halfGap, wallH); ctx.fillRect(cx + halfGap, wallY, W - (cx + halfGap), wallH);
-          ctx.fillStyle = '#D97706';
-          ctx.fillRect(cx - halfGap - 8, wallY - 3, 8, wallH + 6); ctx.fillRect(cx + halfGap, wallY - 3, 8, wallH + 6);
-        }
-        const snap = history[clamp(frameIdx, 0, history.length - 1)];
-        for (const s of snap) {
-          if (darkT > 0.5) drawSphere(s.x, s.y, s.r * 0.85, '#ECFDF5', '#34D399', '#065F46');
-          else if (s.isJam) drawSphere(s.x, s.y, s.r * 1.12, '#FFE4E6', '#E11D48', '#881337', '', '#FFF', 1, 0.84, 1.16);
-          else drawSphere(s.x, s.y, s.r, '#E2E8F0', '#3B82F6', '#1E3A8A');
-        }
-        ctx.restore();
-      }
-
-      // FRAME-0 SHARP COVER HEADLINE (alpha = 1.0 immediately from t = 0.00s!)
-      if (t < 3.1) {
-        const fo = t > 2.7 ? 1 - (t - 2.7) / 0.4 : 1;
-        drawExecText([{ text: CFG.setupLine1, color: '#0D1017' }, { text: CFG.setupLine2, color: '#C81922', italic: true }], 340, 88, '#0D1017', fo, 0, false);
-      }
-      if (t >= 3.2 && t < 7.25) {
-        const fi = easeOutCubic((t - 3.2) / 0.35), fo = t > 6.85 ? 1 - (t - 6.85) / 0.4 : 1, isTwist = t >= 5.3;
-        drawExecText([{ text: isTwist ? CFG.twistPunch : CFG.stuckStat, color: '#C81922', italic: isTwist }], 350, isTwist ? 114 : 88, '#C81922', fi * fo, (1 - fi) * 22, false);
-      }
-      if (t >= 7.65 && t < 12.35) {
-        const fi = easeOutCubic((t - 7.65) / 0.4), fo = t > 11.95 ? 1 - (t - 11.95) / 0.4 : 1;
-        drawExecText([{ text: CFG.fixLine1, color: '#FAF6EE' }, { text: CFG.fixLine2, color: '#34D399', italic: true }], 340, 86, '#FAF6EE', fi * fo, (1 - fi) * 24, true);
-      }
-      if (t < 12.2) drawCornerLogo(darkT < 0.5);
-      drawAct4Payoff(t, '#34D399', '#0B241E', '#05080B');
-    };
-  })();
-
-  // =========================================================================
-  // WORLD 2: LONDON MAYFAIR RACING GREEN & 24K GOLD WIRE LEDGER (Distinct Deep Green Cover!)
-  // =========================================================================
-  const W2 = (() => {
-    return function render(frameIdx, t) {
-      const darkT = easeInOutQuart((t - 7.25) / 0.70);
-      const bg = ctx.createRadialGradient(W * 0.5, H * 0.5, 40, W * 0.5, H * 0.5, H * 0.8);
-      if (darkT > 0.5) { bg.addColorStop(0, '#13221D'); bg.addColorStop(0.6, '#070D0E'); bg.addColorStop(1, '#030507'); }
-      else { bg.addColorStop(0, '#103D2D'); bg.addColorStop(0.55, '#082118'); bg.addColorStop(1, '#04120D'); }
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
-      // Mayfair champagne-gold double gallery framing border
-      ctx.strokeStyle = 'rgba(229, 198, 126, 0.24)'; ctx.lineWidth = 1.5; ctx.strokeRect(38, 38, W - 76, H - 76);
-
-      const cx = W * 0.5, gateY = 1040, chanW = 240, slabH = 74, gap = 156;
-      if (t < 12.6) {
-        const trA = t > 12.1 ? 1 - (t - 12.1) / 0.5 : 1;
-        ctx.save(); ctx.globalAlpha = trA;
-        ctx.fillStyle = 'rgba(245, 196, 81, 0.045)'; ctx.fillRect(cx - chanW / 2, 540, chanW, 1220);
-        ctx.strokeStyle = 'rgba(245, 196, 81, 0.24)'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(cx - chanW / 2, 540); ctx.lineTo(cx - chanW / 2, 1760); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(cx + chanW / 2, 540); ctx.lineTo(cx + chanW / 2, 1760); ctx.stroke();
-
-        const isLag = (t >= 3.1 && t < 5.3), isLocked = (t >= 7.6);
-        const gSlab = ctx.createLinearGradient(0, gateY, 0, gateY + slabH);
-        gSlab.addColorStop(0, '#1B2E26'); gSlab.addColorStop(1, '#07100C');
-        ctx.fillStyle = gSlab;
-        ctx.fillRect(40, gateY, cx - gap / 2 - 40, slabH); ctx.fillRect(cx + gap / 2, gateY, W - (cx + gap / 2) - 40, slabH);
-
-        const trimCol = isLocked ? '#F5C451' : (isLag ? '#FF453A' : '#34D399');
-        ctx.fillStyle = trimCol;
-        ctx.fillRect(cx - gap / 2 - 10, gateY - 4, 10, slabH + 8); ctx.fillRect(cx + gap / 2, gateY - 4, 10, slabH + 8);
-
-        ctx.fillStyle = '#CBD5E1'; ctx.font = '700 19px "IBM Plex Mono", monospace';
-        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-        ctx.fillText(isLocked ? 'LEDGER KEY GATE' : (CFG.doorLabel || 'LEDGER API GATE'), cx - gap / 2 - 28, gateY + slabH / 2);
-        ctx.textAlign = 'left'; ctx.fillStyle = trimCol;
-        ctx.fillText(isLocked ? 'SHA-256 LOCKED' : (isLag ? '2.0s LAG' : 'NORMAL 120ms'), cx + gap / 2 + 28, gateY + slabH / 2);
-
-        if (t < 3.05) {
-          drawSphere(cx, lerp(720, 1740, easeOutCubic(t / 2.8)), 58, '#FEF9C3', '#F5C451', '#92400E', CFG.wireVal, '#0B0F17');
-        }
-        if (t >= 3.05 && t < 7.45) {
-          const f2 = t > 7.1 ? 1 - (t - 7.1) / 0.35 : 1;
-          let y1 = 620, x1 = cx;
-          if (t < 3.7) y1 = lerp(600, gateY + 36, easeOutCubic((t - 3.05) / 0.65));
-          else if (t < 5.15) y1 = gateY + 36 + Math.sin((t - 3.7) * 14) * 4;
-          else { const d = easeOutCubic((t - 5.15) / 0.65); y1 = lerp(gateY + 36, 1480, d); x1 = lerp(cx, cx - 84, d); }
-          drawSphere(x1, y1, 58, '#FFF1F2', '#E11D48', '#881337', CFG.wireVal, '#FFFFFF', f2);
-          if (t >= 4.35) {
-            const p2 = easeOutCubic((t - 4.35) / 1.45);
-            const y2 = lerp(580, 1480, p2);
-            const x2 = t > 5.2 ? lerp(cx, cx + 84, easeOutCubic((t - 5.2) / 0.55)) : cx;
-            drawSphere(x2, y2, 58, '#FFF1F2', '#E11D48', '#881337', CFG.wireVal, '#FFFFFF', f2);
-          }
-          if (t >= 5.55) {
-            const si = easeOutCubic((t - 5.55) / 0.35);
-            ctx.save(); ctx.globalAlpha = si * f2;
-            ctx.fillStyle = '#0F172A'; ctx.strokeStyle = '#FF453A'; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.roundRect(cx - 275, 1605, 550, 86, 12); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#FF453A'; ctx.font = '700 34px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(CFG.doubleStat, cx, 1649); ctx.restore();
-          }
-        }
-        if (t >= 7.5 && t < 12.5) {
-          const lockIn = easeOutCubic((t - 7.5) / 0.45);
-          ctx.save(); ctx.strokeStyle = '#F5C451'; ctx.shadowColor = '#F5C451'; ctx.shadowBlur = 22; ctx.lineWidth = 5;
-          ctx.beginPath(); ctx.moveTo(cx - (gap / 2) * lockIn, gateY + slabH / 2); ctx.lineTo(cx + (gap / 2) * lockIn, gateY + slabH / 2); ctx.stroke(); ctx.restore();
-          [7.7, 9.2, 10.7].forEach((wt) => {
-            const p = (t - wt) / 1.85;
-            if (p >= 0 && p <= 1) drawSphere(cx, lerp(580, 1740, p), 52, '#FEF9C3', '#F5C451', '#92400E', CFG.wireVal, '#0B0F17');
-          });
-          [8.55, 10.05].forEach((dt0) => {
-            const dp = (t - dt0) / 1.25;
-            if (dp >= 0 && dp <= 1) {
-              if (dp < 0.45) drawSphere(cx + 22, lerp(580, gateY - 46, dp / 0.45), 44, '#FFE4E6', '#E11D48', '#881337', 'DUP', '#FFFFFF', 0.95);
-              else {
-                const b = easeOutCubic((dp - 0.45) / 0.55);
-                drawSphere(lerp(cx + 22, cx + 340, b), lerp(gateY - 46, gateY - 120, b), 44, '#FFE4E6', '#E11D48', '#881337', 'DUP', '#FFFFFF', 1 - b);
-              }
-            }
-          });
-          ctx.save(); ctx.fillStyle = 'rgba(245,196,81,0.12)'; ctx.strokeStyle = 'rgba(245,196,81,0.45)'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.roundRect(cx - 295, 1605, 590, 86, 12); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#F5C451'; ctx.font = '700 32px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(CFG.safeStat, cx, 1649); ctx.restore();
-        }
-        ctx.restore();
-      }
-
-      // FRAME-0 SHARP COVER HEADLINE!
-      if (t < 3.0) {
-        const fo = t > 2.6 ? 1 - (t - 2.6) / 0.4 : 1;
-        drawExecText([{ text: CFG.setupLine1, color: '#FAF6EE' }, { text: CFG.setupLine2, color: '#F5C451', italic: true }], 330, 86, '#FAF6EE', fo, 0, true);
-      }
-      if (t >= 3.1 && t < 7.25) {
-        const fi = easeOutCubic((t - 3.1) / 0.35), fo = t > 6.85 ? 1 - (t - 6.85) / 0.4 : 1, isD = t >= 5.5;
-        drawExecText(isD ? [{ text: CFG.twistPunch, color: '#FF453A', italic: true }] : [{ text: CFG.stuckStat, color: '#FAF6EE' }], 335, isD ? 104 : 84, '#FAF6EE', fi * fo, (1 - fi) * 22, true);
-      }
-      if (t >= 7.6 && t < 12.35) {
-        const fi = easeOutCubic((t - 7.6) / 0.4), fo = t > 11.95 ? 1 - (t - 11.95) / 0.4 : 1;
-        drawExecText([{ text: CFG.fixLine1, color: '#FAF6EE' }, { text: CFG.fixLine2, color: '#F5C451', italic: true }], 330, 84, '#FAF6EE', fi * fo, (1 - fi) * 24, true);
-      }
-      if (t < 12.2) drawCornerLogo(false);
-      drawAct4Payoff(t, '#F5C451', '#103D2D', '#04120D');
-    };
-  })();
-
-  // =========================================================================
-  // WORLD 3: BERLIN AEROSPACE OBSIDIAN MONOLITH BYPASS (Pitch Obsidian -> Emerald)
-  // =========================================================================
-  const W3 = (() => {
-    return function render(frameIdx, t) {
-      const isFix = t >= 7.55;
-      const bg = ctx.createRadialGradient(W * 0.5, H * 0.54, 40, W * 0.5, H * 0.54, H * 0.78);
-      bg.addColorStop(0, isFix ? '#0D261D' : '#141820'); bg.addColorStop(0.55, '#070A0F'); bg.addColorStop(1, '#040507');
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
-      if (t < 12.6) {
-        const trA = t > 12.1 ? 1 - (t - 12.1) / 0.5 : 1;
-        ctx.save(); ctx.globalAlpha = trA;
-        const cols = 12, rows = 14, padX = 96, y0 = 600, gW = W - padX * 2, gH = 1040;
-        const cw = gW / cols, ch = gH / rows, fIdx = 15;
-        const scanIdx = isFix ? Math.floor((t - 7.55) * 48) : Math.min(fIdx, Math.max(12, Math.floor(t * 7.5)));
-
-        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-          const idx = r * cols + c;
-          const bx = padX + c * cw + 5, by = y0 + r * ch + 5, bw = cw - 10, bh = ch - 10;
-          if (idx === fIdx) {
-            ctx.fillStyle = isFix ? '#D97706' : '#FF3B30';
-            ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 22;
-            ctx.beginPath(); ctx.roundRect(bx - 1, by - 1, bw + 2, bh + 2, 6); ctx.fill(); ctx.shadowBlur = 0;
-            ctx.fillStyle = '#FFFFFF'; ctx.font = '800 22px "IBM Plex Mono", monospace';
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(CFG.faultSym, bx + bw / 2, by + bh / 2 - 1);
-          } else if (idx < scanIdx) {
-            const g = ctx.createLinearGradient(bx, by, bx, by + bh);
-            if (isFix) { g.addColorStop(0, '#6EE7B7'); g.addColorStop(1, '#059669'); }
-            else { g.addColorStop(0, '#E2E8F0'); g.addColorStop(1, '#94A3B8'); }
-            ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 6); ctx.fill();
-          } else {
-            ctx.fillStyle = 'rgba(148,163,184,0.08)'; ctx.strokeStyle = 'rgba(148,163,184,0.16)'; ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 6); ctx.fill(); ctx.stroke();
-          }
-        }
-        ctx.restore();
-      }
-
-      if (t < 3.1) {
-        const fo = t > 2.7 ? 1 - (t - 2.7) / 0.4 : 1;
-        drawExecText([{ text: CFG.setupLine1, color: '#F8FAFC' }, { text: CFG.setupLine2, color: '#FF3B30', italic: true }], 340, 88, '#F8FAFC', fo, 0, true);
-      }
-      if (t >= 3.2 && t < 7.25) {
-        const fi = easeOutCubic((t - 3.2) / 0.35), fo = t > 6.85 ? 1 - (t - 6.85) / 0.4 : 1, isT = t >= 5.3;
-        drawExecText([{ text: isT ? CFG.twistPunch : CFG.faultStat, color: isT ? '#F5C451' : '#FF3B30', italic: isT }], 345, isT ? 108 : 84, '#FF3B30', fi * fo, (1 - fi) * 22, true);
-      }
-      if (t >= 7.6 && t < 12.35) {
-        const fi = easeOutCubic((t - 7.6) / 0.4), fo = t > 11.95 ? 1 - (t - 11.95) / 0.4 : 1;
-        drawExecText([{ text: CFG.fixLine1, color: '#FAF6EE' }, { text: CFG.fixLine2, color: '#34D399', italic: true }], 340, 84, '#FAF6EE', fi * fo, (1 - fi) * 24, true);
-      }
-      if (t < 12.2) drawCornerLogo(false);
-      drawAct4Payoff(t, '#F5C451', '#0C261D', '#05070A');
-    };
-  })();
-
-  // =========================================================================
-  // WORLD 4: MILANESE VENETIAN OXBLOOD OPTICAL PRE-FILTER (Deep Bordeaux -> Emerald)
-  // =========================================================================
-  const W4 = (() => {
-    const rng = mkRng(2242);
-    const pages = Array.from({ length: 16 }, (_, i) => ({ idx: i, isKey: i % 4 === 2, y0: 1080 + i * 270 }));
-    const embers = Array.from({ length: 36 }, (_, i) => ({ ox: (rng() - 0.5) * 440, spd: 120 + rng() * 240, ph: rng() * 6, r: 3 + rng() * 4.5, gold: i % 2 === 0 }));
-    return function render(frameIdx, t) {
-      const isFix = t >= 7.55;
-      const bg = ctx.createRadialGradient(W * 0.5, 1080, 40, W * 0.5, 1080, 820);
-      if (isFix) { bg.addColorStop(0, '#0F2A20'); bg.addColorStop(0.6, '#071411'); bg.addColorStop(1, '#040808'); }
-      else { bg.addColorStop(0, '#460E18'); bg.addColorStop(0.55, '#24070C'); bg.addColorStop(1, '#100305'); }
-      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
-      const scanY = 1080;
-      if (t < 12.6) {
-        const trA = t > 12.1 ? 1 - (t - 12.1) / 0.5 : 1;
-        ctx.save(); ctx.globalAlpha = trA;
-        for (const p of pages) {
-          let py = p.y0 - t * 380 - (isFix ? (t - 7.55) * 260 : 0);
-          py = ((py + 400) % 2400) - 400;
-          let px = W * 0.5, rot = 0, a = 1;
-          if (isFix && !p.isKey && py < 1300) {
-            const fl = easeOutCubic((1300 - py) / 360);
-            px -= fl * 520; rot = -fl * 0.65; a = 1 - fl * 0.85;
-          }
-          const burning = (!isFix && !p.isKey && py < scanY + 55 && py > scanY - 240);
-          ctx.save(); ctx.globalAlpha = clamp(a * trA, 0, 1); ctx.translate(px, py); ctx.rotate(rot);
-          ctx.fillStyle = p.isKey ? '#FEF3C7' : (burning ? '#FDBA74' : '#FAF6EE');
-          ctx.shadowColor = burning ? '#F97316' : 'rgba(0,0,0,0.45)'; ctx.shadowBlur = burning ? 34 : 20;
-          ctx.beginPath(); ctx.roundRect(-140, -180, 280, 360, 10); ctx.fill(); ctx.shadowBlur = 0;
-          if (p.isKey) {
-            ctx.fillStyle = '#92400E';
-            for (let r = 0; r < 5; r++) ctx.fillRect(-94, -96 + r * 42, r === 4 ? 115 : 188, 12);
-          } else {
-            ctx.fillStyle = 'rgba(38,7,13,0.22)'; ctx.font = '700 22px "IBM Plex Mono", monospace';
-            ctx.textAlign = 'center'; ctx.fillText(CFG.pageTag, 0, 0);
-          }
-          ctx.restore();
-        }
-        const bCol = isFix ? '#34D399' : '#BAE6FD';
-        ctx.save(); ctx.strokeStyle = bCol; ctx.shadowColor = bCol; ctx.shadowBlur = 24; ctx.lineWidth = 5;
-        ctx.beginPath(); ctx.moveTo(96, scanY); ctx.lineTo(W - 96, scanY); ctx.stroke(); ctx.restore();
-        if (!isFix) {
-          for (const e of embers) {
-            const ey = scanY + 120 - ((t * e.spd + e.ph * 80) % 500);
-            ctx.fillStyle = e.gold ? '#F5C451' : '#FB923C';
-            ctx.beginPath(); ctx.arc(W * 0.5 + e.ox + Math.sin(t * 4 + e.ph) * 24, ey, e.r, 0, Math.PI * 2); ctx.fill();
-          }
-        }
-        const matte = ctx.createLinearGradient(0, 0, 0, 620);
-        const mc = isFix ? '7,20,17' : '36,7,12';
-        matte.addColorStop(0, 'rgba(' + mc + ',0.99)'); matte.addColorStop(0.68, 'rgba(' + mc + ',0.94)'); matte.addColorStop(1, 'rgba(' + mc + ',0)');
-        ctx.fillStyle = matte; ctx.fillRect(0, 0, W, 620);
-        ctx.restore();
-      }
-
-      if (t < 3.1) {
-        const fo = t > 2.7 ? 1 - (t - 2.7) / 0.4 : 1;
-        drawExecText([{ text: CFG.setupLine1, color: '#FAF2E6' }, { text: CFG.setupLine2, color: '#F2B866', italic: true }], 340, 88, '#FAF2E6', fo, 0, true);
-      }
-      if (t >= 3.2 && t < 7.25) {
-        const fi = easeOutCubic((t - 3.2) / 0.35), fo = t > 6.85 ? 1 - (t - 6.85) / 0.4 : 1, isT = t >= 5.3;
-        drawExecText([{ text: isT ? CFG.twistPunch : CFG.stuckStat, color: '#F2B866', italic: isT }], 345, isT ? 110 : 94, '#F2B866', fi * fo, (1 - fi) * 22, true);
-      }
-      if (t >= 7.6 && t < 12.35) {
-        const fi = easeOutCubic((t - 7.6) / 0.4), fo = t > 11.95 ? 1 - (t - 11.95) / 0.4 : 1;
-        drawExecText([{ text: CFG.fixLine1, color: '#FAF6EE' }, { text: CFG.fixLine2, color: '#34D399', italic: true }], 340, 84, '#FAF6EE', fi * fo, (1 - fi) * 24, true);
-      }
-      if (t < 12.2) drawCornerLogo(false);
-      drawAct4Payoff(t, '#F2B866', '#14261E', '#060A09');
-    };
-  })();
-
-  // =========================================================================
-  // WORLD 5: STOCKHOLM / GENEVA CHRONOGRAPH SWEEP (Cool Nordic Silver-Slate -> Midnight Emerald)
-  // =========================================================================
-  const W5 = (() => {
-    const rng = mkRng(2684);
-    const cols = 7, rows = 10, padX = 82, topS = 650, botE = 1710;
-    const cw = (W - padX * 2) / cols, ch = (botE - topS) / rows;
-    const cells = [];
-    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      cells.push({
-        x: padX + (c + 0.5) * cw, y: topS + (r + 0.5) * ch,
-        isReal: (r === 5 && c === 4),
-        minute: String(Math.floor(rng() * 59)).padStart(2, '0'),
-        phase: rng() * 12,
-      });
-    }
-    return function render(frameIdx, t) {
-      const darkT = easeInOutQuart((t - 7.30) / 0.55);
-      // Light Cool Nordic Silver-Slate base (Acts 1-2)
-      const bgL = ctx.createRadialGradient(W * 0.5, H * 0.42, 60, W * 0.5, H * 0.52, H * 0.78);
-      bgL.addColorStop(0, '#F4F7FB'); bgL.addColorStop(0.65, '#E4EBF3'); bgL.addColorStop(1, '#CFD9E6');
-      ctx.fillStyle = bgL; ctx.fillRect(0, 0, W, H);
-      // Dark Midnight Emerald overlay (Acts 3-4)
-      if (darkT > 0.005) {
-        ctx.save(); ctx.globalAlpha = darkT;
-        const bgD = ctx.createRadialGradient(W * 0.5, H * 0.58, 50, W * 0.5, H * 0.55, H * 0.8);
-        bgD.addColorStop(0, '#0B2320'); bgD.addColorStop(0.55, '#070B17'); bgD.addColorStop(1, '#03050A');
-        ctx.fillStyle = bgD; ctx.fillRect(0, 0, W, H);
-        ctx.restore();
-      }
-
-      if (t < 12.6) {
-        const trA = t > 12.1 ? 1 - (t - 12.1) / 0.5 : 1;
-        ctx.save(); ctx.globalAlpha = trA;
-        // Swiss watchmaker chronograph bezel circle
-        ctx.strokeStyle = darkT > 0.5 ? 'rgba(203, 213, 225, 0.16)' : 'rgba(15, 23, 42, 0.14)';
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(W * 0.5, 1180, 470, 0, Math.PI * 2); ctx.stroke();
-        ctx.strokeStyle = darkT > 0.5 ? 'rgba(203, 213, 225, 0.08)' : 'rgba(15, 23, 42, 0.08)';
-        ctx.beginPath(); ctx.arc(W * 0.5, 1180, 445, 0, Math.PI * 2); ctx.stroke();
-
-        const sweepT = easeInOutQuart((t - 7.65) / 2.60);
-        const sweepX = -120 + sweepT * (W + 240);
-
-        for (const cell of cells) {
-          const silenced = (!cell.isReal && t >= 7.65 && cell.x < sweepX);
-          ctx.save(); ctx.translate(cell.x, cell.y);
-          if (cell.isReal) {
-            const boost = (t >= 7.65 && cell.x < sweepX) ? 1.38 : 1.0;
-            ctx.scale(boost, boost);
-            const g = ctx.createRadialGradient(0, 0, 4, 0, 0, 86);
-            g.addColorStop(0, darkT > 0.5 ? 'rgba(52,211,153,0.65)' : 'rgba(15,23,42,0.18)');
-            g.addColorStop(1, 'rgba(52,211,153,0)');
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 86, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = darkT > 0.5 ? '#06261E' : '#0F172A';
-            ctx.strokeStyle = darkT > 0.5 ? '#34D399' : '#B91C1C'; ctx.lineWidth = 2.8;
-            ctx.beginPath(); ctx.roundRect(-cw * 0.45, -ch * 0.36, cw * 0.90, ch * 0.72, 9); ctx.fill(); ctx.stroke();
-            ctx.fillStyle = '#F8FAFC'; ctx.font = '800 20px "Plus Jakarta Sans", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText(CFG.signalTop, 0, -10);
-            ctx.fillStyle = darkT > 0.5 ? '#34D399' : '#FCA5A5';
-            ctx.fillText(CFG.signalBot, 0, 12);
-          } else if (silenced) {
-            ctx.fillStyle = 'rgba(148, 163, 184, 0.18)';
-            ctx.beginPath(); ctx.arc(0, 0, 4.5, 0, Math.PI * 2); ctx.fill();
-          } else {
-            const pulse = 0.58 + 0.38 * Math.sin(t * 7 + cell.phase);
-            ctx.fillStyle = darkT > 0.5
-              ? 'rgba(255, 69, 88, ' + pulse.toFixed(2) + ')'
-              : 'rgba(185, 28, 28, ' + pulse.toFixed(2) + ')';
-            ctx.font = '700 29px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('3:' + cell.minute, 0, 0);
-          }
-          ctx.restore();
-        }
-        if (t >= 7.60 && t <= 10.6) {
-          const lg = ctx.createLinearGradient(sweepX - 75, 0, sweepX + 75, 0);
-          lg.addColorStop(0, 'rgba(52,211,153,0)'); lg.addColorStop(0.5, 'rgba(52,211,153,0.40)'); lg.addColorStop(1, 'rgba(52,211,153,0)');
-          ctx.fillStyle = lg; ctx.fillRect(sweepX - 75, 580, 150, 1180);
-          ctx.strokeStyle = '#6EE7B7'; ctx.shadowColor = '#10B981'; ctx.shadowBlur = 22; ctx.lineWidth = 4.5;
-          ctx.beginPath(); ctx.moveTo(sweepX, 580); ctx.lineTo(sweepX, 1760); ctx.stroke(); ctx.shadowBlur = 0;
-        }
-        ctx.restore();
-      }
-
-      if (t < 3.1) {
-        const fo = t > 2.7 ? 1 - (t - 2.7) / 0.4 : 1;
-        drawExecText([{ text: CFG.setupLine1, color: '#0F172A' }, { text: CFG.setupLine2, color: '#B91C1C', italic: true }], 340, 88, '#0F172A', fo, 0, false);
-      }
-      if (t >= 3.2 && t < 7.25) {
-        const fi = easeOutCubic((t - 3.2) / 0.35), fo = t > 6.85 ? 1 - (t - 6.85) / 0.4 : 1, isT = t >= 5.3;
-        drawExecText([{ text: isT ? CFG.twistPunch : CFG.stuckStat, color: isT ? '#B91C1C' : '#0F172A', italic: isT }], 345, isT ? 108 : 88, '#0F172A', fi * fo, (1 - fi) * 22, false);
-      }
-      if (t >= 7.6 && t < 12.35) {
-        const fi = easeOutCubic((t - 7.6) / 0.4), fo = t > 11.95 ? 1 - (t - 11.95) / 0.4 : 1;
-        drawExecText([{ text: CFG.fixLine1, color: '#FAF6EE' }, { text: CFG.fixLine2, color: '#34D399', italic: true }], 340, 84, '#FAF6EE', fi * fo, (1 - fi) * 24, true);
-      }
-      if (t < 12.2) drawCornerLogo(darkT < 0.5);
-      drawAct4Payoff(t, '#34D399', '#0B2320', '#060A13');
-    };
-  })();
-
-  const WORLDS = {
-    flow_bottleneck_zurich: W1,
-    flow_wire_ledger_geneva: W2,
-    flow_monolith_milan: W3,
-    flow_optics_milan: W4,
-    flow_chronograph_geneva: W5,
+  const clamp01 = (v) => Math.max(0, Math.min(1, v));
+  const easeOutCubic = (x) => { const t = clamp01(x); return 1 - Math.pow(1 - t, 3); };
+  const easeOutBack = (x) => {
+    const t = clamp01(x), c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  };
+  const easeInOutCubic = (x) => {
+    const t = clamp01(x);
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   };
 
+  function rrect(x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function drawHalftone(cx, cy, rx, ry, color) {
+    ctx.save();
+    ctx.fillStyle = color;
+    for (let y = cy - ry; y <= cy + ry; y += 22) {
+      for (let x = cx - rx; x <= cx + rx; x += 22) {
+        const dx = (x - cx) / rx, dy = (y - cy) / ry;
+        if (dx * dx + dy * dy <= 1) {
+          ctx.beginPath(); ctx.arc(x, y, 3.0, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawStickerPill(text, cx, cy, bg, ink, tiltRad, scale = 1, shadowHex = INK, fontSize = 26, align = 'center') {
+    if (scale <= 0.01) return;
+    ctx.save();
+    ctx.font = '700 ' + fontSize + 'px "IBM Plex Mono", monospace';
+    const tw = ctx.measureText(text).width;
+    const pw = tw + 46, ph = fontSize + 30;
+    const drawCx = align === 'left' ? (cx + pw / 2) : (align === 'right' ? (cx - pw / 2) : cx);
+    ctx.translate(drawCx, cy);
+    ctx.rotate(tiltRad);
+    ctx.scale(scale, scale);
+    rrect(-pw / 2 + 6, -ph / 2 + 6, pw, ph, 14);
+    ctx.fillStyle = shadowHex; ctx.fill();
+    rrect(-pw / 2, -ph / 2, pw, ph, 14);
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.lineWidth = 3.5; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = ink;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, 0, 1);
+    ctx.restore();
+  }
+
+  function drawWrappedSubline(text, x, y, maxW, color, fontSize = 31) {
+    if (!text) return;
+    ctx.save();
+    ctx.font = '500 ' + fontSize + 'px "Plus Jakarta Sans", sans-serif';
+    ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    const words = text.split(/\\s+/);
+    let line = '', curY = y, count = 0;
+    for (const w of words) {
+      const cand = line ? (line + ' ' + w) : w;
+      if (ctx.measureText(cand).width > maxW && line) {
+        ctx.fillText(line, x, curY);
+        curY += Math.round(fontSize * 1.38);
+        line = w;
+        count += 1;
+        if (count >= 2) break;
+      } else {
+        line = cand;
+      }
+    }
+    if (line && count < 2) ctx.fillText(line, x, curY);
+    ctx.restore();
+  }
+
+  function drawInkBox(x, y, w, h, r, fill, lw = 4.2, sx = 6, sy = 6) {
+    if (sx || sy) {
+      rrect(x + sx, y + sy, w, h, r);
+      ctx.fillStyle = 'rgba(22,22,22,0.16)'; ctx.fill();
+    }
+    rrect(x, y, w, h, r);
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.lineWidth = lw; ctx.strokeStyle = INK; ctx.stroke();
+  }
+
+  function drawSparkle(cx, cy, r, fill = YELLOW, rot = 0) {
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(rot);
+    ctx.beginPath();
+    for (let i = 0; i < 8; i++) {
+      const a = (i * Math.PI) / 4;
+      const rad = i % 2 === 0 ? r : r * 0.34;
+      const px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill();
+    ctx.lineWidth = 3.2; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBell(cx, cy, tilt, fill, ringAmt = 1) {
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(tilt);
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.2;
+    [-1, 1].forEach((s) => {
+      ctx.beginPath();
+      ctx.arc(s * (32 + ringAmt * 5), -6, 14, s < 0 ? Math.PI * 0.7 : -Math.PI * 0.3, s < 0 ? Math.PI * 1.3 : Math.PI * 0.3);
+      ctx.stroke();
+    });
+    ctx.beginPath();
+    ctx.moveTo(-26, 20); ctx.quadraticCurveTo(-22, -22, 0, -26);
+    ctx.quadraticCurveTo(22, -22, 26, 20); ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 4.0; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -30, 6, 0, Math.PI * 2); ctx.fillStyle = YELLOW; ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 24, 7, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill();
+    ctx.restore();
+  }
+
+  function drawGear(cx, cy, r, teeth, fill, rot = 0) {
+    ctx.save();
+    ctx.translate(cx, cy); ctx.rotate(rot);
+    ctx.beginPath();
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i * Math.PI) / teeth;
+      const rad = i % 2 === 0 ? r : r * 0.76;
+      const px = Math.cos(a) * rad, py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = fill; ctx.fill(); ctx.lineWidth = 3.8; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, r * 0.34, 0, Math.PI * 2);
+    ctx.fillStyle = PAPER; ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawCheck(cx, cy, r, scale = 1) {
+    if (scale <= 0.01) return;
+    ctx.save();
+    ctx.translate(cx, cy); ctx.scale(scale, scale);
+    ctx.beginPath(); ctx.arc(4, 4, r, 0, Math.PI * 2); ctx.fillStyle = INK; ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fillStyle = MINT; ctx.fill();
+    ctx.lineWidth = 4.0; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.42, 1); ctx.lineTo(-r * 0.1, r * 0.36); ctx.lineTo(r * 0.46, -r * 0.32);
+    ctx.lineWidth = 5.2; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawHead(cx, cy, r, mood) {
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(-r * 0.1, -r * 0.2, r * 1.03, Math.PI * 0.85, Math.PI * 2.05); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = PAPER; ctx.fill(); ctx.lineWidth = 4.2; ctx.strokeStyle = INK; ctx.stroke();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(0, -r * 0.16, r * 0.96, Math.PI * 1.05, Math.PI * 1.98);
+    ctx.quadraticCurveTo(r * 0.2, -r * 0.35, -r * 0.88, -r * 0.12); ctx.fill();
+    ctx.fillStyle = INK;
+    ctx.beginPath(); ctx.arc(r * 0.15, -r * 0.04, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(r * 0.52, -r * 0.04, 5, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.5;
+    if (mood === 'panic') {
+      ctx.beginPath(); ctx.ellipse(r * 0.34, r * 0.36, r * 0.19, r * 0.25, 0, 0, Math.PI * 2);
+      ctx.fillStyle = CORAL; ctx.fill(); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(r * 0.33, r * 0.22, r * 0.24, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawRobot(cx, cy, mood, bobY = 0, bodyColor = MINT) {
+    ctx.save();
+    ctx.translate(cx, cy + bobY);
+    if (mood === 'chaos') {
+      // Flailing juggling arms behind body
+      ctx.lineWidth = 14; ctx.strokeStyle = INK; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(-48, 52); ctx.quadraticCurveTo(-130, 10, -120, -90); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(48, 52); ctx.quadraticCurveTo(130, 10, 120, -90); ctx.stroke();
+    }
+    ctx.lineWidth = 4.2; ctx.strokeStyle = INK;
+    ctx.beginPath(); ctx.moveTo(0, -70); ctx.lineTo(0, -104); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -110, 12, 0, Math.PI * 2);
+    ctx.fillStyle = mood === 'chaos' ? CORAL : MINT; ctx.fill(); ctx.stroke();
+    drawInkBox(-64, -72, 128, 86, 22, bodyColor, 4.4, 6, 6);
+    drawInkBox(-46, -52, 92, 42, 14, PAPER, 3.6, 0, 0);
+    if (mood === 'chaos') {
+      [-20, 20].forEach((ex) => {
+        ctx.beginPath(); ctx.arc(ex, -31, 11, 0, Math.PI * 1.7);
+        ctx.lineWidth = 3.5; ctx.strokeStyle = CORAL; ctx.stroke();
+      });
+    } else {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.arc(-20, -31, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(20, -31, 6.5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, -24, 10, 0.1 * Math.PI, 0.9 * Math.PI); ctx.lineWidth = 3.2; ctx.stroke();
+    }
+    drawInkBox(-54, 22, 108, 102, 22, YELLOW, 4.4, 7, 7);
+    drawInkBox(-32, 44, 64, 34, 8, PAPER, 3.2, 0, 0);
+    ctx.fillStyle = mood === 'chaos' ? CORAL : MINT;
+    ctx.beginPath(); ctx.arc(-12, 61, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = BLUE;
+    ctx.beginPath(); ctx.arc(12, 61, 7, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function measureSegmentLine(text, accentWord, fs) {
+    const idx = accentWord ? text.toLowerCase().indexOf(accentWord.toLowerCase()) : -1;
+    if (idx === -1) {
+      ctx.font = '800 ' + fs + 'px "Plus Jakarta Sans", sans-serif';
+      return ctx.measureText(text).width;
+    }
+    const pre = text.slice(0, idx), mid = text.slice(idx, idx + accentWord.length), post = text.slice(idx + accentWord.length);
+    let w = 0;
+    ctx.font = '800 ' + fs + 'px "Plus Jakarta Sans", sans-serif';
+    if (pre) w += ctx.measureText(pre).width;
+    if (post) w += ctx.measureText(post).width;
+    ctx.font = 'italic 700 ' + Math.round(fs * 1.04) + 'px "Playfair Display", Georgia, serif';
+    w += ctx.measureText(mid).width;
+    return w;
+  }
+
+  function drawHeadlineTwoLines(l1, l2, accentWord, yTop, mainColor, accentColor, startFs = 86) {
+    ctx.save();
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    const x = 76, maxW = W - 152;
+    let fontSize = startFs;
+    while (fontSize > 48 && Math.max(measureSegmentLine(l1, accentWord, fontSize), measureSegmentLine(l2, accentWord, fontSize)) > maxW) {
+      fontSize -= 2;
+    }
+    const drawLine = (text, y) => {
+      const idx = accentWord ? text.toLowerCase().indexOf(accentWord.toLowerCase()) : -1;
+      if (idx === -1) {
+        ctx.font = '800 ' + fontSize + 'px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = mainColor;
+        ctx.fillText(text, x, y);
+        return;
+      }
+      const pre = text.slice(0, idx);
+      const mid = text.slice(idx, idx + accentWord.length);
+      const post = text.slice(idx + accentWord.length);
+      let cx = x;
+      if (pre) {
+        ctx.font = '800 ' + fontSize + 'px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = mainColor;
+        ctx.fillText(pre, cx, y);
+        cx += ctx.measureText(pre).width;
+      }
+      ctx.font = 'italic 700 ' + Math.round(fontSize * 1.04) + 'px "Playfair Display", Georgia, serif';
+      ctx.fillStyle = accentColor;
+      ctx.fillText(mid, cx, y - 3);
+      cx += ctx.measureText(mid).width;
+      if (post) {
+        ctx.font = '800 ' + fontSize + 'px "Plus Jakarta Sans", sans-serif';
+        ctx.fillStyle = mainColor;
+        ctx.fillText(post, cx, y);
+      }
+    };
+    drawLine(l1, yTop);
+    drawLine(l2, yTop + Math.round(fontSize * 1.12));
+    ctx.restore();
+    return yTop + Math.round(fontSize * 2.24);
+  }
+
+  // Animated CHAOS comic illustration (Acts 1 & 2, 0.00s -> 7.45s)
+  function drawChaosStage(tAnim) {
+    const freezeT = Math.min(tAnim, 6.10);
+    const panic = 1 + clamp01(freezeT / 5.5) * 1.35;
+    const sway = Math.sin(freezeT * 5.2 * panic) * (0.045 + clamp01(freezeT / 5.5) * 0.065);
+    const bellShake = Math.sin(freezeT * 24) * 0.24;
+
+    drawInkBox(72, 680, 936, 840, 28, PAPER, 4.6, 10, 10);
+    drawHalftone(540, 1100, 320, 280, 'rgba(242, 90, 68, 0.09)');
+    ctx.strokeStyle = INK; ctx.lineWidth = 4.2;
+    ctx.beginPath(); ctx.moveTo(136, 1434); ctx.lineTo(944, 1434); ctx.stroke();
+
+    const sc = CFG.comicScene;
+    if (sc === 'demo_melting_vs_shipped') {
+      ctx.save();
+      ctx.translate(540, 1180);
+      ctx.rotate(sway * 0.9);
+      ctx.save(); ctx.rotate(-0.14); drawInkBox(-95, 10, 26, 250, 6, ORANGE, 4.0, 0, 0); ctx.restore();
+      ctx.save(); ctx.rotate(0.15); drawInkBox(68, 10, 26, 250, 6, ORANGE, 4.0, 0, 0); ctx.restore();
+      ctx.save(); ctx.rotate(-0.16); drawInkBox(-90, 100, 180, 34, 8, YELLOW, 3.6, 3, 3); ctx.restore();
+      drawInkBox(-210, -250, 420, 275, 22, PAPER, 4.6, 8, 8);
+      drawInkBox(-210, -250, 420, 56, 16, LILAC, 4.2, 0, 0);
+      const drip = 18 + clamp01(freezeT / 5.5) * 65;
+      ctx.beginPath();
+      ctx.moveTo(-150, -150); ctx.lineTo(150, -150); ctx.lineTo(150, -70);
+      ctx.quadraticCurveTo(100, -10 + drip, 65, -70);
+      ctx.quadraticCurveTo(10, 10 + drip * 1.1, -30, -65);
+      ctx.quadraticCurveTo(-95, -5 + drip * 0.8, -150, -72);
+      ctx.closePath();
+      ctx.fillStyle = CORAL; ctx.fill(); ctx.lineWidth = 4.0; ctx.stroke();
+      ctx.restore();
+      drawBell(230, 860, -0.25 + bellShake, YELLOW, panic);
+      drawBell(850, 880, 0.25 - bellShake, CORAL, panic);
+    } else if (sc === 'alarm_swarm_vs_zen_sleep') {
+      const bells = [
+        [270, 860, CORAL, -0.2], [540, 800, YELLOW, 0.1], [800, 870, ORANGE, 0.25],
+        [230, 1030, YELLOW, -0.25], [840, 1040, CORAL, 0.2],
+      ];
+      bells.forEach(([bx, by, col, baseT], i) => {
+        drawBell(bx, by + Math.sin(freezeT * 8 + i) * 10, baseT + Math.sin(freezeT * 22 + i) * 0.26, col, panic);
+      });
+      const bScale = 1 + Math.sin(freezeT * 10) * 0.08;
+      drawStickerPill('99+ ALERTS', 540, 960, CORAL, PAPER, Math.sin(freezeT * 6) * 0.05, bScale, INK, 30);
+      drawInkBox(448, 1214, 184, 218, 42, BLUE, 4.6, 7, 7);
+      drawHead(540, 1138, 60, 'panic');
+    } else if (sc === 'robot_chef_chaos_vs_conductor') {
+      drawRobot(540, 1245, 'chaos', Math.sin(freezeT * 12) * 8, CORAL);
+      for (let i = 0; i < 5; i++) {
+        const a = freezeT * 3.8 + (i * Math.PI * 2) / 5;
+        const ox = 540 + Math.cos(a) * 235;
+        const oy = 960 + Math.sin(a) * 135;
+        if (i % 2 === 0) {
+          ctx.beginPath(); ctx.arc(ox, oy, 34, 0, Math.PI * 2);
+          ctx.fillStyle = YELLOW; ctx.fill(); ctx.lineWidth = 4.0; ctx.strokeStyle = INK; ctx.stroke();
+          ctx.fillStyle = INK; ctx.font = '800 32px "IBM Plex Mono", monospace';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', ox, oy + 2);
+        } else {
+          ctx.save(); ctx.translate(ox, oy); ctx.rotate(a);
+          drawInkBox(-38, -28, 76, 56, 10, PAPER, 3.8, 4, 4);
+          ctx.restore();
+        }
+      }
+      drawBell(216, 860, -0.3 + bellShake, ORANGE, panic);
+      drawBell(864, 860, 0.3 - bellShake, YELLOW, panic);
+    } else if (sc === 'agency_deck_vs_live_app') {
+      const fills = [SKY, PAPER, LILAC, YELLOW, ORANGE, PAPER, CORAL];
+      const count = Math.min(7, 4 + Math.floor(freezeT * 0.9));
+      for (let i = 0; i < count; i++) {
+        ctx.save();
+        ctx.translate(480 + Math.sin(freezeT * 4 + i) * (i * 2.5), 1370 - i * 74);
+        ctx.rotate((i % 2 === 0 ? -1 : 1) * 0.04 + sway * (i * 0.12));
+        drawInkBox(-165, -34, 330, 68, 12, fills[i], 4.2, 6, 6);
+        ctx.restore();
+      }
+      const sx = 720 + freezeT * 14;
+      ctx.save(); ctx.translate(sx, 1404);
+      ctx.beginPath(); ctx.ellipse(0, 12, 54, 18, 0, 0, Math.PI * 2);
+      ctx.fillStyle = MINT; ctx.fill(); ctx.lineWidth = 4.0; ctx.strokeStyle = INK; ctx.stroke();
+      ctx.beginPath(); ctx.arc(-8, -12, 34, 0, Math.PI * 2);
+      ctx.fillStyle = ORANGE; ctx.fill(); ctx.stroke();
+      ctx.restore();
+    } else {
+      const boxes = [
+        { w: 230, h: 112, fill: ORANGE },
+        { w: 196, h: 98,  fill: MINT },
+        { w: 222, h: 112, fill: YELLOW },
+        { w: 188, h: 88,  fill: CORAL },
+        { w: 174, h: 106, fill: BLUE },
+      ];
+      drawInkBox(280, 1218, 132, 214, 34, BLUE, 4.4, 6, 6);
+      drawHead(330, 1150, 52, 'panic');
+      ctx.save();
+      ctx.translate(580, 1380);
+      let yOff = 0;
+      boxes.forEach((b, idx) => {
+        ctx.save();
+        ctx.translate(Math.sin(freezeT * 4.8 + idx * 0.5) * (8 + idx * 6), yOff - b.h / 2);
+        ctx.rotate(sway * (0.7 + idx * 0.45) + (idx % 2 === 0 ? -0.05 : 0.06));
+        drawInkBox(-b.w / 2, -b.h / 2, b.w, b.h, 14, b.fill, 4.4, 6, 6);
+        drawInkBox(-b.w * 0.34, -b.h * 0.22, b.w * 0.28, b.h * 0.34, 6, PAPER, 3.2, 0, 0);
+        ctx.restore();
+        yOff -= (b.h - 4);
+      });
+      ctx.restore();
+      drawBell(245, 890, -0.3 + bellShake, YELLOW, panic);
+      drawBell(835, 920, 0.28 - bellShake, CORAL, panic);
+      drawBell(850, 1140, 0.2 + bellShake, YELLOW, panic);
+    }
+  }
+
+  // Animated CALM SMART SOLUTION stage (Act 3, 7.45s -> 12.55s)
+  function drawCalmStage(tLocal) {
+    const bob = Math.sin(tLocal * 3.4) * 9;
+    const gearRot = tLocal * 1.4;
+    const pop1 = easeOutBack((tLocal - 0.35) / 0.45);
+    const pop2 = easeOutBack((tLocal - 0.65) / 0.45);
+    const pop3 = easeOutBack((tLocal - 0.95) / 0.45);
+
+    drawInkBox(72, 680, 936, 840, 28, PAPER, 4.6, 10, 10);
+    drawHalftone(540, 1100, 320, 280, 'rgba(37, 99, 235, 0.08)');
+    ctx.strokeStyle = INK; ctx.lineWidth = 4.2;
+    ctx.beginPath(); ctx.moveTo(136, 1434); ctx.lineTo(944, 1434); ctx.stroke();
+
+    ctx.save();
+    ctx.translate(540, 1140);
+    drawInkBox(-260, -160, 520, 360, 26, PAPER, 4.8, 10, 10);
+    drawInkBox(-260, -160, 520, 62, 20, BLUE, 4.4, 0, 0);
+    [CORAL, YELLOW, MINT].forEach((c, idx) => {
+      ctx.beginPath(); ctx.arc(-212 + idx * 32, -129, 9, 0, Math.PI * 2);
+      ctx.fillStyle = c; ctx.fill(); ctx.lineWidth = 3.0; ctx.strokeStyle = INK; ctx.stroke();
+    });
+    drawInkBox(-220, -68, 210, 112, 16, MINT, 3.8, 5, 5);
+    drawInkBox(16, -68, 204, 112, 16, YELLOW, 3.8, 5, 5);
+    drawInkBox(-220, 68, 440, 94, 16, SKY, 3.8, 5, 5);
+    const progW = 60 + easeOutCubic((tLocal - 0.4) / 2.2) * 320;
+    drawInkBox(-192, 98, progW, 34, 10, BLUE, 3.2, 0, 0);
+    ctx.restore();
+
+    drawRobot(232, 1295, 'happy', bob, MINT);
+    drawGear(820, 890, 44, 8, YELLOW, gearRot);
+    drawGear(748, 822, 30, 7, ORANGE, -gearRot * 1.4);
+    drawCheck(800, 1075, 42, pop1);
+    drawCheck(856, 1230, 34, pop2);
+    drawSparkle(242, 835, 30 * pop2, YELLOW, tLocal * 0.9);
+    drawSparkle(870, 970, 24 * pop3, MINT, -tLocal * 1.1);
+  }
+
   window.renderFrame = function(frameIdx) {
-    (WORLDS[CFG.mode] || W1)(frameIdx, frameIdx / FPS);
+    const t = frameIdx / FPS;
+    ctx.clearRect(0, 0, W, H);
+
+    // =========================================================================
+    // ACT 1 & 2 (0.00s -> 7.45s): Crisp Editorial Comic Cover + Chaos + Freeze Twist
+    // =========================================================================
+    if (t < 7.45) {
+      ctx.fillStyle = TH.bg; ctx.fillRect(0, 0, W, H);
+
+      drawStickerPill(CFG.zineTag, 76, 124, TH.tagBg, TH.tagInk, -0.014, 1, TH.isDarkCover ? '#FFE36E' : INK, 24, 'left');
+      if (imgCoverLogo.complete) {
+        const lh = 34, lw = (imgCoverLogo.naturalWidth / Math.max(1, imgCoverLogo.naturalHeight)) * lh;
+        ctx.drawImage(imgCoverLogo, W - 76 - lw, 108, lw, lh);
+      }
+
+      const subY = drawHeadlineTwoLines(CFG.setupLine1, CFG.setupLine2, CFG.accentWord, 214, TH.ink, TH.accent, 86);
+      drawWrappedSubline(CFG.subline, 76, subY + 18, W - 160, TH.subInk, 30);
+
+      drawStickerPill(CFG.pillLeft, 86, 622, TH.pillL, INK, -0.024, 1, TH.isDarkCover ? '#FFE36E' : INK, 24, 'left');
+      drawChaosStage(t);
+
+      if (t >= 3.20 && t < 6.10) {
+        const sc = easeOutBack((t - 3.20) / 0.36);
+        drawStickerPill(CFG.stuckStat, 540, 1622, YELLOW, INK, 0.02, sc, TH.isDarkCover ? '#FFE36E' : INK, 34, 'center');
+      }
+
+      if (t >= 6.10) {
+        const sc = easeOutBack((t - 6.10) / 0.28);
+        ctx.fillStyle = 'rgba(22, 22, 22, 0.32)';
+        ctx.fillRect(0, 0, W, H);
+        ctx.save();
+        ctx.translate(W / 2, H * 0.54);
+        ctx.rotate(-0.05);
+        ctx.scale(sc, sc);
+        drawInkBox(-460, -96, 920, 192, 24, CORAL, 5.5, 12, 12);
+        let twFs = 64;
+        ctx.font = '800 ' + twFs + 'px "Plus Jakarta Sans", sans-serif';
+        while (twFs > 38 && ctx.measureText(CFG.twistPunch).width > 840) {
+          twFs -= 2;
+          ctx.font = '800 ' + twFs + 'px "Plus Jakarta Sans", sans-serif';
+        }
+        ctx.fillStyle = PAPER;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(CFG.twistPunch, 0, 2);
+        ctx.restore();
+      }
+
+      ctx.fillStyle = TH.isDarkCover ? 'rgba(255,249,238,0.22)' : 'rgba(22,22,22,0.18)';
+      ctx.fillRect(72, 1744, W - 144, 2);
+      ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = TH.ink; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(CFG.bottomPunch, 72, 1806);
+      ctx.font = '600 24px "IBM Plex Mono", monospace';
+      ctx.fillStyle = TH.subInk; ctx.textAlign = 'right';
+      ctx.fillText(CFG.cta, W - 72, 1806);
+      return;
+    }
+
+    // =========================================================================
+    // ACT 3 (7.45s -> 12.55s): Risograph Page-Wipe -> Calm Smart Solution!
+    // =========================================================================
+    if (t < 12.55) {
+      const tLocal = t - 7.45;
+      const wipe = easeInOutCubic(tLocal / 0.42);
+      if (wipe < 1) { ctx.fillStyle = TH.bg; ctx.fillRect(0, 0, W, H); }
+
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 0, W * wipe, H); ctx.clip();
+
+      ctx.fillStyle = TH.calmBg; ctx.fillRect(0, 0, W, H);
+      drawStickerPill('THE CALM FIX', 76, 124, YELLOW, INK, -0.016, 1, INK, 24, 'left');
+      if (imgCalmLogo.complete) {
+        const lh = 34, lw = (imgCalmLogo.naturalWidth / Math.max(1, imgCalmLogo.naturalHeight)) * lh;
+        ctx.drawImage(imgCalmLogo, W - 76 - lw, 108, lw, lh);
+      }
+
+      drawHeadlineTwoLines(CFG.fixLine1, CFG.fixLine2, CFG.fixLine2, 224, INK, BLUE, 82);
+      const pillScale = easeOutBack((tLocal - 0.25) / 0.4);
+      drawStickerPill(CFG.pillRight, W - 86, 622, MINT, INK, 0.022, pillScale, INK, 24, 'right');
+
+      drawCalmStage(tLocal);
+
+      ctx.fillStyle = 'rgba(22,22,22,0.18)'; ctx.fillRect(72, 1744, W - 144, 2);
+      ctx.font = '700 28px "Plus Jakarta Sans", sans-serif';
+      ctx.fillStyle = INK; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(CFG.bottomPunch, 72, 1806);
+      ctx.font = '600 24px "IBM Plex Mono", monospace';
+      ctx.fillStyle = '#334155'; ctx.textAlign = 'right';
+      ctx.fillText(CFG.cta, W - 72, 1806);
+
+      ctx.restore();
+      return;
+    }
+
+    // =========================================================================
+    // ACT 4 (12.55s -> 16.00s): Graphic-Novel Payoff Card + Olven Tech Mark
+    // =========================================================================
+    const tEnd = t - 12.55;
+    const cardPop = easeOutBack(tEnd / 0.45);
+    ctx.fillStyle = TH.endBg; ctx.fillRect(0, 0, W, H);
+    drawHalftone(540, 920, 440, 460, 'rgba(255, 227, 110, 0.08)');
+
+    ctx.save();
+    ctx.translate(W / 2, 820);
+    ctx.scale(cardPop, cardPop);
+    drawInkBox(-440, -240, 880, 480, 32, PAPER, 5.5, 14, 14);
+    drawStickerPill(CFG.zineTag, 0, -238, YELLOW, INK, -0.02, 1, INK, 24, 'center');
+
+    let bigFs = 104;
+    ctx.font = '800 ' + bigFs + 'px "Plus Jakarta Sans", sans-serif';
+    while (bigFs > 58 && ctx.measureText(CFG.payoffBig).width > 760) {
+      bigFs -= 2;
+      ctx.font = '800 ' + bigFs + 'px "Plus Jakarta Sans", sans-serif';
+    }
+    ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(CFG.payoffBig, 0, -40);
+
+    let subFs = 56;
+    ctx.font = 'italic 700 ' + subFs + 'px "Playfair Display", Georgia, serif';
+    while (subFs > 34 && ctx.measureText(CFG.payoffSub).width > 760) {
+      subFs -= 2;
+      ctx.font = 'italic 700 ' + subFs + 'px "Playfair Display", Georgia, serif';
+    }
+    ctx.fillStyle = CORAL;
+    ctx.fillText(CFG.payoffSub, 0, 76);
+
+    drawSparkle(-372, -148, 28, YELLOW, tEnd * 1.4);
+    drawSparkle(380, 146, 26, MINT, -tEnd * 1.2);
+    drawCheck(376, -146, 36, easeOutBack((tEnd - 0.2) / 0.4));
+    ctx.restore();
+
+    if (imgEndLogo.complete) {
+      const lh = 54, lw = (imgEndLogo.naturalWidth / Math.max(1, imgEndLogo.naturalHeight)) * lh;
+      ctx.drawImage(imgEndLogo, (W - lw) / 2, 1290, lw, lh);
+    }
+    ctx.fillStyle = TH.endInk;
+    ctx.font = '600 32px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(CFG.bottomPunch, W / 2, 1404);
+
+    drawStickerPill(CFG.cta, W / 2, 1520, TH.endAccent, INK, 0.012, easeOutBack((tEnd - 0.25) / 0.4), '#000000', 30, 'center');
   };
 
   document.fonts.ready.then(() => {
-    const waitLogo = () => {
-      if (logoImg.complete && logoDarkImg.complete) { window.renderFrame(0); window.__CINEMA_READY__ = true; }
-      else setTimeout(waitLogo, 20);
+    const waitImgs = () => {
+      if (imgCoverLogo.complete && imgCalmLogo.complete && imgEndLogo.complete) {
+        window.renderFrame(0);
+        window.__CINEMA_READY__ = true;
+      } else {
+        setTimeout(waitImgs, 20);
+      }
     };
-    waitLogo();
+    waitImgs();
   });
   </script></body></html>`;
 }
@@ -699,8 +751,8 @@ async function main() {
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
   const cfg = resolveReelConfig(spec);
 
-  const audioMode = AUDIO_MODE_MAP[cfg.mode] || 'physics_bottleneck';
-  const audioPath = path.join(outDir, '_score_51.m4a');
+  const audioMode = cfg.theme.audio || 'physics_bottleneck';
+  const audioPath = path.join(outDir, '_score_70.m4a');
   execFileSync('python3', [path.join(__dirname, 'mix_reel_sfx.py'), String(DURATION), audioPath, audioMode], { stdio: 'inherit' });
 
   const browser = await chromium.launch({
@@ -708,7 +760,7 @@ async function main() {
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
   });
   const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1 });
-  await page.setContent(buildCinemaHtml(cfg), { waitUntil: 'load' });
+  await page.setContent(buildComicCinemaHtml(cfg), { waitUntil: 'load' });
   await page.waitForFunction(() => window.__CINEMA_READY__ === true);
 
   const outMp4 = path.join(outDir, 'walkthrough-video.mp4');
@@ -742,7 +794,7 @@ async function main() {
   }
 
   const mb = (fs.statSync(outMp4).size / 1048576).toFixed(2);
-  console.log(`[Olven 5.1 Executive Flow OK] ${outMp4} [world=${cfg.mode}, 16s, 480f @ 30fps, ${mb} MB]`);
+  console.log(`[Olven 7.0 Editorial Comic Reel OK] ${outMp4} [world=${cfg.mode}, scene=${cfg.comicScene}, 16s, 480f @ 30fps, ${mb} MB]`);
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });
