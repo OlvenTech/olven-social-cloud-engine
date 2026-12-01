@@ -149,6 +149,24 @@ def get_pillar_for_seq(seq_index: int) -> str:
     return PILLAR_CYCLE[idx]
 
 
+# 3-Panel Cross-World Story Trilogies for Immersive Anime Storybook Reels:
+# Each episode takes the viewer on a visual journey across the 4 worlds:
+#   Panel 1 (Opening / Problem) -> Panel 2 (Complication / Lightbulb) -> Panel 3 (Breakthrough / Shipped Payoff)
+WORLD_STORY_TRILOGIES = {
+    "world_u_01_cafe_sunlit.jpg":     ("world_u_01_cafe_sunlit.jpg",     "world_v_02_home_midnight.jpg",    "world_x_01_maker_robotics.jpg"),
+    "world_u_02_cafe_rainy.jpg":      ("world_u_02_cafe_rainy.jpg",      "world_w_02_hackathon_night.jpg",  "world_u_03_cafe_rooftop.jpg"),
+    "world_u_03_cafe_rooftop.jpg":    ("world_u_03_cafe_rooftop.jpg",    "world_v_01_home_sunset.jpg",      "world_x_02_maker_sunset.jpg"),
+    "world_v_01_home_sunset.jpg":     ("world_v_01_home_sunset.jpg",     "world_w_01_hackathon_clean.jpg",  "world_u_03_cafe_rooftop.jpg"),
+    "world_v_02_home_midnight.jpg":   ("world_v_02_home_midnight.jpg",   "world_w_02_hackathon_night.jpg",  "world_v_03_home_morning.jpg"),
+    "world_v_03_home_morning.jpg":    ("world_v_03_home_morning.jpg",    "world_u_01_cafe_sunlit.jpg",      "world_x_02_maker_sunset.jpg"),
+    "world_w_01_hackathon_clean.jpg": ("world_w_01_hackathon_clean.jpg", "world_v_02_home_midnight.jpg",    "world_x_01_maker_robotics.jpg"),
+    "world_w_02_hackathon_night.jpg": ("world_w_02_hackathon_night.jpg", "world_x_03_maker_nightlab.jpg",   "world_u_03_cafe_rooftop.jpg"),
+    "world_x_01_maker_robotics.jpg":  ("world_x_01_maker_robotics.jpg",  "world_w_01_hackathon_clean.jpg",  "world_u_03_cafe_rooftop.jpg"),
+    "world_x_02_maker_sunset.jpg":    ("world_x_02_maker_sunset.jpg",    "world_v_01_home_sunset.jpg",      "world_v_03_home_morning.jpg"),
+    "world_x_03_maker_nightlab.jpg":  ("world_x_03_maker_nightlab.jpg",  "world_u_02_cafe_rainy.jpg",       "world_w_01_hackathon_clean.jpg"),
+}
+
+
 def pick_world_scene_file(world_id: str, seq_index: int = 0, recent_scenes: list[str] | None = None) -> tuple[str, str]:
     """
     Picks the next unrepeated HD anime scene file for `world_id` and its complementary Act-3 Reel scene.
@@ -163,6 +181,12 @@ def pick_world_scene_file(world_id: str, seq_index: int = 0, recent_scenes: list
         primary = bank[(int(seq_index) // 4) % len(bank)]
     companion = WORLD_COMPANION_SCENES.get(primary, "world_u_03_cafe_rooftop.jpg")
     return primary, companion
+
+
+def pick_world_story_trilogy(world_id: str, seq_index: int = 0, recent_scenes: list[str] | None = None) -> tuple[str, str, str]:
+    """Returns (panel1_scene, panel2_scene, panel3_scene) across the 4-world mix for a 3-panel anime story episode."""
+    primary, companion = pick_world_scene_file(world_id, seq_index, recent_scenes)
+    return WORLD_STORY_TRILOGIES.get(primary, (primary, "world_w_01_hackathon_clean.jpg", companion))
 
 
 

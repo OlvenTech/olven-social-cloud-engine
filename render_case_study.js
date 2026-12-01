@@ -274,6 +274,17 @@ function buildPosterHtml(spec, plat) {
   const punchHtml = formatBottomPunch(spec.bottom_punch, theme.bottomAccent);
   const logoHtml = buildLogoSvg(logoH, theme.logoInk, theme.logoCut);
 
+  const POSTER_BUBBLES = {
+    'eleven-saas-apps-in-a-trench-coat': 'Wait... we pay for 11 logins?!',
+    'friday-ai-demo-melts-by-monday': 'It worked on my laptop Friday...',
+    'ai-agents-are-three-prompts': 'Hold on — this is just 3 prompts?!',
+    '400-slack-alerts-nobody-reads': '400 pings and nobody saw it...',
+  };
+  const rawBubble = (spec.comic_story && spec.comic_story.poster_bubble)
+    || POSTER_BUBBLES[String(spec.topic_slug || '').toLowerCase()]
+    || (spec.physics_reel && spec.physics_reel.twistPunch ? `Wait... ${String(spec.physics_reel.twistPunch).toLowerCase()}` : '');
+  const posterBubble = String(rawBubble || '').trim().slice(0, 48);
+
   const grainSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url(#n)' opacity='${theme.isDark ? '0.04' : '0.032'}'/></svg>`;
   const grainUri = 'data:image/svg+xml;base64,' + Buffer.from(grainSvg).toString('base64');
 
@@ -285,9 +296,14 @@ function buildPosterHtml(spec, plat) {
     </div>
   `;
 
+  const bubbleHtml = posterBubble
+    ? `<div class="poster-bubble">${esc(posterBubble)}</div>`
+    : '';
+
   const artStageHtml = `
     <div class="art-frame">
       <img id="heroArt" src="${artUri}" alt="" />
+      ${bubbleHtml}
       <div class="art-sheen"></div>
     </div>
   `;
@@ -446,6 +462,30 @@ function buildPosterHtml(spec, plat) {
     position: absolute; inset: 0; pointer-events: none;
     border-radius: 17px;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 28px rgba(0, 0, 0, 0.08);
+  }
+  .poster-bubble {
+    position: absolute; top: 20px; left: 22px; z-index: 8;
+    max-width: 56%;
+    background: #FFFDF7; color: #181512;
+    border: 2.8px solid #181512;
+    box-shadow: 5px 5px 0 rgba(24, 21, 18, 0.90);
+    border-radius: 22px;
+    padding: ${isPortrait ? '11px 18px' : '10px 17px'};
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-weight: 800; font-size: ${isPortrait ? 20 : 19}px; line-height: 1.24;
+    letter-spacing: -0.015em;
+  }
+  .poster-bubble::before {
+    content: ''; position: absolute; bottom: -15px; left: 48px;
+    border-width: 15px 14px 0 0; border-style: solid;
+    border-color: #181512 transparent transparent transparent;
+    transform: skewX(18deg);
+  }
+  .poster-bubble::after {
+    content: ''; position: absolute; bottom: -10px; left: 50px;
+    border-width: 11px 10px 0 0; border-style: solid;
+    border-color: #FFFDF7 transparent transparent transparent;
+    transform: skewX(18deg);
   }
 
   .footer-wrap { margin-top: auto; }

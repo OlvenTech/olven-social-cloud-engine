@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
-Olven 7.0 — Zine Reel Audio: bundled studio lo-fi / jazzy indie tracks (assets/music/zine_*.mp3)
-+ ultra-subtle warm comic foley synced to visual cues. No synth beeps.
+Olven 8.1 — Anime Storybook Reel Audio Engine:
+Bundled studio lo-fi / jazzy indie tracks (assets/music/zine_*.mp3) + ultra-subtle
+tactile comic speech-bubble pops & silky manga page-turn swishes synced to story beats.
+Zero harsh synth beeps.
 Usage: python3 mix_reel_sfx.py <duration> <out_m4a> [mode]
 """
 import subprocess
@@ -12,6 +14,10 @@ import numpy as np
 SR = 48000
 MUSIC = Path(__file__).resolve().parent / "assets" / "music"
 ALIASES = {
+    "world_u_urban_cafe": "zine_lofi_rhodes_coffee",
+    "world_v_creator_setup": "zine_tokyo_jazzhop_mint",
+    "world_w_hackathon_club": "zine_vulf_indie_funk",
+    "world_x_maker_space": "zine_bossa_studio_wink",
     "physics_bottleneck": "zine_lofi_rhodes_coffee",
     "laser_cash_shredder": "zine_vulf_indie_funk",
     "domino_chain_reaction": "zine_tokyo_jazzhop_mint",
@@ -27,43 +33,50 @@ def load_track(name, dur):
     n = int(dur * SR)
     if not p.exists():
         return np.zeros((n, 2))
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(p), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
-                         capture_output=True, check=True).stdout
+    raw = subprocess.run(
+        ["ffmpeg", "-v", "error", "-i", str(p), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
+        capture_output=True, check=True,
+    ).stdout
     a = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2).astype(np.float64)
     out = np.zeros((n, 2))
     out[: min(n, len(a))] = a[:n]
     return out
 
 
-def env(n, attack=0.004, decay=30.0):
+def env(n, attack=0.003, decay=32.0):
     t = np.arange(n) / SR
     return np.minimum(t / attack, 1.0) * np.exp(-t * decay)
 
 
-def pop(f0, f1, dur, amp):
-    n = int(dur * SR); t = np.arange(n) / SR
+def bubble_pop(f0, f1, dur, amp):
+    """Warm, tactile hollow cork/speech-bubble pop (zero metallic harshness)."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
     f = f0 * (f1 / f0) ** (t / dur)
     ph = 2 * np.pi * np.cumsum(f) / SR
-    return amp * np.sin(ph) * env(n, 0.002, 6.0 / dur)
+    return amp * np.sin(ph) * env(n, 0.002, 5.8 / dur)
 
 
-def swish(dur, amp):
+def page_swish(dur, amp, seed=7):
+    """Silky comic-book page-turn paper swish."""
     n = int(dur * SR)
-    noise = np.random.default_rng(7).standard_normal(n)
-    k = np.ones(24) / 24
-    soft = np.convolve(noise, k, "same") - np.convolve(noise, np.ones(240) / 240, "same")
+    noise = np.random.default_rng(seed).standard_normal(n)
+    soft = np.convolve(noise, np.ones(26) / 26, "same") - np.convolve(noise, np.ones(260) / 260, "same")
     shape = np.sin(np.pi * np.arange(n) / n) ** 2
     return amp * soft / (np.abs(soft).max() + 1e-9) * shape
 
 
-def bell(f, dur, amp):
-    n = int(dur * SR); t = np.arange(n) / SR
-    s = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 6)
-    return amp * s * env(n, 0.003, 3.5) / 1.35
+def soft_chime(f, dur, amp):
+    """Gentle warm bell sparkle for lightbulb moment & epilogue."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    s = np.sin(2 * np.pi * f * t) + 0.30 * np.sin(2 * np.pi * f * 2.0 * t) * np.exp(-t * 8)
+    return amp * s * env(n, 0.003, 4.2) / 1.30
 
 
 def add(buf, at, sig, pan=0.0):
-    i0 = int(at * SR); i1 = min(len(buf), i0 + len(sig))
+    i0 = int(at * SR)
+    i1 = min(len(buf), i0 + len(sig))
     if i1 <= i0:
         return
     buf[i0:i1, 0] += sig[: i1 - i0] * (1 - max(pan, 0))
@@ -71,24 +84,43 @@ def add(buf, at, sig, pan=0.0):
 
 
 def main():
-    dur = float(sys.argv[1]); out = sys.argv[2]
+    dur = float(sys.argv[1])
+    out = sys.argv[2]
     mode = sys.argv[3] if len(sys.argv) > 3 else "zine_lofi_rhodes_coffee"
     mix = load_track(mode, dur)
     fx = np.zeros_like(mix)
-    add(fx, 3.20, pop(180, 440, 0.055, 0.22))
-    add(fx, 6.10, pop(220, 75, 0.09, 0.22))
-    add(fx, 7.45, swish(0.22, 0.14), pan=0.3)
-    add(fx, 7.95, pop(600, 520, 0.035, 0.11), pan=-0.2)
-    add(fx, 8.30, pop(680, 590, 0.035, 0.11), pan=0.2)
-    add(fx, 12.55, bell(1318.5, 0.9, 0.10))
-    add(fx, 12.58, bell(1975.5, 0.7, 0.06), pan=0.3)
+
+    # Panel 1 (0.00s - 4.20s): Opening bubble + reply bubble
+    add(fx, 0.45, bubble_pop(220, 460, 0.048, 0.17), pan=-0.25)
+    add(fx, 2.25, bubble_pop(260, 520, 0.048, 0.17), pan=0.25)
+
+    # Panel 2 (4.20s - 7.45s): Page turn -> Complication bubble -> 6.10s Lightbulb twist
+    add(fx, 4.18, page_swish(0.20, 0.13, seed=11), pan=0.15)
+    add(fx, 4.60, bubble_pop(240, 480, 0.048, 0.16), pan=-0.15)
+    add(fx, 6.10, bubble_pop(210, 82, 0.085, 0.20), pan=0.0)
+    add(fx, 6.16, soft_chime(1046.5, 0.55, 0.09), pan=0.15)
+
+    # Panel 3 (7.45s - 12.60s): Joyful page wipe -> Breakthrough bubble + celebration reply
+    add(fx, 7.44, page_swish(0.22, 0.14, seed=19), pan=0.25)
+    add(fx, 8.05, bubble_pop(280, 560, 0.048, 0.17), pan=-0.2)
+    add(fx, 10.15, bubble_pop(310, 620, 0.050, 0.17), pan=0.2)
+    add(fx, 10.22, soft_chime(1318.5, 0.45, 0.07), pan=0.25)
+
+    # Panel 4 (12.60s - 16.00s): Cozy epilogue chime
+    add(fx, 12.60, soft_chime(1318.5, 0.90, 0.10), pan=-0.1)
+    add(fx, 12.66, soft_chime(1975.5, 0.75, 0.06), pan=0.25)
+
     mix += fx
-    n = len(mix); fade = int(0.6 * SR)
+    n = len(mix)
+    fade = int(0.65 * SR)
     mix[n - fade:] *= np.linspace(1, 0, fade)[:, None]
-    mix = np.tanh(mix * 1.05) * 0.95
+    mix = np.tanh(mix * 1.04) * 0.95
     pcm = (np.clip(mix, -1, 1) * 32767).astype("<i2").tobytes()
-    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-",
-                    "-t", str(dur), "-c:a", "aac", "-b:a", "192k", out], input=pcm, check=True)
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-",
+         "-t", str(dur), "-c:a", "aac", "-b:a", "192k", out],
+        input=pcm, check=True,
+    )
 
 
 if __name__ == "__main__":

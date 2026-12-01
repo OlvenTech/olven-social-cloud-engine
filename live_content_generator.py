@@ -47,6 +47,7 @@ from olven7_zine_library import (
     ZINE_REEL_WORLDS,
     get_pillar_for_seq,
     pick_world_scene_file,
+    pick_world_story_trilogy,
 )
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -860,6 +861,18 @@ Return ONE valid JSON object with EXACTLY these keys:
     {{"label": "SHORT LABEL", "value": "STAT 2", "sub": "Short proof"}},
     {{"label": "SHORT LABEL", "value": "STAT 3", "sub": "Short proof"}}
   ],
+  "comic_story": {{
+    "poster_bubble": "Punchy 4-8 word comic speech bubble for static poster (e.g. 'Wait... 11 logins for 1 task?!')",
+    "panel1_narration": "Short storybook time/setting opener (max 42 chars, e.g. 'Tuesday, 2:14 PM · SaaS renewal day.')",
+    "panel1_bubble_a": "Character 1 opening line exposing the relatable problem (max 58 chars, conversational & funny)",
+    "panel1_bubble_b": "Character 2 witty reply escalating the absurdity (max 58 chars)",
+    "panel2_narration": "Short panel-2 transition caption (max 44 chars, e.g. 'Late that night, 14 tabs deep...')",
+    "panel2_bubble_a": "Developer's relatable frustration line with concrete number/detail (max 58 chars)",
+    "panel2_twist_bubble": "Sudden lightbulb idea / turning-point question (max 56 chars)",
+    "panel3_narration": "Short payoff caption (max 44 chars, e.g. '3 weeks later · One clean app shipped.')",
+    "panel3_bubble_a": "Engineer showing off the clean working solution (max 58 chars)",
+    "panel3_bubble_b": "Teammate's delighted punchline reaction (max 54 chars)"
+  }},
   "physics_reel": {{
     "mode": "{chosen_reel}",
     "comicScene": "same as comic_scene",
@@ -943,13 +956,11 @@ Return ONE valid JSON object with EXACTLY these keys:
 
 def generate_bespoke_editorial_art(spec: dict, out_dir: Path) -> Path | None:
     """
-    STAGE 3 — OLVEN 8.0 4-WORLD LOFI ANIME STUDIO ART ENGINE:
-    1. Always assigns a deterministic unrepeated companion scene from our bundled 11-artwork
-       4-World Studio Bank (`assets/worlds/` — World U Cafe, World V Home Setup, World W Hackathon, World X Maker Space).
-    2. When `GEMINI_API_KEY` has live image quota, generates a 100% bespoke 4:3 anime illustration
-       in that exact world's Makoto Shinkai / Lofi Girl style (`out_dir/hero_art.png`).
-    3. When image API quota returns 429 or is disabled, seamlessly uses the bundled HD studio artwork
-       so EVERY wave in GitHub Actions ships crisp, authentic 4-world anime visuals with zero fallback degradation!
+    STAGE 3 — OLVEN 8.1 4-WORLD ANIME STORYBOOK ART ENGINE:
+    1. Always assigns a deterministic 3-panel cross-world visual trilogy (Panel 1 -> Panel 2 -> Panel 3)
+       from our bundled 11-artwork 4-World Studio Bank (`assets/worlds/`).
+    2. When `GEMINI_API_KEY` has live image quota, generates a bespoke 4:3 anime Panel-1 illustration.
+    3. When image API returns 429 or is disabled, seamlessly uses the bundled HD studio artwork.
     """
     mode = spec.get("visual_archetype", "world_u_urban_cafe")
     if mode not in ZINE_ART_DIRECTION:
@@ -960,15 +971,18 @@ def generate_bespoke_editorial_art(spec: dict, out_dir: Path) -> Path | None:
     memory = load_topic_memory()
     recent_scenes = [e.get("scene_file") for e in memory.get("entries", [])[-20:] if e.get("scene_file")]
     seq_idx = int(spec.get("seq_index") or len(memory.get("entries", [])))
-    primary_file, companion_file = pick_world_scene_file(mode, seq_idx, recent_scenes)
+    p1_file, p2_file, p3_file = pick_world_story_trilogy(mode, seq_idx, recent_scenes)
 
     worlds_dir = BASE_DIR / "assets" / "worlds"
-    bundled_primary = worlds_dir / primary_file
-    bundled_companion = worlds_dir / companion_file
+    bundled_p1 = worlds_dir / p1_file
+    bundled_p2 = worlds_dir / p2_file
+    bundled_p3 = worlds_dir / p3_file
 
-    if bundled_companion.exists():
-        spec["hero_art_secondary_path"] = str(bundled_companion)
-    spec["scene_file"] = primary_file
+    if bundled_p2.exists():
+        spec["hero_art_mid_path"] = str(bundled_p2)
+    if bundled_p3.exists():
+        spec["hero_art_secondary_path"] = str(bundled_p3)
+    spec["scene_file"] = p1_file
 
     enable_live = os.environ.get("ENABLE_AI_ART", "true").strip().lower() not in ("0", "false", "no", "off")
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
@@ -1024,13 +1038,13 @@ def generate_bespoke_editorial_art(spec: dict, out_dir: Path) -> Path | None:
                     print(f"  [Stage 3 Art] {model} skipped ({exc}), trying next...")
                     break
 
-    if bundled_primary.exists():
-        spec["hero_art_path"] = str(bundled_primary)
-        spec["art_engine"] = "olven-8.0-anime-4worlds"
+    if bundled_p1.exists():
+        spec["hero_art_path"] = str(bundled_p1)
+        spec["art_engine"] = "olven-8.1-anime-storybook"
         print(
-            f"  [Stage 3 4-World Studio Bank OK] world={mode} | primary={primary_file} | companion={companion_file}"
+            f"  [Stage 3 4-World Story Trilogy OK] world={mode} | P1={p1_file} -> P2={p2_file} -> P3={p3_file}"
         )
-        return bundled_primary
+        return bundled_p1
 
     spec["art_engine"] = "procedural-zine-comic"
     return None
