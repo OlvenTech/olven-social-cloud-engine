@@ -1,5 +1,3 @@
-An LLM wrote a compiler filling 97% of a model's weights with 31.8B tokens and zero gradient descent.
-
-Just 103M parameters trained on 1 GPU, dropping perplexity 11%.
-
-Are huge GPU clusters just hiding lazy model architectures?
+160 ADRs, 45 RFCs, and 300 AI-generated plans in one repo sounds organized.
+Until nobody knows which architecture doc is still true.
+Claude plus Obsidian turns markdown sprawl back into an actual map.

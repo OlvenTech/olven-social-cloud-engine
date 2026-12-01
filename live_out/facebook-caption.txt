@@ -1,5 +1,4 @@
-Imagine an LLM where 97% of the weights come from a compiler, not gradient descent.
-
-Researchers trained just 103M parameters on top of 7.96 GiB of frozen tables on 1 GPU, cutting perplexity 11%.
-
-Is brute-force pretraining finally getting a reality check?
+AI coding agents make generating 160 ADRs, 45 RFCs, and 300 plans look easy.
+Knowing which architecture doc actually expired is the real boss fight.
+Teams are pairing Claude with Obsidian so system decisions stay readable.
+How many expired plans are sitting in your repo?

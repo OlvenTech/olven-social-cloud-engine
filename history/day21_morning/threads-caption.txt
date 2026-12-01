@@ -1,0 +1,3 @@
+160 ADRs, 45 RFCs, and 300 AI-generated plans in one repo sounds organized.
+Until nobody knows which architecture doc is still true.
+Claude plus Obsidian turns markdown sprawl back into an actual map.

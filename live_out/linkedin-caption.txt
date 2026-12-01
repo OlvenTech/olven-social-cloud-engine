@@ -1,7 +1,7 @@
-Why burn a small power plant training every neural network weight from scratch?
+Letting AI agents write your docs feels great until your repo holds 160 ADRs, 45 RFCs, and 300 plans nobody trusts.
 
-A new weight-space programming experiment had Gemini 4 write a compiler that turns 31.8B tokens into 7.96 GiB of frozen sparse tables. That covers 97% of the model's bytes with zero gradient descent.
+Fast context switching makes generating specs effortless and tracking expired architecture decisions almost impossible.
 
-Gradient descent only trains a tiny 103M-parameter network on top, hitting 11% lower perplexity on a single GPU while allowing instant fact edits later.
+Pairing Claude with Obsidian turns that markdown pile into a live domain map instead of a graveyard.
 
-Are giant end-to-end pretraining runs about to look weirdly wasteful?
+At Olven Tech, we build custom AI automation, web apps, and backends that actually stay readable. How many ghost docs live in your repo?
