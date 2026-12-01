@@ -292,6 +292,11 @@ LEGACY_LIGHT_WORLDS = {
     "wall_street_wire_slip",
     "nordic_stockholm_slate",
     "swiss_zurich_flow",
+    "zine_cream_tangerine",
+    "zine_mint_notebook",
+    "zine_sky_blueprint",
+    "zine_butter_sunday",
+    "zine_coral_zine",
 }
 
 
@@ -314,7 +319,7 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
     dev_count = len(signals.get("devto_architecture", []))
     lob_count = len(signals.get("lobsters_active", []))
     print(
-        f"[R&D 7.0] Pulled live signals: {fp_count} HN front-page, {ops_count} HN fresh AI/SaaS, "
+        f"[R&D 8.0] Pulled live signals: {fp_count} HN front-page, {ops_count} HN fresh AI/SaaS, "
         f"{dev_count} Dev.to AI/software, {lob_count} Lobsters discussions."
     )
 
@@ -328,14 +333,14 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
     )
     if spec is not None:
         print(
-            f"[R&D 7.0] LIVE autonomous post generated via {gen_mode} "
-            f"[pillar={spec.get('content_pillar')}]: {spec.get('headline')}"
+            f"[R&D 8.0] LIVE autonomous post generated via {gen_mode} "
+            f"[pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}]: {spec.get('headline')}"
         )
         return spec, signals
 
-    print(f"[R&D 7.0] Live LLM unavailable ({gen_mode}) — selecting next unposted Olven 7.0 Zine story...")
+    print(f"[R&D 8.0] Live LLM unavailable ({gen_mode}) — selecting next unposted Olven 8.0 story...")
     spec = pick_unposted_curated_fallback(CASE_NOTES, lookup_idx, media_type=media_type)
-    spec["doc_id"] = f"DAY {day_num:02d} ({slot.upper()}) · {spec.get('zine_tag', 'OLVEN ZINE')}"
+    spec["doc_id"] = f"DAY {day_num:02d} ({slot.upper()}) · {spec.get('zine_tag', 'OLVEN STUDIO')}"
     spec.setdefault("content_pillar", get_pillar_for_seq(lookup_idx))
 
     memory = load_topic_memory()
@@ -351,19 +356,29 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
 
 def auto_remediate_captions(day_dir: Path, spec_path: Path, spec: dict, lint_output: str, attempt: int):
     """
-    Olven Tech 7.0 self-healing remediation engine:
-    - Rotates visual_archetype to the opposite-contrast World B Zine palette if Visual Uniqueness blocks.
+    Olven Tech 8.0 self-healing remediation engine:
+    - Rotates visual_archetype to the opposite-contrast Anime World (U/W Light <-> V/X Dark) if Visual Uniqueness blocks.
     - Strips AI punctuation, banned buzzwords, hashtag overflow, and enforces Pillar-Aware CTAs & char caps.
     """
     rerender_needed = False
 
     if "VISUAL DUPLICATE BLOCK" in lint_output or "ARCHETYPE REPEAT BLOCK" in lint_output:
+        from olven7_zine_library import pick_world_scene_file
         cur_arch = spec.get("visual_archetype", ZINE_ARCHETYPE_ROTATION[0])
         pool = ZINE_POP_WORLDS if _is_light_zine(cur_arch) else ZINE_LIGHT_WORLDS
         next_arch = pool[(attempt - 1) % len(pool)]
-        print(f"  [Self-Heal] Rotating Zine palette from '{cur_arch}' -> '{next_arch}' for maximum grid contrast...")
+        print(f"  [Self-Heal] Rotating Anime World from '{cur_arch}' -> '{next_arch}' for maximum grid contrast...")
         spec["visual_archetype"] = next_arch
         spec["editorial_mode"] = next_arch
+        spec["reel_mode"] = next_arch
+        primary_f, comp_f = pick_world_scene_file(next_arch, int(spec.get("seq_index") or attempt))
+        p_path = BASE_DIR / "assets" / "worlds" / primary_f
+        c_path = BASE_DIR / "assets" / "worlds" / comp_f
+        if p_path.exists():
+            spec["hero_art_path"] = str(p_path)
+            spec["scene_file"] = primary_f
+        if c_path.exists():
+            spec["hero_art_secondary_path"] = str(c_path)
         with open(spec_path, "w", encoding="utf-8") as f:
             json.dump(spec, f, indent=2)
         rerender_needed = True

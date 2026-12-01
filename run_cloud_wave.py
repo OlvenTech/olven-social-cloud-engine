@@ -101,6 +101,7 @@ def main():
         f"(seq_index={seq_index}, media_type={media_type})..."
     )
     spec, signals = build_spec_for_day(day_num, seq_index=seq_index, slot=slot, media_type=media_type)
+    spec["seq_index"] = seq_index
 
     from live_content_generator import generate_bespoke_editorial_art
     generate_bespoke_editorial_art(spec, wave_dir)
@@ -111,8 +112,8 @@ def main():
     spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
 
     print(
-        f"[2/6] Rendering Olven 7.0 Editorial Comic / Zine visuals "
-        f"[pillar={spec.get('content_pillar')}, palette={spec.get('visual_archetype')}, art={spec.get('art_engine', 'procedural-zine-comic')}] via Playwright..."
+        f"[2/6] Rendering Olven 8.0 4-World Lofi Anime visuals "
+        f"[pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}, art={spec.get('art_engine', 'olven-8.0-anime-4worlds')}] via Playwright..."
     )
     run_cmd(["node", str(BASE_DIR / "render_case_study.js"), str(spec_path), str(wave_dir)])
 

@@ -38,6 +38,7 @@ from olven7_zine_library import (
     COMIC_SCENES,
     OLVEN7_ZINE_LIBRARY,
     PILLAR_LABELS,
+    WORLD_LABELS,
     ZINE_ARCHETYPE_ROTATION,
     ZINE_ART_DIRECTION,
     ZINE_COLOR_FAMILY,
@@ -45,6 +46,7 @@ from olven7_zine_library import (
     ZINE_POP_WORLDS,
     ZINE_REEL_WORLDS,
     get_pillar_for_seq,
+    pick_world_scene_file,
 )
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -71,6 +73,11 @@ LEGACY_LIGHT_ARCHETYPES = {
     "wall_street_wire_slip",
     "nordic_stockholm_slate",
     "swiss_zurich_flow",
+    "zine_cream_tangerine",
+    "zine_mint_notebook",
+    "zine_sky_blueprint",
+    "zine_butter_sunday",
+    "zine_coral_zine",
 }
 
 TECH_CULTURE_RELEVANCE = {
@@ -281,8 +288,9 @@ def record_topic_memory(
         "media_type": media_type,
         "content_pillar": spec.get("content_pillar", get_pillar_for_seq(seq_index)),
         "generation_mode": generation_mode,
-        "art_engine": spec.get("art_engine", "procedural-zine-comic"),
+        "art_engine": spec.get("art_engine", "olven-8.0-anime-4worlds"),
         "visual_archetype": spec.get("visual_archetype", ""),
+        "scene_file": spec.get("scene_file", ""),
         "comic_scene": spec.get("comic_scene", ""),
         "reel_mode": spec.get("reel_mode", ""),
         "topic_slug": slug,
@@ -295,7 +303,7 @@ def record_topic_memory(
         "source_url": spec.get("source_url", ""),
     }
     entries.append(entry)
-    memory["version"] = "7.0"
+    memory["version"] = "8.0"
     memory["entries"] = entries
     save_topic_memory(memory)
     return entry
@@ -351,20 +359,20 @@ def _is_light_palette(arch: str) -> bool:
 
 def choose_next_visual_worlds(memory: dict, seq_index: int, media_type: str = "image") -> tuple[str, str]:
     """
-    Deterministically rotates across the 6 World B Editorial Comic / Zine palettes,
-    strictly alternating Group A (Light Pastels) <-> Group B (Vivid Pop / Midnight Comic)
-    so consecutive waves always clear RGB spatial distance >= 22.0 with zero grid fatigue!
+    Deterministically rotates across all 4 Lofi Anime Tech Worlds:
+      World U (Cafe - Light) -> World V (Home Setup - Dark) ->
+      World W (Hackathon Club - Light) -> World X (Maker Space - Dark)
+    Guaranteed Light <-> Dark alternation clears RGB spatial distance >= 22.0 on every wave!
     """
     entries = memory.get("entries", [])
-    recent_posters = [e.get("visual_archetype") for e in entries[-3:] if e.get("visual_archetype")]
-    recent_reels = [e.get("reel_mode") for e in entries[-3:] if e.get("reel_mode")]
+    recent_posters = [e.get("visual_archetype") for e in entries[-4:] if e.get("visual_archetype")]
 
     hist_dir = BASE_DIR / "history"
     if not recent_posters and hist_dir.exists():
         def _hk(p: Path):
             m = re.match(r"^day(\d+)(?:_(morning|evening))?$", p.name.lower())
             return (int(m.group(1)), 0 if m.group(2) == "morning" else 1) if m else (0, 0)
-        for hf in sorted([p for p in hist_dir.glob("day*") if (p / "visual-metadata.json").exists()], key=_hk)[-3:]:
+        for hf in sorted([p for p in hist_dir.glob("day*") if (p / "visual-metadata.json").exists()], key=_hk)[-4:]:
             try:
                 a = json.loads((hf / "visual-metadata.json").read_text(encoding="utf-8")).get("visual_archetype")
                 if a:
@@ -372,26 +380,18 @@ def choose_next_visual_worlds(memory: dict, seq_index: int, media_type: str = "i
             except Exception:
                 pass
 
-    last_poster = recent_posters[-1] if recent_posters else "zine_ink_midnight_comic"
-    want_pop = _is_light_palette(last_poster)
-    pool = ZINE_POP_WORLDS if want_pop else ZINE_LIGHT_WORLDS
-    # Rotate evenly across all 3 palettes in each pool (avoids even/odd parity skipping the 3rd palette!)
-    preferred = pool[(seq_index // 2) % len(pool)]
-    if preferred not in recent_posters[-2:]:
-        chosen_poster = preferred
+    last_poster = recent_posters[-1] if recent_posters else ""
+    if last_poster in ZINE_ARCHETYPE_ROTATION:
+        idx = (ZINE_ARCHETYPE_ROTATION.index(last_poster) + 1) % len(ZINE_ARCHETYPE_ROTATION)
+        chosen_poster = ZINE_ARCHETYPE_ROTATION[idx]
     else:
-        candidates = [w for w in pool if w not in recent_posters[-2:]] or pool
-        chosen_poster = candidates[(seq_index // 2) % len(candidates)]
+        # Transitioning cleanly from legacy zine/atelier waves: enforce opposite Light/Dark contrast!
+        want_dark = _is_light_palette(last_poster) if last_poster else False
+        pool = ZINE_POP_WORLDS if want_dark else ZINE_LIGHT_WORLDS
+        chosen_poster = pool[int(seq_index) % len(pool)]
 
-    prev_family = ZINE_COLOR_FAMILY.get(last_poster, "")
-    reel_candidates = [
-        name for name, fam in ZINE_REEL_WORLDS
-        if name not in recent_reels[-2:] and fam != prev_family
-    ]
-    if not reel_candidates:
-        reel_candidates = [name for name, _ in ZINE_REEL_WORLDS if name not in recent_reels[-1:]]
-    chosen_reel = reel_candidates[(seq_index // 2) % len(reel_candidates)]
-
+    # Matching Reel world carries the exact same cohesive 4-world DNA (with companion cut in Act 3)
+    chosen_reel = chosen_poster
     return chosen_poster, chosen_reel
 
 
@@ -630,7 +630,7 @@ def build_grounded_research_brief(
         "NEVER invent fake client stories or made-up statistics. Use real verified facts, real benchmarks, or clearly framed industry observations. "
         "Output ONLY a valid JSON object."
     )
-    palette_desc = ZINE_ART_DIRECTION.get(chosen_poster, ZINE_ART_DIRECTION["zine_cream_tangerine"])
+    palette_desc = ZINE_ART_DIRECTION.get(chosen_poster, ZINE_ART_DIRECTION["world_u_urban_cafe"])
     pillar_guide = _pillar_research_instructions(pillar)
 
     user_prompt = f"""TODAY'S DATE (UTC): {signals.get('date_utc')}
@@ -645,7 +645,7 @@ DO-NOT-REPEAT ARCHIVE (DO NOT PICK ANY TOPIC SIMILAR TO THESE):
 TASK:
 1. Pick ONE fresh, genuinely interesting, non-boring angle matching the assigned pillar above.
 2. Extract 3 to 5 grounded, concrete facts or sharp verified numbers (never invent fake client losses!).
-3. Design a witty, playful, TEXT-FREE editorial comic illustration prompt (side-by-side visual contrast or clever 1-panel cartoon gag) matching this exact World B Zine palette:
+3. Design a warm, relatable, modern slice-of-life anime scene prompt matching this exact assigned Olven Tech visual world:
    {palette_desc}
 
 Return ONLY valid JSON:
@@ -659,7 +659,7 @@ Return ONLY valid JSON:
     "Fact 3 with sharp takeaway"
   ],
   "comic_scene": "Best matching fallback scene from {COMIC_SCENES}",
-  "art_prompt": "Playful, expressive hand-drawn black-ink editorial comic spot illustration (The New Yorker x PostHog x Mailchimp style) with flat cheerful pop colors illustrating this exact topic in the specified palette. STRICTLY ZERO TEXT, ZERO LETTERS, ZERO NUMBERS, ZERO SPEECH-BUBBLE WORDS, ZERO LOGOS."
+  "art_prompt": "Warm slice-of-life Japanese anime editorial illustration (Makoto Shinkai x Lofi Girl warmth) with crisp dark ink outlines and rich lighting inside the assigned Olven Tech world. Subtle clean 'OLVEN' or 'OLVEN LAB' environmental prop allowed, ZERO gibberish text, ZERO speech bubbles."
 }}"""
 
     try:
@@ -741,7 +741,7 @@ def generate_live_spec_with_llm(
     max_retries: int = 4,
 ) -> tuple[dict | None, str]:
     """
-    STAGE 1B + STAGE 2 (Olven 7.0 Editorial Comic / Zine):
+    STAGE 1B + STAGE 2 (Olven 8.0 — 4-World Lofi Anime Studio Mix):
     Generates a fresh, witty, slightly cheeky 50/35/15 social wave grounded in live signals
     and validates strictly against `lint_human_quality.py` + `state/topic_memory.json`.
     """
@@ -816,7 +816,7 @@ STRICT HARD RULES (ANY VIOLATION REJECTS THE DRAFT):
 - Primary Source: {brief.get('source_title')} ({brief.get('source_url')})
 - Verified Facts:
 {facts_block}
-- Suggested Comic Gag: {brief.get('art_prompt', '')}"""
+- Suggested Scene Direction: {brief.get('art_prompt', '')}"""
     else:
         research_context = f"LIVE TECH & AI SIGNALS:\n{_format_live_signals_brief(signals)}"
 
@@ -825,8 +825,8 @@ STRICT HARD RULES (ANY VIOLATION REJECTS THE DRAFT):
 {research_context}
 
 MANDATORY ASSIGNED VISUAL WORLD (DO NOT CHANGE):
-- visual_archetype / editorial_mode: "{chosen_poster}"
-  Zine Palette: {palette_desc}
+- visual_archetype / editorial_mode: "{chosen_poster}" ({WORLD_LABELS.get(chosen_poster, chosen_poster)})
+  Art Direction: {palette_desc}
 - reel_mode: "{chosen_reel}"
 - Allowed comic_scene values (pick the best visual fit for this topic): {json.dumps(COMIC_SCENES)}
 
@@ -841,7 +841,7 @@ Return ONE valid JSON object with EXACTLY these keys:
   "source_url": "Exact source URL",
   "verified_facts": ["Fact 1", "Fact 2", "Fact 3"],
   "comic_scene": "one of {COMIC_SCENES}",
-  "art_prompt": "Playful, expressive hand-drawn black-ink editorial comic spot illustration (The New Yorker x PostHog x Mailchimp style) with flat cheerful pop colors matching {chosen_poster}. STRICTLY ZERO TEXT, ZERO LETTERS, ZERO NUMBERS, ZERO LOGOS.",
+  "art_prompt": "Warm slice-of-life Japanese anime editorial illustration (Makoto Shinkai x Lofi Girl warmth) with crisp dark ink outlines inside {chosen_poster}. ZERO gibberish text, ZERO speech bubbles, ZERO split panels.",
   "keywords": ["6", "concrete", "tech", "keywords"],
   "doc_id": "DAY {day_num:02d} ({slot.upper()}) · SHORT UPPERCASE TITLE",
   "zine_tag": "WITTY 2-4 WORD UPPERCASE CORNER TAG (max 24 chars)",
@@ -929,7 +929,7 @@ Return ONE valid JSON object with EXACTLY these keys:
         if not errs:
             print(
                 f"  [Live LLM {model_used} PASS on attempt {attempt}/{max_retries}] "
-                f"pillar={pillar}, slug='{spec['topic_slug']}', arch='{chosen_poster}', scene='{spec['comic_scene']}'"
+                f"pillar={pillar}, slug='{spec['topic_slug']}', world='{chosen_poster}'"
             )
             return spec, f"LIVE_LLM:{model_used}"
 
@@ -943,71 +943,94 @@ Return ONE valid JSON object with EXACTLY these keys:
 
 def generate_bespoke_editorial_art(spec: dict, out_dir: Path) -> Path | None:
     """
-    STAGE 3 — BESPOKE EDITORIAL COMIC ART ENGINE (World B Risograph Ink + Pop Colors):
-    Generates a 100% unique, text-free, hand-inked editorial comic spot illustration
-    matched to the exact Zine palette (with 429/503 exponential backoff), saved to `out_dir/hero_art.png`.
-    Gracefully falls back to our 6 bespoke procedural hand-inked comic scenes if image API is unavailable.
+    STAGE 3 — OLVEN 8.0 4-WORLD LOFI ANIME STUDIO ART ENGINE:
+    1. Always assigns a deterministic unrepeated companion scene from our bundled 11-artwork
+       4-World Studio Bank (`assets/worlds/` — World U Cafe, World V Home Setup, World W Hackathon, World X Maker Space).
+    2. When `GEMINI_API_KEY` has live image quota, generates a 100% bespoke 4:3 anime illustration
+       in that exact world's Makoto Shinkai / Lofi Girl style (`out_dir/hero_art.png`).
+    3. When image API quota returns 429 or is disabled, seamlessly uses the bundled HD studio artwork
+       so EVERY wave in GitHub Actions ships crisp, authentic 4-world anime visuals with zero fallback degradation!
     """
-    if os.environ.get("ENABLE_AI_ART", "true").strip().lower() in ("0", "false", "no", "off"):
-        spec["art_engine"] = "procedural-zine-comic"
-        return None
+    mode = spec.get("visual_archetype", "world_u_urban_cafe")
+    if mode not in ZINE_ART_DIRECTION:
+        mode = "world_u_urban_cafe"
+        spec["visual_archetype"] = mode
+        spec["editorial_mode"] = mode
+
+    memory = load_topic_memory()
+    recent_scenes = [e.get("scene_file") for e in memory.get("entries", [])[-20:] if e.get("scene_file")]
+    seq_idx = int(spec.get("seq_index") or len(memory.get("entries", [])))
+    primary_file, companion_file = pick_world_scene_file(mode, seq_idx, recent_scenes)
+
+    worlds_dir = BASE_DIR / "assets" / "worlds"
+    bundled_primary = worlds_dir / primary_file
+    bundled_companion = worlds_dir / companion_file
+
+    if bundled_companion.exists():
+        spec["hero_art_secondary_path"] = str(bundled_companion)
+    spec["scene_file"] = primary_file
+
+    enable_live = os.environ.get("ENABLE_AI_ART", "true").strip().lower() not in ("0", "false", "no", "off")
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        spec["art_engine"] = "procedural-zine-comic"
-        return None
 
-    mode = spec.get("visual_archetype", "zine_cream_tangerine")
-    palette_desc = ZINE_ART_DIRECTION.get(mode, ZINE_ART_DIRECTION["zine_cream_tangerine"])
-    base_concept = spec.get("art_prompt") or (
-        f"Witty, charming editorial comic visual contrast symbolizing: {spec.get('headline', 'custom AI software replacing messy SaaS tools')}. "
-        f"Left side shows playful tech chaos ({spec.get('comic_pill_left', 'messy tools')}); right side shows a calm smiling builder enjoying one simple clean system ({spec.get('comic_pill_right', 'clean custom app')})."
-    )
-    full_prompt = (
-        f"Create a playful, sophisticated editorial comic spot illustration in the exact visual style of "
-        f"The New Yorker x PostHog x Mailchimp editorial print zines. "
-        f"Concept: {base_concept} "
-        f"Color & Material Direction (STRICT): {palette_desc} "
-        f"Composition: Clean horizontal 4:3 spot illustration centered with generous uniform solid paper background around all four edges, crisp uniform-weight black ink outlines, charming minimalist character design, cheerful flat risograph spot colors, lively comic motion marks. "
-        f"HARD NEGATIVE RULES: ABSOLUTELY ZERO text, ZERO letters, ZERO words, ZERO numbers, ZERO labels, ZERO speech-bubble text, ZERO logos, ZERO watermarks, ZERO photorealism, ZERO dark gloomy sci-fi."
-    )
+    if enable_live and api_key:
+        palette_desc = ZINE_ART_DIRECTION.get(mode, ZINE_ART_DIRECTION["world_u_urban_cafe"])
+        base_concept = spec.get("art_prompt") or (
+            f"Warm slice-of-life tech builder moment reflecting: {spec.get('headline', 'shipping clean custom AI software')}."
+        )
+        full_prompt = (
+            f"Single standalone full-bleed 4:3 anime-editorial illustration matching a cohesive Studio Ghibli x Makoto Shinkai x Lofi Girl style. "
+            f"World & Environment (STRICT): {palette_desc} "
+            f"Story Moment: {base_concept} "
+            f"Composition: Crisp dark ink linework, warm atmospheric cel shading, relatable young software engineers & founders building real products, "
+            f"subtle clean environmental 'OLVEN' or 'OLVEN LAB' branding on a tote bag, laptop sticker, or wall poster. "
+            f"HARD NEGATIVE RULES: ZERO gibberish/misspelled text, ZERO comic speech bubbles, ZERO captions, ZERO split panels, ZERO borders, ZERO photorealistic stock photos."
+        )
+        override = os.environ.get("GEMINI_IMAGE_MODEL", "").strip()
+        cascade = ([override] if override else []) + [m for m in DEFAULT_IMAGE_CASCADE if m != override]
 
-    override = os.environ.get("GEMINI_IMAGE_MODEL", "").strip()
-    cascade = ([override] if override else []) + [m for m in DEFAULT_IMAGE_CASCADE if m != override]
+        for model in cascade:
+            payload = {
+                "contents": [{"role": "user", "parts": [{"text": full_prompt}]}],
+                "generationConfig": {"responseModalities": ["IMAGE"]},
+            }
+            body_bytes = json.dumps(payload).encode("utf-8")
+            for url in _gemini_endpoints(model):
+                req = urllib.request.Request(
+                    url,
+                    data=body_bytes,
+                    headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+                    method="POST",
+                )
+                try:
+                    data = _urlopen_with_backoff(req, f"img:{model}", timeout=90, max_tries=2)
+                    for cand in data.get("candidates", []):
+                        for part in cand.get("content", {}).get("parts", []):
+                            inline = part.get("inlineData") or part.get("inline_data")
+                            if inline and inline.get("data"):
+                                img_bytes = base64.b64decode(inline["data"])
+                                out_path = out_dir / "hero_art.png"
+                                out_path.write_bytes(img_bytes)
+                                spec["hero_art_path"] = str(out_path)
+                                spec["art_engine"] = model
+                                print(f"  [Stage 3 4-World Anime Art OK via {model}] Saved {out_path} ({len(img_bytes)//1024} KB)")
+                                return out_path
+                except urllib.error.HTTPError as he:
+                    if he.code == 403 and "aiplatform.googleapis.com" not in url:
+                        continue
+                    print(f"  [Stage 3 Art] {model} unavailable (HTTP {he.code}), trying next...")
+                    break
+                except Exception as exc:
+                    print(f"  [Stage 3 Art] {model} skipped ({exc}), trying next...")
+                    break
 
-    for model in cascade:
-        payload = {
-            "contents": [{"role": "user", "parts": [{"text": full_prompt}]}],
-            "generationConfig": {"responseModalities": ["IMAGE"]},
-        }
-        body_bytes = json.dumps(payload).encode("utf-8")
-        for url in _gemini_endpoints(model):
-            req = urllib.request.Request(
-                url,
-                data=body_bytes,
-                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-                method="POST",
-            )
-            try:
-                data = _urlopen_with_backoff(req, f"img:{model}", timeout=90, max_tries=2)
-                for cand in data.get("candidates", []):
-                    for part in cand.get("content", {}).get("parts", []):
-                        inline = part.get("inlineData") or part.get("inline_data")
-                        if inline and inline.get("data"):
-                            img_bytes = base64.b64decode(inline["data"])
-                            out_path = out_dir / "hero_art.png"
-                            out_path.write_bytes(img_bytes)
-                            spec["hero_art_path"] = str(out_path)
-                            spec["art_engine"] = model
-                            print(f"  [Stage 3 Comic Art OK via {model}] Saved {out_path} ({len(img_bytes)//1024} KB)")
-                            return out_path
-            except urllib.error.HTTPError as he:
-                if he.code == 403 and "aiplatform.googleapis.com" not in url:
-                    continue
-                print(f"  [Stage 3 Art] {model} unavailable (HTTP {he.code}), trying next...")
-                break
-            except Exception as exc:
-                print(f"  [Stage 3 Art] {model} skipped ({exc}), trying next...")
-                break
+    if bundled_primary.exists():
+        spec["hero_art_path"] = str(bundled_primary)
+        spec["art_engine"] = "olven-8.0-anime-4worlds"
+        print(
+            f"  [Stage 3 4-World Studio Bank OK] world={mode} | primary={primary_file} | companion={companion_file}"
+        )
+        return bundled_primary
 
     spec["art_engine"] = "procedural-zine-comic"
     return None

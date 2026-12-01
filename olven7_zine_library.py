@@ -1,95 +1,128 @@
 #!/usr/bin/env python3
 """
-Olven Tech 7.0 — Editorial Comic / Zine Brand System & 50/35/15 Reach-First Story Library.
+Olven Tech 8.0 — 4-World Lofi Anime Builder Brand System & 50/35/15 Reach-First Story Library.
 
-Visual World: Witty Editorial Comic / Zine (PostHog x Mailchimp x Notion x The New Yorker)
+4 Cohesive Slice-of-Life Anime Tech Worlds (Mixed Across Every Week):
+  - World U: Cozy Startup & Urban Cafe       (Warm Espresso Cream Light Frame)
+  - World V: Tech Creator's Home Setup       (Cozy Lo-Fi Midnight Indigo Dark Frame)
+  - World W: College Tech Club & Hackathon   (Crisp Blueprint Sky Light Frame)
+  - World X: Modern Creative Maker Space     (Warm Brick Studio Charcoal Dark Frame)
+
 Voice & Tone: Smart, witty & slightly cheeky (PostHog / Ramp / Oatly)
 Content Mix : 50% Big AI & Tech Market Stories (P1)
               35% Real AI & Software Production Builds (P2)
               15% Direct Olven Tech Studio Offers (P3)
 """
 
-# 6 distinct, high-contrast Editorial Comic / Zine worlds sharing 100% cohesive World B DNA.
-# Strict Group A (Light Pastels) <-> Group B (Vivid Pop / Midnight Comic Panel) alternation
-# guarantees every consecutive Instagram/LinkedIn wave clears RGB spatial distance >= 22.0.
+# Strict Group A (Light Frames: World U & W) <-> Group B (Dark Frames: World V & X)
+# alternation guarantees every consecutive Instagram/LinkedIn wave clears RGB spatial distance >= 22.0
+# while rotating smoothly through all 4 worlds: U -> V -> W -> X -> U -> V -> W -> X.
 ZINE_LIGHT_WORLDS = [
-    "zine_cream_tangerine",   # Warm Risograph Cream (#FAF2E1) + Coral/Vermilion + Butter Pill
-    "zine_mint_notebook",     # Fresh Mint Paper (#D7F5E5) + Cobalt Blue + Tangerine
-    "zine_sky_blueprint",     # Crisp Sky Comic Paper (#D9ECFF) + Tangerine + Mint
+    "world_u_urban_cafe",       # World U: Cozy Startup & Urban Cafe (Warm Espresso Cream #FAF1E2)
+    "world_w_hackathon_club",   # World W: College Tech Club & Hackathon (Crisp Blueprint Sky #E2EFFF)
 ]
 
 ZINE_POP_WORLDS = [
-    "zine_butter_sunday",       # Sunny Sunday Comic Yellow (#FFE47A) + Electric Cobalt + Pink Pill
-    "zine_coral_zine",          # Warm Apricot Zine (#FFC9B0) + Deep Cobalt + Mint Pill
-    "zine_ink_midnight_comic",  # Cheeky Midnight Ink (#181B26) + Cream Comic Panel + Butter Yellow
+    "world_v_creator_setup",    # World V: Tech Creator's Home Setup (Cozy Midnight Indigo #151828)
+    "world_x_maker_space",      # World X: Modern Creative Maker Space (Warm Studio Charcoal #231A17)
 ]
 
 ZINE_ARCHETYPE_ROTATION = [
-    "zine_cream_tangerine",
-    "zine_butter_sunday",
-    "zine_mint_notebook",
-    "zine_coral_zine",
-    "zine_sky_blueprint",
-    "zine_ink_midnight_comic",
+    "world_u_urban_cafe",
+    "world_v_creator_setup",
+    "world_w_hackathon_club",
+    "world_x_maker_space",
 ]
 
 ZINE_REEL_WORLDS = [
-    ("zine_reel_cream", "cream"),
-    ("zine_reel_butter", "butter"),
-    ("zine_reel_mint", "mint"),
-    ("zine_reel_coral", "coral"),
-    ("zine_reel_midnight", "midnight"),
+    ("world_u_urban_cafe", "cafe"),
+    ("world_v_creator_setup", "home"),
+    ("world_w_hackathon_club", "hackathon"),
+    ("world_x_maker_space", "maker"),
 ]
 
 ZINE_COLOR_FAMILY = {
-    "zine_cream_tangerine": "cream",
-    "zine_butter_sunday": "butter",
-    "zine_mint_notebook": "mint",
-    "zine_coral_zine": "coral",
-    "zine_sky_blueprint": "sky",
-    "zine_ink_midnight_comic": "midnight",
+    "world_u_urban_cafe": "cafe",
+    "world_v_creator_setup": "home",
+    "world_w_hackathon_club": "hackathon",
+    "world_x_maker_space": "maker",
+}
+
+WORLD_LABELS = {
+    "world_u_urban_cafe": "World U · Cozy Startup & Urban Cafe",
+    "world_v_creator_setup": "World V · Tech Creator's Home Setup",
+    "world_w_hackathon_club": "World W · College Tech Club & Hackathon",
+    "world_x_maker_space": "World X · Modern Creative Maker Space",
+}
+
+# Bundled HD 4:3 studio artworks (zero EXIF, instant CI rendering even if image API 429s)
+WORLD_SCENE_BANK = {
+    "world_u_urban_cafe": [
+        "world_u_01_cafe_sunlit.jpg",
+        "world_u_02_cafe_rainy.jpg",
+        "world_u_03_cafe_rooftop.jpg",
+    ],
+    "world_v_creator_setup": [
+        "world_v_01_home_sunset.jpg",
+        "world_v_02_home_midnight.jpg",
+        "world_v_03_home_morning.jpg",
+    ],
+    "world_w_hackathon_club": [
+        "world_w_01_hackathon_clean.jpg",
+        "world_w_02_hackathon_night.jpg",
+    ],
+    "world_x_maker_space": [
+        "world_x_01_maker_robotics.jpg",
+        "world_x_02_maker_sunset.jpg",
+        "world_x_03_maker_nightlab.jpg",
+    ],
+}
+
+# Complementary bright/contrasting Act-3 Reel scenes (shows a dynamic cut across the 4-world mix!)
+WORLD_COMPANION_SCENES = {
+    "world_u_01_cafe_sunlit.jpg": "world_x_01_maker_robotics.jpg",
+    "world_u_02_cafe_rainy.jpg": "world_u_03_cafe_rooftop.jpg",
+    "world_u_03_cafe_rooftop.jpg": "world_v_03_home_morning.jpg",
+    "world_v_01_home_sunset.jpg": "world_u_03_cafe_rooftop.jpg",
+    "world_v_02_home_midnight.jpg": "world_v_03_home_morning.jpg",
+    "world_v_03_home_morning.jpg": "world_x_02_maker_sunset.jpg",
+    "world_w_01_hackathon_clean.jpg": "world_x_01_maker_robotics.jpg",
+    "world_w_02_hackathon_night.jpg": "world_u_01_cafe_sunlit.jpg",
+    "world_x_01_maker_robotics.jpg": "world_u_03_cafe_rooftop.jpg",
+    "world_x_02_maker_sunset.jpg": "world_v_03_home_morning.jpg",
+    "world_x_03_maker_nightlab.jpg": "world_w_01_hackathon_clean.jpg",
 }
 
 ZINE_ART_DIRECTION = {
-    "zine_cream_tangerine": (
-        "Flat warm risograph cream paper background (#FAF2E1), crisp hand-drawn black ink editorial comic illustration "
-        "(The New Yorker x PostHog x Mailchimp style), flat cheerful pop colors in cobalt blue (#2563EB), tangerine orange (#F57328), "
-        "butter yellow (#FFE36E), and fresh mint (#6EE7B7), playful motion lines, clean negative space around edges."
+    "world_u_urban_cafe": (
+        "Modern warm slice-of-life Japanese anime editorial illustration (Makoto Shinkai x Lofi Girl x Studio Ghibli warmth), "
+        "crisp dark ink outlines, cel-shaded golden afternoon or cozy rainy dusk lighting inside a sunlit urban startup coffee shop "
+        "with wooden tables, iced coffees, young founders collaborating on sticker-covered laptops, subtle 'OLVEN TECH' canvas tote bag."
     ),
-    "zine_butter_sunday": (
-        "Flat warm cream-ivory comic spot illustration background (#FFF9EC) ready for a sunny comic zine panel, crisp black ink lines "
-        "(The New Yorker x PostHog x Mailchimp editorial cartoon style), flat joyful spot colors in electric cobalt (#1D4ED8), "
-        "coral red (#E84A27), mint green (#34D399), and bubblegum pink (#FF6BA9), playful comic motion lines."
+    "world_v_creator_setup": (
+        "Modern warm slice-of-life Japanese anime editorial illustration (Lofi Girl x Makoto Shinkai warmth), "
+        "crisp dark ink outlines, cozy golden-hour sunset or late-night desk-lamp lighting inside a tech creator's home coding studio "
+        "with dual monitors showing clean code and AI interfaces, mechanical keyboard, headphones, bookshelves, mug, subtle 'OLVEN' poster or PC badge."
     ),
-    "zine_mint_notebook": (
-        "Flat fresh pale mint paper background (#D7F5E5), crisp hand-inked black line editorial comic illustration "
-        "(PostHog x Notion x Mailchimp style), flat cheerful spot colors in tangerine (#F57328), cobalt blue (#2563EB), "
-        "butter yellow (#FFE36E), and warm cream highlights, playful comic energy and clean margin."
+    "world_w_hackathon_club": (
+        "Modern warm slice-of-life Japanese anime editorial illustration (Studio Ghibli x Makoto Shinkai warmth), "
+        "crisp dark ink outlines, cozy afternoon or fairy-lit evening lighting inside a lively college tech club and hackathon room "
+        "with diverse young builders around laptop-filled tables, clean geometric whiteboard flowcharts (zero gibberish text), pizza box, subtle 'OLVEN' poster."
     ),
-    "zine_coral_zine": (
-        "Flat warm cream-ivory comic spot illustration background (#FFF9EC) for an apricot comic zine panel, crisp black ink editorial cartoon lines "
-        "(PostHog x Mailchimp x The New Yorker style), flat bold spot colors in cobalt blue (#1D4ED8), emerald mint (#10B981), "
-        "sunny yellow (#FACC15), and warm coral (#FF6B4A)."
-    ),
-    "zine_sky_blueprint": (
-        "Flat crisp pale sky-blue paper background (#D9ECFF), crisp hand-drawn black ink editorial comic illustration "
-        "(PostHog x Notion x The New Yorker style), flat cheerful spot colors in tangerine orange (#EA580C), butter yellow (#FFE36E), "
-        "mint green (#34D399), and white highlights, clean margin around the centered scene."
-    ),
-    "zine_ink_midnight_comic": (
-        "Flat warm cream comic-book panel background (#FFF8EC) to pop inside a midnight zine frame, bold hand-inked black editorial comic illustration "
-        "(The New Yorker x PostHog style), flat lively pop colors in electric yellow (#FFE36E), coral (#FF6B4A), "
-        "cobalt blue (#2563EB), and fresh mint (#4ADE80), expressive comic motion lines."
+    "world_x_maker_space": (
+        "Modern warm slice-of-life Japanese anime editorial illustration (Makoto Shinkai x modern craft studio warmth), "
+        "crisp dark ink outlines, sunlit exposed-brick and wood creative maker space with tall factory windows, "
+        "young engineers prototyping a robotic arm or AI hardware alongside a 3D printer, blueprints, red toolboxes and clean 'OLVEN LAB' wall banner."
     ),
 }
 
 COMIC_SCENES = [
-    "saas_tower_vs_chill",           # Precarious wobbling SaaS box tower vs chill coffee laptop builder
-    "demo_melting_vs_shipped",       # Shiny demo trophy on taped stilts vs solid cheerful studio cube
-    "spaghetti_bot_vs_clean_button", # Tangled workflow wires + confused dev vs 1 sleek tactile button + happy bot
-    "alarm_swarm_vs_zen_sleep",      # 3 AM ringing alarm bell storm vs calm comic umbrella shield + relaxed dev
-    "agency_deck_vs_live_app",       # Towering slow binder stack + snail vs live shipped web & mobile app rocket
-    "robot_chef_chaos_vs_conductor", # Hyperactive juggling AI robot vs calm guided robot on checklist rail
+    "saas_tower_vs_chill",
+    "demo_melting_vs_shipped",
+    "spaghetti_bot_vs_clean_button",
+    "alarm_swarm_vs_zen_sleep",
+    "agency_deck_vs_live_app",
+    "robot_chef_chaos_vs_conductor",
 ]
 
 # Deterministic 50 / 35 / 15 pillar cycle across every 6 waves:
@@ -114,6 +147,23 @@ def get_pillar_for_seq(seq_index: int) -> str:
     """Maps wave sequence index deterministically onto the 50/35/15 pillar cycle (starts Day 20 Evening on P1)."""
     idx = (int(seq_index) - 34) % len(PILLAR_CYCLE)
     return PILLAR_CYCLE[idx]
+
+
+def pick_world_scene_file(world_id: str, seq_index: int = 0, recent_scenes: list[str] | None = None) -> tuple[str, str]:
+    """
+    Picks the next unrepeated HD anime scene file for `world_id` and its complementary Act-3 Reel scene.
+    Cycles evenly through all moods (sunlit / rainy / sunset / midnight / rooftop / nightlab).
+    """
+    bank = WORLD_SCENE_BANK.get(world_id) or WORLD_SCENE_BANK["world_u_urban_cafe"]
+    recent = [s for s in (recent_scenes or []) if s in bank]
+    if recent:
+        last_idx = bank.index(recent[-1])
+        primary = bank[(last_idx + 1) % len(bank)]
+    else:
+        primary = bank[(int(seq_index) // 4) % len(bank)]
+    companion = WORLD_COMPANION_SCENES.get(primary, "world_u_03_cafe_rooftop.jpg")
+    return primary, companion
+
 
 
 # 18 fresh, non-serious, smart & cheeky World B Editorial Comic / Zine stories (9 P1, 6 P2, 3 P3).

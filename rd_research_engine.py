@@ -2387,11 +2387,11 @@ def write_research_dossier(day_num, spec, signals, out_dir):
         for item in signals.get("lobsters_active", [])[:5]
     ) or "- Cross-checked active engineering community discussions."
 
-    archetype = spec.get("visual_archetype", "zine_cream_tangerine")
-    reel_mode = spec.get("reel_mode", "zine_reel_cream")
+    archetype = spec.get("visual_archetype", "world_u_urban_cafe")
+    reel_mode = spec.get("reel_mode", archetype)
     pillar = spec.get("content_pillar", "P1_MARKET_STORY")
-    comic_scene = spec.get("comic_scene", "saas_tower_vs_chill")
-    art_engine = spec.get("art_engine", "procedural-zine-comic")
+    scene_file = spec.get("scene_file", "")
+    art_engine = spec.get("art_engine", "olven-8.0-anime-4worlds")
     gen_mode = spec.get("generation_mode", "LIVE_AUTONOMOUS")
     source_sig = spec.get("source_signal", "Live T-45m multi-source AI & software briefing")
     metrics = spec.get("metrics", [{"label": "IMPACT", "value": "VERIFIED"}, {"label": "SPEED", "value": "FAST"}])
@@ -2399,16 +2399,16 @@ def write_research_dossier(day_num, spec, signals, out_dir):
     m1 = metrics[1] if len(metrics) > 1 else metrics[0]
     cta_line = "Direct conversion CTA (`contact@olventech.com`)" if pillar == "P3_DIRECT_OFFER" else "Reach-first discussion / brand-recognition hook (`olventech.com`)"
 
-    content = f"""# Olven Tech 7.0 — World B Editorial Comic / Zine & 50/35/15 Strategy Dossier (`Day {day_num}`)
+    content = f"""# Olven Tech 8.0 — 4-World Lofi Anime Studio Mix & 50/35/15 Strategy Dossier (`Day {day_num}`)
 
 - **R&D Execution Timestamp (PKT):** `{signals.get('timestamp_pkt')}`
 - **Generation Engine Mode:** `{gen_mode}` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
 - **Content Pillar (50/35/15 Mix):** `{pillar}`
 - **Live Trigger Signal:** *{source_sig}*
 - **Selected Story:** `{spec.get('doc_id', '')}` — *{spec.get('headline', '')}*
-- **Editorial Comic Zine Palette:** `{archetype}` *(6-World World B Zine; Light Pastel <-> Vivid Pop alternation, RGB distance >= 22.0)*
-- **Illustration Engine & Scene:** `{art_engine}` (`comic_scene={comic_scene}`)
-- **Animated Comic Strip Reel World:** `{reel_mode}` *(480-frame 30fps World B Comic Reel with Frame-0 Zine Cover)*
+- **Active Anime Builder World:** `{archetype}` *(4-World Mix: U Cafe / V Home Setup / W Hackathon Club / X Maker Space; Light <-> Dark alternation, RGB distance >= 22.0)*
+- **Art Engine & Scene:** `{art_engine}` (`scene_file={scene_file}`)
+- **Living Lofi Anime Reel World:** `{reel_mode}` *(480-frame 30fps Cinema Reel + Studio Lo-Fi / Jazzy Indie Audio)*
 - **Voice & Tone:** Smart, witty & slightly cheeky (PostHog x Ramp x Oatly)
 - **CTA Strategy:** {cta_line}
 
@@ -2430,10 +2430,10 @@ def write_research_dossier(day_num, spec, signals, out_dir):
 
 ---
 
-## 2. Olven Tech 7.0 Editorial Comic & Reach Strategy
+## 2. Olven Tech 8.0 4-World Anime Studio & Reach Strategy
 
-1. **Non-Serious, High-Craft Visual Identity (`{archetype}`):**
-   - Expressive black-ink editorial comic art + flat risograph pop colors + tilted ink-bordered sticker pills + bold `Plus Jakarta Sans` & italic `Playfair Display` typography.
+1. **Cohesive 4-World Slice-of-Life Anime DNA (`{archetype}`):**
+   - Rotates seamlessly across Cozy Startup Cafe (U), Tech Creator's Home Setup (V), College Tech Club & Hackathon (W), and Modern Creative Maker Space (X) with organic `OLVEN` / `OLVEN LAB` world-building and Light <-> Dark magazine framing.
 2. **Smart, Witty & Cheeky Copy:**
    - Human, observant, zero AI buzzwords, zero em-dashes, strictly respecting Anti-Newspaper limits across LinkedIn, Instagram, Facebook, Threads, and X.
 3. **50/35/15 Reach-First Balance (`{pillar}`):**
