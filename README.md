@@ -1,53 +1,33 @@
-# Olven Tech — 12:00 AM Zero-AI Social Automation
+# Olven Tech 10.3 — Pure Monochrome Director's Cut & Hybrid Studio Cloud Engine
 
-This repository runs an unattended **12:00 AM daily GitHub Actions workflow** ([`.github/workflows/midnight-auto-post.yml`](.github/workflows/midnight-auto-post.yml)) that:
+Autonomous social media studio powering Olven Tech (`olventech.com`) across **Instagram, LinkedIn, Facebook, X, and Threads** via GitHub Actions (`.github/workflows/olven-1hr-pre-peak.yml`) + Make.com (`Scenario 8619522`).
 
-1. Connects to your Google Drive **`Posts By Day/`** folder (`1X6NaCcY99ShXMiUxyeO1xvA1bKI_k562`).
-2. Finds the next unpublished `Day N` folder (tracked in [`state/published_days.json`](state/published_days.json), starting with **`Day 6`**).
-3. Enforces the **Hard-Line Anti-AI & Algorithm Reach Gate** ([`lint_human_quality.py`](lint_human_quality.py)):
-   - Blocks any caption containing em-dashes (`—`), formulaic `"Not X. Y."` LLM contrast hooks, or banned AI buzzwords (`delve`, `seamless`, `10x execution velocity`, `sovereign stack`, `unified data plane`, etc.).
-   - Blocks any image containing Midjourney, DALL-E, Stable Diffusion, Imagen, or Firefly EXIF/C2PA metadata.
-   - Blocks outbound `https://` links in the post body (which cause LinkedIn, X, and Meta algorithms to throttle feed reach by 40–70%) and hashtag stuffing (`>2` tags).
-4. Publishes natively via the **Official OAuth APIs** ([`publish_day.py`](publish_day.py)) to **LinkedIn, X, Facebook, Instagram, and Threads**—supporting both Retina `.png` images and native H.264 `.mp4` videos.
+See [`agent.md`](agent.md) for the locked Creative Constitution, Monochrome Color Grammar, High-Retention Topic Bank, ElevenLabs VO standard, and mandatory 4.85s Signature Company Logo Outro.
 
 ---
 
-## 3-Minute Setup to Activate 12:00 AM Auto-Posting
+## Core Architecture (Olven 10.3)
 
-### Step 1: Push this repository to GitHub (`OlvenTech`)
-
-```bash
-git remote add origin https://github.com/OlvenTech/olven-social-automation.git
-git push -u origin main
-```
-
-### Step 2: Add Your Platform API Secrets in GitHub
-
-In your GitHub repository, go to **Settings → Secrets and variables → Actions → New repository secret** and add the following secrets:
-
-| Secret Name | Where to Get It | Purpose |
-| :--- | :--- | :--- |
-| `GDRIVE_SERVICE_ACCOUNT_JSON` | Google Cloud Console → IAM & Admin → Service Accounts → Create Key (JSON). Share your `Posts By Day` Drive folder (Read-only) with the service account email. | Lets the 12:00 AM runner download the next `Day N` folder automatically. |
-| `LINKEDIN_ORG_ID` | Numeric ID in your LinkedIn Company Page admin URL (`linkedin.com/company/<ORG_ID>/admin`). | Identifies the Olven Tech company page. |
-| `LINKEDIN_ACCESS_TOKEN` | [LinkedIn Developer Portal](https://www.linkedin.com/developers/apps) → Create App → Products: *Share on LinkedIn* & *Advertising API* → OAuth 2.0 token with `w_organization_social` scope. | Posts native images & `.mp4` videos to LinkedIn. |
-| `X_USER_ACCESS_TOKEN` | [X Developer Portal](https://developer.x.com/) → App with Read & Write permissions → OAuth 2.0 User Access Token (`tweet.read`, `tweet.write`, `users.read`). | Publishes native posts to X (`POST /2/tweets`). |
-| `FB_PAGE_ID` | Facebook Page → About → Page Transparency → Page ID. | Identifies the Olven Tech Facebook Page. |
-| `FB_PAGE_ACCESS_TOKEN` | [Meta for Developers](https://developers.facebook.com/) → Business App → System User Page Access Token (`pages_manage_posts`, `pages_read_engagement`, `instagram_basic`, `instagram_content_publish`). | Publishes native photos & Reels/videos to Facebook and Instagram. |
-| `IG_USER_ID` | Meta Graph API Explorer: `GET /me/accounts?fields=instagram_business_account`. | Identifies the connected Instagram Business account. |
-| `IG_PUBLIC_MEDIA_BASE_URL` | Public bucket or raw URL prefix hosting staged Instagram media for Meta Graph API ingestion. | Required by Meta's `/media` container endpoint. |
-| `THREADS_USER_ID` | Meta Developer App → Threads API → User ID. | Identifies the Olven Tech Threads profile. |
-| `THREADS_ACCESS_TOKEN` | Meta Developer App → Threads OAuth long-lived token (`threads_basic`, `threads_content_publish`). | Publishes daily posts to Threads. |
+1. **Zero-AI-Slop Pure Monochrome Swiss Posters (`render_case_study.js`):**
+   - Strictly alternates Dark ↔ Light Pure Monochrome worlds (`#000000`, `#FFFFFF`, `#111111`, `#F2F2F2`) with surgical bright Red (`#FF2424`), Blue (`#0057FF`), and Green (`#00C853`) highlights.
+   - 6 universally recognizable iconic visual templates (`chat_stopwatch`, `spinner_bolt`, `moon_bookings`, `missed_call`, `demo_crack`, `five_steps`) passing `<1s` comprehension across `instagram.png` (`1080×1350`), `linkedin.png` (`1200×1200`), `facebook.png` (`1620×1080`), and `x.png` (`1920×1080`).
+2. **Director's Cut Kinetic Reels (`render_video.js` + `mix_reel_sfx.py`):**
+   - **Zero opacity crossfades:** Diagonal Polarity Shutter Whip (`#000` → `#F2F2F2`) + Physical Radial Iris Match-Cut straight into 128-vertex liquid AI Spark morphing.
+   - **Living camera physics:** Subtle tension push-in, damped-spring 3-frame micro-recoil, directional motion-blur trails, voice-locked live counters, and fine 35mm monochrome micro-grain.
+   - **Studio Commercial Audio (`48 kHz` AAC, `-14 LUFS`):** ElevenLabs TTS (`Eric`, `eleven_multilingual_v2`) dynamically timed per Act + bundled authentic royalty-free Mixkit studio foley (`assets/sfx/`) + restrained low-passed minimalist pulse bed (`-6 dB` lowered + `62%` voice sidechain ducking) cutting cleanly to pure air right before the **LOCKED 4.85s Signature `OV Olventech` White Swash Outro**.
+3. **Hybrid Studio #2 — Founder Drop-In Lane (`process_founder_dropin.py`):**
+   - Normalizes any raw founder camera clip or live product screen recording to `1080×1920 @ 30fps` (`-14 LUFS`) and seamlessly appends the exact **LOCKED 4.85s `OV Olventech` Swash Outro**:
+     ```bash
+     python3 process_founder_dropin.py raw_clip.mp4 final_reel.mp4 --mode fit   # screen recordings
+     python3 process_founder_dropin.py raw_clip.mp4 final_reel.mp4 --mode crop  # vertical talking-head
+     ```
 
 ---
 
-## Local Verification & Dry Run
+## GitHub Repository Secrets
 
-Before midnight, you can test any `Day N` folder locally without posting:
-
-```bash
-# 1. Run the Anti-AI, Copyright & Algorithm Reach Linter
-python3 lint_human_quality.py /path/to/day6
-
-# 2. Run a dry-run across all 5 platforms
-python3 publish_day.py /path/to/day6 --dry-run
-```
+| Secret Name | Purpose |
+|---|---|
+| `ELEVENLABS_API_KEY` | Generates natural per-Act studio voiceovers (`Eric · eleven_multilingual_v2`) |
+| `GEMINI_API_KEY` | Live R&D & never-repeating high-retention topic copywriting (falls back cleanly to `olven10_mono_library.py`) |
+| `MAKE_API_TOKEN` | Make.com integration |

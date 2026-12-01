@@ -1,14 +1,17 @@
 #!/usr/bin/env node
 /**
- * Olven Tech 8.0 — 4-World Lofi Anime Studio Editorial Poster Engine
- * (World U Urban Cafe · World V Creator Setup · World W Tech Club & Hackathon · World X Maker Space)
- *
- * Renders 4 platform-native editorial spreads (Instagram 4:5, LinkedIn 1:1,
- * Facebook 3:2 two-column magazine spread, X 16:9 two-column magazine spread) via
- * deterministic offline Playwright + bundled woff2 fonts + bundled 11-artwork 4-world studio bank.
- *
- * Strict Light (World U & W) <-> Dark (World V & X) frame alternation guarantees
- * consecutive posts always clear spatial RGB distance >= 22.0 with unmistakable Olven DNA.
+ * Olven Tech 10.3 — Pure Monochrome Swiss-Kinetic Poster Engine
+ * Enforces agent.md Constitution:
+ *   - 4 Strict Dark <-> Light Monochrome Worlds (guaranteed spatial RGB distance >> 150):
+ *       * mono_pure_black    (#000000)
+ *       * mono_pure_white    (#FFFFFF)
+ *       * mono_obsidian_grid (#111111 with subtle architectural hairline grid)
+ *       * mono_arch_gray     (#F2F2F2)
+ *   - Surgical Primary Accents ONLY: Signal Red (#FF2424), Electric Blue (#0057FF), Signal Green (#00C853).
+ *   - 6 Universally Recognizable Iconic Visual Templates (<1.0s comprehension, ZERO text walls, ZERO AI slop):
+ *       chat_stopwatch | spinner_bolt | moon_bookings | missed_call | demo_crack | five_steps
+ *   - Renders all 4 Make.com platform formats:
+ *       instagram.png (1080x1350), linkedin.png (1200x1200), facebook.png (1620x1080), x.png (1920x1080)
  */
 const fs = require('fs');
 const path = require('path');
@@ -20,215 +23,333 @@ try { ({ chromium } = require('playwright')); } catch {
 }
 
 const ASSETS_DIR = path.join(__dirname, 'assets');
-const WORLDS_DIR = path.join(ASSETS_DIR, 'worlds');
-const b64File = (fp) => fs.readFileSync(fp).toString('base64');
-const RAW_LOGO_SVG = fs.readFileSync(path.join(ASSETS_DIR, 'horizontal_dark.svg'), 'utf8')
-  .replace(/<\?xml[\s\S]*?\?>/g, '')
-  .replace(/<path[^>]*id="path1-3"[^>]*\/>/g, '');
+const b64 = (fp) => fs.readFileSync(fp).toString('base64');
+const F_JAKARTA = b64(path.join(ASSETS_DIR, 'PlusJakartaSans.woff2'));
+const F_MONO = b64(path.join(ASSETS_DIR, 'IBMPlexMono.woff2'));
+const LOGO_WHITE_ON_BLACK = 'data:image/png;base64,' + b64(path.join(ASSETS_DIR, 'logo_white_on_black.png'));
+const LOGO_BLACK_ON_WHITE = 'data:image/png;base64,' + b64(path.join(ASSETS_DIR, 'logo_black_on_white.png'));
 
 const PLATFORMS = [
-  { name: 'instagram.png', width: 1080, height: 1350, layout: 'portrait' },
-  { name: 'linkedin.png',  width: 1200, height: 1200, layout: 'square' },
-  { name: 'facebook.png',  width: 1620, height: 1080, layout: 'landscape32' },
-  { name: 'x.png',         width: 1920, height: 1080, layout: 'landscape169' },
+  { name: 'instagram.png', width: 1080, height: 1350, isWide: false },
+  { name: 'linkedin.png',  width: 1200, height: 1200, isWide: false },
+  { name: 'facebook.png',  width: 1620, height: 1080, isWide: true },
+  { name: 'x.png',         width: 1920, height: 1080, isWide: true },
 ];
 
-const WORLD_SCENE_FILES = {
-  world_u_urban_cafe: [
-    'world_u_01_cafe_sunlit.jpg',
-    'world_u_02_cafe_rainy.jpg',
-    'world_u_03_cafe_rooftop.jpg',
-  ],
-  world_v_creator_setup: [
-    'world_v_01_home_sunset.jpg',
-    'world_v_02_home_midnight.jpg',
-    'world_v_03_home_morning.jpg',
-  ],
-  world_w_hackathon_club: [
-    'world_w_01_hackathon_clean.jpg',
-    'world_w_02_hackathon_night.jpg',
-  ],
-  world_x_maker_space: [
-    'world_x_01_maker_robotics.jpg',
-    'world_x_02_maker_sunset.jpg',
-    'world_x_03_maker_nightlab.jpg',
-  ],
-};
-
-// 4 cohesive Lofi Anime Studio Editorial Worlds alternating Light <-> Dark frames
-const WORLD_PALETTES = {
-  world_u_urban_cafe: {
-    worldTitle: 'URBAN CAFE',
-    bg: '#FAF1E2',
-    ink: '#1C1510',
-    subInk: '#4B3E34',
-    logoInk: '#1C1510',
-    logoCut: '#FAF1E2',
-    accent: '#D94E2A',
-    tagBg: '#FFE380',
-    tagInk: '#1C1510',
-    tagBorder: '#1C1510',
-    tagShadow: '#1C1510',
-    pillLeftBg: '#FCE2D8',
-    pillLeftInk: '#7A2010',
-    pillRightBg: '#CBF3DE',
-    pillRightInk: '#0D5236',
-    pillBorder: '#1C1510',
-    arrowInk: '#7D6A5B',
-    frameBorder: '#1C1510',
-    frameShadow: '#1C1510',
-    bottomAccent: '#1F7A5A',
-    ruleColor: 'rgba(28, 21, 16, 0.16)',
-    isDark: false,
-    bgRgb: [250, 241, 226],
+const PALETTES = {
+  mono_pure_black: {
+    isDark: true, bg: '#000000', fg: '#FFFFFF', dim: '#787878', muted: '#555555',
+    surface: '#0D0D0D', border: '#1E1E1E', ring: '#2B2B2B', ringOuter: '#1A1A1A', gridLine: null,
+    logo: LOGO_WHITE_ON_BLACK, blend: 'normal',
   },
-  world_v_creator_setup: {
-    worldTitle: 'HOME STUDIO',
-    bg: '#151828',
-    ink: '#FFF7EA',
-    subInk: '#C5CCE0',
-    logoInk: '#FFF7EA',
-    logoCut: '#151828',
-    accent: '#FF9F43',
-    tagBg: '#6EE7B7',
-    tagInk: '#101820',
-    tagBorder: '#FFF7EA',
-    tagShadow: '#FF9F43',
-    pillLeftBg: '#2C223B',
-    pillLeftInk: '#FFC8D6',
-    pillRightBg: '#163532',
-    pillRightInk: '#93F5D2',
-    pillBorder: 'rgba(255, 247, 234, 0.32)',
-    arrowInk: '#8C97B8',
-    frameBorder: '#FFF7EA',
-    frameShadow: '#FF9F43',
-    bottomAccent: '#5CE1B8',
-    ruleColor: 'rgba(255, 247, 234, 0.18)',
-    isDark: true,
-    bgRgb: [21, 24, 40],
+  mono_pure_white: {
+    isDark: false, bg: '#FFFFFF', fg: '#000000', dim: '#868686', muted: '#777777',
+    surface: '#F7F7F7', border: '#E5E5E5', ring: '#DCDCDC', ringOuter: '#EFEFEF', gridLine: null,
+    logo: LOGO_BLACK_ON_WHITE, blend: 'normal',
   },
-  world_w_hackathon_club: {
-    worldTitle: 'HACKATHON CLUB',
-    bg: '#E2EFFF',
-    ink: '#101B2D',
-    subInk: '#304463',
-    logoInk: '#101B2D',
-    logoCut: '#E2EFFF',
-    accent: '#1D4ED8',
-    tagBg: '#FFE36E',
-    tagInk: '#101B2D',
-    tagBorder: '#101B2D',
-    tagShadow: '#101B2D',
-    pillLeftBg: '#FFE2D8',
-    pillLeftInk: '#8A2411',
-    pillRightBg: '#C8F6DF',
-    pillRightInk: '#0D5236',
-    pillBorder: '#101B2D',
-    arrowInk: '#4A648C',
-    frameBorder: '#101B2D',
-    frameShadow: '#101B2D',
-    bottomAccent: '#E04726',
-    ruleColor: 'rgba(16, 27, 45, 0.16)',
-    isDark: false,
-    bgRgb: [226, 239, 255],
+  mono_obsidian_grid: {
+    isDark: true, bg: '#111111', fg: '#FFFFFF', dim: '#848484', muted: '#666666',
+    surface: '#1A1A1A', border: '#272727', ring: '#363636', ringOuter: '#242424', gridLine: '#1B1B1B',
+    logo: LOGO_WHITE_ON_BLACK, blend: 'lighten',
   },
-  world_x_maker_space: {
-    worldTitle: 'OLVEN LAB',
-    bg: '#231A17',
-    ink: '#FFF6EC',
-    subInk: '#D6C4B8',
-    logoInk: '#FFF6EC',
-    logoCut: '#231A17',
-    accent: '#F97316',
-    tagBg: '#93C5FD',
-    tagInk: '#121826',
-    tagBorder: '#FFF6EC',
-    tagShadow: '#F97316',
-    pillLeftBg: '#3D2520',
-    pillLeftInk: '#FFD4C6',
-    pillRightBg: '#1D362B',
-    pillRightInk: '#A7F3D0',
-    pillBorder: 'rgba(255, 246, 236, 0.30)',
-    arrowInk: '#B89D8B',
-    frameBorder: '#FFF6EC',
-    frameShadow: '#F97316',
-    bottomAccent: '#FACC15',
-    ruleColor: 'rgba(255, 246, 236, 0.18)',
-    isDark: true,
-    bgRgb: [35, 26, 23],
+  mono_arch_gray: {
+    isDark: false, bg: '#F2F2F2', fg: '#000000', dim: '#828282', muted: '#6E6E6E',
+    surface: '#FFFFFF', border: '#DCDCDC', ring: '#CCCCCC', ringOuter: '#DFDFDF', gridLine: '#E6E6E6',
+    logo: LOGO_BLACK_ON_WHITE, blend: 'multiply',
   },
 };
 
-const LEGACY_MAP = {
-  zine_cream_tangerine: 'world_u_urban_cafe',
-  zine_butter_sunday: 'world_v_creator_setup',
-  zine_mint_notebook: 'world_w_hackathon_club',
-  zine_coral_zine: 'world_x_maker_space',
-  zine_sky_blueprint: 'world_w_hackathon_club',
-  zine_ink_midnight_comic: 'world_v_creator_setup',
-  parisian_ivory_monograph: 'world_u_urban_cafe',
-  wall_street_wire_slip: 'world_w_hackathon_club',
-  swiss_zurich_flow: 'world_u_urban_cafe',
-  nordic_stockholm_slate: 'world_w_hackathon_club',
-  milanese_oxblood_atelier: 'world_x_maker_space',
-  palantir_monolith: 'world_v_creator_setup',
-  mayfair_racing_green: 'world_x_maker_space',
-  geneva_chronograph_noir: 'world_v_creator_setup',
+const ACCENT_HEX = {
+  red: '#FF2424',
+  blue: '#0057FF',
+  green: '#00C853',
 };
-
-function resolveThemeMode(spec) {
-  const raw = spec.visual_archetype || spec.editorial_mode || 'world_u_urban_cafe';
-  if (WORLD_PALETTES[raw]) return raw;
-  if (LEGACY_MAP[raw]) return LEGACY_MAP[raw];
-  return 'world_u_urban_cafe';
-}
-
-function resolveArtPath(spec, mode) {
-  if (spec.hero_art_path && fs.existsSync(spec.hero_art_path)) {
-    return spec.hero_art_path;
-  }
-  const files = WORLD_SCENE_FILES[mode] || WORLD_SCENE_FILES.world_u_urban_cafe;
-  const idx = Math.abs(parseInt(spec.seq_index || 0, 10)) % files.length;
-  const candidate = path.join(WORLDS_DIR, files[idx]);
-  if (fs.existsSync(candidate)) return candidate;
-  const fallback = path.join(WORLDS_DIR, 'world_u_01_cafe_sunlit.jpg');
-  return fs.existsSync(fallback) ? fallback : null;
-}
-
-function imgDataUri(fp) {
-  const ext = path.extname(fp).toLowerCase();
-  const mime = ext === '.png' ? 'image/png' : (ext === '.webp' ? 'image/webp' : 'image/jpeg');
-  return `data:${mime};base64,${b64File(fp)}`;
-}
-
-function buildLogoSvg(h, inkHex, cutoutHex) {
-  return RAW_LOGO_SVG
-    .replace(/style="fill:#000000;/g, `style="fill:${cutoutHex};`)
-    .replace(/style="fill:#ffffff;/g, `style="fill:${inkHex};`)
-    .replace(/fill="#ffffff"/g, `fill="${inkHex}"`)
-    .replace(/<svg\b([^>]*)>/, `<svg $1 style="height:${h}px; width:auto; display:block;">`);
-}
 
 function esc(s) {
-  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(s || '')
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function formatHeadline(headline, accentWord, accentHex) {
-  let html = esc(String(headline || '').trim()).replace(/\n/g, '<br/>');
-  if (!accentWord) return html;
-  const escapedAccent = esc(String(accentWord).trim());
-  const re = new RegExp(`(${escapedAccent.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'i');
-  const styleCss = `color:${accentHex};font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:700;letter-spacing:-0.012em;`;
-  return html.replace(re, `<span style="${styleCss}">$1</span>`);
+function highlightAccent(line, accentWord, accentHex) {
+  const safe = esc(line);
+  if (!accentWord) return safe;
+  const safeWord = esc(accentWord);
+  const idx = safe.toLowerCase().indexOf(safeWord.toLowerCase());
+  if (idx === -1) return safe;
+  return (
+    safe.slice(0, idx) +
+    `<span style="color:${accentHex};">${safe.slice(idx, idx + safeWord.length)}</span>` +
+    safe.slice(idx + safeWord.length)
+  );
 }
 
-function formatBottomPunch(punch, accentHex) {
-  const txt = String(punch || 'Custom AI & software, built to actually ship.').trim();
-  const idx = txt.indexOf(',');
-  if (idx > 0 && idx < txt.length - 3) {
-    return `${esc(txt.slice(0, idx + 1))} <span style="color:${accentHex};">${esc(txt.slice(idx + 1).trim())}</span>`;
+// ============================================================================
+// 6 RECOGNIZABLE ICONIC VISUAL TEMPLATES (Monochrome + Surgical Red/Blue/Green)
+// ============================================================================
+function renderSceneSvg(scene, data, p) {
+  const d = data || {};
+  const fg = p.fg;
+  const dim = p.dim;
+  const border = p.border;
+  const surf = p.surface;
+
+  if (scene === 'spinner_bolt') {
+    const lt = esc(d.left_top || 'LOAD TIME: 3.0s');
+    const lb = esc(d.left_big || '-53%');
+    const ls = esc(d.left_sub || 'USERS LEAVE');
+    const lp = esc(d.left_pill || 'STALLED');
+    const rt = esc(d.right_top || 'LOAD TIME: 0.4s');
+    const rp = esc(d.right_pill || 'INSTANT');
+    const track = p.isDark ? '#242424' : '#E8E8E8';
+    const boltDisc = p.isDark ? '#FFFFFF' : '#000000';
+    return `<svg viewBox="0 0 920 680" width="100%" height="100%">
+      <line x1="460" y1="50" x2="460" y2="630" stroke="${border}" stroke-width="1.5"/>
+      <text x="225" y="92" fill="${dim}" font-family="IBM Plex Mono" font-size="22" font-weight="600" letter-spacing="3" text-anchor="middle">${lt}</text>
+      <g transform="translate(225 325)">
+        <circle cx="0" cy="0" r="140" fill="none" stroke="${track}" stroke-width="18"/>
+        <path d="M 0 -140 A 140 140 0 1 1 -99 99" fill="none" stroke="#FF2424" stroke-width="18" stroke-linecap="round"/>
+        <text x="0" y="-8" fill="#FF2424" font-family="IBM Plex Mono" font-size="64" font-weight="700" text-anchor="middle">${lb}</text>
+        <text x="0" y="38" fill="${dim}" font-family="IBM Plex Mono" font-size="21" font-weight="600" letter-spacing="2" text-anchor="middle">${ls}</text>
+      </g>
+      <rect x="135" y="530" width="180" height="44" rx="22" fill="rgba(255,36,36,0.12)"/>
+      <circle cx="164" cy="552" r="6" fill="#FF2424"/>
+      <text x="236" y="559" fill="#FF2424" font-family="IBM Plex Mono" font-size="19" font-weight="700" text-anchor="middle">${lp}</text>
+
+      <text x="695" y="92" fill="${fg}" font-family="IBM Plex Mono" font-size="22" font-weight="700" letter-spacing="3" text-anchor="middle">${rt}</text>
+      <g transform="translate(695 325)">
+        <circle cx="0" cy="0" r="174" fill="none" stroke="${p.ringOuter}" stroke-width="1.8"/>
+        <circle cx="0" cy="0" r="140" fill="${boltDisc}"/>
+        <polygon points="14,-74 -52,12 2,12 -16,78 54,-10 0,-10" fill="#0057FF"/>
+        <circle cx="95" cy="-95" r="18" fill="#00C853" stroke="${p.bg}" stroke-width="5"/>
+      </g>
+      <rect x="605" y="530" width="180" height="44" rx="22" fill="rgba(0,87,255,0.14)"/>
+      <circle cx="634" cy="552" r="6" fill="#0057FF"/>
+      <text x="706" y="559" fill="#0057FF" font-family="IBM Plex Mono" font-size="19" font-weight="700" text-anchor="middle">${rp}</text>
+    </svg>`;
   }
-  return esc(txt);
+
+  if (scene === 'moon_bookings') {
+    const clockPill = esc(d.clock_pill || '02:14 AM');
+    const coreTag = esc(d.core_tag || '24/7 AI');
+    const slots = Array.isArray(d.slots) && d.slots.length === 3 ? d.slots : ['02:14 AM', '03:42 AM', '05:08 AM'];
+    const pillBg = p.isDark ? '#FFFFFF' : '#000000';
+    const pillFg = p.isDark ? '#000000' : '#FFFFFF';
+    const cardBg = p.isDark ? '#181818' : '#FFFFFF';
+    const cardHiBg = p.isDark ? '#FFFFFF' : '#000000';
+    const cardHiFg = p.isDark ? '#000000' : '#FFFFFF';
+    const cardStroke = p.isDark ? '#2B2B2B' : '#DCDCDC';
+    return `<svg viewBox="0 0 920 680" width="100%" height="100%">
+      <g transform="translate(320 34)">
+        <rect x="0" y="0" width="280" height="58" rx="29" fill="${pillBg}"/>
+        <path d="M 46 16 A 14 14 0 1 0 60 36 A 11 11 0 1 1 46 16 Z" fill="${pillFg}"/>
+        <text x="166" y="37" fill="${pillFg}" font-family="IBM Plex Mono" font-size="25" font-weight="700" text-anchor="middle" letter-spacing="2">${clockPill}</text>
+      </g>
+      <path d="M 335 360 H 445 V 215 H 510" fill="none" stroke="${p.ring}" stroke-width="3"/>
+      <path d="M 335 360 H 510" fill="none" stroke="#0057FF" stroke-width="4.5"/>
+      <path d="M 335 360 H 445 V 505 H 510" fill="none" stroke="${p.ring}" stroke-width="3"/>
+      <g transform="translate(210 360)">
+        <circle cx="0" cy="0" r="168" fill="none" stroke="${p.ringOuter}" stroke-width="1.6"/>
+        <circle cx="0" cy="0" r="130" fill="none" stroke="${p.ring}" stroke-width="1.8"/>
+        <circle cx="0" cy="0" r="92" fill="#0057FF"/>
+        <path d="M 0 -46 Q 8 -8 46 0 Q 8 8 0 46 Q -8 8 -46 0 Q -8 -8 0 -46 Z" fill="#FFFFFF"/>
+        <text x="0" y="156" fill="${fg}" font-family="IBM Plex Mono" font-size="21" font-weight="700" letter-spacing="2" text-anchor="middle">${coreTag}</text>
+      </g>
+      ${slots.map((tm, i) => `
+        <g transform="translate(510 ${165 + i * 145})">
+          <rect x="0" y="0" width="380" height="100" rx="22" fill="${i === 1 ? cardHiBg : cardBg}" stroke="${i === 1 ? cardHiBg : cardStroke}" stroke-width="2"/>
+          <circle cx="54" cy="50" r="24" fill="#00C853"/>
+          <polyline points="43,51 51,59 66,42" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="102" y="45" fill="${i === 1 ? cardHiFg : fg}" font-family="IBM Plex Mono" font-size="26" font-weight="700">${esc(tm)}</text>
+          <text x="102" y="75" fill="${i === 1 ? '#00C853' : dim}" font-family="IBM Plex Mono" font-size="18" font-weight="600" letter-spacing="2">BOOKED</text>
+        </g>
+      `).join('')}
+    </svg>`;
+  }
+
+  if (scene === 'demo_crack') {
+    const topTag = esc(d.top_tag || '01 · 10-MIN VIBE DEMO');
+    const topStat = esc(d.top_stat || 'CRASHES');
+    const botTag = esc(d.bot_tag || '02 · ENGINEERED PRODUCT');
+    const botStat = esc(d.bot_stat || '99.9%');
+    return `<svg viewBox="0 0 920 680" width="100%" height="100%">
+      <line x1="20" y1="340" x2="900" y2="340" stroke="${border}" stroke-width="1.5"/>
+      <text x="24" y="66" fill="${dim}" font-family="IBM Plex Mono" font-size="22" font-weight="600" letter-spacing="3">${topTag}</text>
+      <path d="M 60 200 C 165 95, 225 290, 305 170 C 375 75, 290 275, 420 225 C 510 190, 480 105, 580 205" fill="none" stroke="${p.ring}" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M 95 215 C 215 295, 295 105, 415 185 C 485 235, 535 145, 600 200" fill="none" stroke="${fg}" stroke-width="2.5" stroke-dasharray="8 9" stroke-linecap="round" opacity="0.6"/>
+      <g transform="translate(650 200)">
+        <circle cx="0" cy="0" r="44" fill="rgba(255,36,36,0.12)" stroke="#FF2424" stroke-width="3.5"/>
+        <line x1="-16" y1="-16" x2="16" y2="16" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
+        <line x1="16" y1="-16" x2="-16" y2="16" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
+      </g>
+      <text x="896" y="216" fill="#FF2424" font-family="IBM Plex Mono" font-size="42" font-weight="700" text-anchor="end">${topStat}</text>
+
+      <text x="24" y="416" fill="${fg}" font-family="IBM Plex Mono" font-size="22" font-weight="700" letter-spacing="3">${botTag}</text>
+      <line x1="60" y1="534" x2="650" y2="534" stroke="${p.ring}" stroke-width="3.5"/>
+      <line x1="60" y1="534" x2="430" y2="534" stroke="#0057FF" stroke-width="5.5"/>
+      <rect x="170" y="488" width="92" height="92" rx="22" fill="${surf}" stroke="${fg}" stroke-width="3.5"/>
+      <circle cx="216" cy="534" r="10" fill="${fg}"/>
+      <circle cx="390" cy="534" r="68" fill="rgba(0,87,255,0.12)"/>
+      <rect x="344" y="488" width="92" height="92" rx="22" fill="#0057FF"/>
+      <path d="M 390 508 Q 395 529 416 534 Q 395 539 390 560 Q 385 539 364 534 Q 385 529 390 508 Z" fill="#FFFFFF"/>
+      <g transform="translate(650 534)">
+        <circle cx="0" cy="0" r="44" fill="#00C853"/>
+        <polyline points="-18,2 -4,16 20,-14" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="896" y="552" fill="#00C853" font-family="IBM Plex Mono" font-size="56" font-weight="700" text-anchor="end">${botStat}</text>
+    </svg>`;
+  }
+
+  if (scene === 'five_steps') {
+    const topTag = esc(d.top_tag || '01 · BLOATED 5-STEP FLOW');
+    const topStat = esc(d.top_stat || '-70%');
+    const botTag = esc(d.bot_tag || '02 · 1-TAP ENGINEERED FLOW');
+    const botStat = esc(d.bot_stat || '3.2×');
+    return `<svg viewBox="0 0 920 680" width="100%" height="100%">
+      <line x1="20" y1="340" x2="900" y2="340" stroke="${border}" stroke-width="1.5"/>
+      <text x="24" y="66" fill="${dim}" font-family="IBM Plex Mono" font-size="22" font-weight="600" letter-spacing="3">${topTag}</text>
+      ${[0, 1, 2, 3, 4].map((i) => {
+        const x = 24 + i * 134;
+        const isLast = i === 4;
+        return `
+          <rect x="${x}" y="148" width="106" height="96" rx="20" fill="${isLast ? 'rgba(255,36,36,0.14)' : surf}" stroke="${isLast ? '#FF2424' : p.ring}" stroke-width="${isLast ? 3.5 : 2.5}"/>
+          <text x="${x + 53}" y="206" fill="${isLast ? '#FF2424' : dim}" font-family="IBM Plex Mono" font-size="28" font-weight="700" text-anchor="middle">0${i + 1}</text>
+          ${i < 4 ? `<line x1="${x + 110}" y1="196" x2="${x + 130}" y2="196" stroke="${p.ring}" stroke-width="2.5"/>` : ''}
+        `;
+      }).join('')}
+      <text x="896" y="216" fill="#FF2424" font-family="IBM Plex Mono" font-size="60" font-weight="700" text-anchor="end">${topStat}</text>
+
+      <text x="24" y="416" fill="#00C853" font-family="IBM Plex Mono" font-size="22" font-weight="700" letter-spacing="3">${botTag}</text>
+      <circle cx="145" cy="530" r="102" fill="none" stroke="${p.ringOuter}" stroke-width="1.5"/>
+      <circle cx="145" cy="530" r="74" fill="none" stroke="${p.ring}" stroke-width="1.8"/>
+      <rect x="65" y="476" width="260" height="108" rx="54" fill="${fg}"/>
+      <circle cx="122" cy="530" r="24" fill="#00C853"/>
+      <polyline points="112,531 119,538 134,522" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="225" y="540" fill="${p.bg}" font-family="IBM Plex Mono" font-size="30" font-weight="700" text-anchor="middle">1 TAP</text>
+      <line x1="355" y1="530" x2="625" y2="530" stroke="#00C853" stroke-width="5"/>
+      <polyline points="610,516 626,530 610,544" fill="none" stroke="#00C853" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="896" y="552" fill="#00C853" font-family="IBM Plex Mono" font-size="74" font-weight="700" text-anchor="end">${botStat}</text>
+    </svg>`;
+  }
+
+  // Default & missed_call / chat_stopwatch: Crisp 2-Row Iconic Flow Contrast (Green Win vs Red Loss)
+  const isCall = scene === 'missed_call';
+  const topTag = esc(d.top_tag || (isCall ? '01 · MISSED CALL + AI TEXT-BACK' : '01 · REPLY UNDER 60 SEC'));
+  const topTime = esc(d.top_time || (isCall ? '00:08' : '00:12'));
+  const topStat = esc(d.top_stat || (isCall ? '74%' : '10×'));
+  const botTag = esc(d.bot_tag || (isCall ? '02 · VOICEMAIL ONLY' : '02 · REPLY AFTER 24 HRS'));
+  const botTime = esc(d.bot_time || (isCall ? 'NO REPLY' : '24:00:00'));
+  const botStat = esc(d.bot_stat || (isCall ? '-85%' : '-90%'));
+  const fadedStroke = p.isDark ? '#525252' : '#B0B0B0';
+  const fadedBar = p.isDark ? '#4A4A4A' : '#BDBDBD';
+
+  return `<svg viewBox="0 0 920 680" width="100%" height="100%">
+    <line x1="20" y1="340" x2="900" y2="340" stroke="${border}" stroke-width="1.5"/>
+    <text x="24" y="66" fill="#00C853" font-family="IBM Plex Mono" font-size="22" font-weight="700" letter-spacing="3">${topTag}</text>
+
+    <g transform="translate(24 112)">
+      <path d="M 28 0 H 192 Q 220 0 220 28 V 112 Q 220 140 192 140 H 62 L 22 172 L 28 140 H 28 Q 0 140 0 112 V 28 Q 0 0 28 0 Z"
+        fill="${surf}" stroke="${fg}" stroke-width="4"/>
+      <rect x="34" y="42" width="152" height="14" rx="7" fill="${fg}"/>
+      <rect x="34" y="74" width="98" height="14" rx="7" fill="${dim}"/>
+      <circle cx="212" cy="8" r="14" fill="#00C853"/>
+    </g>
+
+    <line x1="286" y1="184" x2="540" y2="184" stroke="#00C853" stroke-width="5"/>
+    <polyline points="526,170 542,184 526,198" fill="none" stroke="#00C853" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="413" y="160" fill="${fg}" font-family="IBM Plex Mono" font-size="24" font-weight="700" text-anchor="middle">${topTime}</text>
+
+    <circle cx="645" cy="184" r="96" fill="none" stroke="${p.ringOuter}" stroke-width="1.5"/>
+    <circle cx="645" cy="184" r="70" fill="none" stroke="${p.ring}" stroke-width="1.8"/>
+    <circle cx="645" cy="184" r="46" fill="#00C853"/>
+    <polyline points="625,186 639,200 668,168" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="896" y="204" fill="#00C853" font-family="IBM Plex Mono" font-size="72" font-weight="700" text-anchor="end">${topStat}</text>
+
+    <text x="24" y="416" fill="${dim}" font-family="IBM Plex Mono" font-size="22" font-weight="600" letter-spacing="3">${botTag}</text>
+
+    <g transform="translate(24 462)" opacity="0.6">
+      <path d="M 28 0 H 192 Q 220 0 220 28 V 112 Q 220 140 192 140 H 62 L 22 172 L 28 140 H 28 Q 0 140 0 112 V 28 Q 0 0 28 0 Z"
+        fill="${surf}" stroke="${fadedStroke}" stroke-width="3.5"/>
+      <rect x="34" y="42" width="152" height="14" rx="7" fill="${fadedBar}"/>
+      <rect x="34" y="74" width="98" height="14" rx="7" fill="${border}"/>
+      <circle cx="212" cy="8" r="14" fill="#FF2424"/>
+    </g>
+
+    <line x1="286" y1="534" x2="540" y2="534" stroke="${fadedStroke}" stroke-width="3.5" stroke-dasharray="10 12"/>
+    <text x="413" y="510" fill="#FF2424" font-family="IBM Plex Mono" font-size="24" font-weight="700" text-anchor="middle">${botTime}</text>
+
+    <circle cx="645" cy="534" r="46" fill="rgba(255,36,36,0.12)" stroke="#FF2424" stroke-width="3.5"/>
+    <line x1="628" y1="517" x2="662" y2="551" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
+    <line x1="662" y1="517" x2="628" y2="551" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
+    <text x="896" y="554" fill="#FF2424" font-family="IBM Plex Mono" font-size="62" font-weight="700" text-anchor="end">${botStat}</text>
+  </svg>`;
+}
+
+function buildHtml(spec, plat) {
+  const arch = PALETTES[spec.visual_archetype] ? spec.visual_archetype : 'mono_pure_black';
+  const p = PALETTES[arch];
+  const scene = spec.icon_scene || 'chat_stopwatch';
+  const rawLines = (spec.poster_headline || 'Reply in 60s.\nClose 10× more.').split(/\n/);
+  const l1 = spec.poster_line1 || rawLines[0] || 'Reply in 60s.';
+  const l2 = spec.poster_line2 || rawLines[1] || 'Close 10× more.';
+  const accentHex = ACCENT_HEX[spec.poster_accent_color] || '#00C853';
+  const accentWord = spec.poster_accent_word || '';
+
+  const hl1 = highlightAccent(l1, accentWord, accentHex);
+  const hl2 = highlightAccent(l2, accentWord, accentHex);
+  const isWide = plat.isWide;
+  const headSize = isWide ? (plat.width >= 1900 ? 92 : 82) : (plat.height <= 1200 ? 84 : 94);
+  const gridCss = p.gridLine
+    ? `background-image: linear-gradient(to right, ${p.gridLine} 1px, transparent 1px), linear-gradient(to bottom, ${p.gridLine} 1px, transparent 1px); background-size: 90px 90px;`
+    : '';
+
+  return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+    @font-face { font-family: 'Plus Jakarta Sans'; src: url(data:font/woff2;base64,${F_JAKARTA}) format('woff2'); font-weight: 400 800; }
+    @font-face { font-family: 'IBM Plex Mono'; src: url(data:font/woff2;base64,${F_MONO}) format('woff2'); font-weight: 400 700; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: ${plat.width}px; height: ${plat.height}px; overflow: hidden;
+      background-color: ${p.bg}; color: ${p.fg}; ${gridCss}
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      width: 100%; height: 100%;
+      padding: ${isWide ? '64px 80px' : '64px 68px'};
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .body-area {
+      flex: 1; min-height: 0;
+      display: ${isWide ? 'grid' : 'flex'};
+      ${isWide ? 'grid-template-columns: 44% 56%; align-items: center; gap: 40px;' : 'flex-direction: column; justify-content: space-between;'}
+    }
+    .visual {
+      ${isWide ? 'height: 100%;' : 'flex: 1; min-height: 0;'}
+      display: flex; align-items: center; justify-content: center;
+    }
+    .headline {
+      font-size: ${headSize}px; font-weight: 800;
+      line-height: 1.01; letter-spacing: -0.048em;
+    }
+    .line-dim { color: ${p.dim}; }
+    .foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 24px; border-top: 1px solid ${p.border};
+    }
+    .logo { height: 36px; width: auto; display: block; mix-blend-mode: ${p.blend}; }
+    .url { font-family: 'IBM Plex Mono', monospace; font-size: 16px; color: ${p.muted}; letter-spacing: 0.04em; }
+  </style></head><body>
+    <div class="wrap">
+      <div class="body-area">
+        ${isWide ? `<div class="headline">${hl1}<br/><span class="line-dim">${hl2}</span></div>` : ''}
+        <div class="visual">${renderSceneSvg(scene, spec.poster_data, p)}</div>
+        ${!isWide ? `<div class="headline" style="margin-bottom:12px;">${hl1}<br/><span class="line-dim">${hl2}</span></div>` : ''}
+      </div>
+      <div class="foot">
+        <img class="logo" src="${p.logo}" alt="Olventech"/>
+        <div class="url">olventech.com</div>
+      </div>
+    </div>
+  </body></html>`;
 }
 
 function detectChrome() {
@@ -238,360 +359,47 @@ function detectChrome() {
   return undefined;
 }
 
-function buildPosterHtml(spec, plat) {
-  const mode = resolveThemeMode(spec);
-  const theme = WORLD_PALETTES[mode];
-  const fJakarta = b64File(path.join(ASSETS_DIR, 'PlusJakartaSans.woff2'));
-  const fMono = b64File(path.join(ASSETS_DIR, 'IBMPlexMono.woff2'));
-  const fPlayBI = b64File(path.join(ASSETS_DIR, 'PlayfairDisplay-BoldItalic.woff2'));
-
-  const artPath = resolveArtPath(spec, mode);
-  const artUri = artPath ? imgDataUri(artPath) : '';
-
-  const isPortrait = plat.layout === 'portrait';
-  const isSquare = plat.layout === 'square';
-  const isLandscape = plat.layout === 'landscape32' || plat.layout === 'landscape169';
-  const isWide = plat.layout === 'landscape169';
-
-  const padX = isPortrait ? 60 : isSquare ? 64 : isWide ? 76 : 66;
-  const padY = isPortrait ? 52 : isSquare ? 48 : 52;
-  const logoH = isPortrait ? 38 : isSquare ? 36 : 40;
-
-  const rawHead = String(spec.poster_headline || spec.headline || "You don't need 11 SaaS\napps in a trench coat.").trim();
-  const headLines = rawHead.split('\n');
-  const maxLineLen = Math.max(...headLines.map((l) => l.length), 14);
-  let headSize = isPortrait ? 70 : isSquare ? 64 : isWide ? 68 : 62;
-  if (maxLineLen > 24) headSize = Math.round(headSize * 0.90);
-  if (maxLineLen > 29) headSize = Math.round(headSize * 0.88);
-
-  const zineTag = String(spec.zine_tag || 'OLVEN TECH STUDIO').toUpperCase().slice(0, 28);
-  const subline = String(spec.poster_subline || '').trim();
-  const pillLeft = String(spec.comic_pill_left || spec.before_badge || 'OLD CHAOS').toUpperCase().slice(0, 28);
-  const pillRight = String(spec.comic_pill_right || '1 CLEAN AI APP').toUpperCase().slice(0, 28);
-  const pillar = spec.content_pillar || 'P1_MARKET_STORY';
-  const domainText = pillar === 'P3_DIRECT_OFFER' ? 'contact@olventech.com' : 'olventech.com';
-  const headHtml = formatHeadline(rawHead, spec.poster_accent_word, theme.accent);
-  const punchHtml = formatBottomPunch(spec.bottom_punch, theme.bottomAccent);
-  const logoHtml = buildLogoSvg(logoH, theme.logoInk, theme.logoCut);
-
-  const POSTER_BUBBLES = {
-    'eleven-saas-apps-in-a-trench-coat': 'Wait... we pay for 11 logins?!',
-    'friday-ai-demo-melts-by-monday': 'It worked on my laptop Friday...',
-    'ai-agents-are-three-prompts': 'Hold on — this is just 3 prompts?!',
-    '400-slack-alerts-nobody-reads': '400 pings and nobody saw it...',
-  };
-  const rawBubble = (spec.comic_story && spec.comic_story.poster_bubble)
-    || POSTER_BUBBLES[String(spec.topic_slug || '').toLowerCase()]
-    || (spec.physics_reel && spec.physics_reel.twistPunch ? `Wait... ${String(spec.physics_reel.twistPunch).toLowerCase()}` : '');
-  const posterBubble = String(rawBubble || '').trim().slice(0, 48);
-
-  const grainSvg = `<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/></filter><rect width='180' height='180' filter='url(#n)' opacity='${theme.isDark ? '0.04' : '0.032'}'/></svg>`;
-  const grainUri = 'data:image/svg+xml;base64,' + Buffer.from(grainSvg).toString('base64');
-
-  const pillsHtml = `
-    <div class="pills-strip">
-      <div class="pill pill-left">${esc(pillLeft)}</div>
-      <div class="pill-arrow">→</div>
-      <div class="pill pill-right">${esc(pillRight)}</div>
-    </div>
-  `;
-
-  const bubbleHtml = posterBubble
-    ? `<div class="poster-bubble">${esc(posterBubble)}</div>`
-    : '';
-
-  const artStageHtml = `
-    <div class="art-frame">
-      <img id="heroArt" src="${artUri}" alt="" />
-      ${bubbleHtml}
-      <div class="art-sheen"></div>
-    </div>
-  `;
-
-  const bodyContent = isLandscape
-    ? `
-      <div class="spread">
-        <div class="spread-left">
-          <div class="top-bar">
-            <div class="logo-wrap">${logoHtml}</div>
-          </div>
-          <div class="spread-left-center">
-            <h1 class="headline">${headHtml}</h1>
-            ${subline ? `<p class="subline">${esc(subline)}</p>` : ''}
-            <div class="spread-pills">${pillsHtml}</div>
-          </div>
-          <div class="footer-wrap">
-            <div class="footer-rule"></div>
-            <div class="footer-punch">${punchHtml}</div>
-          </div>
-        </div>
-        <div class="spread-right">
-          <div class="right-top">
-            <div class="zine-tag">${esc(zineTag)}</div>
-          </div>
-          <div class="stage-col">
-            ${artStageHtml}
-          </div>
-          <div class="footer-wrap right-bottom">
-            <div class="footer-rule"></div>
-            <div class="footer-domain">${esc(domainText)}</div>
-          </div>
-        </div>
-      </div>
-    `
-    : `
-      <div class="poster-col">
-        <div class="top-bar">
-          <div class="logo-wrap">${logoHtml}</div>
-          <div class="zine-tag">${esc(zineTag)}</div>
-        </div>
-        <div class="hero-copy">
-          <h1 class="headline">${headHtml}</h1>
-          ${subline ? `<p class="subline">${esc(subline)}</p>` : ''}
-        </div>
-        <div class="stage-col">
-          ${pillsHtml}
-          ${artStageHtml}
-        </div>
-        <div class="footer-wrap">
-          <div class="footer-rule"></div>
-          <div class="footer-row">
-            <div class="footer-punch">${punchHtml}</div>
-            <div class="footer-domain">${esc(domainText)}</div>
-          </div>
-        </div>
-      </div>
-    `;
-
-  return `<!DOCTYPE html>
-<html>
-<head>
-<meta charset="utf-8">
-<style>
-  @font-face { font-family: 'Plus Jakarta Sans'; src: url(data:font/woff2;base64,${fJakarta}) format('woff2'); font-weight: 400 800; }
-  @font-face { font-family: 'IBM Plex Mono'; src: url(data:font/woff2;base64,${fMono}) format('woff2'); font-weight: 500 700; }
-  @font-face { font-family: 'Playfair Display'; src: url(data:font/woff2;base64,${fPlayBI}) format('woff2'); font-weight: 700; font-style: italic; }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body {
-    width: ${plat.width}px; height: ${plat.height}px; overflow: hidden;
-    background: ${theme.bg}; color: ${theme.ink}; position: relative;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    -webkit-font-smoothing: antialiased; text-rendering: geometricPrecision;
-  }
-  .grain {
-    position: absolute; inset: 0; background-image: url("${grainUri}");
-    background-repeat: repeat; pointer-events: none; z-index: 20;
-  }
-
-  /* Portrait & Square Editorial Magazine Stack */
-  .poster-col {
-    position: relative; z-index: 5; width: 100%; height: 100%;
-    padding: ${padY}px ${padX}px ${Math.round(padY * 0.84)}px;
-    display: flex; flex-direction: column;
-  }
-  .top-bar {
-    display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: ${isPortrait ? 26 : 18}px;
-  }
-  .zine-tag {
-    display: inline-block; width: fit-content;
-    background: ${theme.tagBg}; color: ${theme.tagInk};
-    border: 2.5px solid ${theme.tagBorder};
-    box-shadow: 4px 4px 0 ${theme.tagShadow};
-    border-radius: 10px;
-    padding: ${isPortrait ? '8px 18px' : '7px 16px'};
-    font-family: 'IBM Plex Mono', monospace; font-weight: 700;
-    font-size: ${isPortrait ? 16 : 15}px; letter-spacing: 0.08em;
-    transform: rotate(-0.8deg);
-  }
-  .hero-copy {
-    margin-bottom: ${isPortrait ? 22 : 16}px;
-  }
-  .headline {
-    font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800;
-    font-size: ${headSize}px; line-height: 1.05; letter-spacing: -0.036em;
-    color: ${theme.ink}; margin-bottom: ${isPortrait ? 14 : 11}px;
-  }
-  .subline {
-    font-size: ${isPortrait ? 25 : isSquare ? 22 : 26}px;
-    line-height: 1.38; font-weight: 500; color: ${theme.subInk};
-    max-width: ${isLandscape ? '96%' : '94%'};
-  }
-  .stage-col {
-    flex: 1; min-height: 0; display: flex; flex-direction: column;
-    gap: ${isPortrait ? 16 : 12}px;
-    padding-bottom: ${isPortrait ? 22 : 16}px;
-  }
-  .pills-strip {
-    display: flex; align-items: center; gap: 14px; flex-wrap: nowrap;
-  }
-  .spread-pills {
-    margin-top: 26px;
-  }
-  .pill {
-    font-family: 'IBM Plex Mono', monospace; font-weight: 700;
-    font-size: ${isPortrait ? 15 : isSquare ? 14 : 15}px;
-    letter-spacing: 0.05em;
-    border: 2px solid ${theme.pillBorder};
-    border-radius: 999px;
-    padding: 7px 16px;
-    white-space: nowrap;
-  }
-  .pill-left { background: ${theme.pillLeftBg}; color: ${theme.pillLeftInk}; }
-  .pill-right { background: ${theme.pillRightBg}; color: ${theme.pillRightInk}; }
-  .pill-arrow {
-    font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800;
-    font-size: 20px; color: ${theme.arrowInk}; line-height: 1;
-  }
-
-  /* Full-bleed Framed Lofi Anime Scene Window */
-  .art-frame {
-    flex: 1; min-height: 0; width: 100%; position: relative;
-    overflow: hidden; border-radius: 20px;
-    border: 3px solid ${theme.frameBorder};
-    box-shadow: 9px 9px 0 ${theme.frameShadow};
-    background: ${theme.isDark ? '#0D101B' : '#EAE0CE'};
-    ${isPortrait ? 'max-height: 718px;' : ''}
-  }
-  .art-frame img {
-    width: 100%; height: 100%;
-    object-fit: cover; object-position: 56% 48%;
-    display: block;
-  }
-  .art-sheen {
-    position: absolute; inset: 0; pointer-events: none;
-    border-radius: 17px;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), inset 0 0 28px rgba(0, 0, 0, 0.08);
-  }
-  .poster-bubble {
-    position: absolute; top: 20px; left: 22px; z-index: 8;
-    max-width: 56%;
-    background: #FFFDF7; color: #181512;
-    border: 2.8px solid #181512;
-    box-shadow: 5px 5px 0 rgba(24, 21, 18, 0.90);
-    border-radius: 22px;
-    padding: ${isPortrait ? '11px 18px' : '10px 17px'};
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-weight: 800; font-size: ${isPortrait ? 20 : 19}px; line-height: 1.24;
-    letter-spacing: -0.015em;
-  }
-  .poster-bubble::before {
-    content: ''; position: absolute; bottom: -15px; left: 48px;
-    border-width: 15px 14px 0 0; border-style: solid;
-    border-color: #181512 transparent transparent transparent;
-    transform: skewX(18deg);
-  }
-  .poster-bubble::after {
-    content: ''; position: absolute; bottom: -10px; left: 50px;
-    border-width: 11px 10px 0 0; border-style: solid;
-    border-color: #FFFDF7 transparent transparent transparent;
-    transform: skewX(18deg);
-  }
-
-  .footer-wrap { margin-top: auto; }
-  .footer-rule { width: 100%; height: 1.5px; background: ${theme.ruleColor}; margin-bottom: 16px; }
-  .footer-row { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
-  .footer-punch {
-    font-size: ${isPortrait ? 24 : isSquare ? 22 : 24}px; font-weight: 800;
-    letter-spacing: -0.02em; color: ${theme.ink};
-  }
-  .footer-domain {
-    font-family: 'IBM Plex Mono', monospace; font-weight: 600;
-    font-size: ${isPortrait ? 18 : 17}px; color: ${theme.subInk};
-    white-space: nowrap;
-  }
-
-  /* 2-Column Editorial Magazine Spread for Facebook (3:2) & X (16:9) */
-  .spread {
-    position: relative; z-index: 5; width: 100%; height: 100%;
-    padding: ${padY}px ${padX}px ${Math.round(padY * 0.84)}px;
-    display: grid; grid-template-columns: ${isWide ? '41% 59%' : '43% 57%'}; gap: 44px;
-  }
-  .spread-left {
-    display: flex; flex-direction: column; justify-content: flex-start;
-  }
-  .spread-left-center {
-    flex: 1; display: flex; flex-direction: column; justify-content: center;
-    padding-bottom: 24px;
-  }
-  .spread-left .headline { margin-bottom: 20px; }
-  .spread-right {
-    display: flex; flex-direction: column; min-height: 0;
-  }
-  .spread-right .stage-col {
-    justify-content: center;
-  }
-  .spread-right .art-frame {
-    flex: 0 0 auto; aspect-ratio: 4 / 3; max-height: 100%; width: 100%;
-  }
-  .right-top {
-    display: flex; justify-content: flex-end; align-items: center; margin-bottom: 18px;
-  }
-  .right-bottom { margin-top: 6px; }
-  .right-bottom .footer-domain { text-align: right; }
-</style>
-</head>
-<body>
-  ${bodyContent}
-  <div class="grain"></div>
-  <script>
-    document.fonts.ready.then(() => {
-      const img = document.getElementById('heroArt');
-      if (img && (!img.complete || img.naturalWidth === 0)) {
-        img.onload = () => { window.__RENDER_READY__ = true; };
-        img.onerror = () => { window.__RENDER_READY__ = true; };
-      } else {
-        window.__RENDER_READY__ = true;
-      }
-    });
-  </script>
-</body>
-</html>`;
-}
-
 async function main() {
   const specPath = process.argv[2];
   const outDir = process.argv[3];
-  const onlyPlat = process.argv[4] || '';
   if (!specPath || !outDir) {
-    console.error('Usage: node render_case_study.js <spec.json> <out_dir> [single_platform_name]');
+    console.error('Usage: node render_case_study.js <spec.json> <out_dir>');
     process.exit(1);
   }
-  fs.mkdirSync(outDir, { recursive: true });
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+  fs.mkdirSync(outDir, { recursive: true });
+
+  const arch = PALETTES[spec.visual_archetype] ? spec.visual_archetype : 'mono_pure_black';
+  const scene = spec.icon_scene || 'chat_stopwatch';
 
   const browser = await chromium.launch({
     executablePath: detectChrome(),
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
   });
   try {
-    const targets = onlyPlat ? PLATFORMS.filter((p) => p.name === onlyPlat) : PLATFORMS;
-    for (const plat of targets) {
+    for (const plat of PLATFORMS) {
       const page = await browser.newPage({ viewport: { width: plat.width, height: plat.height }, deviceScaleFactor: 1 });
-      await page.setContent(buildPosterHtml(spec, plat), { waitUntil: 'load' });
-      await page.waitForFunction(() => window.__RENDER_READY__ === true);
+      await page.setContent(buildHtml(spec, plat), { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
       const outPath = path.join(outDir, plat.name);
       await page.screenshot({ path: outPath, type: 'png' });
       await page.close();
-      console.log(`[Olven 8.0 4-World Anime Poster OK] ${outPath} (${plat.width}x${plat.height})`);
+      console.log(`[Olven 10.3 Poster OK] ${outPath} (${plat.width}x${plat.height})`);
     }
   } finally {
     await browser.close();
   }
 
-  const mode = resolveThemeMode(spec);
-  const artPath = resolveArtPath(spec, mode);
   const meta = {
-    engine: 'olven-8.0-anime-4worlds',
-    visual_archetype: mode,
-    scene_key: mode,
-    scene_file: artPath ? path.basename(artPath) : '',
-    comic_scene: spec.comic_scene || 'saas_tower_vs_chill',
+    engine: 'olven-10.3-monochrome-directors-cut',
+    visual_archetype: arch,
+    scene_key: `${arch}::${scene}`,
+    icon_scene: scene,
     content_pillar: spec.content_pillar || 'P1_MARKET_STORY',
-    art_engine: spec.art_engine || 'olven-8.0-anime-4worlds',
-    poster_headline: spec.poster_headline || spec.headline,
+    topic_slug: spec.topic_slug || '',
+    headline: spec.headline || '',
   };
   fs.writeFileSync(path.join(outDir, 'visual-metadata.json'), JSON.stringify(meta, null, 2) + '\n', 'utf8');
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+main().catch((e) => { console.error(e); process.exit(1); });

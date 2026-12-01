@@ -75,7 +75,8 @@ CONCRETE_ANCHORS = [
     "support", "olven", "olventech", "backend", "full-stack", "stack", "pricing",
     "seat", "seats", "renewal", "renewals", "tabs", "slides", "deck", "decks",
     "chat", "chats", "whatsapp", "tickets", "ticket", "policy", "guardrail",
-    "guardrails", "launch", "traffic",
+    "guardrails", "launch", "traffic", "lead", "leads", "conversion", "conversions",
+    "booking", "bookings", "revenue", "onboarding", "callers", "voicemail", "sales",
     # Core backend, infra & fintech engineering anchors
     "postgres", "stripe", "netsuite", "shopify", "hubspot", "salesforce",
     "erp", "crm", "3pl", "wms", "webhook", "idempotency", "sha-256", "sha256",

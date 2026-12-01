@@ -2387,11 +2387,11 @@ def write_research_dossier(day_num, spec, signals, out_dir):
         for item in signals.get("lobsters_active", [])[:5]
     ) or "- Cross-checked active engineering community discussions."
 
-    archetype = spec.get("visual_archetype", "world_u_urban_cafe")
-    reel_mode = spec.get("reel_mode", archetype)
+    archetype = spec.get("visual_archetype", "mono_pure_black")
+    reel_mode = spec.get("reel_mode", "olven_10_3_directors_cut")
     pillar = spec.get("content_pillar", "P1_MARKET_STORY")
-    scene_file = spec.get("scene_file", "")
-    art_engine = spec.get("art_engine", "olven-8.0-anime-4worlds")
+    icon_scene = spec.get("icon_scene", "chat_stopwatch")
+    art_engine = spec.get("art_engine", "olven-10.3-monochrome-directors-cut")
     gen_mode = spec.get("generation_mode", "LIVE_AUTONOMOUS")
     source_sig = spec.get("source_signal", "Live T-45m multi-source AI & software briefing")
     metrics = spec.get("metrics", [{"label": "IMPACT", "value": "VERIFIED"}, {"label": "SPEED", "value": "FAST"}])
@@ -2399,17 +2399,16 @@ def write_research_dossier(day_num, spec, signals, out_dir):
     m1 = metrics[1] if len(metrics) > 1 else metrics[0]
     cta_line = "Direct conversion CTA (`contact@olventech.com`)" if pillar == "P3_DIRECT_OFFER" else "Reach-first discussion / brand-recognition hook (`olventech.com`)"
 
-    content = f"""# Olven Tech 8.0 — 4-World Lofi Anime Studio Mix & 50/35/15 Strategy Dossier (`Day {day_num}`)
+    content = f"""# Olven Tech 10.3 — Pure Monochrome Director's Cut Strategy Dossier (`Day {day_num}`)
 
 - **R&D Execution Timestamp (PKT):** `{signals.get('timestamp_pkt')}`
 - **Generation Engine Mode:** `{gen_mode}` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
 - **Content Pillar (50/35/15 Mix):** `{pillar}`
 - **Live Trigger Signal:** *{source_sig}*
 - **Selected Story:** `{spec.get('doc_id', '')}` — *{spec.get('headline', '')}*
-- **Active Anime Builder World:** `{archetype}` *(4-World Mix: U Cafe / V Home Setup / W Hackathon Club / X Maker Space; Light <-> Dark alternation, RGB distance >= 22.0)*
-- **Art Engine & Scene:** `{art_engine}` (`scene_file={scene_file}`)
-- **Living Lofi Anime Reel World:** `{reel_mode}` *(480-frame 30fps Cinema Reel + Studio Lo-Fi / Jazzy Indie Audio)*
-- **Voice & Tone:** Smart, witty & slightly cheeky (PostHog x Ramp x Oatly)
+- **Monochrome World:** `{archetype}` *(Pure Monochrome Dark <-> Light Alternation, RGB distance >> 150)*
+- **Art Engine & Iconic Scene:** `{art_engine}` (`icon_scene={icon_scene}`, ZERO AI slop)
+- **Director's Cut Reel:** `{reel_mode}` *(ElevenLabs VO + Authentic Mixkit Studio Foley + Locked 4.85s OV Olventech Swash Outro)*
 - **CTA Strategy:** {cta_line}
 
 ---

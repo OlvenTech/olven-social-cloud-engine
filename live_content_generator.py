@@ -34,21 +34,16 @@ import urllib.request
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
-from olven7_zine_library import (
-    COMIC_SCENES,
-    OLVEN7_ZINE_LIBRARY,
-    PILLAR_LABELS,
-    WORLD_LABELS,
-    ZINE_ARCHETYPE_ROTATION,
-    ZINE_ART_DIRECTION,
-    ZINE_COLOR_FAMILY,
-    ZINE_LIGHT_WORLDS,
-    ZINE_POP_WORLDS,
-    ZINE_REEL_WORLDS,
+from olven10_mono_library import (
+    MONO_ARCHETYPE_ROTATION,
+    MONO_DARK_WORLDS,
+    MONO_ICON_SCENES,
+    MONO_LIGHT_WORLDS,
+    MONO_WORLD_LABELS,
+    OLVEN10_MONO_LIBRARY,
     get_pillar_for_seq,
-    pick_world_scene_file,
-    pick_world_story_trilogy,
 )
+from olven7_zine_library import PILLAR_LABELS
 
 BASE_DIR = Path(__file__).resolve().parent
 PKT = ZoneInfo("Asia/Karachi")
@@ -289,11 +284,11 @@ def record_topic_memory(
         "media_type": media_type,
         "content_pillar": spec.get("content_pillar", get_pillar_for_seq(seq_index)),
         "generation_mode": generation_mode,
-        "art_engine": spec.get("art_engine", "olven-8.0-anime-4worlds"),
+        "art_engine": spec.get("art_engine", "olven-10.3-monochrome-directors-cut"),
         "visual_archetype": spec.get("visual_archetype", ""),
-        "scene_file": spec.get("scene_file", ""),
-        "comic_scene": spec.get("comic_scene", ""),
-        "reel_mode": spec.get("reel_mode", ""),
+        "scene_file": spec.get("icon_scene", ""),
+        "comic_scene": spec.get("icon_scene", ""),
+        "reel_mode": spec.get("reel_mode", "olven_10_3_directors_cut"),
         "topic_slug": slug,
         "headline": spec.get("headline", ""),
         "poster_headline": spec.get("poster_headline", ""),
@@ -304,7 +299,7 @@ def record_topic_memory(
         "source_url": spec.get("source_url", ""),
     }
     entries.append(entry)
-    memory["version"] = "8.0"
+    memory["version"] = "10.3"
     memory["entries"] = entries
     save_topic_memory(memory)
     return entry
@@ -355,15 +350,15 @@ def check_memory_uniqueness(spec: dict, linkedin_text: str, memory: dict | None 
 
 
 def _is_light_palette(arch: str) -> bool:
-    return arch in ZINE_LIGHT_WORLDS or arch in LEGACY_LIGHT_ARCHETYPES
+    return arch in MONO_LIGHT_WORLDS or arch in LEGACY_LIGHT_ARCHETYPES
 
 
 def choose_next_visual_worlds(memory: dict, seq_index: int, media_type: str = "image") -> tuple[str, str]:
     """
-    Deterministically rotates across all 4 Lofi Anime Tech Worlds:
-      World U (Cafe - Light) -> World V (Home Setup - Dark) ->
-      World W (Hackathon Club - Light) -> World X (Maker Space - Dark)
-    Guaranteed Light <-> Dark alternation clears RGB spatial distance >= 22.0 on every wave!
+    Olven 10.3 Strict Dark <-> Light Pure Monochrome Rotation:
+      mono_pure_black (#000000) -> mono_pure_white (#FFFFFF) ->
+      mono_obsidian_grid (#111111) -> mono_arch_gray (#F2F2F2)
+    Guaranteed spatial RGB distance >> 150 between every consecutive wave!
     """
     entries = memory.get("entries", [])
     recent_posters = [e.get("visual_archetype") for e in entries[-4:] if e.get("visual_archetype")]
@@ -382,18 +377,15 @@ def choose_next_visual_worlds(memory: dict, seq_index: int, media_type: str = "i
                 pass
 
     last_poster = recent_posters[-1] if recent_posters else ""
-    if last_poster in ZINE_ARCHETYPE_ROTATION:
-        idx = (ZINE_ARCHETYPE_ROTATION.index(last_poster) + 1) % len(ZINE_ARCHETYPE_ROTATION)
-        chosen_poster = ZINE_ARCHETYPE_ROTATION[idx]
+    if last_poster in MONO_ARCHETYPE_ROTATION:
+        idx = (MONO_ARCHETYPE_ROTATION.index(last_poster) + 1) % len(MONO_ARCHETYPE_ROTATION)
+        chosen_poster = MONO_ARCHETYPE_ROTATION[idx]
     else:
-        # Transitioning cleanly from legacy zine/atelier waves: enforce opposite Light/Dark contrast!
-        want_dark = _is_light_palette(last_poster) if last_poster else False
-        pool = ZINE_POP_WORLDS if want_dark else ZINE_LIGHT_WORLDS
+        want_dark = _is_light_palette(last_poster) if last_poster else True
+        pool = MONO_DARK_WORLDS if want_dark else MONO_LIGHT_WORLDS
         chosen_poster = pool[int(seq_index) % len(pool)]
 
-    # Matching Reel world carries the exact same cohesive 4-world DNA (with companion cut in Act 3)
-    chosen_reel = chosen_poster
-    return chosen_poster, chosen_reel
+    return chosen_poster, "olven_10_3_directors_cut"
 
 
 def _detect_llm_provider() -> tuple[str | None, str | None]:
@@ -596,23 +588,23 @@ def _format_live_signals_brief(signals: dict) -> str:
 def _pillar_research_instructions(pillar: str) -> str:
     if pillar == "P1_MARKET_STORY":
         return (
-            "PILLAR: P1_MARKET_STORY (50% Reach & Discussion). "
-            "Pick ONE genuinely fun, timely, widely relatable AI, SaaS, software product, startup, or Big Tech shift "
-            "from today's live stories that founders, developers, and operators will smile at and argue about in comments. "
-            "NOT obscure low-level kernel/disk plumbing! Think: SaaS bloat, AI agents vs real software, vibe-coding reality checks, "
-            "per-seat pricing shifts, AI UX quirks, dev productivity paradoxes, or real major AI/tech news."
+            "PILLAR: P1_MARKET_STORY (50% Reach & Retention). "
+            "Pick ONE gripping, universally relatable, high-retention business/founder/product/AI reality "
+            "that stops business owners and builders scrolling in <1.5 seconds (e.g., speed-to-lead, slow app conversion loss, "
+            "after-hours missed leads, vibe-coded demos breaking at launch, missed calls, checkout friction, AI follow-up). "
+            "STRICTLY BAN boring back-office enterprise jargon (NO ERP deadlocks, NO CSV reconciliation, NO NetSuite/middleware plumbing!)."
         )
     if pillar == "P2_AI_BUILD":
         return (
-            "PILLAR: P2_AI_BUILD (35% Real AI & Software Build). "
-            "Pick ONE relatable, real-world software engineering or AI automation angle inspired by today's live signals "
-            "(building custom AI workflows with real guardrails, replacing messy spreadsheets/zaps with a clean custom web/mobile app, "
-            "making AI prototypes survive real users, or shipping boringly reliable backends). Show clearly what Olven Tech builds!"
+            "PILLAR: P2_AI_BUILD (35% Authority & Proof). "
+            "Pick ONE concrete, fast, revenue-impacting custom AI or software engineering upgrade inspired by real benchmarks "
+            "(24/7 AI lead response in 12s, sub-second 0.4s web/mobile speed, hardening AI demos into 99.9% production products, "
+            "1-tap onboarding/checkout, instant missed-call text-back). Show clearly what Olven Tech ships."
         )
     return (
-        "PILLAR: P3_DIRECT_OFFER (15% Direct Olven Tech Studio Offer). "
-        "Frame a refreshingly honest, slightly cheeky studio offer showing how Olven Tech builds custom AI automation, "
-        "web & mobile apps, and reliable full-stack systems in fast 3-5 week sprints without 60-slide agency theater."
+        "PILLAR: P3_DIRECT_OFFER (15% Direct Olven Tech Client Offer). "
+        "Frame a crisp, confident, zero-fluff Olven Tech build offer: custom AI automation, fast web & mobile apps, "
+        "and clean production systems shipped in 3-week sprints (not 6 months of agency slides)."
     )
 
 
@@ -624,14 +616,12 @@ def build_grounded_research_brief(
     chosen_poster: str,
     pillar: str,
 ) -> tuple[dict | None, str]:
-    """STAGE 1B — ZERO-HALLUCINATION GROUNDED RESEARCHER (World B Editorial Comic / Zine)."""
+    """STAGE 1B — ZERO-HALLUCINATION GROUNDED RESEARCHER (Olven 10.3 High-Retention Client Topics)."""
     sys_prompt = (
-        "You are the Editorial Researcher & Creative Producer for Olven Tech (an AI software, automation, web & mobile engineering studio). "
-        "Your job is factual, timely research with ZERO hallucination and high cultural charm (PostHog x Ramp x The New Yorker energy). "
-        "NEVER invent fake client stories or made-up statistics. Use real verified facts, real benchmarks, or clearly framed industry observations. "
-        "Output ONLY a valid JSON object."
+        "You are the Creative Director & Researcher for Olven Tech (olventech.com) — a software and custom AI engineering studio. "
+        "Pick gripping, high-retention, client-generating topics (speed, lost revenue, conversion lift, AI agents, app quality). "
+        "NEVER pick boring enterprise ERP/CSV/middleware jargon and NEVER invent fake statistics. Output ONLY valid JSON."
     )
-    palette_desc = ZINE_ART_DIRECTION.get(chosen_poster, ZINE_ART_DIRECTION["world_u_urban_cafe"])
     pillar_guide = _pillar_research_instructions(pillar)
 
     user_prompt = f"""TODAY'S DATE (UTC): {signals.get('date_utc')}
@@ -644,23 +634,21 @@ DO-NOT-REPEAT ARCHIVE (DO NOT PICK ANY TOPIC SIMILAR TO THESE):
 {past_summary}
 
 TASK:
-1. Pick ONE fresh, genuinely interesting, non-boring angle matching the assigned pillar above.
-2. Extract 3 to 5 grounded, concrete facts or sharp verified numbers (never invent fake client losses!).
-3. Design a warm, relatable, modern slice-of-life anime scene prompt matching this exact assigned Olven Tech visual world:
-   {palette_desc}
+1. Pick ONE fresh, gripping, non-boring high-retention angle matching the pillar above (instant <1.5s scroll-stop!).
+2. Extract 3 concrete verified facts or sharp real numbers.
+3. Choose the single most recognizable icon_scene from: {json.dumps(MONO_ICON_SCENES)}.
 
 Return ONLY valid JSON:
 {{
-  "chosen_angle": "Concise summary of the fresh, witty angle",
-  "source_title": "Exact title of the real source article or trend",
+  "chosen_angle": "Concise summary of the high-retention client-generating angle",
+  "source_title": "Exact title of the real source article or benchmark",
   "source_url": "Exact source URL (or https://olventech.com for P3 Studio Offer)",
   "verified_facts": [
-    "Fact 1 with concrete number or real detail",
-    "Fact 2 with concrete number or real detail",
-    "Fact 3 with sharp takeaway"
+    "Fact 1 with concrete number",
+    "Fact 2 with concrete number",
+    "Fact 3 with sharp outcome"
   ],
-  "comic_scene": "Best matching fallback scene from {COMIC_SCENES}",
-  "art_prompt": "Warm slice-of-life Japanese anime editorial illustration (Makoto Shinkai x Lofi Girl warmth) with crisp dark ink outlines and rich lighting inside the assigned Olven Tech world. Subtle clean 'OLVEN' or 'OLVEN LAB' environmental prop allowed, ZERO gibberish text, ZERO speech bubbles."
+  "icon_scene": "one of {MONO_ICON_SCENES}"
 }}"""
 
     try:
@@ -689,29 +677,29 @@ def _validate_candidate_spec(spec: dict, memory: dict) -> list[str]:
 
     errors = []
     req_keys = (
-        "topic_slug", "headline", "zine_tag", "poster_headline", "poster_accent_word",
-        "poster_subline", "comic_pill_left", "comic_pill_right", "bottom_punch",
-        "comic_scene", "metrics", "physics_reel", "captions",
+        "topic_slug", "headline", "poster_line1", "poster_line2",
+        "icon_scene", "reel_script", "captions",
     )
     for req_key in req_keys:
         if not spec.get(req_key):
             errors.append(f"Missing required field: '{req_key}'")
 
-    ph = (spec.get("poster_headline") or "").strip()
-    if "\n" not in ph:
-        errors.append("poster_headline must have exactly 2 punchy lines separated by \\n.")
-    else:
-        ph_lines = [ln.strip() for ln in ph.splitlines() if ln.strip()]
-        if len(ph_lines) != 2:
-            errors.append(f"poster_headline must have 2 non-empty lines, got {len(ph_lines)}.")
-        wc = len(ph.split())
-        if wc < 3 or wc > 11:
-            errors.append(f"poster_headline should be 4-10 crisp words, got {wc} words ('{ph}').")
-        if spec.get("poster_accent_word") and spec["poster_accent_word"].lower() not in ph.lower():
-            errors.append("poster_accent_word must be an exact substring of poster_headline.")
+    l1 = (spec.get("poster_line1") or "").strip()
+    l2 = (spec.get("poster_line2") or "").strip()
+    spec["poster_headline"] = f"{l1}\n{l2}".strip()
+    wc = len(spec["poster_headline"].split())
+    if wc < 3 or wc > 10:
+        errors.append(f"poster_line1 + poster_line2 must be 4-9 crisp words (zero text walls!), got {wc} words.")
 
-    if spec.get("comic_scene") not in COMIC_SCENES:
-        spec["comic_scene"] = "saas_tower_vs_chill"
+    if spec.get("icon_scene") not in MONO_ICON_SCENES:
+        spec["icon_scene"] = "chat_stopwatch"
+
+    rs = spec.get("reel_script") or {}
+    for k in ("hook_line1", "hook_line2", "proof_rows", "morph_line1", "morph_line2", "vo_act1", "vo_act2", "vo_act3"):
+        if not rs.get(k):
+            errors.append(f"reel_script missing required key '{k}'")
+    if not isinstance(rs.get("proof_rows"), list) or len(rs.get("proof_rows")) != 3:
+        errors.append("reel_script.proof_rows must contain exactly 3 contrast bars.")
 
     pillar = spec.get("content_pillar", "P1_MARKET_STORY")
     caps = spec.get("captions") or {}
@@ -742,9 +730,8 @@ def generate_live_spec_with_llm(
     max_retries: int = 4,
 ) -> tuple[dict | None, str]:
     """
-    STAGE 1B + STAGE 2 (Olven 8.0 — 4-World Lofi Anime Studio Mix):
-    Generates a fresh, witty, slightly cheeky 50/35/15 social wave grounded in live signals
-    and validates strictly against `lint_human_quality.py` + `state/topic_memory.json`.
+    STAGE 1B + STAGE 2 (Olven 10.3 — Pure Monochrome Director's Cut + ElevenLabs VO Script):
+    Generates a fresh, high-retention, instant-hook social wave conforming strictly to agent.md.
     """
     provider, api_key = _detect_llm_provider()
     if not provider or not api_key:
@@ -766,130 +753,121 @@ def generate_live_spec_with_llm(
 
     if pillar == "P1_MARKET_STORY":
         cta_rule = (
-            "CTA RULE FOR P1_MARKET_STORY (CRITICAL): DO NOT include 'contact@olventech.com' or pitch services! "
-            "End EVERY caption with a sharp, fun, debate-sparking question that makes founders and devs reply."
+            "CTA RULE FOR P1_MARKET_STORY: DO NOT include 'contact@olventech.com'! "
+            "End captions with a sharp engagement question or comment trigger."
         )
-        reel_cta = "olventech.com"
     elif pillar == "P2_AI_BUILD":
         cta_rule = (
-            "CTA RULE FOR P2_AI_BUILD: Naturally mention 'Olven Tech' once in LinkedIn/IG (optional on X/Threads) "
-            "to show what we build (custom AI automation, web & mobile apps, reliable backends). Keep it confident, non-pushy, "
-            "and end with a clever punchline or engaging question (NO spammy email sign-off required)."
+            "CTA RULE FOR P2_AI_BUILD: Naturally mention 'Olven Tech' once on LinkedIn/IG "
+            "to show what we engineer. Confident, zero sales spam."
         )
-        reel_cta = "olventech.com"
     else:
         cta_rule = (
-            "CTA RULE FOR P3_DIRECT_OFFER: Refreshingly honest, witty Olven Tech studio offer (custom AI automation, "
-            "web & mobile apps, full-stack systems — fast 3-5 week sprints, zero 60-slide agency theater). "
+            "CTA RULE FOR P3_DIRECT_OFFER: Crisp Olven Tech build offer (custom AI automation, web & mobile apps in 3-week sprints). "
             "EVERY SINGLE CAPTION MUST end with `contact@olventech.com`."
         )
-        reel_cta = "contact@olventech.com"
 
-    system_prompt = f"""You are the Creative Director & Principal Engineer behind Olven Tech's social brand (olventech.com) — a modern software studio building custom AI automation, web & mobile apps, and reliable full-stack systems.
+    system_prompt = f"""You are the Creative Director for Olven Tech (olventech.com) — Pure Monochrome Director's Cut visual brand (Apple x Nothing Tech x Swiss Modernism).
 
-BRAND VOICE & VIBE (CRITICAL — ZERO CORPORATE STIFFNESS!):
-- Write like PostHog x Ramp x Oatly: smart, witty, observant, slightly cheeky, self-aware, genuinely fun to read.
-- NEVER sound serious, gloomy, preachy, or like a boring enterprise consultancy.
-- Zero hallucination: ground every claim/number in the Verified Fact Brief below (never invent fake customer losses).
+CREATIVE CONSTITUTION (STRICT):
+- Instant <1.5s comprehension: Frame 0 hooks and poster headlines MUST be short, concrete, and visceral (MAX 4-8 words total — NEVER walls of text!).
+- High-retention, client-generating topics ONLY (speed, conversion, lost revenue, 24/7 AI, app quality, launch reliability). ZERO boring enterprise ERP/CSV/middleware jargon.
+- ElevenLabs voiceover scripts (vo_act1, vo_act2, vo_act3) MUST be natural, conversational spoken English (10-14 words per sentence, crisp 2.5-3.5s duration each), NEVER robotic. vo_act4 MUST ALWAYS be exactly "Olven Tech. Built clean.".
 
 ASSIGNED CONTENT PILLAR: {pillar} ({PILLAR_LABELS.get(pillar, pillar)})
 {cta_rule}
 
-STRICT HARD RULES (ANY VIOLATION REJECTS THE DRAFT):
-1. NEVER use em-dashes (—) or spaced en-dashes ( – ). Use periods, commas, colons, or arrows (->).
-2. NEVER use banned AI words/clichés: delve, tapestry, symphony, game-changer, unleash, elevate, paradigm, testament, realm, foster, seamless, seamlessly, unlock, revolutionize, cutting-edge, next-generation, let's dive in, here's the truth, here's the kicker, let that sink in, secret sauce, supercharge, skyrocket, no-brainer, moreover, furthermore, beacon, embark, holistic, synergy, "Not just X, it's Y", "It isn't about X, it's about Y", "X doesn't break Y. Z does.", "Stop X-ing, start Y-ing".
+HARD QUALITY GATE RULES:
+1. NEVER use em-dashes (—) or spaced en-dashes ( – ).
+2. NEVER use banned AI buzzwords (delve, tapestry, game-changer, unleash, elevate, paradigm, seamless, unlock, revolutionize, cutting-edge, let's dive in, here's the truth, let that sink in, synergy, holistic, etc.).
 3. NEVER include outbound URLs (no https://...) and use 0 hashtags (max 1).
-4. EVERY SINGLE CAPTION MUST include at least one concrete number/digit (e.g. 11, 2026, 3 weeks, 80%, 1 app) and a concrete tech/AI/software term.
+4. EVERY caption MUST include a concrete number/digit and a concrete tech/AI/software term.
 5. STRICT LENGTH CAPS:
-   - linkedin: 38 to 88 words AND <= 620 characters. 3-4 crisp, witty short beats.
-   - instagram: 18 to 48 words, <= 300 characters, 2-4 crisp lines.
-   - facebook: 18 to 48 words, <= 300 characters, 2-4 crisp lines.
-   - threads: 14 to 42 words, <= 255 characters, 2-3 crisp lines.
-   - x: 14 to 38 words, <= 235 characters, 2-3 crisp lines.
-6. poster_headline: EXACTLY 2 ultra-punchy witty lines separated by `\\n` (4-9 words total, e.g. "You don't need 11 SaaS\\napps in a trench coat.").
-7. Output ONLY valid raw JSON matching the exact schema requested."""
+   - linkedin: 35 to 85 words AND <= 620 chars.
+   - instagram/facebook: 18 to 48 words AND <= 300 chars, <= 4 lines.
+   - threads: 14 to 42 words AND <= 255 chars, <= 3 lines.
+   - x: 14 to 38 words AND <= 235 chars, <= 3 lines.
+6. Output ONLY raw valid JSON."""
 
-    palette_desc = ZINE_ART_DIRECTION.get(chosen_poster, "")
     if brief:
         facts_block = "\n".join(f"  - {f}" for f in brief.get("verified_facts", []))
-        research_context = f"""VERIFIED FACT BRIEF (VIA {research_model.upper()} + LIVE SIGNALS):
+        research_context = f"""VERIFIED FACT BRIEF (VIA {research_model.upper()}):
 - Angle: {brief.get('chosen_angle')}
-- Primary Source: {brief.get('source_title')} ({brief.get('source_url')})
-- Verified Facts:
-{facts_block}
-- Suggested Scene Direction: {brief.get('art_prompt', '')}"""
+- Source: {brief.get('source_title')} ({brief.get('source_url')})
+- Facts:
+{facts_block}"""
     else:
         research_context = f"LIVE TECH & AI SIGNALS:\n{_format_live_signals_brief(signals)}"
 
-    base_user_prompt = f"""TODAY'S DATE (UTC): {signals.get('date_utc')} | WAVE: Day {day_num} ({slot}) | FORMAT: {media_type.upper()} | PILLAR: {pillar}
+    base_user_prompt = f"""TODAY (UTC): {signals.get('date_utc')} | WAVE: Day {day_num} ({slot}) | FORMAT: {media_type.upper()} | PILLAR: {pillar}
 
 {research_context}
 
-MANDATORY ASSIGNED VISUAL WORLD (DO NOT CHANGE):
-- visual_archetype / editorial_mode: "{chosen_poster}" ({WORLD_LABELS.get(chosen_poster, chosen_poster)})
-  Art Direction: {palette_desc}
-- reel_mode: "{chosen_reel}"
-- Allowed comic_scene values (pick the best visual fit for this topic): {json.dumps(COMIC_SCENES)}
+ASSIGNED MONOCHROME WORLD: "{chosen_poster}" ({MONO_WORLD_LABELS.get(chosen_poster, chosen_poster)})
+ALLOWED icon_scene VALUES: {json.dumps(MONO_ICON_SCENES)}
 
-COMPLETE DO-NOT-REPEAT ARCHIVE (NEVER REPEAT ANY TOPIC, HEADLINE, OR 3-WORD OPENER):
+DO-NOT-REPEAT ARCHIVE:
 {past_summary}
 
 Return ONE valid JSON object with EXACTLY these keys:
 {{
   "content_pillar": "{pillar}",
   "topic_slug": "unique-kebab-case-slug",
-  "source_signal": "Exact source title or trend",
+  "source_signal": "Exact source title",
   "source_url": "Exact source URL",
   "verified_facts": ["Fact 1", "Fact 2", "Fact 3"],
-  "comic_scene": "one of {COMIC_SCENES}",
-  "art_prompt": "Warm slice-of-life Japanese anime editorial illustration (Makoto Shinkai x Lofi Girl warmth) with crisp dark ink outlines inside {chosen_poster}. ZERO gibberish text, ZERO speech bubbles, ZERO split panels.",
-  "keywords": ["6", "concrete", "tech", "keywords"],
-  "doc_id": "DAY {day_num:02d} ({slot.upper()}) · SHORT UPPERCASE TITLE",
-  "zine_tag": "WITTY 2-4 WORD UPPERCASE CORNER TAG (max 24 chars)",
+  "icon_scene": "one of {MONO_ICON_SCENES}",
+  "keywords": ["6", "concrete", "keywords"],
+  "doc_id": "DAY {day_num:02d} ({slot.upper()}) · OLVEN MONOCHROME",
   "headline": "Sharp 7-11 word descriptive title",
-  "poster_headline": "Witty Line One (3-5 words)\\nPunchy Line Two (2-4 words)",
-  "poster_accent_word": "Exact 1-4 word punchline phrase from poster_headline (rendered in italic pop color)",
-  "poster_subline": "One crisp witty supporting sentence (max 92 chars)",
-  "comic_pill_left": "SHORT UPPERCASE CHAOS/OLD PILL (max 24 chars)",
-  "comic_pill_right": "SHORT UPPERCASE CALM/NEW PILL (max 22 chars)",
-  "bottom_punch": "Short cheeky footer tagline with 1 comma split (max 46 chars, e.g. 'Custom AI & software, minus the circus.')",
-  "before_title": "Short old/chaos label",
-  "before_badge": "SHORT UPPERCASE PAIN STAT",
-  "after_nodes": ["Step 1", "Step 2", "Step 3", "Result"],
-  "metrics": [
-    {{"label": "SHORT LABEL", "value": "STAT 1", "sub": "Short proof"}},
-    {{"label": "SHORT LABEL", "value": "STAT 2", "sub": "Short proof"}},
-    {{"label": "SHORT LABEL", "value": "STAT 3", "sub": "Short proof"}}
-  ],
-  "comic_story": {{
-    "poster_bubble": "Punchy 4-8 word comic speech bubble for static poster (e.g. 'Wait... 11 logins for 1 task?!')",
-    "panel1_narration": "Short storybook time/setting opener (max 42 chars, e.g. 'Tuesday, 2:14 PM · SaaS renewal day.')",
-    "panel1_bubble_a": "Character 1 opening line exposing the relatable problem (max 58 chars, conversational & funny)",
-    "panel1_bubble_b": "Character 2 witty reply escalating the absurdity (max 58 chars)",
-    "panel2_narration": "Short panel-2 transition caption (max 44 chars, e.g. 'Late that night, 14 tabs deep...')",
-    "panel2_bubble_a": "Developer's relatable frustration line with concrete number/detail (max 58 chars)",
-    "panel2_twist_bubble": "Sudden lightbulb idea / turning-point question (max 56 chars)",
-    "panel3_narration": "Short payoff caption (max 44 chars, e.g. '3 weeks later · One clean app shipped.')",
-    "panel3_bubble_a": "Engineer showing off the clean working solution (max 58 chars)",
-    "panel3_bubble_b": "Teammate's delighted punchline reaction (max 54 chars)"
+  "poster_line1": "2-4 crisp words (e.g. 'Reply in 60s.')",
+  "poster_line2": "2-4 crisp words (e.g. 'Close 10× more.')",
+  "poster_accent_word": "Exact 1-word highlight from poster_line1 or poster_line2",
+  "poster_accent_color": "green | red | blue",
+  "poster_data": {{
+    "top_tag": "01 · SHORT UPPERCASE WIN LABEL",
+    "top_time": "00:12",
+    "top_stat": "10×",
+    "bot_tag": "02 · SHORT UPPERCASE LOSS LABEL",
+    "bot_time": "24:00:00",
+    "bot_stat": "-90%",
+    "left_top": "LOAD TIME: 3.0s",
+    "left_big": "-53%",
+    "left_sub": "USERS LEAVE",
+    "left_pill": "STALLED",
+    "right_top": "LOAD TIME: 0.4s",
+    "right_pill": "INSTANT",
+    "clock_pill": "02:14 AM",
+    "core_tag": "24/7 AI",
+    "slots": ["02:14 AM", "03:42 AM", "05:08 AM"]
   }},
-  "physics_reel": {{
-    "mode": "{chosen_reel}",
-    "comicScene": "same as comic_scene",
-    "zineTag": "same as zine_tag",
-    "setupLine1": "Line 1 of poster_headline (max 24 chars)",
-    "setupLine2": "Line 2 of poster_headline (max 24 chars)",
-    "accentWord": "same as poster_accent_word",
-    "pillLeft": "same as comic_pill_left",
-    "pillRight": "same as comic_pill_right",
-    "stuckStat": "SHORT UPPERCASE PAIN STICKER (max 22 chars)",
-    "twistPunch": "SHORT UPPERCASE COMIC TWIST (max 22 chars)",
-    "fixLine1": "SHORT UPPERCASE FIX LINE 1 (max 22 chars)",
-    "fixLine2": "SHORT UPPERCASE FIX LINE 2 (max 22 chars)",
-    "payoffBig": "SHORT BIG PAYOFF (max 16 chars)",
-    "payoffSub": "SHORT CHEEKY SUB (max 22 chars)",
-    "bottomPunch": "same as bottom_punch",
-    "cta": "{reel_cta}"
+  "reel_script": {{
+    "icon_scene": "same as icon_scene",
+    "eyebrow_start": "SHORT UPPERCASE STATUS (max 26 chars)",
+    "eyebrow_alert": "SHORT UPPERCASE RED ALERT (max 28 chars)",
+    "hook_line1": "2-4 crisp words (max 18 chars)",
+    "hook_line2": "2-4 crisp red words (max 18 chars)",
+    "hook_sub": "One short stat line (max 42 chars)",
+    "proof_header": "METRIC A   →   OUTCOME B",
+    "proof_rows": [
+      {{"label": "SHORT WIN", "pct": 0.95, "val": "10×", "count_to": 10, "count_suffix": "×", "tone": "green"}},
+      {{"label": "SHORT MID", "pct": 0.42, "val": "2×", "tone": "gray"}},
+      {{"label": "SHORT LOSS", "pct": 0.14, "val": "-90%", "tone": "red"}}
+    ],
+    "proof_line1": "2-3 crisp words",
+    "proof_line2": "2-3 punchy words",
+    "morph_header_active": "24/7 AI RESPONSE ENGINE",
+    "morph_header_done": "VERIFIED OUTCOME · LIVE",
+    "morph_left_tag": "24/7 AI",
+    "morph_right_before": "OLD STATE",
+    "morph_right_after": "DONE · 00:12",
+    "timer_target_sec": 12,
+    "morph_line1": "2-4 crisp words",
+    "morph_line2": "2-3 green words",
+    "vo_act1": "Spoken 10-14 word hook sentence for ElevenLabs.",
+    "vo_act2": "Spoken 10-14 word stat proof sentence for ElevenLabs.",
+    "vo_act3": "Spoken 10-14 word AI solution payoff sentence for ElevenLabs.",
+    "vo_act4": "Olven Tech. Built clean."
   }},
   "captions": {{
     "linkedin": "...",
@@ -903,7 +881,7 @@ Return ONE valid JSON object with EXACTLY these keys:
     feedback = ""
     for attempt in range(1, max_retries + 1):
         prompt = base_user_prompt + (
-            f"\n\nPREVIOUS ATTEMPT FAILED VALIDATION — FIX EVERY SINGLE ISSUE BELOW:\n{feedback}"
+            f"\n\nPREVIOUS ATTEMPT FAILED VALIDATION — FIX EVERY ISSUE:\n{feedback}"
             if feedback
             else ""
         )
@@ -917,36 +895,34 @@ Return ONE valid JSON object with EXACTLY these keys:
             spec = _extract_json_object(raw)
         except Exception as exc:
             print(f"  [Live LLM {provider} attempt {attempt}/{max_retries}] Request/JSON error: {exc}")
-            feedback = f"Return strictly valid raw JSON with zero markdown wrappers. Error: {exc}"
+            feedback = f"Return strictly valid raw JSON. Error: {exc}"
             continue
 
         spec["content_pillar"] = pillar
         spec["visual_archetype"] = chosen_poster
         spec["editorial_mode"] = chosen_poster
         spec["reel_mode"] = chosen_reel
-        if spec.get("comic_scene") not in COMIC_SCENES:
-            spec["comic_scene"] = (brief or {}).get("comic_scene") if (brief or {}).get("comic_scene") in COMIC_SCENES else "saas_tower_vs_chill"
-        if isinstance(spec.get("physics_reel"), dict):
-            spec["physics_reel"]["mode"] = chosen_reel
-            spec["physics_reel"]["comicScene"] = spec["comic_scene"]
-            spec["physics_reel"]["cta"] = reel_cta
+        spec["art_engine"] = "olven-10.3-monochrome-directors-cut"
+        if spec.get("icon_scene") not in MONO_ICON_SCENES:
+            spec["icon_scene"] = (brief or {}).get("icon_scene") if (brief or {}).get("icon_scene") in MONO_ICON_SCENES else "chat_stopwatch"
+        if isinstance(spec.get("reel_script"), dict):
+            spec["reel_script"]["icon_scene"] = spec["icon_scene"]
+            spec["reel_script"]["vo_act4"] = "Olven Tech. Built clean."
         if brief:
             spec.setdefault("source_signal", brief.get("source_title", ""))
             spec.setdefault("source_url", brief.get("source_url", ""))
             spec.setdefault("verified_facts", brief.get("verified_facts", []))
-            if not spec.get("art_prompt") and brief.get("art_prompt"):
-                spec["art_prompt"] = brief["art_prompt"]
         spec["generation_mode"] = f"LIVE_LLM:{model_used}"
 
         errs = _validate_candidate_spec(spec, memory)
         if not errs:
             print(
                 f"  [Live LLM {model_used} PASS on attempt {attempt}/{max_retries}] "
-                f"pillar={pillar}, slug='{spec['topic_slug']}', world='{chosen_poster}'"
+                f"pillar={pillar}, slug='{spec['topic_slug']}', world='{chosen_poster}', icon='{spec['icon_scene']}'"
             )
             return spec, f"LIVE_LLM:{model_used}"
 
-        print(f"  [Live LLM {model_used} attempt {attempt}/{max_retries}] Rejected by Quality Gate ({len(errs)} issues):")
+        print(f"  [Live LLM {model_used} attempt {attempt}/{max_retries}] Rejected ({len(errs)} issues):")
         for e in errs[:6]:
             print(f"    - {e}")
         feedback = "\n".join(f"- {e}" for e in errs)
@@ -956,106 +932,23 @@ Return ONE valid JSON object with EXACTLY these keys:
 
 def generate_bespoke_editorial_art(spec: dict, out_dir: Path) -> Path | None:
     """
-    STAGE 3 — OLVEN 8.1 4-WORLD ANIME STORYBOOK ART ENGINE:
-    1. Always assigns a deterministic 3-panel cross-world visual trilogy (Panel 1 -> Panel 2 -> Panel 3)
-       from our bundled 11-artwork 4-World Studio Bank (`assets/worlds/`).
-    2. When `GEMINI_API_KEY` has live image quota, generates a bespoke 4:3 anime Panel-1 illustration.
-    3. When image API returns 429 or is disabled, seamlessly uses the bundled HD studio artwork.
+    STAGE 3 — OLVEN 10.3 ZERO-AI-SLOP PURE MONOCHROME ENGINE:
+    Per agent.md Constitution, ZERO AI-generated illustrations or anime images are used.
+    All posters and kinetic Reels render crisp deterministic vector geometry + official logos.
     """
-    mode = spec.get("visual_archetype", "world_u_urban_cafe")
-    if mode not in ZINE_ART_DIRECTION:
-        mode = "world_u_urban_cafe"
-        spec["visual_archetype"] = mode
-        spec["editorial_mode"] = mode
-
-    memory = load_topic_memory()
-    recent_scenes = [e.get("scene_file") for e in memory.get("entries", [])[-20:] if e.get("scene_file")]
-    seq_idx = int(spec.get("seq_index") or len(memory.get("entries", [])))
-    p1_file, p2_file, p3_file = pick_world_story_trilogy(mode, seq_idx, recent_scenes)
-
-    worlds_dir = BASE_DIR / "assets" / "worlds"
-    bundled_p1 = worlds_dir / p1_file
-    bundled_p2 = worlds_dir / p2_file
-    bundled_p3 = worlds_dir / p3_file
-
-    if bundled_p2.exists():
-        spec["hero_art_mid_path"] = str(bundled_p2)
-    if bundled_p3.exists():
-        spec["hero_art_secondary_path"] = str(bundled_p3)
-    spec["scene_file"] = p1_file
-
-    enable_live = os.environ.get("ENABLE_AI_ART", "true").strip().lower() not in ("0", "false", "no", "off")
-    api_key = os.environ.get("GEMINI_API_KEY", "").strip()
-
-    if enable_live and api_key:
-        palette_desc = ZINE_ART_DIRECTION.get(mode, ZINE_ART_DIRECTION["world_u_urban_cafe"])
-        base_concept = spec.get("art_prompt") or (
-            f"Warm slice-of-life tech builder moment reflecting: {spec.get('headline', 'shipping clean custom AI software')}."
-        )
-        full_prompt = (
-            f"Single standalone full-bleed 4:3 anime-editorial illustration matching a cohesive Studio Ghibli x Makoto Shinkai x Lofi Girl style. "
-            f"World & Environment (STRICT): {palette_desc} "
-            f"Story Moment: {base_concept} "
-            f"Composition: Crisp dark ink linework, warm atmospheric cel shading, relatable young software engineers & founders building real products, "
-            f"subtle clean environmental 'OLVEN' or 'OLVEN LAB' branding on a tote bag, laptop sticker, or wall poster. "
-            f"HARD NEGATIVE RULES: ZERO gibberish/misspelled text, ZERO comic speech bubbles, ZERO captions, ZERO split panels, ZERO borders, ZERO photorealistic stock photos."
-        )
-        override = os.environ.get("GEMINI_IMAGE_MODEL", "").strip()
-        cascade = ([override] if override else []) + [m for m in DEFAULT_IMAGE_CASCADE if m != override]
-
-        for model in cascade:
-            payload = {
-                "contents": [{"role": "user", "parts": [{"text": full_prompt}]}],
-                "generationConfig": {"responseModalities": ["IMAGE"]},
-            }
-            body_bytes = json.dumps(payload).encode("utf-8")
-            for url in _gemini_endpoints(model):
-                req = urllib.request.Request(
-                    url,
-                    data=body_bytes,
-                    headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-                    method="POST",
-                )
-                try:
-                    data = _urlopen_with_backoff(req, f"img:{model}", timeout=90, max_tries=2)
-                    for cand in data.get("candidates", []):
-                        for part in cand.get("content", {}).get("parts", []):
-                            inline = part.get("inlineData") or part.get("inline_data")
-                            if inline and inline.get("data"):
-                                img_bytes = base64.b64decode(inline["data"])
-                                out_path = out_dir / "hero_art.png"
-                                out_path.write_bytes(img_bytes)
-                                spec["hero_art_path"] = str(out_path)
-                                spec["art_engine"] = model
-                                print(f"  [Stage 3 4-World Anime Art OK via {model}] Saved {out_path} ({len(img_bytes)//1024} KB)")
-                                return out_path
-                except urllib.error.HTTPError as he:
-                    if he.code == 403 and "aiplatform.googleapis.com" not in url:
-                        continue
-                    print(f"  [Stage 3 Art] {model} unavailable (HTTP {he.code}), trying next...")
-                    break
-                except Exception as exc:
-                    print(f"  [Stage 3 Art] {model} skipped ({exc}), trying next...")
-                    break
-
-    if bundled_p1.exists():
-        spec["hero_art_path"] = str(bundled_p1)
-        spec["art_engine"] = "olven-8.1-anime-storybook"
-        print(
-            f"  [Stage 3 4-World Story Trilogy OK] world={mode} | P1={p1_file} -> P2={p2_file} -> P3={p3_file}"
-        )
-        return bundled_p1
-
-    spec["art_engine"] = "procedural-zine-comic"
+    spec["art_engine"] = "olven-10.3-monochrome-directors-cut"
+    spec["reel_mode"] = "olven_10_3_directors_cut"
+    print(
+        f"  [Stage 3 Pure Monochrome Engine] world={spec.get('visual_archetype')} | "
+        f"icon={spec.get('icon_scene', 'chat_stopwatch')} (ZERO AI art)"
+    )
     return None
 
 
 def pick_unposted_curated_fallback(case_notes: dict, seq_index: int, media_type: str = "image") -> dict:
     """
-    Bulletproof Olven 7.0 fallback:
-    1. First selects an unposted World B Editorial Comic / Zine story matching the wave's scheduled 50/35/15 pillar!
-    2. If all stories in that pillar are posted, picks any remaining unposted World B Zine story.
-    3. Only falls back to legacy case_notes (adapted to World B) if all 18 Zine stories were exhausted.
+    Olven 10.3 High-Retention Monochrome Curated Fallback:
+    Selects the next unposted viral client-generating topic from OLVEN10_MONO_LIBRARY.
     """
     memory = load_topic_memory()
     pillar = get_pillar_for_seq(seq_index)
@@ -1070,24 +963,22 @@ def pick_unposted_curated_fallback(case_notes: dict, seq_index: int, media_type:
         return (slug not in used_slugs) and (p_norm not in used_posters) and (op not in used_openers)
 
     chosen_spec = None
-    # Priority 1: Unused Olven 7.0 World B story in exact scheduled pillar
-    pillar_pool = [item for item in OLVEN7_ZINE_LIBRARY if item.get("content_pillar") == pillar]
+    pillar_pool = [item for item in OLVEN10_MONO_LIBRARY if item.get("content_pillar") == pillar]
     for cand in pillar_pool:
         if _is_unused(cand):
             chosen_spec = copy.deepcopy(cand)
             break
 
-    # Priority 2: Any unused Olven 7.0 World B story
     if chosen_spec is None:
-        for cand in OLVEN7_ZINE_LIBRARY:
+        for cand in OLVEN10_MONO_LIBRARY:
             if _is_unused(cand):
                 chosen_spec = copy.deepcopy(cand)
                 break
 
-    # Priority 3: Rotate cleanly through pillar_pool if all 18 were eventually used
-    if chosen_spec is None and pillar_pool:
-        chosen_spec = copy.deepcopy(pillar_pool[seq_index % len(pillar_pool)])
+    if chosen_spec is None:
+        chosen_spec = copy.deepcopy(OLVEN10_MONO_LIBRARY[int(seq_index) % len(OLVEN10_MONO_LIBRARY)])
 
-    chosen_spec.setdefault("doc_id", f"ZINE #{seq_index:02d} · {chosen_spec.get('zine_tag', 'OLVEN ZINE')}")
-    chosen_spec["generation_mode"] = "CURATED_ZINE_FALLBACK"
+    chosen_spec.setdefault("doc_id", f"OLVEN #{seq_index:02d} · MONOCHROME STUDIO")
+    chosen_spec["generation_mode"] = "CURATED_MONO_LIBRARY"
+    chosen_spec["art_engine"] = "olven-10.3-monochrome-directors-cut"
     return chosen_spec

@@ -280,10 +280,10 @@ def get_next_day_slot(slot_override=None):
     return day_num, slot, seq_index
 
 
-from olven7_zine_library import (
-    ZINE_ARCHETYPE_ROTATION,
-    ZINE_LIGHT_WORLDS,
-    ZINE_POP_WORLDS,
+from olven10_mono_library import (
+    MONO_ARCHETYPE_ROTATION,
+    MONO_DARK_WORLDS,
+    MONO_LIGHT_WORLDS,
     get_pillar_for_seq,
 )
 
@@ -301,7 +301,7 @@ LEGACY_LIGHT_WORLDS = {
 
 
 def _is_light_zine(arch: str) -> bool:
-    return arch in ZINE_LIGHT_WORLDS or arch in LEGACY_LIGHT_WORLDS
+    return arch in MONO_LIGHT_WORLDS or arch in LEGACY_LIGHT_WORLDS
 
 
 def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="image"):
@@ -319,7 +319,7 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
     dev_count = len(signals.get("devto_architecture", []))
     lob_count = len(signals.get("lobsters_active", []))
     print(
-        f"[R&D 8.0] Pulled live signals: {fp_count} HN front-page, {ops_count} HN fresh AI/SaaS, "
+        f"[R&D 10.3] Pulled live signals: {fp_count} HN front-page, {ops_count} HN fresh AI/SaaS, "
         f"{dev_count} Dev.to AI/software, {lob_count} Lobsters discussions."
     )
 
@@ -333,14 +333,14 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
     )
     if spec is not None:
         print(
-            f"[R&D 8.0] LIVE autonomous post generated via {gen_mode} "
+            f"[R&D 10.3] LIVE autonomous post generated via {gen_mode} "
             f"[pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}]: {spec.get('headline')}"
         )
         return spec, signals
 
-    print(f"[R&D 8.0] Live LLM unavailable ({gen_mode}) — selecting next unposted Olven 8.0 story...")
+    print(f"[R&D 10.3] Live LLM unavailable ({gen_mode}) — selecting next unposted Olven 10.3 Monochrome story...")
     spec = pick_unposted_curated_fallback(CASE_NOTES, lookup_idx, media_type=media_type)
-    spec["doc_id"] = f"DAY {day_num:02d} ({slot.upper()}) · {spec.get('zine_tag', 'OLVEN STUDIO')}"
+    spec["doc_id"] = f"DAY {day_num:02d} ({slot.upper()}) · OLVEN MONOCHROME"
     spec.setdefault("content_pillar", get_pillar_for_seq(lookup_idx))
 
     memory = load_topic_memory()
@@ -348,37 +348,26 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
     spec["visual_archetype"] = chosen_arch
     spec["editorial_mode"] = chosen_arch
     spec["reel_mode"] = chosen_reel
-    if isinstance(spec.get("physics_reel"), dict):
-        spec["physics_reel"]["mode"] = chosen_reel
-        spec["physics_reel"]["comicScene"] = spec.get("comic_scene", "saas_tower_vs_chill")
+    spec["art_engine"] = "olven-10.3-monochrome-directors-cut"
     return spec, signals
 
 
 def auto_remediate_captions(day_dir: Path, spec_path: Path, spec: dict, lint_output: str, attempt: int):
     """
-    Olven Tech 8.0 self-healing remediation engine:
-    - Rotates visual_archetype to the opposite-contrast Anime World (U/W Light <-> V/X Dark) if Visual Uniqueness blocks.
+    Olven Tech 10.3 self-healing remediation engine:
+    - Rotates visual_archetype to opposite-contrast Pure Monochrome world (Dark <-> Light) if Visual Uniqueness blocks.
     - Strips AI punctuation, banned buzzwords, hashtag overflow, and enforces Pillar-Aware CTAs & char caps.
     """
     rerender_needed = False
 
     if "VISUAL DUPLICATE BLOCK" in lint_output or "ARCHETYPE REPEAT BLOCK" in lint_output:
-        from olven7_zine_library import pick_world_scene_file
-        cur_arch = spec.get("visual_archetype", ZINE_ARCHETYPE_ROTATION[0])
-        pool = ZINE_POP_WORLDS if _is_light_zine(cur_arch) else ZINE_LIGHT_WORLDS
+        cur_arch = spec.get("visual_archetype", MONO_ARCHETYPE_ROTATION[0])
+        pool = MONO_DARK_WORLDS if _is_light_zine(cur_arch) else MONO_LIGHT_WORLDS
         next_arch = pool[(attempt - 1) % len(pool)]
-        print(f"  [Self-Heal] Rotating Anime World from '{cur_arch}' -> '{next_arch}' for maximum grid contrast...")
+        print(f"  [Self-Heal] Rotating Pure Monochrome world from '{cur_arch}' -> '{next_arch}' for maximum contrast...")
         spec["visual_archetype"] = next_arch
         spec["editorial_mode"] = next_arch
-        spec["reel_mode"] = next_arch
-        primary_f, comp_f = pick_world_scene_file(next_arch, int(spec.get("seq_index") or attempt))
-        p_path = BASE_DIR / "assets" / "worlds" / primary_f
-        c_path = BASE_DIR / "assets" / "worlds" / comp_f
-        if p_path.exists():
-            spec["hero_art_path"] = str(p_path)
-            spec["scene_file"] = primary_f
-        if c_path.exists():
-            spec["hero_art_secondary_path"] = str(c_path)
+        spec["reel_mode"] = "olven_10_3_directors_cut"
         with open(spec_path, "w", encoding="utf-8") as f:
             json.dump(spec, f, indent=2)
         rerender_needed = True

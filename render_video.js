@@ -1,19 +1,20 @@
 #!/usr/bin/env node
 /**
- * Olven Tech 8.1 — Immersive 4-World Anime Storybook / Motion-Comic Reel Engine
- * (16.0s, 480 animated frames @ 30fps, 1080x1920, H.264 High Rec.709 + 192k AAC)
+ * Olven Tech 10.3 — Production Director's Cut Monochrome Kinetic Reel Engine
+ * (1080x1920 · 30fps · H.264 High Rec.709 · 48kHz Stereo AAC · -14 LUFS)
  *
- * Keeps the exact 4 Lofi Anime Worlds (World U Cafe, World V Creator Setup,
- * World W Tech Club & Hackathon, World X Maker Space) and turns each Reel into a
- * true full-bleed 9:16 anime comic / picture-book story episode:
- *   - Full-bleed intimate anime camera framing gliding between characters
- *   - Crisp hand-inked comic speech bubbles, thought clouds & spiky lightbulb bubbles
- *     anchored to exact per-scene speaker coordinates (never covering faces!)
- *   - Warm graphic-novel narration boxes + smooth word-by-word dialogue reveals
- *   - World-accurate atmospheric FX (rain streaks, golden sunbeams, floating dust motes,
- *     coffee steam wisps, and radial manga focus speed-lines on the 6.10s twist!)
- *   - Crisp manga gutter page-turn wipes across a 3-world journey (Panel 1 -> 2 -> 3)
- *   - Studio lo-fi / jazzy indie music + synced comic bubble pops & page-turn swishes
+ * Strictly enforces agent.md Constitution:
+ *   - Millisecond-synced to ElevenLabs Studio VO ("Eric") + Authentic Mixkit Foley + Lowered Minimalist Pulse Bed
+ *   - Zero opacity crossfades -> Diagonal Polarity Shutter Whip (#000 -> #F2F2F2) + Physical Radial Iris Match-Cut
+ *   - Living Virtual Camera push-in + 3-frame spring micro-recoil + directional velocity motion blur + 35mm grain
+ *   - 6 Recognizable Act 1 Iconic Symbols (<1s blink-test comprehension)
+ *   - Voice-Locked Live Counters (Act 2 Row 1 live count + Act 3 live 00:00 -> 00:XX rail timer)
+ *   - ZERO tiny mid-video logo watermark
+ *   - MANDATORY LOCKED 4.85s Signature Company Logo Outro (Pure White Curved Swash -> Infinity Morph -> 660px OV Olventech)
+ *
+ * Usage:
+ *   node render_video.js <spec.json> <out_dir>              -> writes <out_dir>/walkthrough-video.mp4
+ *   node render_video.js --outro-only <out_mp4>             -> writes standalone 4.85s Locked Outro clip for Hybrid Studio #2
  */
 const fs = require('fs');
 const path = require('path');
@@ -25,32 +26,12 @@ try { ({ chromium } = require('playwright')); } catch {
   ({ chromium } = require(fs.existsSync(localCore) ? localCore : '/home/antigravity/.npm/_npx/e41f203b7505f1fb/node_modules/playwright-core'));
 }
 
-const WIDTH = 1080;
-const HEIGHT = 1920;
-const FPS = 30;
-const DURATION = 16.0;
-const TOTAL_FRAMES = Math.round(FPS * DURATION); // 480 frames
+const W = 1080, H = 1920, FPS = 30;
 const ASSETS_DIR = path.join(__dirname, 'assets');
-const WORLDS_DIR = path.join(ASSETS_DIR, 'worlds');
-
-const b64File = (fp) => fs.readFileSync(fp).toString('base64');
-const RAW_LOGO_SVG = fs.readFileSync(path.join(ASSETS_DIR, 'horizontal_dark.svg'), 'utf8')
-  .replace(/<\?xml[\s\S]*?\?>/g, '')
-  .replace(/<path[^>]*id="path1-3"[^>]*\/>/g, '');
-
-function logoDataUri(inkHex = '#1C1510', cutoutHex = '#FAF1E2') {
-  const svg = RAW_LOGO_SVG
-    .replace(/style="fill:#000000;/g, `style="fill:${cutoutHex};`)
-    .replace(/style="fill:#ffffff;/g, `style="fill:${inkHex};`)
-    .replace(/fill="#ffffff"/g, `fill="${inkHex}"`);
-  return 'data:image/svg+xml;base64,' + Buffer.from(svg, 'utf8').toString('base64');
-}
-
-function imgDataUri(fp) {
-  const ext = path.extname(fp).toLowerCase();
-  const mime = ext === '.png' ? 'image/png' : (ext === '.webp' ? 'image/webp' : 'image/jpeg');
-  return `data:${mime};base64,${b64File(fp)}`;
-}
+const b64 = (fp) => fs.readFileSync(fp).toString('base64');
+const F_JAKARTA = b64(path.join(ASSETS_DIR, 'PlusJakartaSans.woff2'));
+const F_MONO = b64(path.join(ASSETS_DIR, 'IBMPlexMono.woff2'));
+const LOGO_BLACK_ON_WHITE = 'data:image/png;base64,' + b64(path.join(ASSETS_DIR, 'logo_black_on_white.png'));
 
 function detectChrome() {
   for (const p of ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']) {
@@ -59,268 +40,126 @@ function detectChrome() {
   return undefined;
 }
 
-const WORLD_SCENE_FILES = {
-  world_u_urban_cafe: [
-    'world_u_01_cafe_sunlit.jpg',
-    'world_u_02_cafe_rainy.jpg',
-    'world_u_03_cafe_rooftop.jpg',
-  ],
-  world_v_creator_setup: [
-    'world_v_01_home_sunset.jpg',
-    'world_v_02_home_midnight.jpg',
-    'world_v_03_home_morning.jpg',
-  ],
-  world_w_hackathon_club: [
-    'world_w_01_hackathon_clean.jpg',
-    'world_w_02_hackathon_night.jpg',
-  ],
-  world_x_maker_space: [
-    'world_x_01_maker_robotics.jpg',
-    'world_x_02_maker_sunset.jpg',
-    'world_x_03_maker_nightlab.jpg',
-  ],
-};
-
-// Cross-world 3-panel visual journey per opening scene
-const STORY_TRILOGIES = {
-  'world_u_01_cafe_sunlit.jpg':     ['world_u_01_cafe_sunlit.jpg',     'world_v_02_home_midnight.jpg',    'world_x_01_maker_robotics.jpg'],
-  'world_u_02_cafe_rainy.jpg':      ['world_u_02_cafe_rainy.jpg',      'world_w_02_hackathon_night.jpg',  'world_u_03_cafe_rooftop.jpg'],
-  'world_u_03_cafe_rooftop.jpg':    ['world_u_03_cafe_rooftop.jpg',    'world_v_01_home_sunset.jpg',      'world_x_02_maker_sunset.jpg'],
-  'world_v_01_home_sunset.jpg':     ['world_v_01_home_sunset.jpg',     'world_w_01_hackathon_clean.jpg',  'world_u_03_cafe_rooftop.jpg'],
-  'world_v_02_home_midnight.jpg':   ['world_v_02_home_midnight.jpg',   'world_w_02_hackathon_night.jpg',  'world_v_03_home_morning.jpg'],
-  'world_v_03_home_morning.jpg':    ['world_v_03_home_morning.jpg',    'world_u_01_cafe_sunlit.jpg',      'world_x_02_maker_sunset.jpg'],
-  'world_w_01_hackathon_clean.jpg': ['world_w_01_hackathon_clean.jpg', 'world_v_02_home_midnight.jpg',    'world_x_01_maker_robotics.jpg'],
-  'world_w_02_hackathon_night.jpg': ['world_w_02_hackathon_night.jpg', 'world_x_03_maker_nightlab.jpg',   'world_u_03_cafe_rooftop.jpg'],
-  'world_x_01_maker_robotics.jpg':  ['world_x_01_maker_robotics.jpg',  'world_w_01_hackathon_clean.jpg',  'world_u_03_cafe_rooftop.jpg'],
-  'world_x_02_maker_sunset.jpg':    ['world_x_02_maker_sunset.jpg',    'world_v_01_home_sunset.jpg',      'world_v_03_home_morning.jpg'],
-  'world_x_03_maker_nightlab.jpg':  ['world_x_03_maker_nightlab.jpg',  'world_u_02_cafe_rainy.jpg',       'world_w_01_hackathon_clean.jpg'],
-};
-
-// Exact calibrated camera & character head anchors (normalized 0..1 on 1200x900 artwork)
-// so every speech bubble tail points accurately at a real character without blocking faces!
-const SCENE_CAMERA_ANCHORS = {
-  'world_u_01_cafe_sunlit.jpg':     { mood: 'sunlit',   panA: -0.45, panB: 0.62,  headA: [0.32, 0.34], headB: [0.81, 0.34], solo: false },
-  'world_u_02_cafe_rainy.jpg':      { mood: 'rainy',    panA: -0.48, panB: 0.44,  headA: [0.27, 0.51], headB: [0.76, 0.52], solo: false },
-  'world_u_03_cafe_rooftop.jpg':    { mood: 'sunlit',   panA: -0.32, panB: 0.36,  headA: [0.36, 0.43], headB: [0.73, 0.45], solo: false },
-  'world_v_01_home_sunset.jpg':     { mood: 'sunset',   panA: -0.18, panB: 0.12,  headA: [0.40, 0.44], headB: [0.42, 0.44], solo: true  },
-  'world_v_02_home_midnight.jpg':   { mood: 'midnight', panA: -0.12, panB: 0.14,  headA: [0.47, 0.47], headB: [0.47, 0.47], solo: true  },
-  'world_v_03_home_morning.jpg':    { mood: 'sunlit',   panA: 0.15,  panB: 0.32,  headA: [0.64, 0.40], headB: [0.64, 0.40], solo: true  },
-  'world_w_01_hackathon_clean.jpg': { mood: 'sunlit',   panA: -0.44, panB: 0.42,  headA: [0.28, 0.39], headB: [0.79, 0.37], solo: false },
-  'world_w_02_hackathon_night.jpg': { mood: 'midnight', panA: -0.38, panB: 0.34,  headA: [0.30, 0.47], headB: [0.72, 0.46], solo: false },
-  'world_x_01_maker_robotics.jpg':  { mood: 'sunlit',   panA: -0.10, panB: 0.48,  headA: [0.47, 0.40], headB: [0.84, 0.36], solo: false },
-  'world_x_02_maker_sunset.jpg':    { mood: 'sunset',   panA: -0.22, panB: 0.40,  headA: [0.42, 0.46], headB: [0.80, 0.46], solo: false },
-  'world_x_03_maker_nightlab.jpg':  { mood: 'midnight', panA: -0.05, panB: 0.32,  headA: [0.53, 0.38], headB: [0.70, 0.37], solo: false },
-};
-
-const WORLD_THEMES = {
-  world_u_urban_cafe:     { accent: '#D94E2A', tagBg: '#FFE380', endBg: '#171310', endAccent: '#FFE380', audio: 'zine_lofi_rhodes_coffee' },
-  world_v_creator_setup:  { accent: '#FF9F43', tagBg: '#6EE7B7', endBg: '#111424', endAccent: '#6EE7B7', audio: 'zine_tokyo_jazzhop_mint' },
-  world_w_hackathon_club: { accent: '#1D4ED8', tagBg: '#FFE36E', endBg: '#101B2D', endAccent: '#FFE36E', audio: 'zine_vulf_indie_funk' },
-  world_x_maker_space:    { accent: '#F97316', tagBg: '#93C5FD', endBg: '#1C1412', endAccent: '#F97316', audio: 'zine_bossa_studio_wink' },
-};
-
-const LEGACY_REEL_ALIAS = {
-  zine_reel_cream: 'world_u_urban_cafe',
-  zine_reel_butter: 'world_w_hackathon_club',
-  zine_reel_mint: 'world_v_creator_setup',
-  zine_reel_coral: 'world_x_maker_space',
-  zine_reel_midnight: 'world_v_creator_setup',
-  physics_bottleneck: 'world_u_urban_cafe',
-  laser_cash_shredder: 'world_w_hackathon_club',
-  domino_chain_reaction: 'world_v_creator_setup',
-  retry_storm_wave: 'world_x_maker_space',
-  alarm_storm_signal: 'world_v_creator_setup',
-};
-
-// Hand-crafted hilarious anime story scripts for well-known topic slugs + smart synthesizer for any live topic!
-const BUILTIN_STORIES = {
-  'eleven-saas-apps-in-a-trench-coat': {
-    panel1_narration: 'Tuesday, 2:14 PM · Monthly SaaS renewal day.',
-    panel1_bubble_a: 'Wait... we just got billed $14,000 across 11 different apps?!',
-    panel1_bubble_b: 'And half the team forgot their password to 6 of them.',
-    panel2_narration: 'Late that night, 14 browser tabs deep...',
-    panel2_bubble_a: 'We only click 15% of the features and STILL pay per seat.',
-    panel2_twist_bubble: 'Wait... what if we built ONE clean AI app instead?!',
-    panel3_narration: '3 weeks later · One custom system shipped.',
-    panel3_bubble_a: 'One login. AI handles the busywork automatically.',
-    panel3_bubble_b: 'Wait... we can cancel all 11 renewals today?!',
-  },
-  'friday-ai-demo-melts-by-monday': {
-    panel1_narration: 'Friday, 4:50 PM · Fresh off a 20-minute AI prototype.',
-    panel1_bubble_a: 'Built this whole AI app in 20 minutes! Slack is losing it!',
-    panel1_bubble_b: 'Looks clean... wait, did anyone test weird user inputs?',
-    panel2_narration: 'Monday, 9:04 AM · 50 real users log in...',
-    panel2_bubble_a: 'Someone uploaded a 14MB blurry PDF and it replied in raw JSON!',
-    panel2_twist_bubble: 'Demos win applause. Real engineering wins Monday!',
-    panel3_narration: 'After proper guardrails & backend engineering...',
-    panel3_bubble_a: 'Validation, retries, and clean fallbacks are all live.',
-    panel3_bubble_b: 'Finally — an AI app that survives real customers!',
-  },
-  'ai-agents-are-three-prompts': {
-    panel1_narration: 'Product review · Auditing an "autonomous AI agent"...',
-    panel1_bubble_a: 'So our "autonomous AI agent" crashed at 2 AM again...',
-    panel1_bubble_b: 'Let me check the repo... wait, this is just 3 chained prompts?!',
-    panel2_narration: 'Digging through fragile webhook zaps...',
-    panel2_bubble_a: 'Zero schema checks. One bad JSON reply breaks the whole chain.',
-    panel2_twist_bubble: 'Let AI reason — let real code enforce the rules!',
-    panel3_narration: 'Rebuilt as a deterministic AI workflow...',
-    panel3_bubble_a: 'Typed outputs, strict rails, and clean audit logs.',
-    panel3_bubble_b: 'Less hype buzzwords, way more working automation.',
-  },
-  '400-slack-alerts-nobody-reads': {
-    panel1_narration: '3:12 AM · Inside the #prod-alerts Slack channel...',
-    panel1_bubble_a: '400 alerts overnight and we STILL missed the real outage?!',
-    panel1_bubble_b: 'When every tiny hiccup screams, everybody hits mute.',
-    panel2_narration: 'Staring at endless red notifications...',
-    panel2_bubble_a: 'Half of these auto-recovered in 3 seconds anyway!',
-    panel2_twist_bubble: 'Group the noise. Only page humans for real pain!',
-    panel3_narration: 'One smart triage layer later...',
-    panel3_bubble_a: '96% fewer pings. Only real customer-facing issues page us.',
-    panel3_bubble_b: 'Wait... I can actually sleep through the night now?!',
-  },
-};
-
-function synthesizeStoryFromSpec(spec) {
-  const cs = spec.comic_story || {};
-  const slug = String(spec.topic_slug || '').toLowerCase();
-  const preset = BUILTIN_STORIES[slug] || {};
-  const rc = spec.physics_reel || {};
-  const head = String(spec.poster_headline || spec.headline || '').replace(/\n/g, ' ').trim();
-  const sub = String(spec.poster_subline || '').trim();
-  const leftPill = String(spec.comic_pill_left || rc.pillLeft || 'messy tools').trim();
-  const rightPill = String(spec.comic_pill_right || rc.pillRight || 'one clean AI app').trim();
-  const stuck = String(rc.stuckStat || spec.before_badge || 'stuck in manual chaos').trim();
-  const twist = String(rc.twistPunch || 'There has to be a cleaner way!').trim();
-  const fix1 = String(rc.fixLine1 || rightPill).trim();
-  const fix2 = String(rc.fixLine2 || 'Built cleanly to ship').trim();
-
-  const cleanSentence = (s) => {
-    const t = String(s || '').trim();
-    if (!t) return '';
-    return t.charAt(0).toUpperCase() + t.slice(1);
-  };
-
+function defaultReelScript(spec) {
+  const rs = (spec && spec.reel_script) || {};
   return {
-    panel1_narration: cs.panel1_narration || preset.panel1_narration || `Meanwhile · ${String(spec.zine_tag || 'Engineering Life').toLowerCase().replace(/\b\w/g, (m) => m.toUpperCase())}.`,
-    panel1_bubble_a: cs.panel1_bubble_a || preset.panel1_bubble_a || `Wait... ${head}`,
-    panel1_bubble_b: cs.panel1_bubble_b || preset.panel1_bubble_b || `Still juggling ${leftPill.toLowerCase()} every single week?`,
-    panel2_narration: cs.panel2_narration || preset.panel2_narration || 'Later that night, trying to patch it together...',
-    panel2_bubble_a: cs.panel2_bubble_a || preset.panel2_bubble_a || (sub.length <= 64 && sub.length > 15 ? sub : `${cleanSentence(stuck.toLowerCase())}... this duct tape won't last.`),
-    panel2_twist_bubble: cs.panel2_twist_bubble || preset.panel2_twist_bubble || `Hold on — ${twist.toLowerCase().replace(/\.$/, '')}! Let's build ${rightPill.toLowerCase()}!`,
-    panel3_narration: cs.panel3_narration || preset.panel3_narration || 'A few focused sprints later...',
-    panel3_bubble_a: cs.panel3_bubble_a || preset.panel3_bubble_a || `${cleanSentence(fix1.toLowerCase())} ${cleanSentence(fix2.toLowerCase())}`,
-    panel3_bubble_b: cs.panel3_bubble_b || preset.panel3_bubble_b || `Clean, fast, and the whole team actually loves using it!`,
-  };
-}
-
-function resolveReelConfig(spec) {
-  const rc = spec.physics_reel || {};
-  const rawMode = spec.visual_archetype || rc.mode || spec.reel_mode || 'world_u_urban_cafe';
-  const mode = WORLD_THEMES[rawMode] ? rawMode : (LEGACY_REEL_ALIAS[rawMode] || 'world_u_urban_cafe');
-  const theme = { ...WORLD_THEMES[mode] };
-
-  let p1 = (spec.hero_art_path && fs.existsSync(spec.hero_art_path)) ? spec.hero_art_path : null;
-  if (!p1) {
-    const bank = WORLD_SCENE_FILES[mode] || WORLD_SCENE_FILES.world_u_urban_cafe;
-    const seq = Math.abs(parseInt(spec.seq_index || process.env.OLVEN_SEQ_INDEX || '0', 10));
-    p1 = path.join(WORLDS_DIR, bank[seq % bank.length]);
-  }
-  const base1 = path.basename(p1);
-  const trilogy = STORY_TRILOGIES[base1] || [base1, 'world_v_02_home_midnight.jpg', 'world_x_01_maker_robotics.jpg'];
-
-  const p2 = (spec.hero_art_mid_path && fs.existsSync(spec.hero_art_mid_path))
-    ? spec.hero_art_mid_path
-    : path.join(WORLDS_DIR, trilogy[1]);
-  const p3 = (spec.hero_art_secondary_path && fs.existsSync(spec.hero_art_secondary_path))
-    ? spec.hero_art_secondary_path
-    : path.join(WORLDS_DIR, trilogy[2]);
-
-  if (base1.includes('nightlab')) theme.audio = 'zine_midnight_groove_neon';
-
-  const lines = String(spec.poster_headline || "You don't need 11 SaaS\napps in a trench coat.").split('\n');
-  const m0 = (spec.metrics && spec.metrics[0]) || { value: '1 APP', label: 'CLEAN' };
-  const pillar = spec.content_pillar || 'P1_MARKET_STORY';
-
-  return {
-    mode,
-    theme,
-    story: synthesizeStoryFromSpec(spec),
-    scenes: [
-      { uri: imgDataUri(p1), name: path.basename(p1), anchor: SCENE_CAMERA_ANCHORS[path.basename(p1)] || SCENE_CAMERA_ANCHORS['world_u_01_cafe_sunlit.jpg'] },
-      { uri: imgDataUri(p2), name: path.basename(p2), anchor: SCENE_CAMERA_ANCHORS[path.basename(p2)] || SCENE_CAMERA_ANCHORS['world_v_02_home_midnight.jpg'] },
-      { uri: imgDataUri(p3), name: path.basename(p3), anchor: SCENE_CAMERA_ANCHORS[path.basename(p3)] || SCENE_CAMERA_ANCHORS['world_x_01_maker_robotics.jpg'] },
+    icon_scene: rs.icon_scene || (spec && spec.icon_scene) || 'chat_stopwatch',
+    eyebrow_start: rs.eyebrow_start || 'NEW LEAD · NO REPLY',
+    eyebrow_alert: rs.eyebrow_alert || 'UNREAD LEAD · 15:00 ELAPSED',
+    hook_line1: rs.hook_line1 || 'Wait 15 mins?',
+    hook_line2: rs.hook_line2 || 'Lose the lead.',
+    hook_sub: rs.hook_sub || '78% buy from who replies first.',
+    proof_header: rs.proof_header || 'REPLY SPEED   →   CLOSE RATE',
+    proof_rows: Array.isArray(rs.proof_rows) && rs.proof_rows.length === 3 ? rs.proof_rows : [
+      { label: '< 1 MIN', pct: 0.96, val: '10×', count_to: 10, count_suffix: '×', tone: 'green' },
+      { label: '1 HOUR',  pct: 0.38, val: '2×',  tone: 'gray' },
+      { label: '24 HRS',  pct: 0.11, val: '-90%', tone: 'red' },
     ],
-    zineTag: String(rc.zineTag || spec.zine_tag || 'OLVEN TECH STORY').toUpperCase().slice(0, 28),
-    titleLine1: (rc.setupLine1 || lines[0] || '').trim(),
-    titleLine2: (rc.setupLine2 || lines[1] || '').trim(),
-    accentWord: rc.accentWord || spec.poster_accent_word || (lines[1] || '').trim(),
-    payoffBig: String(rc.payoffBig || `${m0.value} WIN.`).toUpperCase().slice(0, 22),
-    payoffSub: String(rc.payoffSub || 'BUILT TO ACTUALLY SHIP.').toUpperCase().slice(0, 30),
-    bottomPunch: String(rc.bottomPunch || spec.bottom_punch || 'Custom AI & software, built around your team.').slice(0, 52),
-    cta: pillar === 'P3_DIRECT_OFFER' ? 'contact@olventech.com' : (rc.cta || 'olventech.com'),
+    proof_line1: rs.proof_line1 || 'First to reply',
+    proof_line2: rs.proof_line2 || 'gets paid.',
+    morph_header_active: rs.morph_header_active || '24/7 AI RESPONSE ENGINE',
+    morph_header_done: rs.morph_header_done || '24/7 INSTANT RESPONSE · VERIFIED',
+    morph_left_tag: rs.morph_left_tag || '24/7 AI',
+    morph_right_before: rs.morph_right_before || 'NEW LEAD',
+    morph_right_after: rs.morph_right_after || 'BOOKED · 00:12',
+    timer_target_sec: Number(rs.timer_target_sec || 12),
+    morph_line1: rs.morph_line1 || 'AI replies in 12s.',
+    morph_line2: rs.morph_line2 || 'Client booked.',
   };
 }
 
-function buildStorybookHtml(cfg) {
-  const fJakarta = b64File(path.join(ASSETS_DIR, 'PlusJakartaSans.woff2'));
-  const fMono = b64File(path.join(ASSETS_DIR, 'IBMPlexMono.woff2'));
-  const fPlayBI = b64File(path.join(ASSETS_DIR, 'PlayfairDisplay-BoldItalic.woff2'));
-
-  const logoLightUri = logoDataUri('#FFF8EE', '#161412');
-  const logoDarkUri = logoDataUri('#181512', '#FAF2DF');
-
-  const lightCfg = {
-    ...cfg,
-    scenes: cfg.scenes.map((s) => ({ name: s.name, anchor: s.anchor })),
-  };
-
+function buildHtml(scriptCfg, timings, outroOnly = false) {
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
-    @font-face { font-family: 'Plus Jakarta Sans'; src: url(data:font/woff2;base64,${fJakarta}) format('woff2'); font-weight: 400 800; }
-    @font-face { font-family: 'IBM Plex Mono'; src: url(data:font/woff2;base64,${fMono}) format('woff2'); font-weight: 500 700; }
-    @font-face { font-family: 'Playfair Display'; src: url(data:font/woff2;base64,${fPlayBI}) format('woff2'); font-weight: 700; font-style: italic; }
+    @font-face { font-family: 'Plus Jakarta Sans'; src: url(data:font/woff2;base64,${F_JAKARTA}) format('woff2'); font-weight: 400 800; }
+    @font-face { font-family: 'IBM Plex Mono'; src: url(data:font/woff2;base64,${F_MONO}) format('woff2'); font-weight: 400 700; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: ${WIDTH}px; height: ${HEIGHT}px; overflow: hidden; background: #141210; }
-    canvas { display: block; width: ${WIDTH}px; height: ${HEIGHT}px; }
+    html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: #000000; }
+    canvas { display: block; width: ${W}px; height: ${H}px; }
   </style></head><body>
-  <canvas id="c" width="${WIDTH}" height="${HEIGHT}"></canvas>
+  <canvas id="c" width="${W}" height="${H}"></canvas>
   <script>
-  const CFG = ${JSON.stringify(lightCfg)};
-  const TH = CFG.theme;
-  const ST = CFG.story;
-  const W = ${WIDTH}, H = ${HEIGHT}, FPS = ${FPS};
+  const W = ${W}, H = ${H}, FPS = ${FPS};
+  const CFG = ${JSON.stringify(scriptCfg)};
+  const TM = ${JSON.stringify(timings)};
+  const OUTRO_ONLY = ${JSON.stringify(outroOnly)};
+
   const canvas = document.getElementById('c');
   const ctx = canvas.getContext('2d');
+  const logoBlack = new Image(); logoBlack.src = ${JSON.stringify(LOGO_BLACK_ON_WHITE)};
 
-  const imgLogoLight = new Image(); imgLogoLight.src = ${JSON.stringify(logoLightUri)};
-  const imgLogoDark  = new Image(); imgLogoDark.src  = ${JSON.stringify(logoDarkUri)};
-  const sceneImgs = [
-    Object.assign(new Image(), { src: ${JSON.stringify(cfg.scenes[0].uri)} }),
-    Object.assign(new Image(), { src: ${JSON.stringify(cfg.scenes[1].uri)} }),
-    Object.assign(new Image(), { src: ${JSON.stringify(cfg.scenes[2].uri)} }),
-  ];
-  const ALL_IMAGES = [imgLogoLight, imgLogoDark, ...sceneImgs];
+  // Pre-rendered subtle 35mm monochrome luminance grain tile (256x256, deterministic)
+  const grainCanvas = document.createElement('canvas');
+  grainCanvas.width = 256; grainCanvas.height = 256;
+  const gctx = grainCanvas.getContext('2d');
+  const gImg = gctx.createImageData(256, 256);
+  let seed = 1337;
+  function rand() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+  for (let i = 0; i < gImg.data.length; i += 4) {
+    const v = Math.floor(rand() * 255);
+    gImg.data[i] = v; gImg.data[i + 1] = v; gImg.data[i + 2] = v; gImg.data[i + 3] = 255;
+  }
+  gctx.putImageData(gImg, 0, 0);
+  const grainPattern = ctx.createPattern(grainCanvas, 'repeat');
 
-  // Atmospheric particles (dust motes, rain drops, warm coffee steam)
-  const MOTES = Array.from({ length: 34 }, (_, i) => ({
-    x: ((i * 197.3) % 1000) / 1000,
-    y: ((i * 313.7 + 90) % 1000) / 1000,
-    r: 2.5 + (i % 5) * 1.6,
-    vx: ((i % 2 === 0 ? 1 : -1) * (0.008 + (i % 4) * 0.005)),
-    vy: -(0.014 + (i % 6) * 0.005),
-    phase: i * 0.83,
-  }));
-  const RAINDROPS = Array.from({ length: 55 }, (_, i) => ({
-    x: ((i * 173.1) % 1000) / 1000,
-    y: ((i * 419.7) % 1000) / 1000,
-    len: 36 + (i % 4) * 18,
-    speed: 0.72 + (i % 5) * 0.14,
-  }));
+  function applyFilmGrain(frameIdx, alpha) {
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const ox = (frameIdx * 73) % 256, oy = (frameIdx * 137) % 256;
+    ctx.translate(-ox, -oy);
+    ctx.fillStyle = grainPattern;
+    ctx.fillRect(ox, oy, W + 256, H + 256);
+    ctx.restore();
+  }
 
   function clamp(v, a = 0, b = 1) { return Math.max(a, Math.min(b, v)); }
   function lerp(a, b, t) { return a + (b - a) * t; }
   function easeOutCubic(t) { t = clamp(t); return 1 - Math.pow(1 - t, 3); }
+  function easeInOutQuart(t) { t = clamp(t); return t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2; }
   function easeOutBack(t) { t = clamp(t); const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); }
-  function easeInOutCubic(t) { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+  function impactImpulse(dt) {
+    if (dt < 0 || dt > 0.45) return 0;
+    return Math.exp(-dt * 15.0) * Math.sin(dt * 34.0);
+  }
+  function lerpColorHex(hexA, hexB, t) {
+    t = clamp(t);
+    const a = parseInt(hexA.slice(1), 16), b = parseInt(hexB.slice(1), 16);
+    const r = Math.round(lerp((a >> 16) & 255, (b >> 16) & 255, t));
+    const g = Math.round(lerp((a >> 8) & 255, (b >> 8) & 255, t));
+    const bl = Math.round(lerp(a & 255, b & 255, t));
+    return 'rgb(' + r + ',' + g + ',' + bl + ')';
+  }
+  function redToWhiteToBlue(t) {
+    t = clamp(t);
+    return t < 0.5 ? lerpColorHex('#FF2424', '#FFFFFF', t * 2) : lerpColorHex('#FFFFFF', '#0057FF', (t - 0.5) * 2);
+  }
+
+  // 128-Vertex Liquid Shape Morphing Primitives
+  const N = 128;
+  function sampleCircle(r) { return Array.from({ length: N }, (_, i) => { const a = (i / N) * Math.PI * 2; return [Math.cos(a) * r, Math.sin(a) * r]; }); }
+  function sampleSpikyChaos(r) { return Array.from({ length: N }, (_, i) => { const a = (i / N) * Math.PI * 2; const sp = r * (0.76 + 0.30 * Math.sin(a * 7) + 0.14 * Math.cos(a * 11)); return [Math.cos(a) * sp, Math.sin(a) * sp]; }); }
+  function sampleAISpark(r) { return Array.from({ length: N }, (_, i) => { const a = (i / N) * Math.PI * 2; const ca = Math.cos(a), sa = Math.sin(a); return [Math.sign(ca) * Math.pow(Math.abs(ca), 2.8) * r, Math.sign(sa) * Math.pow(Math.abs(sa), 2.8) * r]; }); }
+  function sampleRoundedSquare(size) { const hs = size / 2; return Array.from({ length: N }, (_, i) => { const a = (i / N) * Math.PI * 2; const ca = Math.cos(a), sa = Math.sin(a); return [Math.sign(ca) * Math.pow(Math.abs(ca), 0.36) * hs, Math.sign(sa) * Math.pow(Math.abs(sa), 0.36) * hs]; }); }
+  function sampleInfinityRibbon(rx, ry) { return Array.from({ length: N }, (_, i) => { const a = (i / N) * Math.PI * 2; const denom = 1 + Math.sin(a) * Math.sin(a); return [(rx * Math.cos(a)) / denom, (ry * Math.sin(a) * Math.cos(a)) / denom * 1.9]; }); }
+
+  const SHAPE_CHAOS  = sampleSpikyChaos(190);
+  const SHAPE_CIRCLE = sampleCircle(152);
+  const SHAPE_SPARK  = sampleAISpark(215);
+  const SHAPE_BUBBLE = sampleRoundedSquare(220);
+  const SHAPE_LOOP   = sampleInfinityRibbon(240, 150);
+
+  function drawMorphedShape(ptsA, ptsB, morphT, cx, cy, scale, rot, fill, stroke, lineW) {
+    const m = clamp(morphT);
+    ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot); ctx.scale(scale, scale);
+    ctx.beginPath();
+    for (let i = 0; i < N; i++) {
+      const x = lerp(ptsA[i][0], ptsB[i][0], m), y = lerp(ptsA[i][1], ptsB[i][1], m);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineW; ctx.stroke(); }
+    ctx.restore();
+  }
 
   function rrect(x, y, w, h, r) {
     ctx.beginPath();
@@ -335,709 +174,563 @@ function buildStorybookHtml(cfg) {
     ctx.closePath();
   }
 
-  function wrapWords(text, maxW, font) {
-    ctx.font = font;
-    const words = String(text || '').split(/\\s+/).filter(Boolean);
-    const lines = [];
-    let cur = '';
-    for (const w of words) {
-      const test = cur ? cur + ' ' + w : w;
-      if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
-      else cur = test;
+  function fitFont(text, basePx, maxW = 920) {
+    ctx.font = '800 ' + basePx + 'px "Plus Jakarta Sans", sans-serif';
+    let sz = basePx;
+    while (ctx.measureText(text).width > maxW && sz > 58) {
+      sz -= 4;
+      ctx.font = '800 ' + sz + 'px "Plus Jakarta Sans", sans-serif';
     }
-    if (cur) lines.push(cur);
-    return lines;
+    return '800 ' + sz + 'px "Plus Jakarta Sans", sans-serif';
   }
 
-  // Draws full-bleed anime scene and returns helper worldToScreen(nx, ny)
-  function drawFullBleedAnimeScene(img, mood, zoom, panX, panY, t, speedLinesAlpha = 0) {
-    const iw = img.naturalWidth || 1200, ih = img.naturalHeight || 900;
-    const baseScale = Math.max(W / iw, H / ih) * zoom;
-    const dw = iw * baseScale;
-    const dh = ih * baseScale;
-    const ox = W / 2 - dw / 2 - panX * (dw - W) * 0.5;
-    const oy = H / 2 - dh / 2 - panY * (dh - H) * 0.5;
-
-    ctx.drawImage(img, ox, oy, dw, dh);
-
-    // Living atmospheric FX matching scene mood
+  function drawMaskedWord(text, x, y, font, color, progress, align = 'center') {
+    const p = easeOutCubic(clamp(progress));
+    if (p <= 0.01) return;
     ctx.save();
-    if (mood === 'rainy') {
-      ctx.strokeStyle = 'rgba(215, 232, 255, 0.34)';
-      ctx.lineWidth = 2.2;
-      for (const rd of RAINDROPS) {
-        const rx = ((rd.x - t * 0.12) % 1 + 1) % 1 * W;
-        const ry = ((rd.y + t * rd.speed) % 1) * H;
-        ctx.beginPath();
-        ctx.moveTo(rx, ry);
-        ctx.lineTo(rx - rd.len * 0.24, ry + rd.len);
-        ctx.stroke();
-      }
-    } else if (mood === 'midnight') {
-      for (const m of MOTES) {
-        const mx = (((m.x + m.vx * t) % 1 + 1) % 1) * W;
-        const my = (((m.y + m.vy * t) % 1 + 1) % 1) * H;
-        const a = 0.18 + 0.36 * Math.abs(Math.sin(t * 1.8 + m.phase));
-        ctx.fillStyle = 'rgba(255, 212, 132,' + a.toFixed(2) + ')';
-        ctx.beginPath(); ctx.arc(mx, my, m.r * 1.4, 0, Math.PI * 2); ctx.fill();
-      }
-    } else {
-      // Sunlit / Sunset warm sunbeam sheen + floating golden dust motes
-      const beamX = W * 0.2 + Math.sin(t * 0.45) * 90;
-      const g = ctx.createLinearGradient(beamX, 0, beamX + 420, H * 0.72);
-      g.addColorStop(0, 'rgba(255, 244, 200, 0.14)');
-      g.addColorStop(0.5, 'rgba(255, 232, 165, 0.05)');
-      g.addColorStop(1, 'rgba(255, 232, 165, 0)');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, H);
-      for (const m of MOTES) {
-        const mx = (((m.x + m.vx * t) % 1 + 1) % 1) * W;
-        const my = (((m.y + m.vy * t) % 1 + 1) % 1) * H;
-        const a = 0.20 + 0.36 * Math.abs(Math.sin(t * 1.5 + m.phase));
-        ctx.fillStyle = 'rgba(255, 240, 185,' + a.toFixed(2) + ')';
-        ctx.beginPath(); ctx.arc(mx, my, m.r, 0, Math.PI * 2); ctx.fill();
+    ctx.font = font; ctx.textAlign = align; ctx.textBaseline = 'alphabetic';
+    ctx.beginPath(); ctx.rect(0, y - 140, W, 175); ctx.clip();
+    ctx.globalAlpha = p; ctx.fillStyle = color;
+    ctx.fillText(text, x, y + (1 - p) * 105);
+    ctx.restore();
+  }
+
+  // Reusable Act 1 Recognizable Iconic Symbols
+  function drawChatBubble(cx, cy, w, h, strokeCol, fillCol, lineCol, unreadPulse, isLost, lostAlpha) {
+    ctx.save(); ctx.translate(cx, cy);
+    const x = -w / 2, y = -h / 2, r = 34;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y); ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r); ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + 74, y + h); ctx.lineTo(x + 28, y + h + 38); ctx.lineTo(x + 36, y + h);
+    ctx.lineTo(x + r, y + h); ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r); ctx.quadraticCurveTo(x, y, x + r, y); ctx.closePath();
+    ctx.fillStyle = fillCol; ctx.fill();
+    ctx.strokeStyle = strokeCol; ctx.lineWidth = 4.5; ctx.stroke();
+    ctx.fillStyle = lineCol;
+    rrect(x + 42, y + 48, w - 92, 16, 8); ctx.fill();
+    rrect(x + 42, y + 84, (w - 92) * 0.62, 16, 8); ctx.fill();
+    if (unreadPulse > 0) {
+      const bx = x + w - 8, by = y + 8;
+      const ringR = 26 + ((unreadPulse * 48) % 44);
+      ctx.strokeStyle = 'rgba(255,36,36,' + ((1 - ((unreadPulse * 48) % 44) / 44) * 0.65).toFixed(2) + ')';
+      ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(bx, by, ringR, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = '#FF2424'; ctx.beginPath(); ctx.arc(bx, by, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '700 28px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('1', bx, by + 1);
+    }
+    if (isLost && lostAlpha > 0.01) {
+      ctx.save(); ctx.globalAlpha = lostAlpha; ctx.strokeStyle = '#FF2424'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x - 16, y + h + 12); ctx.lineTo(x + w + 16, y - 16); ctx.stroke(); ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function drawStopwatch(cx, cy, r, minutesVal, alertAmt) {
+    ctx.save(); ctx.translate(cx, cy);
+    ctx.strokeStyle = alertAmt > 0.5 ? '#FF2424' : '#777777'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(0, -r - 22); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-26, -r - 22); ctx.lineTo(26, -r - 22); ctx.stroke();
+    ctx.fillStyle = '#0A0A0A'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+    const frac = clamp(minutesVal / 15.0);
+    const startA = -Math.PI / 2, sweepA = startA + frac * Math.PI * 1.5;
+    if (frac > 0.01) {
+      ctx.fillStyle = 'rgba(255,36,36,' + lerp(0.14, 0.28, alertAmt).toFixed(2) + ')';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, r - 6, startA, sweepA); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = '#FF2424'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 0, r, startA, sweepA); ctx.stroke();
+    }
+    ctx.strokeStyle = alertAmt > 0.5 ? 'rgba(255,36,36,0.55)' : '#383838'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2, major = i % 3 === 0;
+      ctx.strokeStyle = major ? '#888888' : '#333333'; ctx.lineWidth = major ? 3 : 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * (r - (major ? 22 : 14)), Math.sin(a) * (r - (major ? 22 : 14)));
+      ctx.lineTo(Math.cos(a) * (r - 6), Math.sin(a) * (r - 6)); ctx.stroke();
+    }
+    if (minutesVal < 14.9) {
+      for (let g = 1; g <= 3; g++) {
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.18 - g * 0.05).toFixed(2) + ')'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(sweepA - g * 0.09) * (r - 36), Math.sin(sweepA - g * 0.09) * (r - 36)); ctx.stroke();
       }
     }
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(sweepA) * (r - 36), Math.sin(sweepA) * (r - 36)); ctx.stroke();
+    ctx.fillStyle = '#FF2424'; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+    const minsInt = Math.min(15, Math.floor(minutesVal));
+    const secsInt = minsInt >= 15 ? 0 : Math.floor((minutesVal - minsInt) * 60);
+    ctx.fillStyle = alertAmt > 0.5 ? '#FF2424' : '#FFFFFF';
+    ctx.font = '700 38px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(String(minsInt).padStart(2, '0') + ':' + String(secsInt).padStart(2, '0'), 0, r * 0.44);
+    if (alertAmt > 0.05) {
+      ctx.strokeStyle = 'rgba(255,36,36,' + ((1 - alertAmt) * 0.72).toFixed(2) + ')'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(0, 0, r + 12 + alertAmt * 72, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
 
-    // Dramatic manga radial focus speed-lines on the twist/lightbulb beat!
-    if (speedLinesAlpha > 0.01) {
-      ctx.save();
-      ctx.translate(W / 2, H * 0.52);
-      const count = 46;
-      for (let i = 0; i < count; i++) {
-        const ang = (i / count) * Math.PI * 2 + Math.sin(t * 14 + i) * 0.015;
-        const rInner = 460 + (i % 4) * 65;
-        const rOuter = 1280;
-        ctx.strokeStyle = 'rgba(24, 20, 18, ' + (0.26 * speedLinesAlpha).toFixed(2) + ')';
-        ctx.lineWidth = 2.2 + (i % 3) * 1.4;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(ang) * rInner, Math.sin(ang) * rInner);
-        ctx.lineTo(Math.cos(ang) * rOuter, Math.sin(ang) * rOuter);
-        ctx.stroke();
+  function drawAct1CenterVisual(t, alertAmt, lostSlide, recoil) {
+    const sc = CFG.icon_scene || 'chat_stopwatch';
+    if (sc === 'spinner_bolt') {
+      // Stalling 3.0s loading spinner turning bright Signal Red at impact!
+      const cx = W / 2, cy = 640, r = 178;
+      const secs = lerp(0.4, 3.0, easeOutCubic(clamp(t / TM.act1_impact)));
+      const spinA = t * (alertAmt > 0.2 ? 0.5 : 4.2);
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(1 + recoil * 0.05, 1 + recoil * 0.05);
+      ctx.strokeStyle = '#242424'; ctx.lineWidth = 22;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = alertAmt > 0.15 ? '#FF2424' : '#FFFFFF'; ctx.lineWidth = 22; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 0, r, spinA, spinA + Math.PI * 1.35); ctx.stroke();
+      ctx.fillStyle = alertAmt > 0.15 ? '#FF2424' : '#FFFFFF';
+      ctx.font = '700 72px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(secs.toFixed(1) + 's', 0, -10);
+      ctx.fillStyle = '#888888'; ctx.font = '700 24px "IBM Plex Mono", monospace';
+      ctx.fillText(alertAmt > 0.15 ? '-53% BOUNCED' : 'LOADING...', 0, 56);
+      if (alertAmt > 0.05) {
+        ctx.strokeStyle = 'rgba(255,36,36,' + ((1 - alertAmt) * 0.7).toFixed(2) + ')'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, r + 18 + alertAmt * 80, 0, Math.PI * 2); ctx.stroke();
       }
       ctx.restore();
+      return;
     }
 
-    // Subtle cinema gradient top & bottom so narration & page border feel like a printed graphic novel
-    const topFade = ctx.createLinearGradient(0, 0, 0, 310);
-    topFade.addColorStop(0, 'rgba(14, 12, 10, 0.56)');
-    topFade.addColorStop(1, 'rgba(14, 12, 10, 0)');
-    ctx.fillStyle = topFade;
-    ctx.fillRect(0, 0, W, 310);
+    if (sc === 'moon_bookings') {
+      // Crisp 02:14 AM Crescent Moon + pulsing unanswered lead chat bubble
+      ctx.save(); ctx.translate(310, 640);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(0, 0, 118, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#000000';
+      ctx.beginPath(); ctx.arc(46, -34, 102, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#888888'; ctx.font = '700 32px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center'; ctx.fillText('02:14 AM', 0, 178);
+      ctx.restore();
+      drawChatBubble(720, 640 + Math.sin(t * 3.2) * 7, 330, 170, alertAmt > 0.3 ? '#FF2424' : '#FFFFFF', '#0E0E0E', '#CCCCCC', t + 0.2, lostSlide > 0.1, clamp(lostSlide * 1.4));
+      return;
+    }
 
-    const botFade = ctx.createLinearGradient(0, H - 300, 0, H);
-    botFade.addColorStop(0, 'rgba(14, 12, 10, 0)');
-    botFade.addColorStop(1, 'rgba(14, 12, 10, 0.72)');
-    ctx.fillStyle = botFade;
-    ctx.fillRect(0, H - 300, W, 300);
+    if (sc === 'five_steps') {
+      // 5 friction step boxes lighting up and failing in Signal Red at step 5!
+      const activeStep = Math.min(4, Math.floor(clamp(t / TM.act1_impact) * 5));
+      for (let i = 0; i < 5; i++) {
+        const bx = 130 + i * 172, by = 590;
+        const hit = i <= activeStep;
+        const isFail = i === 4 && alertAmt > 0.1;
+        ctx.save();
+        ctx.fillStyle = isFail ? 'rgba(255,36,36,0.18)' : (hit ? '#181818' : '#0B0B0B');
+        ctx.strokeStyle = isFail ? '#FF2424' : (hit ? '#FFFFFF' : '#333333');
+        ctx.lineWidth = isFail ? 4.5 : 3;
+        rrect(bx, by, 134, 118, 22); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = isFail ? '#FF2424' : (hit ? '#FFFFFF' : '#555555');
+        ctx.font = '700 34px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('0' + (i + 1), bx + 67, by + 59);
+        ctx.restore();
+      }
+      return;
+    }
 
-    // Crisp manga panel inner border frame
-    ctx.strokeStyle = 'rgba(255, 250, 240, 0.85)';
-    ctx.lineWidth = 10;
-    ctx.strokeRect(26, 26, W - 52, H - 52);
-    ctx.strokeStyle = '#181512';
-    ctx.lineWidth = 4;
-    ctx.strokeRect(32, 32, W - 64, H - 64);
+    if (sc === 'demo_crack') {
+      // Sleek demo card cracking in bright Signal Red under concurrent user dots
+      const cx = W / 2, cy = 640;
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(1 + recoil * 0.05, 1 + recoil * 0.05);
+      ctx.fillStyle = '#0D0D0D';
+      ctx.strokeStyle = alertAmt > 0.15 ? '#FF2424' : '#FFFFFF'; ctx.lineWidth = 4.5;
+      rrect(-240, -135, 480, 270, 32); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = alertAmt > 0.15 ? '#FF2424' : '#00C853';
+      ctx.beginPath(); ctx.arc(-180, -76, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '700 34px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(alertAmt > 0.15 ? '500 ERROR · DOWN' : 'DEMO · LOCALHOST', 0, 10);
+      if (alertAmt > 0.1) {
+        ctx.strokeStyle = '#FF2424'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-40, -135); ctx.lineTo(15, -20); ctx.lineTo(-22, 42); ctx.lineTo(48, 135); ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
+    // Default (chat_stopwatch & missed_call): Incoming Chat Bubble + Precision Sweeping Stopwatch
+    const timeP = easeOutCubic(clamp(t / TM.act1_impact));
+    const minutesVal = lerp(1.5, 15.0, timeP);
+    const bubX = lerp(330, 260, lostSlide);
+    const bubY = 640 + Math.sin(t * 3.2) * 7 * (1 - lostSlide);
+    ctx.save(); ctx.globalAlpha = lerp(1.0, 0.38, lostSlide);
+    drawChatBubble(bubX, bubY, 330, 170, lostSlide > 0.2 ? '#555555' : '#FFFFFF', '#0E0E0E', lostSlide > 0.2 ? '#444444' : '#D8D8D8', lostSlide > 0.3 ? 0 : t + 0.2, lostSlide > 0.05, clamp(lostSlide * 1.4));
+    ctx.restore();
+    const watchScale = 1 + 0.03 * Math.sin(t * 4.5) + recoil * 0.06;
+    ctx.save(); ctx.translate(755, 640); ctx.scale(watchScale, watchScale);
+    drawStopwatch(0, 0, 152, minutesVal, alertAmt);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // ACT 1: PURE BLACK · INSTANT <0.5s HOOK + LIVING CAMERA + RECOIL
+  // =========================================================================
+  function drawAct1Hook(t) {
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H);
+    const pushIn = lerp(1.00, 1.046, clamp(t / TM.shutter_start));
+    const recoil = impactImpulse(t - TM.act1_impact);
+    const camScale = pushIn + recoil * 0.022;
+
+    ctx.save();
+    ctx.translate(W / 2, H / 2 + recoil * 9); ctx.scale(camScale, camScale); ctx.translate(-W / 2, -H / 2);
+
+    ctx.strokeStyle = '#151515'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(W / 2, 170); ctx.lineTo(W / 2, 1080); ctx.moveTo(90, 640); ctx.lineTo(W - 90, 640); ctx.stroke();
+
+    const alertAmt = clamp((t - (TM.act1_impact - 0.04)) / 0.70);
+    const lostSlide = easeInOutQuart(clamp((t - (TM.act1_impact + 0.10)) / 0.90));
+
+    ctx.fillStyle = alertAmt > 0.3 ? '#FF2424' : '#999999';
+    ctx.font = '700 28px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(alertAmt > 0.3 ? CFG.eyebrow_alert : CFG.eyebrow_start, W / 2, 270);
+
+    drawAct1CenterVisual(t, alertAmt, lostSlide, recoil);
+
+    const h1Shift = (1 - easeOutCubic(clamp(t / 0.16))) * 12;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = fitFont(CFG.hook_line1, 106, 940);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText(CFG.hook_line1, W / 2, 1220 + h1Shift);
+
+    drawMaskedWord(CFG.hook_line2, W / 2, 1348, fitFont(CFG.hook_line2, 106, 940), '#FF2424', clamp((t - 0.12) / 0.35));
+
+    const subA = easeOutCubic(clamp((t - 1.15) / 0.45));
+    if (subA > 0.01) {
+      ctx.save(); ctx.globalAlpha = subA;
+      ctx.font = '600 28px "IBM Plex Mono", monospace'; ctx.fillStyle = '#9A9A9A'; ctx.textAlign = 'center';
+      ctx.fillText(CFG.hook_sub, W / 2, 1465);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // ACT 2: ARCHITECTURAL LIGHT GRAY (#F2F2F2) · POLARITY SHOCK + LIVE COUNTER
+  // =========================================================================
+  function drawAct2ProofLight(t) {
+    const lt = t - (TM.shutter_start + 0.20);
+    ctx.fillStyle = '#F2F2F2'; ctx.fillRect(0, 0, W, H);
+    const pop10x = impactImpulse(t - TM.lock_10x_at);
+    const camScale = lerp(1.00, 1.028, clamp(lt / 3.6)) + pop10x * 0.014;
+
+    ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(camScale, camScale); ctx.translate(-W / 2, -H / 2);
+
+    ctx.strokeStyle = '#E2E2E2'; ctx.lineWidth = 1.5;
+    for (const gx of [96, 315, 534, 756]) { ctx.beginPath(); ctx.moveTo(gx, 360); ctx.lineTo(gx, 1080); ctx.stroke(); }
+
+    const headA = easeOutCubic(clamp(lt / 0.30));
+    ctx.save(); ctx.globalAlpha = headA;
+    ctx.fillStyle = '#555555'; ctx.font = '700 27px "IBM Plex Mono", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(CFG.proof_header, 96, 300);
+    ctx.strokeStyle = '#D6D6D6'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(96, 345); ctx.lineTo(W - 96, 345); ctx.stroke();
     ctx.restore();
 
-    return {
-      toScreen(nx, ny) {
-        return [ox + nx * dw, oy + ny * dh];
-      },
+    const toneMap = {
+      green: { barCol: '#000000', capCol: '#00C853', valCol: '#00A844', railCol: '#E3E3E3' },
+      gray:  { barCol: '#9E9E9E', capCol: '#707070', valCol: '#666666', railCol: '#E6E6E6' },
+      red:   { barCol: '#241414', capCol: '#FF2424', valCol: '#FF2424', railCol: '#E6E6E6' },
     };
-  }
 
-  // Warm cream picture-book narration box (top safe-zone)
-  function drawNarrationBox(text, y, alpha = 1) {
-    if (!text || alpha <= 0.01) return;
-    ctx.save();
-    ctx.globalAlpha = clamp(alpha);
-    const font = 'italic 700 30px "Playfair Display", Georgia, serif';
-    const lines = wrapWords(text, W - 210, font).slice(0, 2);
-    ctx.font = font;
-    const maxTw = Math.max(...lines.map((l) => ctx.measureText(l).width), 240);
-    const bw = Math.min(W - 140, maxTw + 64);
-    const bh = lines.length * 40 + 34;
-    const bx = 68;
+    const countP = easeOutCubic(clamp((t - (TM.act2_vo_at + 0.10)) / Math.max(0.8, TM.lock_10x_at - TM.act2_vo_at - 0.10)));
 
-    ctx.fillStyle = '#181512';
-    rrect(bx + 7, y + 7, bw, bh, 12); ctx.fill();
-    ctx.fillStyle = '#FAF2DC';
-    ctx.strokeStyle = '#181512'; ctx.lineWidth = 3.5;
-    rrect(bx, y, bw, bh, 12); ctx.fill(); ctx.stroke();
+    CFG.proof_rows.forEach((row, idx) => {
+      const st = toneMap[row.tone] || toneMap.gray;
+      const y = 475 + idx * 210;
+      const delay = 0.16 + idx * 0.54;
+      const p = easeOutCubic(clamp((lt - delay) / 0.65));
+      if (p <= 0.01) return;
 
-    ctx.fillStyle = '#1E1915';
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    lines.forEach((ln, i) => ctx.fillText(ln, bx + 32, y + 17 + i * 40));
-    ctx.restore();
-  }
+      ctx.save(); ctx.globalAlpha = clamp(p * 1.4);
+      ctx.fillStyle = idx === 0 ? '#000000' : '#666666';
+      ctx.font = '700 28px "IBM Plex Mono", monospace'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(row.label, 96, y - 22);
 
-  // Expressive hand-inked comic speech / thought / shout bubble with speaker tail + word reveal!
-  function drawComicBubble(opts) {
-    const {
-      text, cx, cy, targetX, targetY,
-      style = 'speech', // 'speech' | 'thought' | 'idea'
-      popProgress = 1,
-      revealProgress = 1,
-      maxW = 680,
-      sfx = '',
-    } = opts;
-    if (popProgress <= 0.01 || !text) return;
+      ctx.fillStyle = st.railCol; rrect(96, y, 660, 86, 16); ctx.fill();
+      const bw = Math.max(36, Math.round(640 * (row.pct || 0.5)) * p);
+      ctx.fillStyle = st.barCol; rrect(96, y, bw, 86, 16); ctx.fill();
+      ctx.fillStyle = st.capCol; rrect(96 + bw - 22, y, 22, 86, 8); ctx.fill();
 
-    const scale = easeOutBack(clamp(popProgress));
-    const font = style === 'idea'
-      ? '800 38px "Plus Jakarta Sans", sans-serif'
-      : '700 35px "Plus Jakarta Sans", sans-serif';
-    const lh = style === 'idea' ? 48 : 45;
-    const allLines = wrapWords(text, maxW - 76, font).slice(0, 3);
-    ctx.font = font;
-    const textW = Math.max(...allLines.map((l) => ctx.measureText(l).width), 200);
-    const bw = Math.min(maxW, textW + 76);
-    const bh = allLines.length * lh + 52;
-
-    // Keep bubble cleanly inside Reels safe zone (avoid right-edge IG buttons & top/bottom UI)
-    const bx = clamp(cx - bw / 2, 62, W - bw - 110);
-    const by = clamp(cy - bh / 2, 270, H - bh - 330);
-    const midX = bx + bw / 2;
-    const midY = by + bh / 2;
-
-    // Subtle word-by-word reveal for storybook pacing
-    const totalChars = text.length;
-    const showChars = Math.max(1, Math.round(totalChars * easeOutCubic(clamp(revealProgress))));
-
-    ctx.save();
-    ctx.translate(midX, midY);
-    ctx.scale(scale, scale);
-    ctx.translate(-midX, -midY);
-
-    const fillCol = style === 'idea' ? '#FFE46B' : '#FFFDF8';
-    const shadowCol = style === 'idea' ? '#D94E2A' : 'rgba(20, 16, 12, 0.88)';
-    const inkCol = '#181512';
-
-    // Draw comic pointer tail FIRST behind bubble body (or floating thought dots!)
-    const tx = clamp(targetX, 90, W - 90);
-    const ty = clamp(targetY, by + bh + 30, H - 180);
-
-    if (style === 'thought') {
-      const dots = [
-        { f: 0.25, r: 15 },
-        { f: 0.55, r: 11 },
-        { f: 0.82, r: 7 },
-      ];
-      for (const d of dots) {
-        const dx = lerp(midX, tx, d.f);
-        const dy = lerp(by + bh - 4, ty, d.f);
-        ctx.fillStyle = shadowCol;
-        ctx.beginPath(); ctx.arc(dx + 4, dy + 4, d.r, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = fillCol; ctx.strokeStyle = inkCol; ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.arc(dx, dy, d.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      if (idx === 0 && p > 0.85) {
+        ctx.fillStyle = 'rgba(0,200,83,0.24)';
+        ctx.beginPath(); ctx.arc(96 + bw - 11, y + 43, 30 * (1 + 0.25 * Math.sin(t * 4.0)), 0, Math.PI * 2); ctx.fill();
+      } else if (idx === 2 && p > 0.85) {
+        ctx.fillStyle = 'rgba(255,36,36,0.26)';
+        ctx.beginPath(); ctx.arc(96 + bw - 11, y + 43, 26 * (1 + 0.30 * Math.abs(Math.sin(t * 5.0))), 0, Math.PI * 2); ctx.fill();
       }
-    } else {
-      const baseAnchorX = clamp(tx, bx + 64, bx + bw - 64);
-      const tailBaseY = by + bh - 6;
-      const tipX = lerp(baseAnchorX, tx, 0.72);
-      const tipY = Math.min(ty - 24, by + bh + 92);
 
-      // Tail shadow
-      ctx.fillStyle = shadowCol;
-      ctx.beginPath();
-      ctx.moveTo(baseAnchorX - 18 + 7, tailBaseY + 7);
-      ctx.quadraticCurveTo(baseAnchorX - 4 + 7, tipY - 12 + 7, tipX + 7, tipY + 7);
-      ctx.quadraticCurveTo(baseAnchorX + 20 + 7, tailBaseY + 26 + 7, baseAnchorX + 24 + 7, tailBaseY + 7);
-      ctx.closePath();
-      ctx.fill();
+      let displayVal = row.val;
+      if (idx === 0 && row.count_to && countP < 0.99) {
+        displayVal = String(Math.max(1, Math.round(lerp(1, row.count_to, countP)))) + (row.count_suffix || '');
+      }
 
-      // Main bubble offset shadow
-      ctx.fillStyle = shadowCol;
-      rrect(bx + 8, by + 8, bw, bh, 34); ctx.fill();
-
-      // Tail fill & ink border
-      ctx.fillStyle = fillCol; ctx.strokeStyle = inkCol; ctx.lineWidth = 4.2;
-      ctx.beginPath();
-      ctx.moveTo(baseAnchorX - 20, tailBaseY - 4);
-      ctx.quadraticCurveTo(baseAnchorX - 4, tipY - 14, tipX, tipY);
-      ctx.quadraticCurveTo(baseAnchorX + 20, tailBaseY + 24, baseAnchorX + 24, tailBaseY - 4);
-      ctx.closePath();
-      ctx.fill(); ctx.stroke();
-    }
-
-    if (style === 'thought') {
-      ctx.fillStyle = shadowCol;
-      rrect(bx + 8, by + 8, bw, bh, 42); ctx.fill();
-    }
-
-    // Bubble main body
-    ctx.fillStyle = fillCol;
-    ctx.strokeStyle = inkCol;
-    ctx.lineWidth = style === 'idea' ? 4.8 : 4.2;
-    rrect(bx, by, bw, bh, style === 'thought' ? 42 : 34);
-    ctx.fill();
-    ctx.stroke();
-
-    // Seamlessly mask the top seam of the speech tail inside the bubble
-    if (style !== 'thought') {
-      const baseAnchorX = clamp(tx, bx + 64, bx + bw - 64);
-      ctx.fillStyle = fillCol;
-      ctx.fillRect(baseAnchorX - 19, by + bh - 12, 42, 11);
-    }
-
-    // Subtle accent top-left comic badge for idea/twist bubble
-    if (style === 'idea') {
-      ctx.save();
-      ctx.translate(bx + 26, by - 18);
-      ctx.rotate(-0.04);
-      ctx.fillStyle = '#D94E2A'; ctx.strokeStyle = '#181512'; ctx.lineWidth = 3;
-      rrect(0, 0, 178, 38, 10); ctx.fill(); ctx.stroke();
-      ctx.font = '800 18px "IBM Plex Mono", monospace';
-      ctx.fillStyle = '#FFFDF8'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillText('LIGHTBULB!', 89, 20);
+      ctx.save(); ctx.translate(W - 96, y + 45);
+      if (idx === 0) { const sc = 1 + pop10x * 0.16; ctx.scale(sc, sc); }
+      ctx.fillStyle = st.valCol; ctx.font = '700 66px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(displayVal, 0, 0);
       ctx.restore();
-    } else if (sfx) {
-      ctx.save();
-      ctx.translate(bx + bw - 18, by - 16);
-      ctx.rotate(0.08);
-      ctx.font = '800 24px "IBM Plex Mono", monospace';
-      ctx.lineWidth = 6; ctx.strokeStyle = '#181512';
-      ctx.strokeText(sfx, 0, 0);
-      ctx.fillStyle = '#FFE46B';
-      ctx.fillText(sfx, 0, 0);
       ctx.restore();
-    }
-
-    // Draw revealed comic text
-    ctx.font = font;
-    ctx.fillStyle = inkCol;
-    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
-    let remaining = showChars;
-    allLines.forEach((ln, idx) => {
-      if (remaining <= 0) return;
-      const slice = ln.slice(0, remaining);
-      remaining -= (ln.length + 1);
-      ctx.fillText(slice, bx + 38, by + 26 + idx * lh);
     });
 
+    if (lt >= 1.50) drawMaskedWord(CFG.proof_line1, W / 2, 1280, fitFont(CFG.proof_line1, 94, 920), '#7E7E7E', clamp((lt - 1.50) / 0.45));
+    if (lt >= 1.88) drawMaskedWord(CFG.proof_line2, W / 2, 1396, fitFont(CFG.proof_line2, 102, 920), '#000000', clamp((lt - 1.88) / 0.45));
     ctx.restore();
   }
 
-  // Opening Storybook Title Header Overlay (Frame-0 IG Grid Cover, glides cleanly away at 1.9s)
-  function drawEpisodeHeader(t) {
-    const outP = t > 1.75 ? easeInOutCubic(clamp((t - 1.75) / 0.45)) : 0;
-    if (outP >= 1) return;
+  function drawPolarityShutterWhip(t) {
+    const p = easeInOutQuart(clamp((t - TM.shutter_start) / 0.44));
+    drawAct1Hook(t);
+    const cutX = lerp(-60, W + 60, p);
     ctx.save();
-    ctx.globalAlpha = 1 - outP;
-    ctx.translate(0, -outP * 240);
-
-    // Crisp cream graphic-novel cover strip across top
-    ctx.fillStyle = '#FAF2DF';
-    ctx.fillRect(34, 34, W - 68, 316);
-    ctx.fillStyle = '#181512';
-    ctx.fillRect(34, 348, W - 68, 5);
-
-    // Logo + Episode Tag
-    if (imgLogoDark.complete && imgLogoDark.naturalWidth > 0) {
-      const lh = 36, lw = imgLogoDark.naturalWidth * (lh / imgLogoDark.naturalHeight);
-      ctx.drawImage(imgLogoDark, 68, 66, lw, lh);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(cutX + 45, 0); ctx.lineTo(cutX - 45, H); ctx.lineTo(0, H); ctx.closePath();
+    ctx.clip(); drawAct2ProofLight(t); ctx.restore();
+    const vel = Math.sin(Math.PI * p);
+    if (vel > 0.05) {
+      for (let s = -2; s <= 2; s++) {
+        ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,' + (0.14 * vel * (1 - Math.abs(s) * 0.3)).toFixed(3) + ')';
+        ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(cutX + 45 + s * 14, 0); ctx.lineTo(cutX - 45 + s * 14, H); ctx.stroke(); ctx.restore();
+      }
     }
-    ctx.font = '700 18px "IBM Plex Mono", monospace';
-    const tagTxt = CFG.zineTag;
-    const tw = ctx.measureText(tagTxt).width + 32;
-    ctx.fillStyle = '#181512';
-    rrect(W - 68 - tw + 4, 62 + 4, tw, 38, 9); ctx.fill();
-    ctx.fillStyle = TH.tagBg; ctx.strokeStyle = '#181512'; ctx.lineWidth = 2.6;
-    rrect(W - 68 - tw, 62, tw, 38, 9); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#181512'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillText(tagTxt, W - 68 - tw + 16, 82);
+  }
 
-    // Bold 2-line Episode Headline
-    let fz = 66;
-    const maxLen = Math.max(CFG.titleLine1.length, CFG.titleLine2.length);
-    if (maxLen > 22) fz = 58;
-    const lh = Math.round(fz * 1.12);
-    const accLow = String(CFG.accentWord || '').trim().toLowerCase();
-    ctx.textBaseline = 'top';
-    [CFG.titleLine1, CFG.titleLine2].forEach((ln, idx) => {
-      const ly = 136 + idx * lh;
-      const pos = accLow ? ln.toLowerCase().indexOf(accLow) : -1;
-      if (pos >= 0) {
-        const pre = ln.slice(0, pos), mid = ln.slice(pos, pos + CFG.accentWord.length), post = ln.slice(pos + CFG.accentWord.length);
-        let cx = 68;
-        ctx.font = '800 ' + fz + 'px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle = '#181512';
-        if (pre) { ctx.fillText(pre, cx, ly); cx += ctx.measureText(pre).width; }
-        ctx.font = 'italic 700 ' + (fz + 2) + 'px "Playfair Display", Georgia, serif'; ctx.fillStyle = TH.accent;
-        ctx.fillText(mid, cx, ly - 3); cx += ctx.measureText(mid).width;
-        if (post) { ctx.font = '800 ' + fz + 'px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle = '#181512'; ctx.fillText(post, cx, ly); }
+  // =========================================================================
+  // ACT 3: PURE BLACK · 128-VERTEX MORPH + LIVE RAIL TIMER + GREEN BOOKING
+  // =========================================================================
+  function drawAct3MorphSolution(t) {
+    const lt = t - (TM.iris_start + 0.22);
+    ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H);
+
+    const bookImpulse = impactImpulse(t - TM.book_at);
+    const camScale = lerp(1.03, 1.00, clamp(lt / 2.2)) + bookImpulse * 0.024;
+
+    ctx.save();
+    ctx.translate(W / 2, H / 2 + bookImpulse * 8); ctx.scale(camScale, camScale); ctx.translate(-W / 2, -H / 2);
+
+    const cy = 670, breath = 1 + 0.042 * Math.sin(t * 3.2);
+    const mChaosToCircle = easeInOutQuart(clamp(lt / 0.78));
+    const mCircleToSpark = easeInOutQuart(clamp((lt - 0.70) / 0.78));
+    const slideStart = Math.max(1.35, TM.beam_at - (TM.iris_start + 0.22) - 0.35);
+    const slideLeft = easeInOutQuart(clamp((lt - slideStart) / 0.62));
+    const beamDur = Math.max(0.50, TM.book_at - TM.beam_at);
+    const beamP = easeInOutQuart(clamp((t - TM.beam_at) / beamDur));
+    const isBooked = t >= TM.book_at;
+    const bookedMorph = easeOutBack(clamp((t - TM.book_at) / 0.52));
+
+    const coreX = lerp(W / 2, 265, slideLeft);
+    const coreScale = lerp(1.0, 0.66, slideLeft) * breath;
+    const coreColor = redToWhiteToBlue(clamp((lt - 0.16) / 0.72));
+
+    for (let k = 1; k <= 4; k++) {
+      const rp = easeOutCubic(clamp((lt - 0.25 - k * 0.10) / 0.65));
+      if (rp <= 0) continue;
+      const rad = (140 + k * 48) * rp * (1 + 0.045 * Math.sin(t * 3.2 - k * 0.55)) * lerp(1.0, 0.72, slideLeft);
+      ctx.strokeStyle = 'rgba(255,255,255,' + ((0.24 - k * 0.045) * lerp(1.0, 0.85, slideLeft)).toFixed(3) + ')';
+      ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(coreX, cy, rad, 0, Math.PI * 2); ctx.stroke();
+    }
+
+    if (slideLeft > 0.22) {
+      const railA = clamp((slideLeft - 0.22) / 0.5);
+      const x1 = coreX + 115, x2 = 805;
+      const curBeamX = lerp(x1, x2, beamP);
+
+      ctx.save(); ctx.globalAlpha = railA;
+      ctx.strokeStyle = '#2A2A2A'; ctx.lineWidth = 3.5;
+      ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
+
+      if (beamP > 0.01) {
+        ctx.strokeStyle = isBooked ? '#00C853' : '#0057FF'; ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(curBeamX, cy); ctx.stroke();
+        if (!isBooked) {
+          for (let g = 1; g <= 4; g++) {
+            const gx = Math.max(x1, curBeamX - g * 18);
+            ctx.fillStyle = 'rgba(0,87,255,' + (0.24 - g * 0.05).toFixed(2) + ')';
+            ctx.beginPath(); ctx.arc(gx, cy, 14 - g * 1.8, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = 'rgba(0,87,255,0.30)'; ctx.beginPath(); ctx.arc(curBeamX, cy, 34, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0057FF'; ctx.beginPath(); ctx.arc(curBeamX, cy, 12, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      const tgtS = CFG.timer_target_sec || 12;
+      const liveSecs = isBooked ? tgtS : Math.min(tgtS, Math.floor(beamP * tgtS));
+      ctx.save(); ctx.translate((x1 + x2) / 2, cy - 52);
+      const tsc = 1 + bookImpulse * 0.18; ctx.scale(tsc, tsc);
+      ctx.font = '700 34px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = isBooked ? '#00C853' : '#FFFFFF';
+      ctx.fillText('00:' + String(liveSecs).padStart(2, '0'), 0, 0);
+      ctx.restore();
+      ctx.restore();
+
+      const bx = 805;
+      const targetScale = 0.78 * (1 + 0.03 * Math.sin(t * 3.2 - 1.2) + bookImpulse * 0.08);
+      ctx.save(); ctx.globalAlpha = railA;
+      if (!isBooked) {
+        drawMorphedShape(SHAPE_BUBBLE, SHAPE_CIRCLE, 0, bx, cy, targetScale, 0, '#0E0E0E', '#FFFFFF', 4.5);
+        ctx.fillStyle = '#CCCCCC';
+        rrect(bx - 48, cy - 18, 96, 11, 5); ctx.fill();
+        rrect(bx - 48, cy + 6, 62, 11, 5); ctx.fill();
       } else {
-        ctx.font = '800 ' + fz + 'px "Plus Jakarta Sans", sans-serif'; ctx.fillStyle = '#181512';
-        ctx.fillText(ln, 68, ly, W - 136);
+        const bm = clamp((t - TM.book_at) / 0.40);
+        ctx.strokeStyle = 'rgba(0,200,83,' + ((1 - bm) * 0.75).toFixed(2) + ')'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(bx, cy, 115 + bm * 86, 0, Math.PI * 2); ctx.stroke();
+        drawMorphedShape(SHAPE_BUBBLE, SHAPE_CIRCLE, bm, bx, cy, targetScale * lerp(0.95, 1.04, clamp(bookedMorph)), 0, '#00C853', '#00C853', 4);
+        ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(bx - 36, cy + 4); ctx.lineTo(bx - 10, cy + 32); ctx.lineTo(bx + 42, cy - 26); ctx.stroke();
       }
-    });
+
+      ctx.font = '700 28px "IBM Plex Mono", monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#3B82F6'; ctx.fillText(CFG.morph_left_tag, coreX, cy + 215);
+      ctx.fillStyle = isBooked ? '#00C853' : '#999999';
+      ctx.fillText(isBooked ? CFG.morph_right_after : CFG.morph_right_before, bx, cy + 215);
+      ctx.restore();
+    }
+
+    if (lt < 0.78) {
+      drawMorphedShape(SHAPE_CHAOS, SHAPE_CIRCLE, mChaosToCircle, coreX, cy, coreScale, (1 - mChaosToCircle) * 0.9, coreColor, null, 0);
+    } else {
+      drawMorphedShape(SHAPE_CIRCLE, SHAPE_CIRCLE, 1, coreX, cy, coreScale, 0, coreColor, null, 0);
+      drawMorphedShape(SHAPE_CIRCLE, SHAPE_SPARK, mCircleToSpark, coreX, cy, coreScale * 0.56, 0, '#FFFFFF', null, 0);
+    }
+
+    ctx.fillStyle = isBooked ? '#00C853' : '#3B82F6';
+    ctx.font = '700 28px "IBM Plex Mono", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(isBooked ? CFG.morph_header_done : CFG.morph_header_active, W / 2, 270);
+
+    if (lt >= 0.70) drawMaskedWord(CFG.morph_line1, W / 2, 1255, fitFont(CFG.morph_line1, 94, 920), '#FFFFFF', clamp((lt - 0.70) / 0.42));
+    if (t >= TM.book_at - 0.08) drawMaskedWord(CFG.morph_line2, W / 2, 1378, fitFont(CFG.morph_line2, 100, 920), '#00C853', clamp((t - (TM.book_at - 0.08)) / 0.40));
     ctx.restore();
   }
 
-  // Subtle persistent bottom storyboard progress strip + brand mark (inside cinema frame)
-  function drawStoryProgressBar(t, panelIdx) {
-    ctx.save();
-    if (imgLogoLight.complete && imgLogoLight.naturalWidth > 0) {
-      const lh = 28, lw = imgLogoLight.naturalWidth * (lh / imgLogoLight.naturalHeight);
-      ctx.globalAlpha = 0.92;
-      ctx.drawImage(imgLogoLight, 68, H - 114, lw, lh);
+  function drawRadialIrisMatchCut(t) {
+    const p = easeInOutQuart(clamp((t - TM.iris_start) / 0.48));
+    drawAct2ProofLight(TM.iris_start - 0.01);
+    const cx = lerp(157, W / 2, clamp(p * 1.6)), cy = lerp(938, 670, clamp(p * 1.6)), rad = lerp(24, 1520, p);
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+    drawAct3MorphSolution(t); ctx.restore();
+    if (p > 0.02 && p < 0.92) {
+      ctx.save(); ctx.strokeStyle = lerpColorHex('#FF2424', '#FFFFFF', clamp(p * 1.4));
+      ctx.lineWidth = lerp(8, 2, p); ctx.globalAlpha = 1 - p;
+      ctx.beginPath(); ctx.arc(cx, cy, rad, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
     }
-    ctx.font = '700 18px "IBM Plex Mono", monospace';
-    ctx.fillStyle = 'rgba(255, 250, 240, 0.88)';
-    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
-    ctx.fillText('PART ' + (panelIdx + 1) + ' / 3  ·  ' + CFG.cta.toUpperCase(), W - 68, H - 100);
-
-    // Sleek 3-segment manga chapter progress bar
-    const segW = (W - 136 - 24) / 3;
-    const segTimes = [[0, 4.20], [4.20, 7.45], [7.45, 12.60]];
-    for (let i = 0; i < 3; i++) {
-      const sx = 68 + i * (segW + 12);
-      const sy = H - 68;
-      ctx.fillStyle = 'rgba(255, 250, 240, 0.28)';
-      rrect(sx, sy, segW, 6, 3); ctx.fill();
-      const frac = clamp((t - segTimes[i][0]) / (segTimes[i][1] - segTimes[i][0]));
-      if (frac > 0) {
-        ctx.fillStyle = TH.tagBg;
-        rrect(sx, sy, segW * frac, 6, 3); ctx.fill();
-      }
-    }
-    ctx.restore();
   }
 
-  // PANEL 1 (0.00s - 4.20s): Relatable Problem Setup + 2-Character Dialogue
-  function drawPanel1(t) {
-    const s = CFG.scenes[0];
-    const anc = s.anchor;
-    // Camera starts framed on Speaker A, then smoothly glides across the room to Speaker B at 1.95s!
-    const panProgress = easeInOutCubic(clamp((t - 1.85) / 0.75));
-    const panX = lerp(anc.panA, anc.panB, panProgress) + Math.sin(t * 0.6) * 0.02;
-    const zoom = lerp(1.04, 1.12, clamp(t / 4.20));
-    const cam = drawFullBleedAnimeScene(sceneImgs[0], anc.mood, zoom, panX, 0.04, t, 0);
+  // =========================================================================
+  // ACT 4: LOCKED 4.85s SIGNATURE COMPANY LOGO OUTRO (agent.md Section 3 — MANDATORY)
+  // =========================================================================
+  function drawWhiteClose(t) {
+    const lt = t - (TM.outro_start + 0.05);
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, W, H);
+    const cx = W / 2, cy = H * 0.44, breath = 1 + 0.024 * Math.sin(t * 2.6);
 
-    const [ax, ay] = cam.toScreen(anc.headA[0], anc.headA[1]);
-    const [bx, by] = cam.toScreen(anc.headB[0], anc.headB[1]);
-
-    // Frame-0 cover header glides out cleanly as Speaker B enters
-    drawEpisodeHeader(t);
-    if (t >= 1.95) {
-      drawNarrationBox(ST.panel1_narration, 92, clamp((t - 1.95) / 0.35));
+    for (let k = 1; k <= 3; k++) {
+      const rp = easeOutCubic(clamp((lt - 0.35 - k * 0.12) / 0.85));
+      if (rp <= 0) continue;
+      const r = (210 + k * 78) * rp * (1 + 0.03 * Math.sin(t * 2.6 - k * 0.6));
+      ctx.strokeStyle = 'rgba(0,0,0,' + (0.09 - k * 0.022).toFixed(3) + ')'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
     }
 
-    // Speech Bubble #1 (appears immediately on Frame 0.45s — also visible at gentle preview alpha on Frame 0? Keep crisp on 0.00s!)
-    const b1Start = 0.0;
-    const b1Fade = t > 2.15 ? 1 - clamp((t - 2.15) / 0.25) : 1;
-    if (b1Fade > 0.02) {
-      ctx.save();
-      ctx.globalAlpha = b1Fade;
-      drawComicBubble({
-        text: ST.panel1_bubble_a,
-        cx: clamp(ax + 40, 380, 620),
-        cy: 500,
-        targetX: ax,
-        targetY: ay,
-        style: 'speech',
-        popProgress: t === 0 ? 1 : clamp((t - b1Start) / 0.28 + 0.35),
-        revealProgress: t === 0 ? 1 : clamp((t - 0.10) / 0.75),
-        sfx: t > 0.35 ? '!?' : '',
-      });
+    const loopFade = 1 - clamp((lt - 0.90) / 0.45);
+    if (loopFade > 0.01) {
+      ctx.save(); ctx.globalAlpha = loopFade;
+      drawMorphedShape(SHAPE_CIRCLE, SHAPE_LOOP, easeInOutQuart(clamp(lt / 0.85)), cx, cy, 1.05 * breath, 0, null, '#000000', 18);
       ctx.restore();
     }
 
-    // Speech Bubble #2 (Reply across the table/room at 2.25s!)
-    if (t >= 2.25) {
-      drawComicBubble({
-        text: ST.panel1_bubble_b,
-        cx: clamp(bx - 60, 410, 660),
-        cy: 500,
-        targetX: bx,
-        targetY: by,
-        style: anc.solo ? 'thought' : 'speech',
-        popProgress: clamp((t - 2.25) / 0.28),
-        revealProgress: clamp((t - 2.30) / 0.75),
-      });
-    }
-
-    drawStoryProgressBar(t, 0);
-  }
-
-  // PANEL 2 (4.20s - 7.45s): Complication & 6.10s Lightbulb Turning Point
-  function drawPanel2(t) {
-    const localT = t - 4.20;
-    const s = CFG.scenes[1];
-    const anc = s.anchor;
-    const isTwist = t >= 6.10;
-    const twistP = isTwist ? clamp((t - 6.10) / 0.28) : 0;
-
-    const panX = lerp(anc.panA, anc.panB, easeInOutCubic(clamp(localT / 3.25)));
-    const zoom = 1.06 + 0.08 * clamp(localT / 1.9) + (isTwist ? 0.09 * easeOutCubic(twistP) : 0);
-    const cam = drawFullBleedAnimeScene(sceneImgs[1], anc.mood, zoom, panX, 0.02, t, twistP);
-
-    const [ax, ay] = cam.toScreen(anc.headA[0], anc.headA[1]);
-    const [bx, by] = cam.toScreen(anc.headB[0], anc.headB[1]);
-
-    drawNarrationBox(ST.panel2_narration, 92, clamp(localT / 0.30));
-
-    // Bubble #3 (4.55s - 6.08s): Relatable pain / thought cloud
-    const b3Fade = isTwist ? 1 - clamp((t - 6.10) / 0.16) : 1;
-    if (t >= 4.50 && b3Fade > 0.02) {
-      ctx.save();
-      ctx.globalAlpha = b3Fade;
-      drawComicBubble({
-        text: ST.panel2_bubble_a,
-        cx: clamp(ax + 30, 390, 630),
-        cy: 470,
-        targetX: ax,
-        targetY: ay,
-        style: anc.solo ? 'thought' : 'speech',
-        popProgress: clamp((t - 4.50) / 0.28),
-        revealProgress: clamp((t - 4.55) / 0.75),
-        sfx: '*SIGH*',
-      });
+    const logoIn = easeOutCubic(clamp((lt - 0.85) / 0.55));
+    if (logoIn > 0.01 && logoBlack.complete && logoBlack.naturalWidth > 0) {
+      const targetW = 660, targetH = targetW * (logoBlack.naturalHeight / logoBlack.naturalWidth);
+      ctx.save(); ctx.globalAlpha = logoIn; ctx.translate(cx, cy);
+      ctx.scale(lerp(0.92, 1.0, logoIn) * breath, lerp(0.92, 1.0, logoIn) * breath);
+      ctx.drawImage(logoBlack, -targetW / 2, -targetH / 2, targetW, targetH);
       ctx.restore();
     }
 
-    // Bubble #4 (6.10s - 7.45s): Spiky Yellow Lightbulb Twist synced to music break!
-    if (isTwist) {
-      drawComicBubble({
-        text: ST.panel2_twist_bubble,
-        cx: W / 2 - 20,
-        cy: 485,
-        targetX: bx,
-        targetY: by,
-        style: 'idea',
-        popProgress: clamp((t - 6.10) / 0.28),
-        revealProgress: clamp((t - 6.12) / 0.55),
-        maxW: 760,
-      });
-    }
+    if (lt >= 1.25) drawMaskedWord('Built clean.', W / 2, 1340, '800 84px "Plus Jakarta Sans", sans-serif', '#000000', clamp((lt - 1.25) / 0.50));
 
-    drawStoryProgressBar(t, 1);
-  }
-
-  // PANEL 3 (7.45s - 12.60s): Joyful Music Drop + Shipped Breakthrough Dialogue
-  function drawPanel3(t) {
-    const localT = t - 7.45;
-    const s = CFG.scenes[2];
-    const anc = s.anchor;
-    const panProgress = easeInOutCubic(clamp((t - 9.75) / 0.75));
-    const panX = lerp(anc.panA, anc.panB, panProgress);
-    const zoom = lerp(1.03, 1.11, clamp(localT / 5.15));
-    const cam = drawFullBleedAnimeScene(sceneImgs[2], anc.mood, zoom, panX, 0.02, t, 0);
-
-    const [ax, ay] = cam.toScreen(anc.headA[0], anc.headA[1]);
-    const [bx, by] = cam.toScreen(anc.headB[0], anc.headB[1]);
-
-    drawNarrationBox(ST.panel3_narration, 92, clamp(localT / 0.30));
-
-    // Speech Bubble #5 (8.00s): Engineer showing clean shipped fix
-    const b5Fade = t >= 10.05 ? 1 - clamp((t - 10.05) / 0.22) : 1;
-    if (t >= 7.95 && b5Fade > 0.02) {
-      ctx.save();
-      ctx.globalAlpha = b5Fade;
-      drawComicBubble({
-        text: ST.panel3_bubble_a,
-        cx: clamp(ax + 30, 390, 620),
-        cy: 470,
-        targetX: ax,
-        targetY: ay,
-        style: 'speech',
-        popProgress: clamp((t - 7.95) / 0.28),
-        revealProgress: clamp((t - 8.00) / 0.80),
-        sfx: 'SHIPPED!',
-      });
+    const ctaIn = easeOutCubic(clamp((lt - 1.65) / 0.50));
+    if (ctaIn > 0.01) {
+      ctx.save(); ctx.globalAlpha = ctaIn;
+      const dy = 1465, dotPulse = 1 + 0.35 * Math.abs(Math.sin(t * 3.8));
+      ctx.fillStyle = 'rgba(0,200,83,0.20)'; ctx.beginPath(); ctx.arc(W / 2 - 126, dy, 14 * dotPulse, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#00C853'; ctx.beginPath(); ctx.arc(W / 2 - 126, dy, 7, 0, Math.PI * 2); ctx.fill();
+      ctx.font = '600 28px "IBM Plex Mono", monospace'; ctx.fillStyle = '#333333';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('olventech.com', W / 2 - 100, dy + 1);
       ctx.restore();
     }
-
-    // Speech Bubble #6 (10.15s): Delighted teammate reaction
-    if (t >= 10.15) {
-      drawComicBubble({
-        text: ST.panel3_bubble_b,
-        cx: clamp(bx - 40, 410, 660),
-        cy: 480,
-        targetX: bx,
-        targetY: by,
-        style: 'speech',
-        popProgress: clamp((t - 10.15) / 0.28),
-        revealProgress: clamp((t - 10.20) / 0.75),
-        sfx: '✨',
-      });
-    }
-
-    drawStoryProgressBar(t, 2);
   }
 
-  // PANEL 4 (12.60s - 16.00s): Cozy Anime Storybook Epilogue + 3-World Mini Comic Strip Recap
-  function drawPanel4(t) {
-    const localT = t - 12.60;
-    const p = easeOutCubic(clamp(localT / 0.45));
-
-    ctx.fillStyle = TH.endBg;
-    ctx.fillRect(0, 0, W, H);
-    ctx.save();
-    ctx.globalAlpha = 0.22;
-    const iw = sceneImgs[2].naturalWidth || 1200, ih = sceneImgs[2].naturalHeight || 900;
-    const sc = Math.max(W / iw, H / ih) * 1.12;
-    ctx.drawImage(sceneImgs[2], (W - iw * sc) / 2, (H - ih * sc) / 2, iw * sc, ih * sc);
-    ctx.restore();
-
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, 'rgba(16, 14, 20, 0.70)');
-    grad.addColorStop(0.5, 'rgba(16, 14, 20, 0.84)');
-    grad.addColorStop(1, 'rgba(16, 14, 20, 0.95)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-
-    // Floating warm bokeh particles
-    for (const m of MOTES) {
-      const mx = (((m.x + m.vx * t) % 1 + 1) % 1) * W;
-      const my = (((m.y + m.vy * t) % 1 + 1) % 1) * H;
-      const a = 0.16 + 0.26 * Math.abs(Math.sin(t * 1.6 + m.phase));
-      ctx.fillStyle = 'rgba(255, 228, 150,' + a.toFixed(2) + ')';
-      ctx.beginPath(); ctx.arc(mx, my, m.r * 1.4, 0, Math.PI * 2); ctx.fill();
+  function drawSwashInversion(t) {
+    const p = easeInOutQuart(clamp((t - TM.outro_start) / 0.60));
+    if (OUTRO_ONLY) {
+      ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, W, H);
+    } else {
+      drawAct3MorphSolution(TM.outro_start - 0.01);
     }
-
-    ctx.save();
-    ctx.globalAlpha = p;
-    ctx.translate(0, (1 - p) * 34);
-
-    // 3-Panel Mini Comic Strip Recap of the Episode's 3 Worlds!
-    const stripW = 292, stripH = 220, gap = 22;
-    const startX = (W - (stripW * 3 + gap * 2)) / 2;
-    const stripY = 300;
-    sceneImgs.forEach((im, idx) => {
-      const sx = startX + idx * (stripW + gap);
-      ctx.save();
-      ctx.fillStyle = TH.endAccent;
-      rrect(sx + 6, stripY + 6, stripW, stripH, 14); ctx.fill();
-      rrect(sx, stripY, stripW, stripH, 14);
-      ctx.save(); ctx.clip();
-      const s = Math.max(stripW / (im.naturalWidth || 1200), stripH / (im.naturalHeight || 900));
-      const dw = (im.naturalWidth || 1200) * s, dh = (im.naturalHeight || 900) * s;
-      ctx.drawImage(im, sx + (stripW - dw) / 2, stripY + (stripH - dh) / 2, dw, dh);
-      ctx.restore();
-      ctx.strokeStyle = '#FFF8EE'; ctx.lineWidth = 3.5;
-      rrect(sx, stripY, stripW, stripH, 14); ctx.stroke();
-      ctx.restore();
-    });
-
-    ctx.font = '800 104px "Plus Jakarta Sans", sans-serif';
-    ctx.fillStyle = TH.endAccent; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
-    ctx.fillText(CFG.payoffBig, W / 2, 650, W - 120);
-
-    ctx.font = '700 40px "IBM Plex Mono", monospace';
-    ctx.fillStyle = '#FFF8EE';
-    ctx.fillText(CFG.payoffSub, W / 2, 786, W - 120);
-
-    ctx.fillStyle = 'rgba(255, 248, 238, 0.24)';
-    ctx.fillRect(W / 2 - 140, 892, 280, 2);
-
-    if (imgLogoLight.complete && imgLogoLight.naturalWidth > 0) {
-      const lh = 56, lw = imgLogoLight.naturalWidth * (lh / imgLogoLight.naturalHeight);
-      ctx.drawImage(imgLogoLight, (W - lw) / 2, 964, lw, lh);
-    }
-
-    ctx.font = '600 30px "Plus Jakarta Sans", sans-serif';
-    ctx.fillStyle = 'rgba(255, 248, 238, 0.88)';
-    ctx.fillText(CFG.bottomPunch, W / 2, 1064, W - 120);
-
-    ctx.font = '700 32px "IBM Plex Mono", monospace';
-    const ctaW = ctx.measureText(CFG.cta).width + 82;
-    const ctaH = 82;
-    const ctaX = (W - ctaW) / 2, ctaY = 1170;
-    ctx.fillStyle = TH.endAccent;
-    rrect(ctaX + 6, ctaY + 6, ctaW, ctaH, 18); ctx.fill();
-    ctx.fillStyle = '#FFF9EE'; ctx.strokeStyle = '#181512'; ctx.lineWidth = 3;
-    rrect(ctaX, ctaY, ctaW, ctaH, 18); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#181512'; ctx.textBaseline = 'middle';
-    ctx.fillText(CFG.cta, W / 2, ctaY + ctaH / 2 + 2);
-    ctx.restore();
-  }
-
-  // Manga Page-Turn Gutter Wipe Transition
-  function drawWipeTransition(drawOld, drawNew, progress) {
-    const p = easeInOutCubic(clamp(progress));
-    drawOld();
-    const wx = W * (1 - p);
+    const frontY = lerp(H + 340, -340, p);
     ctx.save();
     ctx.beginPath();
-    ctx.moveTo(wx + 70, 0);
-    ctx.lineTo(W + 100, 0);
-    ctx.lineTo(W + 100, H);
-    ctx.lineTo(wx - 70, H);
-    ctx.closePath();
-    ctx.clip();
-    drawNew();
-    ctx.restore();
+    ctx.moveTo(0, H + 40); ctx.lineTo(0, frontY + 140);
+    ctx.bezierCurveTo(W * 0.32, frontY - 190, W * 0.68, frontY + 230, W, frontY - 120);
+    ctx.lineTo(W, H + 40); ctx.closePath();
+    ctx.clip(); drawWhiteClose(t); ctx.restore();
 
-    // Bold black-and-cream comic gutter bar along wipe seam
-    ctx.save();
-    ctx.strokeStyle = '#181512'; ctx.lineWidth = 22;
-    ctx.beginPath(); ctx.moveTo(wx + 70, -10); ctx.lineTo(wx - 70, H + 10); ctx.stroke();
-    ctx.strokeStyle = '#FAF2DF'; ctx.lineWidth = 8;
-    ctx.beginPath(); ctx.moveTo(wx + 70, -10); ctx.lineTo(wx - 70, H + 10); ctx.stroke();
-    ctx.restore();
+    const vel = Math.sin(Math.PI * p);
+    for (let g = 2; g >= 1; g--) {
+      ctx.save(); ctx.strokeStyle = 'rgba(212,212,212,' + (0.22 * vel / g).toFixed(3) + ')'; ctx.lineWidth = 10;
+      ctx.beginPath(); ctx.moveTo(0, frontY + 140 + g * 18);
+      ctx.bezierCurveTo(W * 0.32, frontY - 190 + g * 18, W * 0.68, frontY + 230 + g * 18, W, frontY - 120 + g * 18);
+      ctx.stroke(); ctx.restore();
+    }
+    ctx.save(); ctx.strokeStyle = '#D4D4D4'; ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.moveTo(0, frontY + 140);
+    ctx.bezierCurveTo(W * 0.32, frontY - 190, W * 0.68, frontY + 230, W, frontY - 120);
+    ctx.stroke(); ctx.restore();
   }
 
-  window.renderFrame = function(frameIdx) {
-    const t = frameIdx / FPS;
+  window.renderFrame = function(f) {
+    const t = f / FPS;
     ctx.clearRect(0, 0, W, H);
-
-    if (t < 4.20) {
-      drawPanel1(t);
-    } else if (t < 4.55) {
-      drawWipeTransition(() => drawPanel1(4.19), () => drawPanel2(t), (t - 4.20) / 0.35);
-    } else if (t < 7.45) {
-      drawPanel2(t);
-    } else if (t < 7.82) {
-      drawWipeTransition(() => drawPanel2(7.44), () => drawPanel3(t), (t - 7.45) / 0.37);
-    } else if (t < 12.60) {
-      drawPanel3(t);
-    } else if (t < 12.95) {
-      const fp = easeOutCubic((t - 12.60) / 0.35);
-      drawPanel3(12.59);
-      ctx.save(); ctx.globalAlpha = fp; drawPanel4(t); ctx.restore();
+    let isLight = false;
+    if (OUTRO_ONLY) {
+      if (t < 0.60) drawSwashInversion(t);
+      else { drawWhiteClose(t); isLight = true; }
+    } else if (t < TM.shutter_start) {
+      drawAct1Hook(t);
+    } else if (t < TM.shutter_start + 0.44) {
+      drawPolarityShutterWhip(t);
+    } else if (t < TM.iris_start) {
+      drawAct2ProofLight(t); isLight = true;
+    } else if (t < TM.iris_start + 0.48) {
+      drawRadialIrisMatchCut(t);
+    } else if (t < TM.outro_start) {
+      drawAct3MorphSolution(t);
+    } else if (t < TM.outro_start + 0.60) {
+      drawSwashInversion(t);
     } else {
-      drawPanel4(t);
+      drawWhiteClose(t); isLight = true;
     }
+    applyFilmGrain(f, isLight ? 0.016 : 0.030);
   };
 
   Promise.all([
     document.fonts.ready,
-    ...ALL_IMAGES.map((im) => im.complete && im.naturalWidth > 0
-      ? Promise.resolve()
-      : new Promise((res) => { im.onload = res; im.onerror = res; })),
-  ]).then(() => {
-    window.renderFrame(0);
-    window.__VIDEO_READY__ = true;
-  });
+    logoBlack.complete && logoBlack.naturalWidth > 0 ? Promise.resolve() : new Promise((r) => { logoBlack.onload = r; logoBlack.onerror = r; }),
+  ]).then(() => { window.renderFrame(0); window.__READY__ = true; });
   </script></body></html>`;
 }
 
-async function main() {
-  const specPath = process.argv[2];
-  const outDir = process.argv[3];
-  if (!specPath || !outDir) {
-    console.error('Usage: node render_video.js <spec.json> <out_dir>');
-    process.exit(1);
-  }
-  fs.mkdirSync(outDir, { recursive: true });
-  const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
-  const cfg = resolveReelConfig(spec);
-
-  const audioMode = cfg.theme.audio || 'zine_lofi_rhodes_coffee';
-  const audioPath = path.join(outDir, '_score_81.m4a');
-  execFileSync('python3', [path.join(__dirname, 'mix_reel_sfx.py'), String(DURATION), audioPath, audioMode], { stdio: 'inherit' });
-
-  const outMp4 = path.join(outDir, 'walkthrough-video.mp4');
+async function renderToMp4(html, totalFrames, audioPath, outMp4) {
   const browser = await chromium.launch({
     executablePath: detectChrome(),
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
   });
-
   try {
-    const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT }, deviceScaleFactor: 1 });
-    await page.setContent(buildStorybookHtml(cfg), { waitUntil: 'load' });
-    await page.waitForFunction(() => window.__VIDEO_READY__ === true);
+    const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
+    await page.setContent(html, { waitUntil: 'load' });
+    await page.waitForFunction(() => window.__READY__ === true);
 
     const ff = spawn('ffmpeg', [
       '-y', '-loglevel', 'error',
@@ -1045,39 +738,91 @@ async function main() {
       '-i', audioPath,
       '-map', '0:v:0', '-map', '1:a:0',
       '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.1',
-      '-pix_fmt', 'yuv420p', '-crf', '23', '-preset', 'medium',
+      '-pix_fmt', 'yuv420p', '-crf', '22', '-maxrate', '4500k', '-bufsize', '9000k', '-preset', 'medium',
       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
       '-c:a', 'copy', '-shortest', '-movflags', '+faststart',
       outMp4,
     ]);
-
-    let ffErr = '';
-    ff.stderr.on('data', (d) => { ffErr += d.toString(); });
-    const ffDone = new Promise((resolve, reject) => {
-      ff.on('close', (code) => (code === 0 ? resolve() : reject(new Error(`ffmpeg exited ${code}: ${ffErr}`))));
-      ff.on('error', reject);
-    });
+    let err = '';
+    ff.stderr.on('data', (d) => { err += d.toString(); });
+    const done = new Promise((res, rej) => ff.on('close', (c) => c === 0 ? res() : rej(new Error(err))));
 
     const client = await page.context().newCDPSession(page);
-    for (let f = 0; f < TOTAL_FRAMES; f++) {
+    for (let f = 0; f < totalFrames; f++) {
       await page.evaluate((idx) => window.renderFrame(idx), f);
-      const { data } = await client.send('Page.captureScreenshot', { format: 'jpeg', quality: 92 });
+      const { data } = await client.send('Page.captureScreenshot', { format: 'jpeg', quality: 93 });
       const buf = Buffer.from(data, 'base64');
-      if (!ff.stdin.write(buf)) {
-        await new Promise((r) => ff.stdin.once('drain', r));
-      }
+      if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
     }
     ff.stdin.end();
-    await ffDone;
+    await done;
     await page.close();
-    console.log(
-      `[Olven 8.1 Anime Storybook Reel OK] ${outMp4} (${DURATION}s @ ${FPS}fps, world=${cfg.mode}, ` +
-      `journey=${cfg.scenes.map((s) => s.name).join(' -> ')}, audio=${audioMode})`
-    );
   } finally {
     await browser.close();
-    fs.rmSync(audioPath, { force: true });
   }
 }
 
-main().catch((err) => { console.error(err); process.exit(1); });
+async function main() {
+  if (process.argv[2] === '--outro-only') {
+    const outMp4 = process.argv[3];
+    if (!outMp4) throw new Error('Usage: node render_video.js --outro-only <out.mp4>');
+    fs.mkdirSync(path.dirname(outMp4), { recursive: true });
+    const audioPath = path.join(path.dirname(outMp4), '_outro_audio.m4a');
+    execFileSync('python3', ['-c', `
+import subprocess, numpy as np
+from pathlib import Path
+from mix_reel_sfx import load_stereo, place, SR, SFX_DIR
+dur = 4.85
+n = int(round(dur * SR))
+vo = np.zeros((n, 2), dtype=np.float32)
+sfx = np.zeros((n, 2), dtype=np.float32)
+vo_p = SFX_DIR / "vo_outro_olventech.mp3"
+if vo_p.exists(): place(vo, 1.30, load_stereo(vo_p, trim_silence=True, thresh=0.02, fade_in=0.008, fade_out=0.04), gain=1.0)
+place(sfx, 0.00, load_stereo(SFX_DIR / "whoosh_swash.mp3", max_dur=0.75, fade_in=0.01, fade_out=0.16), gain=0.56)
+place(sfx, 0.28, load_stereo(SFX_DIR / "deep_heartbeat.mp3", max_dur=1.05, fade_in=0.01, fade_out=0.25), gain=0.38)
+place(sfx, 0.60, load_stereo(SFX_DIR / "logo_reveal.mp3", max_dur=1.40, fade_in=0.01, fade_out=0.35), gain=0.44)
+place(sfx, 0.75, load_stereo(SFX_DIR / "crystal_chime.mp3", max_dur=1.45, fade_in=0.02, fade_out=0.40), gain=0.24)
+place(sfx, 1.90, load_stereo(SFX_DIR / "ui_click.mp3", max_dur=0.20), gain=0.22, pan=0.20)
+mix = np.tanh((vo + sfx * 0.85) * 1.04) * 0.92
+tail = int(0.60 * SR)
+mix[n - tail:] *= np.linspace(1.0, 0.0, tail, dtype=np.float32)[:, None]
+pcm = (np.clip(mix, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
+subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-",
+  "-t", str(dur), "-af", "highpass=f=65,loudnorm=I=-14:TP=-1.0:LRA=9", "-ar", "48000", "-ac", "2",
+  "-c:a", "aac", "-b:a", "192k", ${JSON.stringify(audioPath)}], input=pcm, check=True)
+`], { cwd: __dirname, stdio: 'inherit' });
+    try {
+      const timings = { duration: 4.85, outro_start: 0.0 };
+      await renderToMp4(buildHtml({}, timings, true), Math.round(4.85 * FPS), audioPath, outMp4);
+      console.log(`[Olven 10.3 Locked Signature Outro OK] ${outMp4}`);
+    } finally {
+      fs.rmSync(audioPath, { force: true });
+    }
+    return;
+  }
+
+  const specPath = process.argv[2];
+  const outDir = process.argv[3];
+  if (!specPath || !outDir) {
+    console.error('Usage: node render_video.js <spec.json> <out_dir>');
+    process.exit(1);
+  }
+  const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+  fs.mkdirSync(outDir, { recursive: true });
+  const outMp4 = path.join(outDir, 'walkthrough-video.mp4');
+  const audioPath = path.join(outDir, '_olven103_audio.m4a');
+  const timingsPath = path.join(outDir, '_olven103_timings.json');
+
+  try {
+    execFileSync('python3', [path.join(__dirname, 'mix_reel_sfx.py'), specPath, audioPath, timingsPath], { stdio: 'inherit' });
+    const timings = JSON.parse(fs.readFileSync(timingsPath, 'utf8'));
+    const totalFrames = Math.round(timings.duration * FPS);
+    await renderToMp4(buildHtml(defaultReelScript(spec), timings, false), totalFrames, audioPath, outMp4);
+    console.log(`[Olven 10.3 Director's Cut Reel OK] ${outMp4} (${timings.duration}s · ${totalFrames} frames · vo=${timings.has_vo})`);
+  } finally {
+    fs.rmSync(audioPath, { force: true });
+    fs.rmSync(timingsPath, { force: true });
+  }
+}
+
+main().catch((e) => { console.error(e); process.exit(1); });

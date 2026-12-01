@@ -112,16 +112,16 @@ def main():
     spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
 
     print(
-        f"[2/6] Rendering Olven 8.0 4-World Lofi Anime visuals "
-        f"[pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}, art={spec.get('art_engine', 'olven-8.0-anime-4worlds')}] via Playwright..."
+        f"[2/6] Rendering Olven 10.3 Pure Monochrome Swiss Posters "
+        f"[pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}, icon={spec.get('icon_scene', 'chat_stopwatch')}] via Playwright..."
     )
     run_cmd(["node", str(BASE_DIR / "render_case_study.js"), str(spec_path), str(wave_dir)])
 
-    print(f"[3/6] Writing witty platform captions for {day_label}...")
+    print(f"[3/6] Writing high-retention platform captions for {day_label}...")
     for plat, txt in spec["captions"].items():
         (wave_dir / f"{plat}-caption.txt").write_text(txt.strip() + "\n", encoding="utf-8")
 
-    print(f"[4/6] Running Olven 7.0 Zero-AI, 50/35/15 & Visual Uniqueness Blocker on {wave_dir}...")
+    print(f"[4/6] Running Olven 10.3 Zero-AI & Visual Uniqueness Blocker on {wave_dir}...")
     max_attempts = 6
     for attempt in range(1, max_attempts + 1):
         res = subprocess.run(
@@ -139,7 +139,7 @@ def main():
         raise RuntimeError(f"3-Layer Quality Gate blocked {day_label} after {max_attempts} self-healing attempts.")
 
     if media_type == "video":
-        print(f"[5/6] Rendering 9:16 (1080x1920) 30fps Animated Editorial Comic Reel [seq={seq_index}, world={spec.get('reel_mode', 'zine_reel_cream')}]...")
+        print(f"[5/6] Rendering 9:16 (1080x1920) 30fps Olven 10.3 Director's Cut Reel (ElevenLabs VO + Real Foley + Locked Outro)...")
         os.environ["OLVEN_SEQ_INDEX"] = str(seq_index)
         run_cmd(["node", str(BASE_DIR / "render_video.js"), str(spec_path), str(wave_dir)])
     else:
@@ -183,7 +183,7 @@ def main():
         media_type=media_type,
         spec=spec,
         linkedin_text=linkedin_final,
-        generation_mode=spec.get("generation_mode", "CURATED_ZINE_FALLBACK"),
+        generation_mode=spec.get("generation_mode", "CURATED_MONO_LIBRARY"),
     )
 
     manifest = {
@@ -193,9 +193,9 @@ def main():
         "seq_index": seq_index,
         "media_type": media_type,
         "content_pillar": spec.get("content_pillar", "P1_MARKET_STORY"),
-        "comic_scene": spec.get("comic_scene", "saas_tower_vs_chill"),
-        "generation_mode": spec.get("generation_mode", "CURATED_ZINE_FALLBACK"),
-        "art_engine": spec.get("art_engine", "procedural-zine-comic"),
+        "comic_scene": spec.get("icon_scene", "chat_stopwatch"),
+        "generation_mode": spec.get("generation_mode", "CURATED_MONO_LIBRARY"),
+        "art_engine": spec.get("art_engine", "olven-10.3-monochrome-directors-cut"),
         "source_signal": spec.get("source_signal", hn_top),
         "source_url": spec.get("source_url", ""),
         "generated_at_utc": now_utc,
