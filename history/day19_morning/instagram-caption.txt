@@ -1,3 +1,0 @@
-Upgrading PostgreSQL 18.6 to 19.0 cut 100,000 foreign-key row inserts from 202.0 ms to 119.0 ms.
-A 41.1% write latency drop with zero SQL changes, plus 24.5% faster NOT IN checks.
-contact@olventech.com

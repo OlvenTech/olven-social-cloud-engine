@@ -1,3 +1,3 @@
-An AI agent wrote 160 ADRs, 45 RFCs, and 300 plans in one repo.
-Fast context switching means nobody knows which spec expired.
-Pair Claude with Obsidian to track what your codebase actually does.
+Most company stacks are just 11 SaaS apps in a trench coat + 47 open tabs.
+In 2026, 1 clean custom AI app beats duct-taped seat renewals.
+How many tools are you paying for right now?

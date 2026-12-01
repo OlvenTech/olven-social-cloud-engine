@@ -1,0 +1,10 @@
+{
+  "engine": "olven-8.0-anime-4worlds",
+  "visual_archetype": "world_v_creator_setup",
+  "scene_key": "world_v_creator_setup",
+  "scene_file": "world_v_01_home_sunset.jpg",
+  "comic_scene": "saas_tower_vs_chill",
+  "content_pillar": "P1_MARKET_STORY",
+  "art_engine": "olven-8.1-anime-storybook",
+  "poster_headline": "You don't need 11 SaaS\napps in a trench coat."
+}

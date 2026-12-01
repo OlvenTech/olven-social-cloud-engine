@@ -1,3 +1,2 @@
-160 ADRs, 45 RFCs, and 300 AI-generated plans in one repo sounds organized.
-Until nobody knows which architecture doc is still true.
-Claude plus Obsidian turns markdown sprawl back into an actual map.
+Half of B2B software stacks are just 11 SaaS apps in a trench coat glued together by one tired ops manager.
+How many subscriptions are you paying for that nobody opens?

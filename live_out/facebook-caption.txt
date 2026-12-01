@@ -1,4 +1,3 @@
-AI coding agents make generating 160 ADRs, 45 RFCs, and 300 plans look easy.
-Knowing which architecture doc actually expired is the real boss fight.
-Teams are pairing Claude with Obsidian so system decisions stay readable.
-How many expired plans are sitting in your repo?
+Paying for 11 overlapping SaaS subscriptions and gluing them together with spreadsheets used to feel normal.
+In 2026, building 1 clean custom AI app often costs less than a single annual renewal.
+How many tools could your team delete tomorrow?

@@ -1,7 +1,7 @@
-Letting AI agents write your docs feels great until your repo holds 160 ADRs, 45 RFCs, and 300 plans nobody trusts.
+Most growing companies do not have a software shortage. They have 11 SaaS tools stacked in a trench coat pretending to be one workflow.
 
-Fast context switching makes generating specs effortless and tracking expired architecture decisions almost impossible.
+You pay per seat for features nobody clicks, then glue the gaps together with 47 browser tabs and manual copy-pasting.
 
-Pairing Claude with Obsidian turns that markdown pile into a live domain map instead of a graveyard.
+In 2026, custom AI software costs less than 6 months of bloated enterprise renewals, and it actually fits how your team works.
 
-At Olven Tech, we build custom AI automation, web apps, and backends that actually stay readable. How many ghost docs live in your repo?
+Honest count: how many paid SaaS subscriptions is your team juggling right now?

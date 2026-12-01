@@ -1,3 +1,0 @@
-PostgreSQL 19.0 cut 100,000 foreign-key inserts from 202.0 ms down to 119.0 ms.
-That is 41.1% faster SQL writes and 24.5% faster NOT IN scans with zero query rewrites.
-contact@olventech.com
