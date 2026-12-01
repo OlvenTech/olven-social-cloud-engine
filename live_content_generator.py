@@ -799,12 +799,15 @@ HARD QUALITY GATE RULES:
     else:
         research_context = f"LIVE TECH & AI SIGNALS:\n{_format_live_signals_brief(signals)}"
 
+    recent_icons = [e.get("scene_file") or e.get("comic_scene") for e in past_entries[-2:] if (e.get("scene_file") or e.get("comic_scene")) in MONO_ICON_SCENES]
+    allowed_icons = [ic for ic in MONO_ICON_SCENES if ic not in recent_icons] or list(MONO_ICON_SCENES)
+
     base_user_prompt = f"""TODAY (UTC): {signals.get('date_utc')} | WAVE: Day {day_num} ({slot}) | FORMAT: {media_type.upper()} | PILLAR: {pillar}
 
 {research_context}
 
 ASSIGNED MONOCHROME WORLD: "{chosen_poster}" ({MONO_WORLD_LABELS.get(chosen_poster, chosen_poster)})
-ALLOWED icon_scene VALUES: {json.dumps(MONO_ICON_SCENES)}
+ALLOWED icon_scene VALUES FOR THIS WAVE (DO NOT repeat recent icons {json.dumps(recent_icons)}): {json.dumps(allowed_icons)}
 
 DO-NOT-REPEAT ARCHIVE:
 {past_summary}
@@ -903,8 +906,9 @@ Return ONE valid JSON object with EXACTLY these keys:
         spec["editorial_mode"] = chosen_poster
         spec["reel_mode"] = chosen_reel
         spec["art_engine"] = "olven-10.3-monochrome-directors-cut"
-        if spec.get("icon_scene") not in MONO_ICON_SCENES:
-            spec["icon_scene"] = (brief or {}).get("icon_scene") if (brief or {}).get("icon_scene") in MONO_ICON_SCENES else "chat_stopwatch"
+        if spec.get("icon_scene") not in allowed_icons:
+            brief_ic = (brief or {}).get("icon_scene")
+            spec["icon_scene"] = brief_ic if brief_ic in allowed_icons else allowed_icons[int(seq_index) % len(allowed_icons)]
         if isinstance(spec.get("reel_script"), dict):
             spec["reel_script"]["icon_scene"] = spec["icon_scene"]
             spec["reel_script"]["vo_act4"] = "Olven Tech. Built clean."

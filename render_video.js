@@ -349,7 +349,36 @@ function buildHtml(scriptCfg, timings, outroOnly = false) {
       return;
     }
 
-    // Default (chat_stopwatch & missed_call): Incoming Chat Bubble + Precision Sweeping Stopwatch
+    if (sc === 'missed_call') {
+      // Crisp Minimalist Ringing Phone -> Drops into Signal Red Missed Call!
+      const cx = W / 2, cy = 640;
+      const shake = alertAmt > 0.15 ? 0 : Math.sin(t * 42) * 0.08;
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(shake); ctx.scale(1 + recoil * 0.06, 1 + recoil * 0.06);
+      // Expanding monochrome/red ring waves
+      for (let k = 1; k <= 3; k++) {
+        const rr = 128 + ((t * 140 + k * 42) % 120);
+        const ra = (1 - ((t * 140 + k * 42) % 120) / 120) * 0.45;
+        ctx.strokeStyle = alertAmt > 0.15 ? 'rgba(255,36,36,' + ra.toFixed(2) + ')' : 'rgba(255,255,255,' + ra.toFixed(2) + ')';
+        ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(0, 0, rr, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.fillStyle = alertAmt > 0.15 ? 'rgba(255,36,36,0.16)' : '#0E0E0E';
+      ctx.strokeStyle = alertAmt > 0.15 ? '#FF2424' : '#FFFFFF'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(0, 0, 128, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      // Minimalist geometric handset silhouette
+      ctx.strokeStyle = alertAmt > 0.15 ? '#FF2424' : '#FFFFFF'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(0, 26, 56, Math.PI * 1.18, Math.PI * 1.82); ctx.stroke();
+      ctx.fillStyle = alertAmt > 0.15 ? '#FF2424' : '#FFFFFF';
+      ctx.beginPath(); ctx.arc(-44, 6, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(44, 6, 13, 0, Math.PI * 2); ctx.fill();
+      if (alertAmt > 0.15) {
+        ctx.strokeStyle = '#FF2424'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-66, 66); ctx.lineTo(66, -66); ctx.stroke();
+      }
+      ctx.restore();
+      return;
+    }
+
+    // Default (chat_stopwatch): Incoming Chat Bubble + Precision Sweeping Stopwatch
     const timeP = easeOutCubic(clamp(t / TM.act1_impact));
     const minutesVal = lerp(1.5, 15.0, timeP);
     const bubX = lerp(330, 260, lostSlide);

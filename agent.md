@@ -50,26 +50,34 @@ Viewers decide within **1.0–1.7 seconds** (usually muted) whether to stay or s
 2. **Mid-Video Polarity Pattern-Interrupt:** Flip Act 2 onto **Architectural Light Gray (`#F2F2F2`)** with Pure Black bars/type so the scroll-retention drop-off window (`~3.3s`) triggers an Apple *"Don't Blink"* visual contrast reset before snapping back to Pure Black for the glowing Electric Blue AI Spark.
 3. **Living Virtual Camera & Micro-Recoil:** Subtle camera tension push-in (`1.00 → 1.046`) + crisp damped-spring 3-frame micro-recoil on major impacts (`15:00` drop, `10×` lock, `BOOKED · 00:12` snap).
 4. **Voice-Locked Live Micro-Counters & Optical Motion Blur:** Numbers live-count cleanly in lockstep with the ElevenLabs voiceover (`1× → 10×`, `00:00 → 00:12`), paired with directional velocity motion trails and subtle `2%–3%` 35mm monochrome cinema micro-grain to eliminate flat digital banding.
-5. **Minimalist Studio Pulse Bed:** Tuck a low-passed (`<1.8 kHz`) restrained minimalist pulse bed (`-19 dB`, sidechain-ducked under voice) across Acts 1–3, and **cut it cleanly to pure silence right before the `outroStart` White Swash** so the swash & *"Olven Tech. Built clean."* hit with maximum contrast.
+5. **Minimalist Studio Pulse Bed (Lowered Under Voice):** Tuck a low-passed (`<1.7 kHz`) restrained minimalist pulse bed (`assets/sfx/bed_deep_urban.mp3`, **`gain = 0.072`**, **`62%` voice-aware sidechain ducking**) across Acts 1–3, and **cut it cleanly to pure silence right before the `outroStart` White Swash** so the swash & *"Olven Tech. Built clean."* hit with maximum contrast.
+
+### 2.2 Permanent Baseline & Automated Diversity Mandate (Going Forward)
+- **THIS (`Olven 10.3 Director's Cut`) IS THE PERMANENT BRAND BASELINE.** Every future automated wave MUST preserve the Pure Monochrome + surgical RGB grammar, `<1.5s` instant hook, physical shutter/iris match-cuts, living camera physics, 35mm micro-grain, ElevenLabs studio voiceover, authentic bundled Mixkit foley, lowered pulse bed, and locked 4.85s `OV Olventech` swash outro.
+- **Controlled Content Diversification (Zero Repetition):**
+  - **Fresh Topics Every Wave:** Live signals + Google Search grounding generate new high-retention client-facing angles, deduplicated forever via `state/topic_memory.json` (slugs, poster headlines, 3-word openers, >18% 4-grams, >55% headline similarity).
+  - **Strict 4-World Dark ↔ Light Alternation:** `mono_pure_black (#000000)` → `mono_pure_white (#FFFFFF)` → `mono_obsidian_grid (#111111)` → `mono_arch_gray (#F2F2F2)` (consecutive spatial RGB distance `~198–230`).
+  - **Mandatory Iconic Scene Rotation:** Never repeat any of the last 2 `icon_scene` templates (`chat_stopwatch`, `spinner_bolt`, `moon_bookings`, `missed_call`, `demo_crack`, `five_steps`) on consecutive waves.
+  - **50/35/15 Reach-First Pillar Rotation:** `P1_MARKET_STORY` (50% reach/viral hooks) → `P2_AI_BUILD` (35% authority/engineering proof) → `P3_DIRECT_OFFER` (15% direct client conversion).
 
 ---
 
 ## 3. LOCKED SIGNATURE COMPANY LOGO OUTRO (MANDATORY ON ALL VIDEOS FOREVER)
 
 > **User & Founder Approved — DO NOT ALTER, SKIP, OR REDESIGN.**  
-> Every Olven Tech video (both automated kinetic Reels AND Hybrid Studio #2 Founder Drop-In clips) MUST end with this exact 4.85-second (`t = [T - 4.85s .. T]`, i.e., `9.15s – 14.00s` on a `14.0s` Reel) signature outro sequence.
+> Every Olven Tech video (both automated kinetic Reels AND Hybrid Studio #2 Founder Drop-In clips via `process_founder_dropin.py`) MUST end with this exact 4.85-second (`t = [T - 4.85s .. T]`) signature outro sequence.
 
-### 3.1 Official Brand Logo Assets
-- **Dark-Background Mark:** Official White-on-Black `OV Olventech` PNG (currently staged at `/home/antigravity/image_2.png`; bundle into `assets/logo_white_on_black.png` when deploying to production).
-- **Light-Background Mark (Outro Hero):** Official Black-on-White `OV Olventech` PNG (currently staged at `/home/antigravity/image_3.png`; bundle into `assets/logo_black_on_white.png` when deploying to production).
+### 3.1 Official Brand Logo Assets (Bundled in Repo)
+- **Dark-Background Mark:** `assets/logo_white_on_black.png` (Official White-on-Black `OV Olventech` PNG).
+- **Light-Background Mark (Outro Hero):** `assets/logo_black_on_white.png` (Official Black-on-White `OV Olventech` PNG).
 
 ### 3.2 Exact Visual Choreography (`outroStart = T - 4.85s`, `lt = t - (outroStart + 0.05s)`)
-1. **Fluid Curved Liquid-Swash Inversion (`outroStart` to `outroStart + 0.60s`, e.g., `9.15s – 9.75s`):**
+1. **Fluid Curved Liquid-Swash Inversion (`outroStart` to `outroStart + 0.60s`):**
    - Easing: `p = easeInOutQuart(clamp((t - outroStart) / 0.60))`
    - Background freezes the final frame of Act 3 while a **Pure White (`#FFFFFF`)** organic curved ribbon sweeps upward from bottom-left to top-right:
      - `frontY = lerp(H + 340, -340, p)`
      - Clip path: `moveTo(0, H + 40)` → `lineTo(0, frontY + 140)` → `bezierCurveTo(W * 0.32, frontY - 190, W * 0.68, frontY + 230, W, frontY - 120)` → `lineTo(W, H + 40)` → `closePath()`
-   - Razor-crisp crest highlight stroked along the exact Bézier curve: `strokeStyle = '#D4D4D4'`, `lineWidth = 6`.
+   - Razor-crisp crest highlight stroked along the exact Bézier curve: `strokeStyle = '#D4D4D4'`, `lineWidth = 6` + subtle velocity motion-blur crest trail.
 2. **Subtle Monochrome Breathing Studio Halo (`lt >= 0.35s`):**
    - Center: `(cx = W / 2, cy = H * 0.44)`
    - 3 concentric expanding circles (`k = 1..3`) with radial phase delay:
@@ -94,16 +102,16 @@ Viewers decide within **1.0–1.7 seconds** (usually muted) whether to stay or s
    - Domain `olventech.com` at `x = W / 2 - 100`, font: `600 28px "IBM Plex Mono", monospace`, color `#333333`.
 
 ### 3.3 Audio & Voiceover Standard (ElevenLabs VO + 100% Authentic Studio Foley SFX)
-- **Zero Synthetic Numpy Beeps:** Never use synthesized sine/noise beeps. All sound effects MUST be authentic studio-recorded royalty-free foley assets (bundled/cached from Mixkit Commercial License SFX: `msg_pop`, `clock_tick`, `deep_heartbeat`, `ui_select`, `ui_click`, `whoosh_morph`, `whoosh_swash`, `air_swash`, `booked_chime`, `crystal_chime`, `logo_reveal`).
+- **Zero Synthetic Numpy Beeps:** Never use synthesized sine/noise beeps. All sound effects MUST be authentic studio-recorded royalty-free foley assets bundled in `assets/sfx/` (`msg_pop`, `clock_tick`, `deep_heartbeat`, `ui_select`, `ui_click`, `whoosh_morph`, `whoosh_swash`, `air_swash`, `booked_chime`, `crystal_chime`, `logo_reveal`, `bed_deep_urban`).
 - **Voiceover Engine:** ElevenLabs TTS API (`eleven_multilingual_v2`, default studio brand voice: **Eric — Smooth, Trustworthy**, `voice_id = cjVigY5qzO86Huf0OWal`, `stability: 0.48`, `similarity_boost: 0.80`, `style: 0.22`).
   - **Security:** Always read API key from `ELEVENLABS_API_KEY` environment variable / GitHub Actions Secret. **NEVER commit or hardcode raw API keys in git.**
-  - Generate per-Act stitched clips using `previous_text` / `next_text` for natural commercial cadence, measure trimmed speech windows via `ffprobe`, and lock visual Act timings directly to the spoken beats.
-  - Mix with **automatic voice-aware SFX ducking** (`-45%` smooth duck under active speech) and broadcast mastering (`highpass=f=65, loudnorm=I=-14:TP=-1.0:LRA=9`).
+  - Generate per-Act stitched clips using `previous_text` / `next_text` for natural commercial cadence, reuse cached `assets/sfx/vo_outro_olventech.mp3` for Act 4, measure trimmed speech windows via `ffprobe`, and dynamically lock visual Act timings directly to the spoken beats.
+  - Mix with **voice-aware sidechain ducking** (`42%` SFX duck, **`62%` BG music bed duck** with lowered bed `gain = 0.072`, bed cut cleanly to silence before `outroStart`) and broadcast mastering (`highpass=f=65, loudnorm=I=-14:TP=-1.0:LRA=9`, **`48 kHz` stereo AAC**).
 - **Locked Signature Outro Audio (`outroStart = T - 4.85s`):**
-  - `outroStart + 0.00s`: Authentic `whoosh_swash.mp3` synced to the curved white swash wipe.
-  - `outroStart + 0.30s`: Warm `deep_heartbeat.mp3` landing pulse as white fills the frame.
+  - `outroStart - 0.03s`: Authentic `whoosh_swash.mp3` synced to the curved white swash wipe.
+  - `outroStart + 0.27s`: Warm `deep_heartbeat.mp3` landing pulse as white fills the frame.
   - `outroStart + 0.60s`: Crystalline `logo_reveal.mp3` + soft `crystal_chime.mp3` as the infinity loop resolves into the official 660px `OV Olventech` mark.
-  - `outroStart + 1.30s`: ElevenLabs VO brand sign-off: **"Olven Tech. Built clean."** synced exactly with the `Built clean.` reveal.
+  - `outroStart + 1.30s`: Official cached ElevenLabs VO brand sign-off (`assets/sfx/vo_outro_olventech.mp3`): **"Olven Tech. Built clean."** synced exactly with the `Built clean.` reveal.
   - `outroStart + 1.90s`: Subtle `ui_click.mp3` as the living Signal Green dot & `olventech.com` lock in.
 
 ---
