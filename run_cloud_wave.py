@@ -170,8 +170,15 @@ def main():
     wave_cdn_base = f"https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/{wave_slug}"
     wave_raw_base = f"https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/{wave_slug}"
     hn_top = (signals.get("hn_frontpage") or [{"title": "Live AI & Software Industry Signals"}])[0].get("title", "")
-    # Immutable per-wave path guarantees jsDelivr NEVER serves a stale cached @main/live_out video!
-    video_url = f"{wave_cdn_base}/walkthrough-video.mp4" if media_type == "video" else ""
+    # Unique per-render filename guarantees EVERY jsDelivr CF/Fastly PoP serves fresh bytes even on wave re-runs!
+    video_url = ""
+    if media_type == "video":
+        src_mp4 = wave_dir / "walkthrough-video.mp4"
+        for old_reel in wave_dir.glob("reel_*.mp4"):
+            old_reel.unlink(missing_ok=True)
+        unique_mp4_name = f"reel_{v_tag}.mp4"
+        src_mp4.replace(wave_dir / unique_mp4_name)
+        video_url = f"{wave_cdn_base}/{unique_mp4_name}"
     instagram_img_url = f"{wave_raw_base}/instagram.png?v={v_tag}"
     instagram_media_url = video_url if media_type == "video" else instagram_img_url
     linkedin_final = (wave_dir / "linkedin-caption.txt").read_text(encoding="utf-8").strip()
