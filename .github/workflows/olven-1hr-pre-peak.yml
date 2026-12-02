@@ -99,4 +99,8 @@ jobs:
           for f in manifest.json linkedin.png facebook.png instagram.png x.png walkthrough-video.mp4; do
             curl -fsSL "https://purge.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/live_out/${f}" || true
           done
-          echo "CDN purged; Make Scenario 8619522 will fetch fresh manifest from GitHub API and stage QUEUED row."
+          WAVE_SLUG=$(python3 -c 'import json; m=json.load(open("live_out/manifest.json")); print(f"day{m[\"day_num\"]}_{m[\"slot\"].lower()}")')
+          for f in linkedin.png facebook.png instagram.png x.png walkthrough-video.mp4; do
+            curl -fsSL "https://purge.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/${WAVE_SLUG}/${f}" || true
+          done
+          echo "CDN purged (live_out/ + history/${WAVE_SLUG}/); Make Scenario 8619522 will fetch fresh manifest from GitHub API and stage QUEUED row."

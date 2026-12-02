@@ -799,6 +799,55 @@ async function renderToMp4(html, totalFrames, audioPath, outMp4) {
   } finally {
     await browser.close();
   }
+  validateMetaReelsMp4(outMp4);
+}
+
+function validateMetaReelsMp4(mp4Path) {
+  const probeRaw = execFileSync('ffprobe', [
+    '-v', 'error', '-show_streams', '-show_format', '-of', 'json', mp4Path,
+  ], { encoding: 'utf8' });
+  const probe = JSON.parse(probeRaw);
+  const v = (probe.streams || []).find((s) => s.codec_type === 'video');
+  const a = (probe.streams || []).find((s) => s.codec_type === 'audio');
+  if (!v || !a) throw new Error(`Meta Reels Gate FAIL: missing video/audio stream in ${mp4Path}`);
+  if (v.pix_fmt !== 'yuv420p') throw new Error(`Meta Reels Gate FAIL: pix_fmt=${v.pix_fmt} (must be yuv420p, never yuvj420p)`);
+  if (v.color_range !== 'tv') throw new Error(`Meta Reels Gate FAIL: color_range=${v.color_range} (must be tv)`);
+  if (v.has_b_frames !== 0) throw new Error(`Meta Reels Gate FAIL: has_b_frames=${v.has_b_frames} (must be 0 for zero edit lists)`);
+  if (v.r_frame_rate !== '30/1' || v.avg_frame_rate !== '30/1') {
+    throw new Error(`Meta Reels Gate FAIL: non-CFR fps r=${v.r_frame_rate} avg=${v.avg_frame_rate}`);
+  }
+  const avDiff = Math.abs(parseFloat(v.duration) - parseFloat(a.duration));
+  if (avDiff > 0.08) throw new Error(`Meta Reels Gate FAIL: A/V duration mismatch ${avDiff.toFixed(3)}s`);
+
+  // Verify exact 2s closed GOP & zero MP4 elst/edts atoms & +faststart moov before mdat
+  const kfRaw = execFileSync('ffprobe', [
+    '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'frame=key_frame,pts_time', '-of', 'csv=p=0', mp4Path,
+  ], { encoding: 'utf8' });
+  const kfs = kfRaw.split('\n').filter((l) => l.startsWith('1,')).map((l) => parseFloat(l.split(',')[1]));
+  for (let i = 1; i < kfs.length; i++) {
+    if (kfs[i] - kfs[i - 1] > 2.15) {
+      throw new Error(`Meta Reels Gate FAIL: keyframe gap ${(kfs[i] - kfs[i - 1]).toFixed(2)}s > 2.0s`);
+    }
+  }
+  const buf = fs.readFileSync(mp4Path);
+  let moovPos = -1, mdatPos = -1;
+  let pos = 0;
+  while (pos + 8 <= buf.length) {
+    const sz = buf.readUInt32BE(pos);
+    const typ = buf.toString('latin1', pos + 4, pos + 8);
+    if (sz < 8 || pos + sz > buf.length) break;
+    if (typ === 'moov') {
+      moovPos = pos;
+      if (buf.subarray(pos, pos + sz).includes(Buffer.from('elst'))) {
+        throw new Error(`Meta Reels Gate FAIL: MP4 contains forbidden elst edit list`);
+      }
+    }
+    if (typ === 'mdat' && mdatPos < 0) mdatPos = pos;
+    pos += sz;
+  }
+  if (moovPos < 0 || mdatPos < 0 || moovPos > mdatPos) {
+    throw new Error(`Meta Reels Gate FAIL: moov atom not before mdat (+faststart missing)`);
+  }
 }
 
 async function main() {

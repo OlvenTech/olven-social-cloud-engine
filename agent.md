@@ -114,6 +114,13 @@ Viewers decide within **1.0–1.7 seconds** (usually muted) whether to stay or s
   - `outroStart + 1.30s`: Official cached ElevenLabs VO brand sign-off (`assets/sfx/vo_outro_olventech.mp3`): **"Olven Tech. Built clean."** synced exactly with the `Built clean.` reveal.
   - `outroStart + 1.90s`: Subtle `ui_click.mp3` as the living Signal Green dot & `olventech.com` lock in.
 
+### 3.4 Mandatory Meta / Instagram Reels MP4 Encoding Contract (Zero Loop/Glitch Gate)
+To guarantee Instagram Reels, Facebook Reels, LinkedIn, and X transcoders NEVER glitch, stutter, or loop the opening 2 seconds:
+- **Exact Pixel & Color Format:** `pix_fmt=yuv420p` (`color_range=tv`, `bt709/bt709/bt709`, `setsar=1`, `-map_metadata -1`) via `-vf "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1"`. **NEVER** emit `yuvj420p` (`pc` range) or embedded Chromium `ICC Profile` side data.
+- **Strict 2.000s Closed GOP & Exact 30/1 CFR:** `-bf 0 -g 60 -keyint_min 60 -sc_threshold 0 -flags +cgop -x264-params "open-gop=0:scenecut=0:keyint=60:min-keyint=60:bframes=0" -fps_mode cfr -r 30 -video_track_timescale 15360` (`r_frame_rate == avg_frame_rate == 30/1`).
+- **Zero MP4 Edit Lists (`elst`) & Exact Matching A/V Duration:** Encode audio from lossless 48 kHz WAV directly in the final mux with `-c:a aac -profile:a aac_low -b:a 192k -ar 48000 -ac 2 -af "apad,atrim=0:<exactDur>,asetpts=(N+1024)/SR/TB" -t <exactDur> -use_editlist 0 -movflags +faststart`.
+- **Hard Automated Build Gate:** `validateMetaReelsMp4()` inside `render_video.js` automatically runs `ffprobe` + binary MP4 atom inspection on every render and blocks the build if any single invariant fails.
+
 ---
 
 ## 4. High-Retention, Client-Generating Topic Bank (Ban Boring Enterprise Slop!)
