@@ -1,3 +1,0 @@
-Their Black Friday checkout froze for 11.4 seconds because 1 Postgres foreign key lacked an index across 92M rows.
-Concurrent partial index -> 19ms P95 (600x faster).
-contact@olventech.com

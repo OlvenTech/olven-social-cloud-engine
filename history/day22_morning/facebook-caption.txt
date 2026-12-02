@@ -1,0 +1,3 @@
+One 8-minute pause turns a $0.04 AI cache read into a $1.05 write, wasting 23.1% of agent spend.
+Olven Tech ships custom AI automation, web apps, and mobile software in focused 3-week sprints.
+Start your build today: contact@olventech.com

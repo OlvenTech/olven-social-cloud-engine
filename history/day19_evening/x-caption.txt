@@ -1,3 +1,0 @@
-1 missing Postgres index scanned 92M rows per cart load (11.4s).
-Concurrent partial index -> 19ms P95 (600x faster).
-contact@olventech.com

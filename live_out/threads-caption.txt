@@ -1,2 +1,3 @@
-Half of B2B software stacks are just 11 SaaS apps in a trench coat glued together by one tired ops manager.
-How many subscriptions are you paying for that nobody opens?
+23.1% of Claude agent spend burns on expired 5-minute prompt caches after short breaks.
+We build custom AI automation and web or mobile apps in 3-week sprints with smart routing.
+Ship clean software: contact@olventech.com

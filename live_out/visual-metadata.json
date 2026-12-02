@@ -1,10 +1,9 @@
 {
-  "engine": "olven-8.0-anime-4worlds",
-  "visual_archetype": "world_v_creator_setup",
-  "scene_key": "world_v_creator_setup",
-  "scene_file": "world_v_01_home_sunset.jpg",
-  "comic_scene": "saas_tower_vs_chill",
-  "content_pillar": "P1_MARKET_STORY",
-  "art_engine": "olven-8.1-anime-storybook",
-  "poster_headline": "You don't need 11 SaaS\napps in a trench coat."
+  "engine": "olven-10.3-monochrome-directors-cut",
+  "visual_archetype": "mono_arch_gray",
+  "scene_key": "mono_arch_gray::chat_stopwatch",
+  "icon_scene": "chat_stopwatch",
+  "content_pillar": "P3_DIRECT_OFFER",
+  "topic_slug": "ai-cache-pause-cost-3-week-sprints",
+  "headline": "Cut 23% Wasted AI Spend With Smart 3-Week Builds"
 }

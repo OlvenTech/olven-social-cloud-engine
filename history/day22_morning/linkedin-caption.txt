@@ -1,0 +1,7 @@
+A 30-day study of coding agents showed 23.1% of Claude API spend went to rebuilding expired prompt caches. One 8-minute pause turns a $0.04 read into a $1.05 write.
+
+Most teams ship AI apps without cache routing or cost controls, then watch token bills spike 26x.
+
+Olven Tech ships custom AI automation, web platforms, and mobile apps in focused 3-week sprints built for clean unit economics.
+
+Start your next 3-week sprint: contact@olventech.com
