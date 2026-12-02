@@ -1,3 +1,4 @@
-An 8-minute pause jumps AI prompt cache costs 26x, burning 23.1% of coding-agent API bills.
-We build custom AI automation, web platforms, and mobile apps in 3-week sprints with smart cost controls.
-Book a 3-week build: contact@olventech.com
+Stop waiting 6 months for bloated agency software.
+Code-driven AI and clean engineering cut the guesswork.
+We build custom AI automation, web, and mobile apps in 3-week sprints.
+Start your 21-day build: contact@olventech.com

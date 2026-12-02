@@ -1,9 +1,9 @@
 {
   "engine": "olven-10.3-monochrome-directors-cut",
-  "visual_archetype": "mono_arch_gray",
-  "scene_key": "mono_arch_gray::chat_stopwatch",
-  "icon_scene": "chat_stopwatch",
+  "visual_archetype": "mono_pure_black",
+  "scene_key": "mono_pure_black::five_steps",
+  "icon_scene": "five_steps",
   "content_pillar": "P3_DIRECT_OFFER",
-  "topic_slug": "ai-cache-pause-cost-3-week-sprints",
-  "headline": "Cut 23% Wasted AI Spend With Smart 3-Week Builds"
+  "topic_slug": "code-driven-ai-three-week-sprints",
+  "headline": "Ship Custom AI and Apps in 3-Week Sprints"
 }
