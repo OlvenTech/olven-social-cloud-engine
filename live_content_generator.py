@@ -830,10 +830,10 @@ Return ONE valid JSON object with EXACTLY these keys:
   "poster_data": {{
     "top_tag": "01 · SHORT UPPERCASE WIN LABEL",
     "top_time": "00:12",
-    "top_stat": "10×",
+    "top_stat": "10× (MAX 5 CHARS e.g. 3 WKS, 10×, 99.9%, $0.04)",
     "bot_tag": "02 · SHORT UPPERCASE LOSS LABEL",
     "bot_time": "24:00:00",
-    "bot_stat": "-90%",
+    "bot_stat": "-90% (MAX 5 CHARS e.g. 6 MOS, -70%, CRASH, $1.05)",
     "left_top": "LOAD TIME: 3.0s",
     "left_big": "-53%",
     "left_sub": "USERS LEAVE",

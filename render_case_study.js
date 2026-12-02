@@ -166,68 +166,78 @@ function renderSceneSvg(scene, data, p) {
     </svg>`;
   }
 
+  const fitStat = (s, maxW, maxSz) => Math.min(maxSz, Math.max(26, Math.floor(maxW / (Math.max(1, String(s).length) * 0.62))));
+
   if (scene === 'demo_crack') {
-    const topTag = esc(d.top_tag || '01 · 10-MIN VIBE DEMO');
-    const topStat = esc(d.top_stat || 'CRASHES');
-    const botTag = esc(d.bot_tag || '02 · ENGINEERED PRODUCT');
-    const botStat = esc(d.bot_stat || '99.9%');
+    const topTag = esc(d.top_tag || '01 · ENGINEERED PRODUCT');
+    const topStatStr = String(d.top_stat || '99.9%');
+    const botTag = esc(d.bot_tag || '02 · 10-MIN VIBE DEMO');
+    const botStatStr = String(d.bot_stat || 'CRASH');
+    const topStat = esc(topStatStr);
+    const botStat = esc(botStatStr);
+    const topSz = fitStat(topStatStr, 225, 58);
+    const botSz = fitStat(botStatStr, 225, 48);
     return `<svg viewBox="0 0 920 680" width="100%" height="100%">
       <line x1="20" y1="340" x2="900" y2="340" stroke="${border}" stroke-width="1.5"/>
-      <text x="24" y="66" fill="${dim}" font-family="IBM Plex Mono" font-size="22" font-weight="600" letter-spacing="3">${topTag}</text>
-      <path d="M 60 200 C 165 95, 225 290, 305 170 C 375 75, 290 275, 420 225 C 510 190, 480 105, 580 205" fill="none" stroke="${p.ring}" stroke-width="4.5" stroke-linecap="round"/>
-      <path d="M 95 215 C 215 295, 295 105, 415 185 C 485 235, 535 145, 600 200" fill="none" stroke="${fg}" stroke-width="2.5" stroke-dasharray="8 9" stroke-linecap="round" opacity="0.6"/>
-      <g transform="translate(650 200)">
+      <text x="24" y="66" fill="#00C853" font-family="IBM Plex Mono" font-size="22" font-weight="700" letter-spacing="3">${topTag}</text>
+      <line x1="48" y1="196" x2="600" y2="196" stroke="${p.ring}" stroke-width="3.5"/>
+      <line x1="48" y1="196" x2="395" y2="196" stroke="#0057FF" stroke-width="5.5"/>
+      <rect x="148" y="150" width="92" height="92" rx="22" fill="${surf}" stroke="${fg}" stroke-width="3.5"/>
+      <circle cx="194" cy="196" r="10" fill="${fg}"/>
+      <circle cx="362" cy="196" r="66" fill="rgba(0,87,255,0.12)"/>
+      <rect x="316" y="150" width="92" height="92" rx="22" fill="#0057FF"/>
+      <path d="M 362 170 Q 367 191 388 196 Q 367 201 362 222 Q 357 201 336 196 Q 357 191 362 170 Z" fill="#FFFFFF"/>
+      <g transform="translate(600 196)">
+        <circle cx="0" cy="0" r="44" fill="#00C853"/>
+        <polyline points="-18,2 -4,16 20,-14" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text x="898" y="214" fill="#00C853" font-family="IBM Plex Mono" font-size="${topSz}" font-weight="700" text-anchor="end">${topStat}</text>
+
+      <text x="24" y="416" fill="${dim}" font-family="IBM Plex Mono" font-size="22" font-weight="600" letter-spacing="3">${botTag}</text>
+      <path d="M 48 534 C 145 432, 200 622, 278 504 C 344 412, 268 606, 388 558 C 468 524, 448 442, 536 538" fill="none" stroke="${p.ring}" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M 80 548 C 194 626, 268 442, 382 520 C 446 566, 492 480, 550 534" fill="none" stroke="${fg}" stroke-width="2.5" stroke-dasharray="8 9" stroke-linecap="round" opacity="0.6"/>
+      <g transform="translate(600 534)">
         <circle cx="0" cy="0" r="44" fill="rgba(255,36,36,0.12)" stroke="#FF2424" stroke-width="3.5"/>
         <line x1="-16" y1="-16" x2="16" y2="16" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
         <line x1="16" y1="-16" x2="-16" y2="16" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
       </g>
-      <text x="896" y="216" fill="#FF2424" font-family="IBM Plex Mono" font-size="42" font-weight="700" text-anchor="end">${topStat}</text>
-
-      <text x="24" y="416" fill="${fg}" font-family="IBM Plex Mono" font-size="22" font-weight="700" letter-spacing="3">${botTag}</text>
-      <line x1="60" y1="534" x2="650" y2="534" stroke="${p.ring}" stroke-width="3.5"/>
-      <line x1="60" y1="534" x2="430" y2="534" stroke="#0057FF" stroke-width="5.5"/>
-      <rect x="170" y="488" width="92" height="92" rx="22" fill="${surf}" stroke="${fg}" stroke-width="3.5"/>
-      <circle cx="216" cy="534" r="10" fill="${fg}"/>
-      <circle cx="390" cy="534" r="68" fill="rgba(0,87,255,0.12)"/>
-      <rect x="344" y="488" width="92" height="92" rx="22" fill="#0057FF"/>
-      <path d="M 390 508 Q 395 529 416 534 Q 395 539 390 560 Q 385 539 364 534 Q 385 529 390 508 Z" fill="#FFFFFF"/>
-      <g transform="translate(650 534)">
-        <circle cx="0" cy="0" r="44" fill="#00C853"/>
-        <polyline points="-18,2 -4,16 20,-14" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </g>
-      <text x="896" y="552" fill="#00C853" font-family="IBM Plex Mono" font-size="56" font-weight="700" text-anchor="end">${botStat}</text>
+      <text x="898" y="550" fill="#FF2424" font-family="IBM Plex Mono" font-size="${botSz}" font-weight="700" text-anchor="end">${botStat}</text>
     </svg>`;
   }
 
   if (scene === 'five_steps') {
-    const topTag = esc(d.top_tag || '01 · BLOATED 5-STEP FLOW');
-    const topStat = esc(d.top_stat || '-70%');
-    const botTag = esc(d.bot_tag || '02 · 1-TAP ENGINEERED FLOW');
-    const botStat = esc(d.bot_stat || '3.2×');
+    const topTag = esc(d.top_tag || '01 · 1-TAP ENGINEERED FLOW');
+    const topStatStr = String(d.top_stat || '3.2×');
+    const botTag = esc(d.bot_tag || '02 · BLOATED 5-STEP FLOW');
+    const botStatStr = String(d.bot_stat || '-70%');
+    const topStat = esc(topStatStr);
+    const botStat = esc(botStatStr);
+    const topSz = fitStat(topStatStr, 310, 72);
+    const botSz = fitStat(botStatStr, 290, 62);
     return `<svg viewBox="0 0 920 680" width="100%" height="100%">
       <line x1="20" y1="340" x2="900" y2="340" stroke="${border}" stroke-width="1.5"/>
-      <text x="24" y="66" fill="${dim}" font-family="IBM Plex Mono" font-size="22" font-weight="600" letter-spacing="3">${topTag}</text>
+      <text x="24" y="66" fill="#00C853" font-family="IBM Plex Mono" font-size="22" font-weight="700" letter-spacing="3">${topTag}</text>
+      <circle cx="145" cy="196" r="102" fill="none" stroke="${p.ringOuter}" stroke-width="1.5"/>
+      <circle cx="145" cy="196" r="74" fill="none" stroke="${p.ring}" stroke-width="1.8"/>
+      <rect x="65" y="142" width="254" height="108" rx="54" fill="${fg}"/>
+      <circle cx="122" cy="196" r="24" fill="#00C853"/>
+      <polyline points="112,197 119,204 134,188" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="220" y="206" fill="${p.bg}" font-family="IBM Plex Mono" font-size="29" font-weight="700" text-anchor="middle">1 TAP</text>
+      <line x1="344" y1="196" x2="545" y2="196" stroke="#00C853" stroke-width="5"/>
+      <polyline points="530,182 546,196 530,210" fill="none" stroke="#00C853" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="898" y="216" fill="#00C853" font-family="IBM Plex Mono" font-size="${topSz}" font-weight="700" text-anchor="end">${topStat}</text>
+
+      <text x="24" y="416" fill="${dim}" font-family="IBM Plex Mono" font-size="22" font-weight="600" letter-spacing="3">${botTag}</text>
       ${[0, 1, 2, 3, 4].map((i) => {
-        const x = 24 + i * 134;
+        const x = 24 + i * 112;
         const isLast = i === 4;
         return `
-          <rect x="${x}" y="148" width="106" height="96" rx="20" fill="${isLast ? 'rgba(255,36,36,0.14)' : surf}" stroke="${isLast ? '#FF2424' : p.ring}" stroke-width="${isLast ? 3.5 : 2.5}"/>
-          <text x="${x + 53}" y="206" fill="${isLast ? '#FF2424' : dim}" font-family="IBM Plex Mono" font-size="28" font-weight="700" text-anchor="middle">0${i + 1}</text>
-          ${i < 4 ? `<line x1="${x + 110}" y1="196" x2="${x + 130}" y2="196" stroke="${p.ring}" stroke-width="2.5"/>` : ''}
+          <rect x="${x}" y="486" width="92" height="92" rx="18" fill="${isLast ? 'rgba(255,36,36,0.14)' : surf}" stroke="${isLast ? '#FF2424' : p.ring}" stroke-width="${isLast ? 3.5 : 2.5}"/>
+          <text x="${x + 46}" y="542" fill="${isLast ? '#FF2424' : dim}" font-family="IBM Plex Mono" font-size="26" font-weight="700" text-anchor="middle">0${i + 1}</text>
+          ${i < 4 ? `<line x1="${x + 95}" y1="532" x2="${x + 109}" y2="532" stroke="${p.ring}" stroke-width="2.5"/>` : ''}
         `;
       }).join('')}
-      <text x="896" y="216" fill="#FF2424" font-family="IBM Plex Mono" font-size="60" font-weight="700" text-anchor="end">${topStat}</text>
-
-      <text x="24" y="416" fill="#00C853" font-family="IBM Plex Mono" font-size="22" font-weight="700" letter-spacing="3">${botTag}</text>
-      <circle cx="145" cy="530" r="102" fill="none" stroke="${p.ringOuter}" stroke-width="1.5"/>
-      <circle cx="145" cy="530" r="74" fill="none" stroke="${p.ring}" stroke-width="1.8"/>
-      <rect x="65" y="476" width="260" height="108" rx="54" fill="${fg}"/>
-      <circle cx="122" cy="530" r="24" fill="#00C853"/>
-      <polyline points="112,531 119,538 134,522" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="225" y="540" fill="${p.bg}" font-family="IBM Plex Mono" font-size="30" font-weight="700" text-anchor="middle">1 TAP</text>
-      <line x1="355" y1="530" x2="625" y2="530" stroke="#00C853" stroke-width="5"/>
-      <polyline points="610,516 626,530 610,544" fill="none" stroke="#00C853" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="896" y="552" fill="#00C853" font-family="IBM Plex Mono" font-size="74" font-weight="700" text-anchor="end">${botStat}</text>
+      <text x="898" y="550" fill="#FF2424" font-family="IBM Plex Mono" font-size="${botSz}" font-weight="700" text-anchor="end">${botStat}</text>
     </svg>`;
   }
 
