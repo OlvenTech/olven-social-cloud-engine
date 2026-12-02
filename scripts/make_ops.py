@@ -56,16 +56,23 @@ def make_req(zone: str, token: str, path: str, method: str = "GET", body=None):
 
 
 def detect_zone(token: str):
+    probes = ["/scenarios/8619522", "/organizations", "/users/me"]
     for z in ZONES:
-        try:
-            st, data = make_req(z, token, "/users/me")
-            if st == 200 and data:
-                return z, data
-        except urllib.error.HTTPError as e:
-            if e.code not in (401, 403, 404):
-                print(f"[zone probe] {z} HTTP {e.code}")
-        except Exception as e:
-            print(f"[zone probe] {z} error: {type(e).__name__}")
+        for p in probes:
+            try:
+                st, data = make_req(z, token, p)
+                if st == 200 and data:
+                    print(f"[zone ok] {z}{p} -> HTTP 200")
+                    return z, p, data
+            except urllib.error.HTTPError as e:
+                body = ""
+                try:
+                    body = e.read().decode("utf-8", errors="replace")[:180]
+                except Exception:
+                    pass
+                print(f"[zone probe] {z}{p} -> HTTP {e.code} {sanitize(body)}")
+            except Exception as e:
+                print(f"[zone probe] {z}{p} -> {type(e).__name__}: {e}")
     raise RuntimeError("Could not authenticate MAKE_API_TOKEN on any Make.com zone (eu1/eu2/us1/us2).")
 
 
@@ -83,7 +90,6 @@ def dump_flow(flow, depth=0):
             print(f"{'  '*depth}    mapper: {json.dumps(sanitize(mapper), ensure_ascii=False)}")
         params = mod.get("parameters")
         if params:
-            # Show non-connection parameters only
             safe_p = {k: v for k, v in params.items() if not str(k).startswith("__IMTCONN__")}
             if safe_p:
                 print(f"{'  '*depth}    params: {json.dumps(sanitize(safe_p), ensure_ascii=False)}")
@@ -93,29 +99,38 @@ def dump_flow(flow, depth=0):
 
 
 def cmd_audit(token: str):
-    zone, me = detect_zone(token)
-    user = me.get("authUser") or me.get("user") or me
-    print(f"=== MAKE ZONE: {zone} | User ID: {user.get('id')} ===")
+    zone, probe_path, probe_data = detect_zone(token)
+    print(f"=== MAKE ZONE: {zone} (via {probe_path}) ===")
 
-    # Get organizations & teams
-    _, orgs_data = make_req(zone, token, "/organizations")
-    orgs = orgs_data.get("organizations") or []
-    team_ids = []
-    for org in orgs:
-        oid = org.get("id")
-        print(f"Org: {oid} ({org.get('name')})")
-        try:
-            _, t_data = make_req(zone, token, f"/teams?organizationId={oid}")
-            for t in t_data.get("teams") or []:
-                tid = t.get("id")
-                team_ids.append(tid)
-                print(f"  Team: {tid} ({t.get('name')})")
-        except Exception as e:
-            print(f"  Teams fetch err: {e}")
-
+    team_ids = set()
     scenarios = []
     seen = set()
-    for tid in team_ids:
+
+    if probe_path == "/scenarios/8619522":
+        sc = probe_data.get("scenario") or probe_data
+        if sc.get("id"):
+            seen.add(sc["id"])
+            scenarios.append(sc)
+        if sc.get("teamId"):
+            team_ids.add(sc["teamId"])
+
+    try:
+        _, orgs_data = make_req(zone, token, "/organizations")
+        for org in orgs_data.get("organizations") or []:
+            oid = org.get("id")
+            print(f"Org: {oid} ({org.get('name')})")
+            try:
+                _, t_data = make_req(zone, token, f"/teams?organizationId={oid}")
+                for t in t_data.get("teams") or []:
+                    tid = t.get("id")
+                    team_ids.add(tid)
+                    print(f"  Team: {tid} ({t.get('name')})")
+            except Exception as e:
+                print(f"  Teams fetch err: {e}")
+    except Exception as e:
+        print(f"[orgs skipped] {e}")
+
+    for tid in sorted(team_ids):
         try:
             _, s_data = make_req(zone, token, f"/scenarios?teamId={tid}&pg[limit]=50")
             for s in s_data.get("scenarios") or []:
@@ -148,7 +163,7 @@ def cmd_audit(token: str):
 
 
 def cmd_run_scenario(token: str, scenario_id: str):
-    zone, _ = detect_zone(token)
+    zone, _, _ = detect_zone(token)
     st, data = make_req(zone, token, f"/scenarios/{scenario_id}/run", method="POST", body={"responsive": False})
     print(f"Triggered scenario {scenario_id} on {zone}: HTTP {st} -> {json.dumps(sanitize(data))}")
 

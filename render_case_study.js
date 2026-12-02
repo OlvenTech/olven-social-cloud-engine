@@ -235,10 +235,14 @@ function renderSceneSvg(scene, data, p) {
   const isCall = scene === 'missed_call';
   const topTag = esc(d.top_tag || (isCall ? '01 · MISSED CALL + AI TEXT-BACK' : '01 · REPLY UNDER 60 SEC'));
   const topTime = esc(d.top_time || (isCall ? '00:08' : '00:12'));
-  const topStat = esc(d.top_stat || (isCall ? '74%' : '10×'));
   const botTag = esc(d.bot_tag || (isCall ? '02 · VOICEMAIL ONLY' : '02 · REPLY AFTER 24 HRS'));
   const botTime = esc(d.bot_time || (isCall ? 'NO REPLY' : '24:00:00'));
-  const botStat = esc(d.bot_stat || (isCall ? '-85%' : '-90%'));
+  const topStatStr = String(d.top_stat || (isCall ? '74%' : '10×'));
+  const botStatStr = String(d.bot_stat || (isCall ? '-85%' : '-90%'));
+  const topStat = esc(topStatStr);
+  const botStat = esc(botStatStr);
+  const topStatSize = topStatStr.length >= 6 ? 46 : (topStatStr.length === 5 ? 54 : (topStatStr.length === 4 ? 62 : 72));
+  const botStatSize = botStatStr.length >= 6 ? 44 : (botStatStr.length === 5 ? 52 : (botStatStr.length === 4 ? 58 : 64));
   const fadedStroke = p.isDark ? '#525252' : '#B0B0B0';
   const fadedBar = p.isDark ? '#4A4A4A' : '#BDBDBD';
 
@@ -254,15 +258,15 @@ function renderSceneSvg(scene, data, p) {
       <circle cx="212" cy="8" r="14" fill="#00C853"/>
     </g>
 
-    <line x1="286" y1="184" x2="540" y2="184" stroke="#00C853" stroke-width="5"/>
-    <polyline points="526,170 542,184 526,198" fill="none" stroke="#00C853" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="413" y="160" fill="${fg}" font-family="IBM Plex Mono" font-size="24" font-weight="700" text-anchor="middle">${topTime}</text>
+    <line x1="280" y1="184" x2="500" y2="184" stroke="#00C853" stroke-width="5"/>
+    <polyline points="486,170 502,184 486,198" fill="none" stroke="#00C853" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="390" y="160" fill="${fg}" font-family="IBM Plex Mono" font-size="24" font-weight="700" text-anchor="middle">${topTime}</text>
 
-    <circle cx="645" cy="184" r="96" fill="none" stroke="${p.ringOuter}" stroke-width="1.5"/>
-    <circle cx="645" cy="184" r="70" fill="none" stroke="${p.ring}" stroke-width="1.8"/>
-    <circle cx="645" cy="184" r="46" fill="#00C853"/>
-    <polyline points="625,186 639,200 668,168" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="896" y="204" fill="#00C853" font-family="IBM Plex Mono" font-size="72" font-weight="700" text-anchor="end">${topStat}</text>
+    <circle cx="602" cy="184" r="94" fill="none" stroke="${p.ringOuter}" stroke-width="1.5"/>
+    <circle cx="602" cy="184" r="68" fill="none" stroke="${p.ring}" stroke-width="1.8"/>
+    <circle cx="602" cy="184" r="46" fill="#00C853"/>
+    <polyline points="582,186 596,200 625,168" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="898" y="202" fill="#00C853" font-family="IBM Plex Mono" font-size="${topStatSize}" font-weight="700" text-anchor="end">${topStat}</text>
 
     <text x="24" y="416" fill="${dim}" font-family="IBM Plex Mono" font-size="22" font-weight="600" letter-spacing="3">${botTag}</text>
 
@@ -274,13 +278,13 @@ function renderSceneSvg(scene, data, p) {
       <circle cx="212" cy="8" r="14" fill="#FF2424"/>
     </g>
 
-    <line x1="286" y1="534" x2="540" y2="534" stroke="${fadedStroke}" stroke-width="3.5" stroke-dasharray="10 12"/>
-    <text x="413" y="510" fill="#FF2424" font-family="IBM Plex Mono" font-size="24" font-weight="700" text-anchor="middle">${botTime}</text>
+    <line x1="280" y1="534" x2="500" y2="534" stroke="${fadedStroke}" stroke-width="3.5" stroke-dasharray="10 12"/>
+    <text x="390" y="510" fill="#FF2424" font-family="IBM Plex Mono" font-size="24" font-weight="700" text-anchor="middle">${botTime}</text>
 
-    <circle cx="645" cy="534" r="46" fill="rgba(255,36,36,0.12)" stroke="#FF2424" stroke-width="3.5"/>
-    <line x1="628" y1="517" x2="662" y2="551" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
-    <line x1="662" y1="517" x2="628" y2="551" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
-    <text x="896" y="554" fill="#FF2424" font-family="IBM Plex Mono" font-size="62" font-weight="700" text-anchor="end">${botStat}</text>
+    <circle cx="602" cy="534" r="46" fill="rgba(255,36,36,0.12)" stroke="#FF2424" stroke-width="3.5"/>
+    <line x1="585" y1="517" x2="619" y2="551" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
+    <line x1="619" y1="517" x2="585" y2="551" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
+    <text x="898" y="552" fill="#FF2424" font-family="IBM Plex Mono" font-size="${botStatSize}" font-weight="700" text-anchor="end">${botStat}</text>
   </svg>`;
 }
 

@@ -169,11 +169,13 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
     book_at       = round(outro_start - 1.55, 2)
     beam_at       = round(book_at - 0.72, 2)
 
-    total_dur     = round(outro_start + 4.85, 2)  # Exact 4.85s LOCKED Signature Outro!
+    total_frames  = int(round((outro_start + 4.85) * 30))
+    total_dur     = round(total_frames / 30.0, 6)  # Exact 30fps frame-aligned duration (includes 4.85s LOCKED Outro)
     outro_vo_at   = round(outro_start + 1.30, 2)
 
     timings = {
         "duration": total_dur,
+        "total_frames": total_frames,
         "has_vo": has_vo,
         "act1_vo_at": act1_vo_at,
         "act1_impact": act1_impact,
@@ -266,19 +268,21 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
     mix = np.tanh(mix * 1.04) * 0.92
     pcm = (np.clip(mix, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
 
+    is_wav = out_m4a.suffix.lower() == ".wav"
+    codec_args = ["-c:a", "pcm_s16le"] if is_wav else ["-c:a", "aac", "-b:a", "192k"]
     subprocess.run(
         [
             "ffmpeg", "-y", "-v", "error",
             "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-",
-            "-t", str(total_dur),
-            "-af", "highpass=f=65,loudnorm=I=-14:TP=-1.0:LRA=9",
+            "-af", f"highpass=f=65,loudnorm=I=-14:TP=-1.0:LRA=9,apad,atrim=0:{total_dur:.6f}",
             "-ar", "48000", "-ac", "2",
-            "-c:a", "aac", "-b:a", "192k", str(out_m4a),
+            *codec_args, str(out_m4a),
         ],
         input=pcm, check=True,
     )
     out_timings.write_text(json.dumps(timings, indent=2), encoding="utf-8")
-    print(f"[Olven 10.3 Audio Master OK] vo={has_vo} | dur={total_dur:.2f}s | 48kHz AAC -> {out_m4a}", flush=True)
+    fmt_lbl = "48kHz WAV" if is_wav else "48kHz AAC"
+    print(f"[Olven 10.3 Audio Master OK] vo={has_vo} | dur={total_dur:.3f}s ({total_frames}f) | {fmt_lbl} -> {out_m4a}", flush=True)
 
 
 def main():

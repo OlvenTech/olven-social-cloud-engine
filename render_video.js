@@ -761,15 +761,25 @@ async function renderToMp4(html, totalFrames, audioPath, outMp4) {
     await page.setContent(html, { waitUntil: 'load' });
     await page.waitForFunction(() => window.__READY__ === true);
 
+    const exactDur = (totalFrames / FPS).toFixed(6);
+    const gop = FPS * 2; // Strict 2.000s closed GOP (Meta Reels Graph API requirement: 2-5s closed GOP)
     const ff = spawn('ffmpeg', [
       '-y', '-loglevel', 'error',
       '-f', 'image2pipe', '-vcodec', 'mjpeg', '-r', String(FPS), '-i', '-',
       '-i', audioPath,
       '-map', '0:v:0', '-map', '1:a:0',
+      '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1',
       '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.1',
-      '-pix_fmt', 'yuv420p', '-crf', '22', '-maxrate', '4500k', '-bufsize', '9000k', '-preset', 'medium',
-      '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-      '-c:a', 'copy', '-shortest', '-movflags', '+faststart',
+      '-pix_fmt', 'yuv420p',
+      '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+      '-bf', '0', '-g', String(gop), '-keyint_min', String(gop), '-sc_threshold', '0',
+      '-flags', '+cgop', '-x264-params', `open-gop=0:scenecut=0:keyint=${gop}:min-keyint=${gop}:bframes=0`,
+      '-fps_mode', 'cfr', '-r', String(FPS), '-video_track_timescale', '15360',
+      '-crf', '21', '-maxrate', '4500k', '-bufsize', '9000k', '-preset', 'medium',
+      '-c:a', 'aac', '-profile:a', 'aac_low', '-b:a', '192k', '-ar', '48000', '-ac', '2',
+      '-af', `apad,atrim=0:${exactDur},asetpts=(N+1024)/SR/TB`,
+      '-t', exactDur,
+      '-map_metadata', '-1', '-use_editlist', '0', '-movflags', '+faststart',
       outMp4,
     ]);
     let err = '';
@@ -796,12 +806,14 @@ async function main() {
     const outMp4 = process.argv[3];
     if (!outMp4) throw new Error('Usage: node render_video.js --outro-only <out.mp4>');
     fs.mkdirSync(path.dirname(outMp4), { recursive: true });
-    const audioPath = path.join(path.dirname(outMp4), '_outro_audio.m4a');
+    const totalFrames = Math.round(4.85 * FPS);
+    const exactDur = totalFrames / FPS;
+    const audioPath = path.join(path.dirname(outMp4), '_outro_audio.wav');
     execFileSync('python3', ['-c', `
 import subprocess, numpy as np
 from pathlib import Path
 from mix_reel_sfx import load_stereo, place, SR, SFX_DIR
-dur = 4.85
+dur = ${exactDur.toFixed(6)}
 n = int(round(dur * SR))
 vo = np.zeros((n, 2), dtype=np.float32)
 sfx = np.zeros((n, 2), dtype=np.float32)
@@ -817,12 +829,12 @@ tail = int(0.60 * SR)
 mix[n - tail:] *= np.linspace(1.0, 0.0, tail, dtype=np.float32)[:, None]
 pcm = (np.clip(mix, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
 subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-",
-  "-t", str(dur), "-af", "highpass=f=65,loudnorm=I=-14:TP=-1.0:LRA=9", "-ar", "48000", "-ac", "2",
-  "-c:a", "aac", "-b:a", "192k", ${JSON.stringify(audioPath)}], input=pcm, check=True)
+  "-af", f"highpass=f=65,loudnorm=I=-14:TP=-1.0:LRA=9,apad,atrim=0:{dur:.6f}", "-ar", "48000", "-ac", "2",
+  "-c:a", "pcm_s16le", ${JSON.stringify(audioPath)}], input=pcm, check=True)
 `], { cwd: __dirname, stdio: 'inherit' });
     try {
-      const timings = { duration: 4.85, outro_start: 0.0 };
-      await renderToMp4(buildHtml({}, timings, true), Math.round(4.85 * FPS), audioPath, outMp4);
+      const timings = { duration: exactDur, outro_start: 0.0 };
+      await renderToMp4(buildHtml({}, timings, true), totalFrames, audioPath, outMp4);
       console.log(`[Olven 10.3 Locked Signature Outro OK] ${outMp4}`);
     } finally {
       fs.rmSync(audioPath, { force: true });
@@ -839,15 +851,15 @@ subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(SR), "-
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
   fs.mkdirSync(outDir, { recursive: true });
   const outMp4 = path.join(outDir, 'walkthrough-video.mp4');
-  const audioPath = path.join(outDir, '_olven103_audio.m4a');
+  const audioPath = path.join(outDir, '_olven103_audio.wav');
   const timingsPath = path.join(outDir, '_olven103_timings.json');
 
   try {
     execFileSync('python3', [path.join(__dirname, 'mix_reel_sfx.py'), specPath, audioPath, timingsPath], { stdio: 'inherit' });
     const timings = JSON.parse(fs.readFileSync(timingsPath, 'utf8'));
-    const totalFrames = Math.round(timings.duration * FPS);
+    const totalFrames = timings.total_frames || Math.round(timings.duration * FPS);
     await renderToMp4(buildHtml(defaultReelScript(spec), timings, false), totalFrames, audioPath, outMp4);
-    console.log(`[Olven 10.3 Director's Cut Reel OK] ${outMp4} (${timings.duration}s · ${totalFrames} frames · vo=${timings.has_vo})`);
+    console.log(`[Olven 10.3 Director's Cut Reel OK] ${outMp4} (${(totalFrames / FPS).toFixed(2)}s · ${totalFrames} frames · vo=${timings.has_vo})`);
   } finally {
     fs.rmSync(audioPath, { force: true });
     fs.rmSync(timingsPath, { force: true });
