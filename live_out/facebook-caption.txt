@@ -1,3 +1,3 @@
-Software delays kill momentum. While agencies drag projects past 6 months, code-driven AI tools let focused teams ship fast.
-Olven Tech builds custom AI automation, web apps, and mobile apps in 3-week sprints.
-Launch in 21 days: contact@olventech.com
+One 8-minute pause on a 210K-token AI session jumps prompt cache cost from $0.04 to $1.05.
+30-day data shows 23.1% of Claude coding-agent spend goes to rebuilding 5-minute caches, versus 9.3% on GPT's 30-minute TTL.
+Are you tracking cache expiry in your AI stack?

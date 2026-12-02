@@ -1,5 +1,7 @@
-Most companies burn 6 months waiting on agencies to turn AI concepts into working software. Meanwhile, code-driven AI workflows now let tight engineering teams generate deterministic UI, test logic, and iterate without prompt guesswork.
+An 8-minute coffee break on an AI coding agent turns a $0.04 prompt cache read into a $1.05 cache write.
 
-At Olven Tech, we skip bloated retainers. We ship custom AI automation, web apps, and mobile apps in focused 3-week sprints built for production speed.
+Requesty tracked 30 days of coding-agent traffic and found 23.1% of Claude bills went to rebuilding expired caches, compared to 9.3% on GPT. The culprit is a 5-minute default cache TTL versus 30 minutes.
 
-Ready to launch in 21 days instead of next quarter? Reach out at contact@olventech.com
+Most teams watch token pricing per million and miss the timer hiding underneath.
+
+How long are your AI agent caches surviving between developer prompts?

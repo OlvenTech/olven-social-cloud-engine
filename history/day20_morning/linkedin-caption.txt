@@ -1,8 +1,0 @@
-Canceling happy SaaS customers because their corporate card hit a Sunday limit is the fastest way to donate $112,000 a year.
-
-Their billing cron hammered declined cards blindly at 3 AM three days in a row, then locked accounts out.
-
-We wired issuer-aware Stripe retry windows, network token updates, and 1-click renewal links.
-68% of soft declines now self-heal. $112K/yr in ARR stayed on the books.
-
-Stop involuntary billing churn: contact@olventech.com
