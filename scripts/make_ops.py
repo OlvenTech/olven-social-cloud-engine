@@ -88,46 +88,89 @@ def make_req(zone: str, auth_header: str, path: str, method: str = "GET", body=N
         return resp.status, json.loads(raw) if raw.strip() else {}
 
 
+def probe_mcp(zone: str, clean_token: str):
+    """Test Make hosted MCP server (https://<zone>/mcp/v2) using JSON-RPC initialize + tools/list."""
+    url = f"https://{zone}/mcp/v2"
+    payload = {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "method": "tools/list",
+        "params": {},
+    }
+    for scheme in ("Bearer", "Token"):
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"{scheme} {clean_token}",
+                "Content-Type": "application/json",
+                "Accept": "application/json, text/event-stream",
+                "User-Agent": "OlvenSocialEngine/10.3",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                raw = resp.read().decode("utf-8", errors="replace")
+                print(f"[MCP OK] {zone}/mcp/v2 ({scheme}) -> HTTP {resp.status} len={len(raw)}")
+                print(sanitize(raw)[:2000])
+                return True
+        except urllib.error.HTTPError as e:
+            body = ""
+            try:
+                body = e.read().decode("utf-8", errors="replace")[:160]
+            except Exception:
+                pass
+            print(f"[mcp probe] {zone}/mcp/v2 ({scheme}) -> HTTP {e.code} {sanitize(body)}")
+        except Exception as e:
+            print(f"[mcp probe] {zone}/mcp/v2 ({scheme}) -> {type(e).__name__}: {e}")
+    return False
+
+
 def detect_zone_and_auth(raw_token: str):
     clean, meta = normalize_token(raw_token)
     print(f"[token shape] {json.dumps(meta)}")
     if meta["is_url"]:
         raise RuntimeError("MAKE_API_TOKEN appears to be a URL (webhook/MCP URL), not a Make REST API token.")
 
-    auth_candidates = [
-        ("Token", f"Token {clean}"),
-        ("Bearer", f"Bearer {clean}"),
+    core_zones = ["eu1.make.com", "eu2.make.com", "us1.make.com", "us2.make.com"]
+    # 1. Probe Make REST API v2 across multiple scopes (Make returns 401 both for bad token AND missing scope!)
+    probes = [
+        "/users/me",
+        "/organizations",
+        "/scenarios/8619522",
+        "/scenarios/8619522/blueprint",
+        "/scenarios/8619522/logs?pg[limit]=1",
+        "/hooks",
+        "/connections",
     ]
-    probes = ["/users/me", "/organizations", "/scenarios/8619522"]
-
-    for auth_label, auth_val in auth_candidates:
-        for z in ZONES:
-            for p in probes:
+    auth_val = f"Token {clean}"
+    for z in core_zones:
+        for p in probes:
+            try:
+                st, data = make_req(z, auth_val, p)
+                if st == 200 and data:
+                    print(f"[AUTH OK] zone={z} scheme=Token probe={p}")
+                    return z, auth_val, p, data
+            except urllib.error.HTTPError as e:
+                body = ""
                 try:
-                    st, data = make_req(z, auth_val, p)
-                    if st == 200 and data:
-                        print(f"[AUTH OK] zone={z} scheme={auth_label} probe={p}")
-                        return z, auth_val, p, data
-                except urllib.error.HTTPError as e:
-                    body = ""
-                    try:
-                        body = e.read().decode("utf-8", errors="replace")[:160]
-                    except Exception:
-                        pass
-                    # 403 means authenticated on this zone, just missing scope on that probe!
-                    if e.code == 403:
-                        print(f"[AUTH 403-SCOPE] zone={z} scheme={auth_label} probe={p} -> {sanitize(body)}")
-                        continue
-                    if p == "/users/me":
-                        print(f"[probe] {z} ({auth_label}) -> HTTP {e.code} {sanitize(body)}")
-                    if e.code in (401,):
-                        break  # No need to try other probes on same zone+scheme after 401
-                except Exception as e:
-                    if p == "/users/me":
-                        print(f"[probe] {z} ({auth_label}) -> {type(e).__name__}")
-                    break
+                    body = e.read().decode("utf-8", errors="replace")[:160]
+                except Exception:
+                    pass
+                print(f"[rest probe] {z}{p} -> HTTP {e.code} {sanitize(body)}")
+                if e.code == 400 and "teamId" in body:
+                    print(f"[AUTH CONFIRMED via 400] zone={z} probe={p}")
+                    return z, auth_val, p, {}
+            except Exception as e:
+                print(f"[rest probe] {z}{p} -> {type(e).__name__}")
 
-    raise RuntimeError("MAKE_API_TOKEN rejected (HTTP 401) across all Make.com zones and auth schemes.")
+    # 2. Probe Make MCP v2 endpoints (works on Free & Paid plans with mcp:use / MCP key)
+    for z in core_zones:
+        if probe_mcp(z, clean):
+            return z, f"Bearer {clean}", "/mcp/v2", {}
+
+    raise RuntimeError("MAKE_API_TOKEN rejected across all Make REST v2 endpoints and MCP v2 zones.")
 
 
 def dump_flow(flow, depth=0):
