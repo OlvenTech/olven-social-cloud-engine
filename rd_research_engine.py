@@ -2388,10 +2388,13 @@ def write_research_dossier(day_num, spec, signals, out_dir):
     ) or "- Cross-checked active engineering community discussions."
 
     archetype = spec.get("visual_archetype", "mono_pure_black")
-    reel_mode = spec.get("reel_mode", "olven_10_3_directors_cut")
+    poster_layout = spec.get("poster_layout", "editorial_bottom_hero")
+    visual_metaphor = spec.get("visual_metaphor") or spec.get("icon_scene", "bespoke")
+    has_bespoke = bool(spec.get("poster_svg"))
+    reel_mode = spec.get("reel_mode", "olven_10_4_bespoke_directors_cut")
+    rs = spec.get("reel_script") or {}
     pillar = spec.get("content_pillar", "P1_MARKET_STORY")
-    icon_scene = spec.get("icon_scene", "chat_stopwatch")
-    art_engine = spec.get("art_engine", "olven-10.3-monochrome-directors-cut")
+    art_engine = spec.get("art_engine", "olven-10.4-bespoke-monochrome")
     gen_mode = spec.get("generation_mode", "LIVE_AUTONOMOUS")
     source_sig = spec.get("source_signal", "Live T-45m multi-source AI & software briefing")
     metrics = spec.get("metrics", [{"label": "IMPACT", "value": "VERIFIED"}, {"label": "SPEED", "value": "FAST"}])
@@ -2399,16 +2402,16 @@ def write_research_dossier(day_num, spec, signals, out_dir):
     m1 = metrics[1] if len(metrics) > 1 else metrics[0]
     cta_line = "Direct conversion CTA (`contact@olventech.com`)" if pillar == "P3_DIRECT_OFFER" else "Reach-first discussion / brand-recognition hook (`olventech.com`)"
 
-    content = f"""# Olven Tech 10.3 — Pure Monochrome Director's Cut Strategy Dossier (`Day {day_num}`)
+    content = f"""# Olven Tech 10.4 — Bespoke Per-Post Monochrome Strategy Dossier (`Day {day_num}`)
 
 - **R&D Execution Timestamp (PKT):** `{signals.get('timestamp_pkt')}`
 - **Generation Engine Mode:** `{gen_mode}` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
 - **Content Pillar (50/35/15 Mix):** `{pillar}`
 - **Live Trigger Signal:** *{source_sig}*
 - **Selected Story:** `{spec.get('doc_id', '')}` — *{spec.get('headline', '')}*
-- **Monochrome World:** `{archetype}` *(Pure Monochrome Dark <-> Light Alternation, RGB distance >> 150)*
-- **Art Engine & Iconic Scene:** `{art_engine}` (`icon_scene={icon_scene}`, ZERO AI slop)
-- **Director's Cut Reel:** `{reel_mode}` *(ElevenLabs VO + Authentic Mixkit Studio Foley + Locked 4.85s OV Olventech Swash Outro)*
+- **Monochrome World & Layout:** `{archetype}` × `{poster_layout}` *(Strict Dark <-> Light Alternation + Non-Repeating Swiss Grid)*
+- **Bespoke Art Creative:** `{art_engine}` (`bespoke_svg={has_bespoke}`, metaphor: *{visual_metaphor}*)
+- **Director's Cut Reel:** `{reel_mode}` (`act2={rs.get('act2_engine', 'bespoke')}`, `act3={rs.get('act3_engine', 'bespoke')}`, **Locked 4.85s OV Olventech Swash Outro**)
 - **CTA Strategy:** {cta_line}
 
 ---
@@ -2429,14 +2432,14 @@ def write_research_dossier(day_num, spec, signals, out_dir):
 
 ---
 
-## 2. Olven Tech 8.0 4-World Anime Studio & Reach Strategy
+## 2. Olven Tech 10.4 — Same Monochrome Theme, Bespoke Art Every Post
 
-1. **Cohesive 4-World Slice-of-Life Anime DNA (`{archetype}`):**
-   - Rotates seamlessly across Cozy Startup Cafe (U), Tech Creator's Home Setup (V), College Tech Club & Hackathon (W), and Modern Creative Maker Space (X) with organic `OLVEN` / `OLVEN LAB` world-building and Light <-> Dark magazine framing.
-2. **Smart, Witty & Cheeky Copy:**
-   - Human, observant, zero AI buzzwords, zero em-dashes, strictly respecting Anti-Newspaper limits across LinkedIn, Instagram, Facebook, Threads, and X.
+1. **Cohesive Pure Monochrome Identity (`{archetype}`):**
+   - Pure `#000000` / `#FFFFFF` / `#111111` / `#F2F2F2` alternation with surgical `#FF2424`, `#0057FF`, `#00C853` accents only.
+2. **Zero Recycled Creatives (`{poster_layout}` · *{visual_metaphor}*):**
+   - Topic-bespoke vector art and rotated Swiss layouts ensure every poster and Reel Act 1–3 looks fresh while ONLY the 4.85s `OV Olventech` White Swash Outro remains locked.
 3. **50/35/15 Reach-First Balance (`{pillar}`):**
-   - Concrete takeaway (`{m0['label']}: {m0['value']}`, `{m1['label']}: {m1['value']}`) designed for shares, saves, and brand recognition before pitching.
+   - Concrete takeaway (`{m0['label']}: {m0['value']}`, `{m1['label']}: {m1['value']}`) designed for shares, saves, and inbound client trust.
 """
     dossier_path = out_dir / "research-dossier.md"
     dossier_path.write_text(content, encoding="utf-8")

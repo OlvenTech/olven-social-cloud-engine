@@ -22,6 +22,7 @@ Zero-Hallucination, Never-Repeating, Culturally Timely Pipeline:
 import base64
 import copy
 import datetime
+import hashlib
 import html as html_lib
 import json
 import os
@@ -31,6 +32,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -41,6 +43,10 @@ from olven10_mono_library import (
     MONO_LIGHT_WORLDS,
     MONO_WORLD_LABELS,
     OLVEN10_MONO_LIBRARY,
+    POSTER_LAYOUTS,
+    REEL_ACT2_ENGINES,
+    REEL_ACT3_ENGINES,
+    REEL_TRANSITIONS,
     get_pillar_for_seq,
 )
 from olven7_zine_library import PILLAR_LABELS
@@ -277,6 +283,7 @@ def record_topic_memory(
     entries = [e for e in memory.get("entries", []) if e.get("day_label") != day_label]
     now_date = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d")
     slug = spec.get("topic_slug") or re.sub(r"[^a-z0-9]+", "-", spec.get("headline", "").lower()).strip("-")[:64]
+    rs = spec.get("reel_script") or {}
     entry = {
         "day_label": day_label,
         "seq_index": seq_index,
@@ -284,11 +291,19 @@ def record_topic_memory(
         "media_type": media_type,
         "content_pillar": spec.get("content_pillar", get_pillar_for_seq(seq_index)),
         "generation_mode": generation_mode,
-        "art_engine": spec.get("art_engine", "olven-10.3-monochrome-directors-cut"),
+        "art_engine": spec.get("art_engine", "olven-10.4-bespoke-monochrome"),
         "visual_archetype": spec.get("visual_archetype", ""),
+        "poster_layout": spec.get("poster_layout", ""),
+        "visual_metaphor": spec.get("visual_metaphor", ""),
+        "has_bespoke_svg": bool(spec.get("poster_svg")),
+        "svg_fingerprint": spec.get("svg_fingerprint", ""),
+        "act2_engine": rs.get("act2_engine", ""),
+        "act3_engine": rs.get("act3_engine", ""),
+        "trans_1_2": rs.get("trans_1_2", ""),
+        "trans_2_3": rs.get("trans_2_3", ""),
         "scene_file": spec.get("icon_scene", ""),
         "comic_scene": spec.get("icon_scene", ""),
-        "reel_mode": spec.get("reel_mode", "olven_10_3_directors_cut"),
+        "reel_mode": spec.get("reel_mode", "olven_10_4_bespoke_directors_cut"),
         "topic_slug": slug,
         "headline": spec.get("headline", ""),
         "poster_headline": spec.get("poster_headline", ""),
@@ -299,7 +314,7 @@ def record_topic_memory(
         "source_url": spec.get("source_url", ""),
     }
     entries.append(entry)
-    memory["version"] = "10.3"
+    memory["version"] = "10.4"
     memory["entries"] = entries
     save_topic_memory(memory)
     return entry
@@ -355,7 +370,7 @@ def _is_light_palette(arch: str) -> bool:
 
 def choose_next_visual_worlds(memory: dict, seq_index: int, media_type: str = "image") -> tuple[str, str]:
     """
-    Olven 10.3 Strict Dark <-> Light Pure Monochrome Rotation:
+    Olven 10.4 Strict Dark <-> Light Pure Monochrome Rotation:
       mono_pure_black (#000000) -> mono_pure_white (#FFFFFF) ->
       mono_obsidian_grid (#111111) -> mono_arch_gray (#F2F2F2)
     Guaranteed spatial RGB distance >> 150 between every consecutive wave!
@@ -385,7 +400,51 @@ def choose_next_visual_worlds(memory: dict, seq_index: int, media_type: str = "i
         pool = MONO_DARK_WORLDS if want_dark else MONO_LIGHT_WORLDS
         chosen_poster = pool[int(seq_index) % len(pool)]
 
-    return chosen_poster, "olven_10_3_directors_cut"
+    return chosen_poster, "olven_10_4_bespoke_directors_cut"
+
+
+def choose_next_creative_rig(memory: dict, seq_index: int, media_type: str = "image") -> dict:
+    """
+    Olven 10.4 Zero-Repeat Creative Rig Selector:
+    Ensures consecutive posts NEVER share the same Swiss poster layout, Act 2 proof engine,
+    Act 3 solution engine, or inter-act physical transitions (while Act 4 Outro stays 100% locked!).
+    """
+    entries = memory.get("entries", [])
+    recent_layouts = [e.get("poster_layout") for e in entries[-3:] if e.get("poster_layout") in POSTER_LAYOUTS]
+    avail_layouts = [x for x in POSTER_LAYOUTS if x not in recent_layouts] or list(POSTER_LAYOUTS)
+    poster_layout = avail_layouts[int(seq_index) % len(avail_layouts)]
+
+    vid_entries = [e for e in entries if e.get("media_type") == "video"]
+    recent_a2 = [e.get("act2_engine") for e in vid_entries[-3:] if e.get("act2_engine") in REEL_ACT2_ENGINES]
+    avail_a2 = [x for x in REEL_ACT2_ENGINES if x not in recent_a2] or list(REEL_ACT2_ENGINES)
+    act2_engine = avail_a2[int(seq_index) % len(avail_a2)]
+
+    recent_a3 = [e.get("act3_engine") for e in vid_entries[-3:] if e.get("act3_engine") in REEL_ACT3_ENGINES]
+    avail_a3 = [x for x in REEL_ACT3_ENGINES if x not in recent_a3] or list(REEL_ACT3_ENGINES)
+    act3_engine = avail_a3[(int(seq_index) + 1) % len(avail_a3)]
+
+    last_t12 = vid_entries[-1].get("trans_1_2") if vid_entries else ""
+    t12_pool = [t for t in REEL_TRANSITIONS if t != last_t12] or list(REEL_TRANSITIONS)
+    trans_1_2 = t12_pool[int(seq_index) % len(t12_pool)]
+
+    t23_pool = [t for t in REEL_TRANSITIONS if t != trans_1_2]
+    trans_2_3 = t23_pool[(int(seq_index) + 2) % len(t23_pool)]
+
+    recent_icons = [e.get("scene_file") or e.get("comic_scene") for e in entries[-4:] if (e.get("scene_file") or e.get("comic_scene")) in MONO_ICON_SCENES]
+    avail_icons = [ic for ic in MONO_ICON_SCENES if ic not in recent_icons] or list(MONO_ICON_SCENES)
+    fallback_icon = avail_icons[int(seq_index) % len(avail_icons)]
+
+    return {
+        "poster_layout": poster_layout,
+        "act2_engine": act2_engine,
+        "act3_engine": act3_engine,
+        "trans_1_2": trans_1_2,
+        "trans_2_3": trans_2_3,
+        "act1_bg": "#000000" if (int(seq_index) % 2 == 0) else "#111111",
+        "act2_bg": "#F2F2F2" if (int(seq_index) % 2 == 0) else "#FFFFFF",
+        "act3_bg": "#000000",
+        "fallback_icon": fallback_icon,
+    }
 
 
 def _detect_llm_provider() -> tuple[str | None, str | None]:
@@ -901,17 +960,26 @@ Return ONE valid JSON object with EXACTLY these keys:
             feedback = f"Return strictly valid raw JSON. Error: {exc}"
             continue
 
+        rig = choose_next_creative_rig(memory, seq_index, media_type)
         spec["content_pillar"] = pillar
         spec["visual_archetype"] = chosen_poster
         spec["editorial_mode"] = chosen_poster
+        spec["poster_layout"] = rig["poster_layout"]
         spec["reel_mode"] = chosen_reel
-        spec["art_engine"] = "olven-10.3-monochrome-directors-cut"
+        spec["art_engine"] = "olven-10.4-bespoke-monochrome"
         if spec.get("icon_scene") not in allowed_icons:
             brief_ic = (brief or {}).get("icon_scene")
-            spec["icon_scene"] = brief_ic if brief_ic in allowed_icons else allowed_icons[int(seq_index) % len(allowed_icons)]
+            spec["icon_scene"] = brief_ic if brief_ic in allowed_icons else rig["fallback_icon"]
         if isinstance(spec.get("reel_script"), dict):
             spec["reel_script"]["icon_scene"] = spec["icon_scene"]
             spec["reel_script"]["vo_act4"] = "Olven Tech. Built clean."
+            spec["reel_script"]["act2_engine"] = rig["act2_engine"]
+            spec["reel_script"]["act3_engine"] = rig["act3_engine"]
+            spec["reel_script"]["trans_1_2"] = rig["trans_1_2"]
+            spec["reel_script"]["trans_2_3"] = rig["trans_2_3"]
+            spec["reel_script"]["act1_bg"] = rig["act1_bg"]
+            spec["reel_script"]["act2_bg"] = rig["act2_bg"]
+            spec["reel_script"]["act3_bg"] = rig["act3_bg"]
         if brief:
             spec.setdefault("source_signal", brief.get("source_title", ""))
             spec.setdefault("source_url", brief.get("source_url", ""))
@@ -922,7 +990,8 @@ Return ONE valid JSON object with EXACTLY these keys:
         if not errs:
             print(
                 f"  [Live LLM {model_used} PASS on attempt {attempt}/{max_retries}] "
-                f"pillar={pillar}, slug='{spec['topic_slug']}', world='{chosen_poster}', icon='{spec['icon_scene']}'"
+                f"pillar={pillar}, slug='{spec['topic_slug']}', world='{chosen_poster}', "
+                f"layout='{rig['poster_layout']}', icon='{spec['icon_scene']}'"
             )
             return spec, f"LIVE_LLM:{model_used}"
 
@@ -934,28 +1003,340 @@ Return ONE valid JSON object with EXACTLY these keys:
     return None, f"LLM_FAILED:{provider}"
 
 
+def _classify_and_normalize_color(r: int, g: int, b: int) -> tuple[bool, str]:
+    """Enforces pure Olven Monochrome + surgical #FF2424 / #0057FF / #00C853 accents ONLY."""
+    spread = max(r, g, b) - min(r, g, b)
+    if spread <= 16:
+        return True, f"#{r:02X}{g:02X}{b:02X}"
+    if r >= 175 and g <= 95 and b <= 95:
+        return True, "#FF2424"
+    if b >= 170 and r <= 85 and g <= 135:
+        return True, "#0057FF"
+    if g >= 145 and r <= 85 and b <= 115:
+        return True, "#00C853"
+    return False, f"#{r:02X}{g:02X}{b:02X}"
+
+
+def validate_and_sanitize_svg(
+    raw_svg: str,
+    expected_w: int,
+    expected_h: int,
+    label: str = "poster_svg",
+    used_fingerprints: set[str] | None = None,
+) -> tuple[str | None, str, list[str]]:
+    """
+    Hard programmatic gate for LLM-crafted bespoke monochrome SVGs:
+      - Strict XML parse, zero scripts/event-handlers/foreignObject/external URLs
+      - Exact viewBox, >= 8 geometric vector primitives, <= 9 short text labels
+      - Pure Monochrome + surgical #FF2424 / #0057FF / #00C853 color enforcement
+      - Geometry fingerprint deduplication against forever memory
+    """
+    errors: list[str] = []
+    if not isinstance(raw_svg, str) or "<svg" not in raw_svg.lower():
+        return None, "", [f"{label}: missing <svg> root element."]
+
+    s = raw_svg.strip()
+    m = re.search(r"<svg\b[\s\S]*?</svg>", s, flags=re.IGNORECASE)
+    if not m:
+        return None, "", [f"{label}: incomplete <svg>...</svg> block."]
+    svg = m.group(0)
+
+    # Security & cleanliness checks
+    lower = svg.lower()
+    for bad in ("<script", "<foreignobject", "<iframe", "<embed", "<object", "javascript:", "data:text/html"):
+        if bad in lower:
+            errors.append(f"{label}: forbidden construct '{bad}'.")
+    if re.search(r"\son[a-z]+\s*=", lower):
+        errors.append(f"{label}: forbidden inline event handler attribute.")
+    for u in re.findall(r"https?://[^\s\"'<>]+", svg, flags=re.IGNORECASE):
+        if "www.w3.org/2000/svg" not in u.lower() and "www.w3.org/1999/xlink" not in u.lower():
+            errors.append(f"{label}: forbidden external URL '{u}'.")
+
+    # Normalize & audit hex colors
+    off_brand: set[str] = set()
+
+    def _hex_repl(match: re.Match) -> str:
+        hx = match.group(1)
+        if len(hx) == 3:
+            r, g, b = int(hx[0] * 2, 16), int(hx[1] * 2, 16), int(hx[2] * 2, 16)
+        elif len(hx) == 6:
+            r, g, b = int(hx[0:2], 16), int(hx[2:4], 16), int(hx[4:6], 16)
+        else:
+            return match.group(0)
+        ok, norm = _classify_and_normalize_color(r, g, b)
+        if not ok:
+            off_brand.add(f"#{hx}")
+            return match.group(0)
+        return norm
+
+    svg = re.sub(r"#([0-9a-fA-F]{6}|[0-9a-fA-F]{3})\b", _hex_repl, svg)
+
+    def _rgba_repl(match: re.Match) -> str:
+        fn = match.group(1).lower()
+        r, g, b = int(match.group(2)), int(match.group(3)), int(match.group(4))
+        a = match.group(5)
+        ok, norm = _classify_and_normalize_color(r, g, b)
+        if not ok:
+            off_brand.add(match.group(0))
+            return match.group(0)
+        nr, ng, nb = int(norm[1:3], 16), int(norm[3:5], 16), int(norm[5:7], 16)
+        return f"rgba({nr},{ng},{nb},{a.strip()})" if (fn == "rgba" and a is not None) else f"rgb({nr},{ng},{nb})"
+
+    svg = re.sub(
+        r"\b(rgba?)\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})(?:\s*,\s*([0-9.]+))?\s*\)",
+        _rgba_repl,
+        svg,
+        flags=re.IGNORECASE,
+    )
+    if off_brand:
+        errors.append(
+            f"{label}: off-brand non-monochrome colors detected {sorted(off_brand)[:5]}. "
+            f"Use ONLY var(--fg)/var(--bg)/var(--dim)/var(--surf)/var(--border)/var(--ring), pure grayscale, #FF2424, #0057FF, #00C853."
+        )
+
+    # Strict XML parse
+    try:
+        root = ET.fromstring(svg)
+    except Exception as exc:
+        return None, "", [f"{label}: invalid XML syntax ({exc}). Escape '&' as '&amp;' and close all tags."]
+
+    # Strip namespace prefixes for inspection
+    def _tag(el: ET.Element) -> str:
+        return el.tag.split("}")[-1].lower()
+
+    if _tag(root) != "svg":
+        return None, "", [f"{label}: root element must be <svg>."]
+
+    # Normalize root dimensions & viewBox
+    root.set("viewBox", f"0 0 {expected_w} {expected_h}")
+    root.set("width", "100%")
+    root.set("height", "100%")
+    root.set("preserveAspectRatio", "xMidYMid meet")
+
+    prim_tags = {"path", "rect", "circle", "line", "polygon", "polyline", "ellipse"}
+    prim_count = 0
+    text_nodes = 0
+    geom_sig_parts: list[str] = []
+
+    for el in root.iter():
+        t = _tag(el)
+        if t in prim_tags:
+            prim_count += 1
+            geom_sig_parts.append(
+                f"{t}:{el.get('d', '')[:32]}:{el.get('r', '')}:{el.get('width', '')}:{el.get('height', '')}"
+            )
+        elif t == "text":
+            txt = "".join(el.itertext()).strip()
+            if txt:
+                text_nodes += 1
+                if len(txt) > 30:
+                    errors.append(f"{label}: SVG <text> label too long ({len(txt)} chars): '{txt[:32]}' (max 30 chars).")
+            if not el.get("font-family"):
+                el.set("font-family", "IBM Plex Mono, monospace")
+
+    if prim_count < 8:
+        errors.append(f"{label}: too sparse ({prim_count} vector shapes; need >= 8 bespoke geometric primitives).")
+    if text_nodes > 9:
+        errors.append(f"{label}: too many SVG text labels ({text_nodes}; max 9 to stay clean & zero-clutter).")
+
+    fp = hashlib.sha256("|".join(geom_sig_parts).encode("utf-8")).hexdigest()[:16]
+    if used_fingerprints and fp in used_fingerprints:
+        errors.append(f"{label}: geometric SVG fingerprint duplicates a previous post! Draw a brand-new composition.")
+
+    if errors:
+        return None, "", errors
+
+    ET.register_namespace("", "http://www.w3.org/2000/svg")
+    clean_svg = ET.tostring(root, encoding="unicode")
+    # Clean any ns0 prefixes if ElementTree generated them
+    clean_svg = clean_svg.replace("ns0:", "").replace(":ns0", "")
+    return clean_svg, fp, []
+
+
 def generate_bespoke_editorial_art(spec: dict, out_dir: Path) -> Path | None:
     """
-    STAGE 3 — OLVEN 10.3 ZERO-AI-SLOP PURE MONOCHROME ENGINE:
-    Per agent.md Constitution, ZERO AI-generated illustrations or anime images are used.
-    All posters and kinetic Reels render crisp deterministic vector geometry + official logos.
+    STAGE 3 — OLVEN 10.4 BESPOKE PER-POST MONOCHROME ART DIRECTOR:
+    Keeps the exact Olven Pure Monochrome Swiss-Kinetic theme while crafting 100% unique,
+    topic-specific vector artwork for EVERY post (poster_svg + animated Reel act1_svg/act2_svg/act3_svg).
+    ONLY the final 4.85s OV Olventech White Swash Outro remains identical across Reels.
     """
-    spec["art_engine"] = "olven-10.3-monochrome-directors-cut"
-    spec["reel_mode"] = "olven_10_3_directors_cut"
+    memory = load_topic_memory()
+    media_type = "video" if spec.get("media_type") == "video" else (
+        "video" if os.environ.get("OLVEN_MEDIA_TYPE") == "video" else "image"
+    )
+    seq_index = int(spec.get("seq_index", 0) or 0)
+    rig = choose_next_creative_rig(memory, seq_index, media_type)
+
+    spec.setdefault("poster_layout", rig["poster_layout"])
+    spec["art_engine"] = "olven-10.4-bespoke-monochrome"
+    spec["reel_mode"] = "olven_10_4_bespoke_directors_cut"
+    if isinstance(spec.get("reel_script"), dict):
+        rs = spec["reel_script"]
+        rs.setdefault("act2_engine", rig["act2_engine"])
+        rs.setdefault("act3_engine", rig["act3_engine"])
+        rs.setdefault("trans_1_2", rig["trans_1_2"])
+        rs.setdefault("trans_2_3", rig["trans_2_3"])
+        rs.setdefault("act1_bg", rig["act1_bg"])
+        rs.setdefault("act2_bg", rig["act2_bg"])
+        rs.setdefault("act3_bg", rig["act3_bg"])
+
+    provider, api_key = _detect_llm_provider()
+    if not provider or not api_key:
+        print(
+            f"  [Stage 3 Bespoke Art] No LLM key in env — using rotated rig "
+            f"(world={spec.get('visual_archetype')}, layout={spec.get('poster_layout')}, "
+            f"act2={rig['act2_engine']}, act3={rig['act3_engine']})"
+        )
+        return None
+
+    entries = memory.get("entries", [])
+    recent_metaphors = [
+        f"- {e.get('day_label')}: {e.get('visual_metaphor') or e.get('scene_file') or e.get('headline')}"
+        for e in entries[-12:]
+    ] or ["- None yet."]
+    used_fps = {e.get("svg_fingerprint") for e in entries if e.get("svg_fingerprint")}
+
+    want_reel_svgs = (media_type == "video") or bool(spec.get("_generate_reel_art"))
+    rs = spec.get("reel_script") or {}
+    facts = "\n".join(f"- {f}" for f in (spec.get("verified_facts") or [])) or f"- {spec.get('headline', '')}"
+
+    sys_prompt = """You are the Lead Swiss Motion & Vector Art Director for Olven Tech (olventech.com) — Apple x Nothing Tech x Teenage Engineering Pure Monochrome precision craft.
+
+NON-NEGOTIABLE DESIGN LAWS:
+1. THEME CONSISTENCY: Strictly Pure Monochrome + surgical primary accents ONLY:
+   - For poster_svg (viewBox="0 0 920 680"): use CSS variables var(--fg), var(--bg), var(--dim), var(--surf), var(--border), var(--ring) so the art adapts seamlessly to pure black, pure white, obsidian grid, or arch gray worlds! Plus ONLY surgical #FF2424 (pain/alert), #0057FF (AI intelligence/signal), #00C853 (verified win/speed).
+   - For Reel SVGs (viewBox="0 0 880 560"):
+     * act1_svg sits on PURE DARK (#000000/#111111): use #FFFFFF, #999999, #444444, #181818, #0D0D0D + surgical #FF2424 alert.
+     * act2_svg sits on PURE LIGHT (#F2F2F2/#FFFFFF): use #000000, #555555, #BBBBBB, #E2E2E2, #FFFFFF + surgical #00C853 / #FF2424 / #0057FF.
+     * act3_svg sits on PURE DARK (#000000): use #FFFFFF, #888888, #333333, #141414 + surgical #0057FF activation + #00C853 verified win.
+   - BANNED COLORS: NO purple, NO orange, NO yellow, NO cyan, NO teal, NO pink, NO navy (#0F172A), NO gradients with random colors!
+2. ZERO ASSET REUSE / BESPOKE EVERY POST:
+   - NEVER recycle generic 2-row "01 · ... / 02 · ..." comparison boxes!
+   - NEVER recycle 3 horizontal progress bars for Act 2!
+   - NEVER recycle a blue 4-point star circle next to a green checkmark circle for Act 3!
+   - INVENT a vivid, iconic, architectural geometric object/diagram LITERALLY depicting TODAY'S SPECIFIC TOPIC (e.g., orbital satellite array, quantum key lattice cube, leaking cache TTL tank, AST code diff tree, thermal server blade rack, database shard ring, oscilloscope latency spike, vault padlock shackle, neural routing switchboard, checkout conveyor, cryptographic wave, etc.).
+3. GALLERY-GRADE SVG CRAFT & ZERO OVERLAP:
+   - Keep ALL coordinates comfortably inside margins: [50..870, 45..635] for 920x680 posters; [50..830, 45..515] for 880x560 Reel acts.
+   - Use 14 to 42 crisp geometric primitives (path, rect, circle, line, polygon, polyline, ellipse) with deliberate stroke hierarchy (1.5px hairlines, 3-5px hero contours, subtle concentric rings or technical ticks).
+   - Keep text sparse & surgical: MAX 6 <text> labels per SVG, MAX 22 chars each, font-family="IBM Plex Mono", font-weight="700", spaced generously (>= 48px vertical separation) so ZERO text labels EVER touch or overlap shapes/each other!
+   - Escape '&' as '&amp;'. Output ONLY valid raw JSON."""
+
+    reel_art_instructions = ""
+    if want_reel_svgs:
+        reel_art_instructions = f"""
+ALSO CRAFT 3 BESPOKE ANIMATED REEL SCENE SVGS (viewBox="0 0 880 560" each) MATCHING THESE EXACT ELEVENLABS VOICEOVER BEATS:
+- Act 1 VO (Dark bg — Problem/Hook): "{rs.get('vo_act1', '')}" (On-screen hook: "{rs.get('hook_line1', '')} {rs.get('hook_line2', '')}")
+- Act 2 VO (Light bg — Proof/Stakes): "{rs.get('vo_act2', '')}" (On-screen proof: "{rs.get('proof_line1', '')} {rs.get('proof_line2', '')}")
+- Act 3 VO (Dark bg — Engineered Solution): "{rs.get('vo_act3', '')}" (On-screen payoff: "{rs.get('morph_line1', '')} {rs.get('morph_line2', '')}")
+
+MOTION TAGGING FOR REEL SVGS (render_video.js drives these smoothly at 30fps synced to VO):
+Put data-anim attributes on <g> or shape elements inside act1_svg, act2_svg, act3_svg:
+- data-anim="draw" data-delay="0.15" -> live stroke drawing animation on paths/lines/circles/rects
+- data-anim="pop" data-delay="0.25" -> crisp spring scale-in reveal
+- data-anim="pulse" -> subtle living breathing scale/glow
+- data-anim="spin" or data-anim="orbit" -> smooth continuous rotation
+- data-anim="shake" -> mechanical tension vibration right before impact
+- data-anim="alert" -> snaps into Signal Red #FF2424 tension highlight right on Act 1 VO impact
+- data-anim="win" -> pops into Signal Green #00C853 lock right on Act 3 VO payoff
+- data-anim="slide-x" or data-anim="slide-y" -> directional kinetic motion
+- data-anim="count" data-from="0" data-to="99" data-suffix="%" -> live animated counter on a <text> element"""
+
+    schema_reel_fields = """,
+  "act1_svg": "<svg viewBox=\\"0 0 880 560\\" xmlns=\\"http://www.w3.org/2000/svg\\">...</svg>",
+  "act2_svg": "<svg viewBox=\\"0 0 880 560\\" xmlns=\\"http://www.w3.org/2000/svg\\">...</svg>",
+  "act3_svg": "<svg viewBox=\\"0 0 880 560\\" xmlns=\\"http://www.w3.org/2000/svg\\">...</svg>" """ if want_reel_svgs else ""
+
+    base_prompt = f"""TODAY'S TOPIC TO ILLUSTRATE:
+- Headline: {spec.get('headline', '')}
+- Poster Lines: {spec.get('poster_line1', '')} / {spec.get('poster_line2', '')}
+- Assigned Monochrome World: {spec.get('visual_archetype')} ({MONO_WORLD_LABELS.get(spec.get('visual_archetype', ''), '')})
+- Assigned Swiss Poster Layout: {spec.get('poster_layout')}
+- Verified Facts:
+{facts}
+
+RECENT VISUAL METAPHORS ALREADY USED (FORBIDDEN TO REPEAT — INVENT SOMETHING COMPLETELY DIFFERENT!):
+{chr(10).join(recent_metaphors)}
+{reel_art_instructions}
+
+Return ONE raw JSON object with EXACTLY these keys:
+{{
+  "visual_metaphor": "6-12 word description of the bespoke geometric art object/diagram invented for THIS topic",
+  "hero_stat": "Crisp 2-6 char focal number/metric (e.g. 26x, 0.4s, 99.9%, $1.05, 45GW)",
+  "figure_label": "FIG {seq_index:02d} · SHORT 2-3 WORD UPPERCASE SPECIMEN LABEL",
+  "poster_svg": "<svg viewBox=\\"0 0 920 680\\" xmlns=\\"http://www.w3.org/2000/svg\\">...</svg>"{schema_reel_fields}
+}}"""
+
+    feedback = ""
+    for attempt in range(1, 4):
+        prompt = base_prompt + (
+            f"\n\nPREVIOUS SVG ATTEMPT FAILED QA — FIX EVERY ISSUE:\n{feedback}" if feedback else ""
+        )
+        try:
+            if provider == "gemini":
+                raw, model_used = _call_gemini_text(api_key, sys_prompt, prompt, json_mode=True, use_google_search=False)
+            elif provider == "openai":
+                raw, model_used = _call_openai(api_key, sys_prompt, prompt, json_mode=True)
+            else:
+                raw, model_used = _call_anthropic(api_key, sys_prompt, prompt)
+            art = _extract_json_object(raw)
+        except Exception as exc:
+            print(f"  [Stage 3 Art Director attempt {attempt}/3] Request/JSON error: {exc}")
+            feedback = f"Return strictly valid raw JSON with properly escaped SVG quotes. Error: {exc}"
+            continue
+
+        all_errs: list[str] = []
+        poster_svg, poster_fp, p_errs = validate_and_sanitize_svg(
+            art.get("poster_svg", ""), 920, 680, "poster_svg", used_fingerprints=used_fps
+        )
+        all_errs.extend(p_errs)
+
+        act_svgs: dict[str, str] = {}
+        if want_reel_svgs:
+            for ak in ("act1_svg", "act2_svg", "act3_svg"):
+                clean_a, _, a_errs = validate_and_sanitize_svg(art.get(ak, ""), 880, 560, ak)
+                all_errs.extend(a_errs)
+                if clean_a:
+                    act_svgs[ak] = clean_a
+
+        if not all_errs and poster_svg:
+            spec["poster_svg"] = poster_svg
+            spec["svg_fingerprint"] = poster_fp
+            spec["visual_metaphor"] = (art.get("visual_metaphor") or spec.get("headline", ""))[:120]
+            if art.get("hero_stat"):
+                spec["hero_stat"] = str(art["hero_stat"]).strip()[:10]
+            if art.get("figure_label"):
+                spec["figure_label"] = str(art["figure_label"]).strip()[:36]
+            if want_reel_svgs and isinstance(spec.get("reel_script"), dict):
+                for ak, clean_a in act_svgs.items():
+                    spec["reel_script"][ak] = clean_a
+            print(
+                f"  [Stage 3 Bespoke Art PASS via {model_used} attempt {attempt}/3] "
+                f"layout={spec.get('poster_layout')} | metaphor='{spec['visual_metaphor']}' | "
+                f"reel_svgs={len(act_svgs)} | fp={poster_fp}"
+            )
+            return None
+
+        print(f"  [Stage 3 Art Director attempt {attempt}/3] Rejected ({len(all_errs)} issues):")
+        for e in all_errs[:6]:
+            print(f"    - {e}")
+        feedback = "\n".join(f"- {e}" for e in all_errs)
+
     print(
-        f"  [Stage 3 Pure Monochrome Engine] world={spec.get('visual_archetype')} | "
-        f"icon={spec.get('icon_scene', 'chat_stopwatch')} (ZERO AI art)"
+        f"  [Stage 3 Bespoke Art] Falling back cleanly to rotated procedural rig "
+        f"(layout={spec.get('poster_layout')}, act2={rig['act2_engine']}, act3={rig['act3_engine']})"
     )
     return None
 
 
 def pick_unposted_curated_fallback(case_notes: dict, seq_index: int, media_type: str = "image") -> dict:
     """
-    Olven 10.3 High-Retention Monochrome Curated Fallback:
-    Selects the next unposted viral client-generating topic from OLVEN10_MONO_LIBRARY.
+    Olven 10.4 High-Retention Monochrome Curated Fallback:
+    Selects the next unposted viral client-generating topic from OLVEN10_MONO_LIBRARY
+    and binds a non-repeating creative rig (layout + Reel engines + transitions).
     """
     memory = load_topic_memory()
     pillar = get_pillar_for_seq(seq_index)
+    rig = choose_next_creative_rig(memory, seq_index, media_type)
     used_slugs = {(e.get("topic_slug") or "").strip().lower() for e in memory.get("entries", [])}
     used_posters = {_normalize_text(e.get("poster_headline", "")) for e in memory.get("entries", [])}
     used_openers = {(e.get("linkedin_opener") or "").strip().lower() for e in memory.get("entries", [])}
@@ -983,6 +1364,17 @@ def pick_unposted_curated_fallback(case_notes: dict, seq_index: int, media_type:
         chosen_spec = copy.deepcopy(OLVEN10_MONO_LIBRARY[int(seq_index) % len(OLVEN10_MONO_LIBRARY)])
 
     chosen_spec.setdefault("doc_id", f"OLVEN #{seq_index:02d} · MONOCHROME STUDIO")
+    chosen_spec["poster_layout"] = rig["poster_layout"]
+    chosen_spec["media_type"] = media_type
     chosen_spec["generation_mode"] = "CURATED_MONO_LIBRARY"
-    chosen_spec["art_engine"] = "olven-10.3-monochrome-directors-cut"
+    chosen_spec["art_engine"] = "olven-10.4-bespoke-monochrome"
+    if isinstance(chosen_spec.get("reel_script"), dict):
+        rs = chosen_spec["reel_script"]
+        rs["act2_engine"] = rig["act2_engine"]
+        rs["act3_engine"] = rig["act3_engine"]
+        rs["trans_1_2"] = rig["trans_1_2"]
+        rs["trans_2_3"] = rig["trans_2_3"]
+        rs["act1_bg"] = rig["act1_bg"]
+        rs["act2_bg"] = rig["act2_bg"]
+        rs["act3_bg"] = rig["act3_bg"]
     return chosen_spec

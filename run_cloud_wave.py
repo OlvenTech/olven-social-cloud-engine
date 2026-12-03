@@ -102,6 +102,8 @@ def main():
     )
     spec, signals = build_spec_for_day(day_num, seq_index=seq_index, slot=slot, media_type=media_type)
     spec["seq_index"] = seq_index
+    spec["media_type"] = media_type
+    os.environ["OLVEN_MEDIA_TYPE"] = media_type
 
     from live_content_generator import generate_bespoke_editorial_art
     generate_bespoke_editorial_art(spec, wave_dir)
@@ -112,8 +114,9 @@ def main():
     spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
 
     print(
-        f"[2/6] Rendering Olven 10.3 Pure Monochrome Swiss Posters "
-        f"[pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}, icon={spec.get('icon_scene', 'chat_stopwatch')}] via Playwright..."
+        f"[2/6] Rendering Olven 10.4 Bespoke Monochrome Posters "
+        f"[pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}, "
+        f"layout={spec.get('poster_layout', 'editorial_bottom_hero')}, bespoke_svg={bool(spec.get('poster_svg'))}] via Playwright..."
     )
     run_cmd(["node", str(BASE_DIR / "render_case_study.js"), str(spec_path), str(wave_dir)])
 

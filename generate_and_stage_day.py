@@ -360,14 +360,21 @@ def auto_remediate_captions(day_dir: Path, spec_path: Path, spec: dict, lint_out
     """
     rerender_needed = False
 
-    if "VISUAL DUPLICATE BLOCK" in lint_output or "ARCHETYPE REPEAT BLOCK" in lint_output:
+    if "VISUAL DUPLICATE BLOCK" in lint_output or "ARCHETYPE REPEAT BLOCK" in lint_output or "LAYOUT REPEAT BLOCK" in lint_output or "ART REPEAT BLOCK" in lint_output:
+        from olven10_mono_library import MONO_ICON_SCENES, POSTER_LAYOUTS
         cur_arch = spec.get("visual_archetype", MONO_ARCHETYPE_ROTATION[0])
         pool = MONO_DARK_WORLDS if _is_light_zine(cur_arch) else MONO_LIGHT_WORLDS
         next_arch = pool[(attempt - 1) % len(pool)]
-        print(f"  [Self-Heal] Rotating Pure Monochrome world from '{cur_arch}' -> '{next_arch}' for maximum contrast...")
+        cur_layout = spec.get("poster_layout", POSTER_LAYOUTS[0])
+        next_layout = POSTER_LAYOUTS[(POSTER_LAYOUTS.index(cur_layout) + attempt) % len(POSTER_LAYOUTS)] if cur_layout in POSTER_LAYOUTS else POSTER_LAYOUTS[attempt % len(POSTER_LAYOUTS)]
+        cur_icon = spec.get("icon_scene", MONO_ICON_SCENES[0])
+        next_icon = MONO_ICON_SCENES[(MONO_ICON_SCENES.index(cur_icon) + attempt) % len(MONO_ICON_SCENES)] if cur_icon in MONO_ICON_SCENES else MONO_ICON_SCENES[attempt % len(MONO_ICON_SCENES)]
+        print(f"  [Self-Heal] Rotating world '{cur_arch}' -> '{next_arch}', layout '{cur_layout}' -> '{next_layout}', scene -> '{next_icon}'...")
         spec["visual_archetype"] = next_arch
         spec["editorial_mode"] = next_arch
-        spec["reel_mode"] = "olven_10_3_directors_cut"
+        spec["poster_layout"] = next_layout
+        spec["icon_scene"] = next_icon
+        spec["reel_mode"] = "olven_10_4_bespoke_directors_cut"
         with open(spec_path, "w", encoding="utf-8") as f:
             json.dump(spec, f, indent=2)
         rerender_needed = True

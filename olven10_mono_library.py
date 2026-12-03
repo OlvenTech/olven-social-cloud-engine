@@ -35,6 +35,48 @@ MONO_ICON_SCENES = [
     "missed_call",
     "demo_crack",
     "five_steps",
+    "cache_decay",
+    "shield_lattice",
+    "pipeline_router",
+    "orbital_nodes",
+]
+
+# 6 Distinct Swiss Editorial Poster Compositions (rotated so consecutive posts NEVER share a layout)
+POSTER_LAYOUTS = [
+    "editorial_bottom_hero",
+    "editorial_top_headline",
+    "swiss_split_column",
+    "framed_specimen",
+    "metric_monolith",
+    "band_contrast",
+]
+
+# 6 Distinct Reel Act 2 Proof Engines (used alongside bespoke per-topic SVG art — NEVER repeating 3 bars!)
+REEL_ACT2_ENGINES = [
+    "radial_arc_gauge",
+    "decay_curve_graph",
+    "split_metric_duel",
+    "vertical_columns",
+    "ratio_matrix",
+    "horizontal_bars",
+]
+
+# 6 Distinct Reel Act 3 Solution Engines (used alongside bespoke per-topic SVG art — NEVER repeating star->check!)
+REEL_ACT3_ENGINES = [
+    "pipeline_nodes",
+    "shield_lock",
+    "split_before_after",
+    "concentric_radar",
+    "layered_stack",
+    "liquid_morph_rail",
+]
+
+# 4 Physical Match-Cut Transitions for Act 1->2 and Act 2->3 (Act 3->4 stays 100% LOCKED White Swash Outro!)
+REEL_TRANSITIONS = [
+    "diagonal_shutter",
+    "vertical_curtain",
+    "horizontal_slide",
+    "radial_iris",
 ]
 
 # 50/35/15 Reach-First Pillar Cadence (P1 Reach -> P2 Authority -> P3 Direct Client Offer)

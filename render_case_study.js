@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Olven Tech 10.3 — Pure Monochrome Swiss-Kinetic Poster Engine
+ * Olven Tech 10.4 — Bespoke Per-Post Pure Monochrome Swiss Poster Engine
  * Enforces agent.md Constitution:
  *   - 4 Strict Dark <-> Light Monochrome Worlds (guaranteed spatial RGB distance >> 150):
  *       * mono_pure_black    (#000000)
@@ -8,8 +8,12 @@
  *       * mono_obsidian_grid (#111111 with subtle architectural hairline grid)
  *       * mono_arch_gray     (#F2F2F2)
  *   - Surgical Primary Accents ONLY: Signal Red (#FF2424), Electric Blue (#0057FF), Signal Green (#00C853).
- *   - 6 Universally Recognizable Iconic Visual Templates (<1.0s comprehension, ZERO text walls, ZERO AI slop):
- *       chat_stopwatch | spinner_bolt | moon_bookings | missed_call | demo_crack | five_steps
+ *   - PRIORITY #1: Topic-bespoke monochrome SVG crafted fresh per post (spec.poster_svg)
+ *     audited & auto-centered via live Chromium getBBox() + zero-text-overlap QA.
+ *   - 6 Distinct Swiss Editorial Poster Layouts (rotated so consecutive posts NEVER share a skeleton):
+ *       editorial_bottom_hero | editorial_top_headline | swiss_split_column |
+ *       framed_specimen | metric_monolith | band_contrast
+ *   - 10 Distinct Procedural Monochrome Fallback Scenes if LLM art is offline or fails geometry QA.
  *   - Renders all 4 Make.com platform formats:
  *       instagram.png (1080x1350), linkedin.png (1200x1200), facebook.png (1620x1080), x.png (1920x1080)
  */
@@ -59,6 +63,15 @@ const PALETTES = {
   },
 };
 
+const VALID_LAYOUTS = new Set([
+  'editorial_bottom_hero',
+  'editorial_top_headline',
+  'swiss_split_column',
+  'framed_specimen',
+  'metric_monolith',
+  'band_contrast',
+]);
+
 const ACCENT_HEX = {
   red: '#FF2424',
   blue: '#0057FF',
@@ -83,8 +96,27 @@ function highlightAccent(line, accentWord, accentHex) {
   );
 }
 
+function deriveHeroStat(spec) {
+  if (spec.hero_stat && String(spec.hero_stat).trim()) return String(spec.hero_stat).trim().slice(0, 10);
+  const pd = spec.poster_data || {};
+  if (pd.top_stat && String(pd.top_stat).trim()) return String(pd.top_stat).trim().slice(0, 10);
+  const rs = spec.reel_script || {};
+  if (Array.isArray(rs.proof_rows) && rs.proof_rows[0] && rs.proof_rows[0].val) {
+    return String(rs.proof_rows[0].val).trim().slice(0, 10);
+  }
+  const m = String(spec.poster_headline || spec.headline || '').match(/(\$?\d+(?:\.\d+)?(?:[%×xKkMmBb+]|ms|s|m|h)?)/);
+  return m ? m[1] : '10×';
+}
+
+function deriveFigureLabel(spec) {
+  if (spec.figure_label && String(spec.figure_label).trim()) return String(spec.figure_label).trim().slice(0, 38);
+  const seq = Number(spec.seq_index || 1);
+  const slug = String(spec.topic_slug || spec.icon_scene || 'SYSTEM').replace(/[-_]+/g, ' ').toUpperCase().split(/\s+/).slice(0, 3).join(' ');
+  return `FIG ${String(seq).padStart(2, '0')} · ${slug}`;
+}
+
 // ============================================================================
-// 6 RECOGNIZABLE ICONIC VISUAL TEMPLATES (Monochrome + Surgical Red/Blue/Green)
+// 10 DISTINCT PROCEDURAL MONOCHROME FALLBACK SCENES (used ONLY if bespoke SVG unavailable)
 // ============================================================================
 function renderSceneSvg(scene, data, p) {
   const d = data || {};
@@ -92,6 +124,108 @@ function renderSceneSvg(scene, data, p) {
   const dim = p.dim;
   const border = p.border;
   const surf = p.surface;
+  const fitStat = (s, maxW, maxSz) => Math.min(maxSz, Math.max(26, Math.floor(maxW / (Math.max(1, String(s).length) * 0.62))));
+
+  if (scene === 'cache_decay') {
+    const winVal = esc(d.top_stat || '$0.04');
+    const lossVal = esc(d.bot_stat || '$1.05');
+    const winLbl = esc((d.top_tag || 'WARM CACHE').replace(/^0\d\s*[·.-]\s*/i, '').slice(0, 18));
+    const lossLbl = esc((d.bot_tag || 'COLD REBUILD').replace(/^0\d\s*[·.-]\s*/i, '').slice(0, 18));
+    return `<svg viewBox="0 0 920 680" width="100%" height="100%">
+      <rect x="64" y="88" width="792" height="470" rx="28" fill="${surf}" stroke="${border}" stroke-width="2"/>
+      <line x1="120" y1="168" x2="800" y2="168" stroke="${border}" stroke-width="1.2" stroke-dasharray="6 8"/>
+      <line x1="120" y1="296" x2="800" y2="296" stroke="${border}" stroke-width="1.2" stroke-dasharray="6 8"/>
+      <line x1="120" y1="424" x2="800" y2="424" stroke="${border}" stroke-width="1.2" stroke-dasharray="6 8"/>
+      <line x1="120" y1="490" x2="800" y2="490" stroke="${p.ring}" stroke-width="2.5"/>
+      <line x1="120" y1="140" x2="120" y2="490" stroke="${p.ring}" stroke-width="2.5"/>
+      <path d="M 120 436 L 340 436 L 385 430 L 420 218 L 620 184 L 780 176" fill="none" stroke="#FF2424" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 120 448 L 780 442" fill="none" stroke="#00C853" stroke-width="5.5" stroke-linecap="round"/>
+      <line x1="398" y1="142" x2="398" y2="490" stroke="${fg}" stroke-width="2" stroke-dasharray="8 7"/>
+      <rect x="312" y="106" width="172" height="36" rx="18" fill="${fg}"/>
+      <text x="398" y="130" fill="${p.bg}" font-family="IBM Plex Mono" font-size="18" font-weight="700" text-anchor="middle">TTL CLIFF</text>
+      <circle cx="780" cy="176" r="14" fill="#FF2424"/>
+      <circle cx="780" cy="176" r="32" fill="rgba(255,36,36,0.16)"/>
+      <text x="760" y="150" fill="#FF2424" font-family="IBM Plex Mono" font-size="38" font-weight="700" text-anchor="end">${lossVal}</text>
+      <text x="760" y="224" fill="${dim}" font-family="IBM Plex Mono" font-size="18" font-weight="600" text-anchor="end">${lossLbl}</text>
+      <circle cx="780" cy="442" r="14" fill="#00C853"/>
+      <circle cx="780" cy="442" r="30" fill="rgba(0,200,83,0.18)"/>
+      <text x="760" y="422" fill="#00C853" font-family="IBM Plex Mono" font-size="38" font-weight="700" text-anchor="end">${winVal}</text>
+      <text x="760" y="476" fill="${dim}" font-family="IBM Plex Mono" font-size="18" font-weight="600" text-anchor="end">${winLbl}</text>
+      <text x="120" y="532" fill="${dim}" font-family="IBM Plex Mono" font-size="18" font-weight="600">00:00</text>
+      <text x="460" y="532" fill="${dim}" font-family="IBM Plex Mono" font-size="18" font-weight="600" text-anchor="middle">ELAPSED TIME</text>
+      <text x="800" y="532" fill="${dim}" font-family="IBM Plex Mono" font-size="18" font-weight="600" text-anchor="end">30:00</text>
+    </svg>`;
+  }
+
+  if (scene === 'shield_lattice') {
+    const winVal = esc(d.top_stat || '99.9%');
+    const winLbl = esc((d.top_tag || 'VERIFIED SHIELD').replace(/^0\d\s*[·.-]\s*/i, '').slice(0, 20));
+    return `<svg viewBox="0 0 920 680" width="100%" height="100%">
+      <circle cx="460" cy="330" r="250" fill="none" stroke="${p.ringOuter}" stroke-width="1.8"/>
+      <circle cx="460" cy="330" r="196" fill="none" stroke="${p.ring}" stroke-width="2" stroke-dasharray="10 10"/>
+      <polygon points="460,112 632,208 632,418 460,544 288,418 288,208" fill="${surf}" stroke="${fg}" stroke-width="4"/>
+      <polygon points="460,158 588,230 588,392 460,488 332,392 332,230" fill="none" stroke="#0057FF" stroke-width="3"/>
+      <line x1="460" y1="158" x2="460" y2="488" stroke="${border}" stroke-width="1.8"/>
+      <line x1="332" y1="230" x2="588" y2="392" stroke="${border}" stroke-width="1.8"/>
+      <line x1="588" y1="230" x2="332" y2="392" stroke="${border}" stroke-width="1.8"/>
+      <circle cx="460" cy="322" r="56" fill="#00C853"/>
+      <polyline points="434,324 452,342 488,302" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="288" cy="208" r="10" fill="#0057FF"/>
+      <circle cx="632" cy="208" r="10" fill="#0057FF"/>
+      <circle cx="288" cy="418" r="10" fill="${fg}"/>
+      <circle cx="632" cy="418" r="10" fill="${fg}"/>
+      <rect x="330" y="574" width="260" height="52" rx="26" fill="${fg}"/>
+      <text x="460" y="608" fill="${p.bg}" font-family="IBM Plex Mono" font-size="24" font-weight="700" text-anchor="middle">${winLbl} · ${winVal}</text>
+    </svg>`;
+  }
+
+  if (scene === 'pipeline_router') {
+    const winVal = esc(d.top_stat || '0.4s');
+    const lossVal = esc(d.bot_stat || 'CRASH');
+    return `<svg viewBox="0 0 920 680" width="100%" height="100%">
+      <path d="M 190 340 C 310 340, 320 190, 460 190 L 660 190" fill="none" stroke="#0057FF" stroke-width="5.5"/>
+      <path d="M 190 340 C 310 340, 320 490, 460 490 L 660 490" fill="none" stroke="${p.ring}" stroke-width="3.5" stroke-dasharray="10 10"/>
+      <rect x="64" y="276" width="140" height="128" rx="26" fill="${surf}" stroke="${fg}" stroke-width="4"/>
+      <circle cx="134" cy="340" r="24" fill="${fg}"/>
+      <text x="134" y="438" fill="${dim}" font-family="IBM Plex Mono" font-size="19" font-weight="700" text-anchor="middle">INPUT</text>
+      <rect x="404" y="130" width="144" height="120" rx="24" fill="#0057FF"/>
+      <polygon points="476,162 492,190 476,218 460,190" fill="#FFFFFF"/>
+      <rect x="404" y="430" width="144" height="120" rx="24" fill="${surf}" stroke="${p.ring}" stroke-width="3"/>
+      <line x1="454" y1="470" x2="498" y2="510" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
+      <line x1="498" y1="470" x2="454" y2="510" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="740" cy="190" r="68" fill="rgba(0,200,83,0.14)" stroke="#00C853" stroke-width="4"/>
+      <text x="740" y="200" fill="#00C853" font-family="IBM Plex Mono" font-size="34" font-weight="700" text-anchor="middle">${winVal}</text>
+      <text x="740" y="294" fill="#00C853" font-family="IBM Plex Mono" font-size="19" font-weight="700" text-anchor="middle">VERIFIED</text>
+      <circle cx="740" cy="490" r="68" fill="rgba(255,36,36,0.12)" stroke="#FF2424" stroke-width="3.5"/>
+      <text x="740" y="500" fill="#FF2424" font-family="IBM Plex Mono" font-size="30" font-weight="700" text-anchor="middle">${lossVal}</text>
+      <text x="740" y="594" fill="${dim}" font-family="IBM Plex Mono" font-size="19" font-weight="700" text-anchor="middle">UNCHECKED</text>
+    </svg>`;
+  }
+
+  if (scene === 'orbital_nodes') {
+    const winVal = esc(d.top_stat || '10×');
+    return `<svg viewBox="0 0 920 680" width="100%" height="100%">
+      <circle cx="460" cy="340" r="248" fill="none" stroke="${p.ringOuter}" stroke-width="2"/>
+      <ellipse cx="460" cy="340" rx="340" ry="128" transform="rotate(-18 460 340)" fill="none" stroke="${fg}" stroke-width="2.5" stroke-dasharray="10 8"/>
+      <ellipse cx="460" cy="340" rx="340" ry="128" transform="rotate(18 460 340)" fill="none" stroke="#0057FF" stroke-width="3"/>
+      <circle cx="460" cy="340" r="108" fill="${surf}" stroke="${fg}" stroke-width="4.5"/>
+      <text x="460" y="356" fill="${fg}" font-family="IBM Plex Mono" font-size="56" font-weight="700" text-anchor="middle">${winVal}</text>
+      <g transform="translate(152 246)">
+        <rect x="-36" y="-22" width="72" height="44" rx="12" fill="#0057FF"/>
+        <circle cx="0" cy="0" r="9" fill="#FFFFFF"/>
+      </g>
+      <g transform="translate(768 434)">
+        <rect x="-36" y="-22" width="72" height="44" rx="12" fill="#00C853"/>
+        <polyline points="-12,2 -3,11 14,-8" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <g transform="translate(744 226)">
+        <circle cx="0" cy="0" r="26" fill="rgba(255,36,36,0.16)" stroke="#FF2424" stroke-width="3.5"/>
+        <circle cx="0" cy="0" r="8" fill="#FF2424"/>
+      </g>
+      <line x1="188" y1="262" x2="364" y2="310" stroke="#0057FF" stroke-width="3"/>
+      <line x1="556" y1="370" x2="732" y2="424" stroke="#00C853" stroke-width="3.5"/>
+    </svg>`;
+  }
 
   if (scene === 'spinner_bolt') {
     const lt = esc(d.left_top || 'LOAD TIME: 3.0s');
@@ -114,7 +248,6 @@ function renderSceneSvg(scene, data, p) {
       <rect x="135" y="530" width="180" height="44" rx="22" fill="rgba(255,36,36,0.12)"/>
       <circle cx="164" cy="552" r="6" fill="#FF2424"/>
       <text x="236" y="559" fill="#FF2424" font-family="IBM Plex Mono" font-size="19" font-weight="700" text-anchor="middle">${lp}</text>
-
       <text x="695" y="92" fill="${fg}" font-family="IBM Plex Mono" font-size="22" font-weight="700" letter-spacing="3" text-anchor="middle">${rt}</text>
       <g transform="translate(695 325)">
         <circle cx="0" cy="0" r="174" fill="none" stroke="${p.ringOuter}" stroke-width="1.8"/>
@@ -166,15 +299,11 @@ function renderSceneSvg(scene, data, p) {
     </svg>`;
   }
 
-  const fitStat = (s, maxW, maxSz) => Math.min(maxSz, Math.max(26, Math.floor(maxW / (Math.max(1, String(s).length) * 0.62))));
-
   if (scene === 'demo_crack') {
     const topTag = esc(d.top_tag || '01 · ENGINEERED PRODUCT');
     const topStatStr = String(d.top_stat || '99.9%');
     const botTag = esc(d.bot_tag || '02 · 10-MIN VIBE DEMO');
     const botStatStr = String(d.bot_stat || 'CRASH');
-    const topStat = esc(topStatStr);
-    const botStat = esc(botStatStr);
     const topSz = fitStat(topStatStr, 225, 58);
     const botSz = fitStat(botStatStr, 225, 48);
     return `<svg viewBox="0 0 920 680" width="100%" height="100%">
@@ -191,8 +320,7 @@ function renderSceneSvg(scene, data, p) {
         <circle cx="0" cy="0" r="44" fill="#00C853"/>
         <polyline points="-18,2 -4,16 20,-14" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
       </g>
-      <text x="898" y="214" fill="#00C853" font-family="IBM Plex Mono" font-size="${topSz}" font-weight="700" text-anchor="end">${topStat}</text>
-
+      <text x="898" y="214" fill="#00C853" font-family="IBM Plex Mono" font-size="${topSz}" font-weight="700" text-anchor="end">${esc(topStatStr)}</text>
       <text x="24" y="416" fill="${dim}" font-family="IBM Plex Mono" font-size="22" font-weight="600" letter-spacing="3">${botTag}</text>
       <path d="M 48 534 C 145 432, 200 622, 278 504 C 344 412, 268 606, 388 558 C 468 524, 448 442, 536 538" fill="none" stroke="${p.ring}" stroke-width="4.5" stroke-linecap="round"/>
       <path d="M 80 548 C 194 626, 268 442, 382 520 C 446 566, 492 480, 550 534" fill="none" stroke="${fg}" stroke-width="2.5" stroke-dasharray="8 9" stroke-linecap="round" opacity="0.6"/>
@@ -201,7 +329,7 @@ function renderSceneSvg(scene, data, p) {
         <line x1="-16" y1="-16" x2="16" y2="16" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
         <line x1="16" y1="-16" x2="-16" y2="16" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
       </g>
-      <text x="898" y="550" fill="#FF2424" font-family="IBM Plex Mono" font-size="${botSz}" font-weight="700" text-anchor="end">${botStat}</text>
+      <text x="898" y="550" fill="#FF2424" font-family="IBM Plex Mono" font-size="${botSz}" font-weight="700" text-anchor="end">${esc(botStatStr)}</text>
     </svg>`;
   }
 
@@ -210,8 +338,6 @@ function renderSceneSvg(scene, data, p) {
     const topStatStr = String(d.top_stat || '3.2×');
     const botTag = esc(d.bot_tag || '02 · BLOATED 5-STEP FLOW');
     const botStatStr = String(d.bot_stat || '-70%');
-    const topStat = esc(topStatStr);
-    const botStat = esc(botStatStr);
     const topSz = fitStat(topStatStr, 310, 72);
     const botSz = fitStat(botStatStr, 290, 62);
     return `<svg viewBox="0 0 920 680" width="100%" height="100%">
@@ -225,8 +351,7 @@ function renderSceneSvg(scene, data, p) {
       <text x="220" y="206" fill="${p.bg}" font-family="IBM Plex Mono" font-size="29" font-weight="700" text-anchor="middle">1 TAP</text>
       <line x1="344" y1="196" x2="545" y2="196" stroke="#00C853" stroke-width="5"/>
       <polyline points="530,182 546,196 530,210" fill="none" stroke="#00C853" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-      <text x="898" y="216" fill="#00C853" font-family="IBM Plex Mono" font-size="${topSz}" font-weight="700" text-anchor="end">${topStat}</text>
-
+      <text x="898" y="216" fill="#00C853" font-family="IBM Plex Mono" font-size="${topSz}" font-weight="700" text-anchor="end">${esc(topStatStr)}</text>
       <text x="24" y="416" fill="${dim}" font-family="IBM Plex Mono" font-size="22" font-weight="600" letter-spacing="3">${botTag}</text>
       ${[0, 1, 2, 3, 4].map((i) => {
         const x = 24 + i * 112;
@@ -237,11 +362,10 @@ function renderSceneSvg(scene, data, p) {
           ${i < 4 ? `<line x1="${x + 95}" y1="532" x2="${x + 109}" y2="532" stroke="${p.ring}" stroke-width="2.5"/>` : ''}
         `;
       }).join('')}
-      <text x="898" y="550" fill="#FF2424" font-family="IBM Plex Mono" font-size="${botSz}" font-weight="700" text-anchor="end">${botStat}</text>
+      <text x="898" y="550" fill="#FF2424" font-family="IBM Plex Mono" font-size="${botSz}" font-weight="700" text-anchor="end">${esc(botStatStr)}</text>
     </svg>`;
   }
 
-  // Default & missed_call / chat_stopwatch: Crisp 2-Row Iconic Flow Contrast (Green Win vs Red Loss)
   const isCall = scene === 'missed_call';
   const topTag = esc(d.top_tag || (isCall ? '01 · MISSED CALL + AI TEXT-BACK' : '01 · REPLY UNDER 60 SEC'));
   const topTime = esc(d.top_time || (isCall ? '00:08' : '00:12'));
@@ -249,59 +373,55 @@ function renderSceneSvg(scene, data, p) {
   const botTime = esc(d.bot_time || (isCall ? 'NO REPLY' : '24:00:00'));
   const topStatStr = String(d.top_stat || (isCall ? '74%' : '10×'));
   const botStatStr = String(d.bot_stat || (isCall ? '-85%' : '-90%'));
-  const topStat = esc(topStatStr);
-  const botStat = esc(botStatStr);
-  const topStatSize = topStatStr.length >= 6 ? 46 : (topStatStr.length === 5 ? 54 : (topStatStr.length === 4 ? 62 : 72));
-  const botStatSize = botStatStr.length >= 6 ? 44 : (botStatStr.length === 5 ? 52 : (botStatStr.length === 4 ? 58 : 64));
+  const topStatSize = fitStat(topStatStr, 220, 72);
+  const botStatSize = fitStat(botStatStr, 220, 64);
   const fadedStroke = p.isDark ? '#525252' : '#B0B0B0';
   const fadedBar = p.isDark ? '#4A4A4A' : '#BDBDBD';
 
   return `<svg viewBox="0 0 920 680" width="100%" height="100%">
     <line x1="20" y1="340" x2="900" y2="340" stroke="${border}" stroke-width="1.5"/>
     <text x="24" y="66" fill="#00C853" font-family="IBM Plex Mono" font-size="22" font-weight="700" letter-spacing="3">${topTag}</text>
-
     <g transform="translate(24 112)">
-      <path d="M 28 0 H 192 Q 220 0 220 28 V 112 Q 220 140 192 140 H 62 L 22 172 L 28 140 H 28 Q 0 140 0 112 V 28 Q 0 0 28 0 Z"
-        fill="${surf}" stroke="${fg}" stroke-width="4"/>
+      <path d="M 28 0 H 192 Q 220 0 220 28 V 112 Q 220 140 192 140 H 62 L 22 172 L 28 140 H 28 Q 0 140 0 112 V 28 Q 0 0 28 0 Z" fill="${surf}" stroke="${fg}" stroke-width="4"/>
       <rect x="34" y="42" width="152" height="14" rx="7" fill="${fg}"/>
       <rect x="34" y="74" width="98" height="14" rx="7" fill="${dim}"/>
       <circle cx="212" cy="8" r="14" fill="#00C853"/>
     </g>
-
     <line x1="280" y1="184" x2="500" y2="184" stroke="#00C853" stroke-width="5"/>
     <polyline points="486,170 502,184 486,198" fill="none" stroke="#00C853" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="390" y="160" fill="${fg}" font-family="IBM Plex Mono" font-size="24" font-weight="700" text-anchor="middle">${topTime}</text>
-
     <circle cx="602" cy="184" r="94" fill="none" stroke="${p.ringOuter}" stroke-width="1.5"/>
     <circle cx="602" cy="184" r="68" fill="none" stroke="${p.ring}" stroke-width="1.8"/>
     <circle cx="602" cy="184" r="46" fill="#00C853"/>
     <polyline points="582,186 596,200 625,168" fill="none" stroke="#FFFFFF" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="898" y="202" fill="#00C853" font-family="IBM Plex Mono" font-size="${topStatSize}" font-weight="700" text-anchor="end">${topStat}</text>
-
+    <text x="898" y="202" fill="#00C853" font-family="IBM Plex Mono" font-size="${topStatSize}" font-weight="700" text-anchor="end">${esc(topStatStr)}</text>
     <text x="24" y="416" fill="${dim}" font-family="IBM Plex Mono" font-size="22" font-weight="600" letter-spacing="3">${botTag}</text>
-
     <g transform="translate(24 462)" opacity="0.6">
-      <path d="M 28 0 H 192 Q 220 0 220 28 V 112 Q 220 140 192 140 H 62 L 22 172 L 28 140 H 28 Q 0 140 0 112 V 28 Q 0 0 28 0 Z"
-        fill="${surf}" stroke="${fadedStroke}" stroke-width="3.5"/>
+      <path d="M 28 0 H 192 Q 220 0 220 28 V 112 Q 220 140 192 140 H 62 L 22 172 L 28 140 H 28 Q 0 140 0 112 V 28 Q 0 0 28 0 Z" fill="${surf}" stroke="${fadedStroke}" stroke-width="3.5"/>
       <rect x="34" y="42" width="152" height="14" rx="7" fill="${fadedBar}"/>
       <rect x="34" y="74" width="98" height="14" rx="7" fill="${border}"/>
       <circle cx="212" cy="8" r="14" fill="#FF2424"/>
     </g>
-
     <line x1="280" y1="534" x2="500" y2="534" stroke="${fadedStroke}" stroke-width="3.5" stroke-dasharray="10 12"/>
     <text x="390" y="510" fill="#FF2424" font-family="IBM Plex Mono" font-size="24" font-weight="700" text-anchor="middle">${botTime}</text>
-
     <circle cx="602" cy="534" r="46" fill="rgba(255,36,36,0.12)" stroke="#FF2424" stroke-width="3.5"/>
     <line x1="585" y1="517" x2="619" y2="551" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
     <line x1="619" y1="517" x2="585" y2="551" stroke="#FF2424" stroke-width="6" stroke-linecap="round"/>
-    <text x="898" y="552" fill="#FF2424" font-family="IBM Plex Mono" font-size="${botStatSize}" font-weight="700" text-anchor="end">${botStat}</text>
+    <text x="898" y="552" fill="#FF2424" font-family="IBM Plex Mono" font-size="${botStatSize}" font-weight="700" text-anchor="end">${esc(botStatStr)}</text>
   </svg>`;
 }
 
-function buildHtml(spec, plat) {
+// ============================================================================
+// 6 SWISS EDITORIAL POSTER COMPOSITIONS (Same Monochrome Theme, Different Layout Every Post)
+// ============================================================================
+function buildHtml(spec, plat, forceProcedural = false) {
   const arch = PALETTES[spec.visual_archetype] ? spec.visual_archetype : 'mono_pure_black';
   const p = PALETTES[arch];
-  const scene = spec.icon_scene || 'chat_stopwatch';
+  const scene = spec.icon_scene || 'cache_decay';
+  const layout = VALID_LAYOUTS.has(spec.poster_layout) ? spec.poster_layout : 'editorial_bottom_hero';
+  const useBespoke = !forceProcedural && typeof spec.poster_svg === 'string' && spec.poster_svg.includes('<svg');
+  const svgMarkup = useBespoke ? spec.poster_svg : renderSceneSvg(scene, spec.poster_data, p);
+
   const rawLines = (spec.poster_headline || 'Reply in 60s.\nClose 10× more.').split(/\n/);
   const l1 = spec.poster_line1 || rawLines[0] || 'Reply in 60s.';
   const l2 = spec.poster_line2 || rawLines[1] || 'Close 10× more.';
@@ -310,59 +430,238 @@ function buildHtml(spec, plat) {
 
   const hl1 = highlightAccent(l1, accentWord, accentHex);
   const hl2 = highlightAccent(l2, accentWord, accentHex);
+  const heroStat = esc(deriveHeroStat(spec));
+  const figLabel = esc(deriveFigureLabel(spec));
   const isWide = plat.isWide;
-  const headSize = isWide ? (plat.width >= 1900 ? 92 : 82) : (plat.height <= 1200 ? 84 : 94);
+  const headSize = isWide ? (plat.width >= 1900 ? 86 : 78) : (plat.height <= 1200 ? 80 : 90);
   const gridCss = p.gridLine
     ? `background-image: linear-gradient(to right, ${p.gridLine} 1px, transparent 1px), linear-gradient(to bottom, ${p.gridLine} 1px, transparent 1px); background-size: 90px 90px;`
     : '';
 
+  let bodyHtml = '';
+  if (layout === 'editorial_top_headline') {
+    bodyHtml = `
+      <div class="body-top-head ${isWide ? 'wide-split-rev' : ''}">
+        <div class="head-block">
+          <div class="eyebrow"><span class="dot" style="background:${accentHex};"></span>${figLabel}</div>
+          <div class="headline">${hl1}<br/><span class="line-dim">${hl2}</span></div>
+        </div>
+        <div class="visual">${svgMarkup}</div>
+      </div>`;
+  } else if (layout === 'swiss_split_column') {
+    bodyHtml = `
+      <div class="body-swiss-split ${isWide ? 'is-wide' : ''}">
+        <div class="split-left">
+          <div class="eyebrow"><span class="dot" style="background:${accentHex};"></span>${figLabel}</div>
+          <div class="mono-stat" style="color:${accentHex};">${heroStat}</div>
+          <div class="headline split-hl">${hl1}<br/><span class="line-dim">${hl2}</span></div>
+        </div>
+        <div class="split-divider"></div>
+        <div class="visual split-art">${svgMarkup}</div>
+      </div>`;
+  } else if (layout === 'framed_specimen') {
+    bodyHtml = `
+      <div class="body-specimen ${isWide ? 'is-wide' : ''}">
+        <div class="specimen-frame">
+          <div class="specimen-bar">
+            <span>${figLabel}</span>
+            <span class="spec-status"><span class="dot" style="background:${accentHex};"></span>LIVE SPEC</span>
+          </div>
+          <div class="visual specimen-art">${svgMarkup}</div>
+        </div>
+        <div class="headline specimen-hl">${hl1}<br/><span class="line-dim">${hl2}</span></div>
+      </div>`;
+  } else if (layout === 'metric_monolith') {
+    bodyHtml = `
+      <div class="body-monolith ${isWide ? 'is-wide' : ''}">
+        <div class="monolith-top">
+          <div class="monolith-num" style="color:${accentHex};">${heroStat}</div>
+          <div class="monolith-copy">
+            <div class="eyebrow">${figLabel}</div>
+            <div class="headline monolith-hl">${hl1}<br/><span class="line-dim">${hl2}</span></div>
+          </div>
+        </div>
+        <div class="visual monolith-art">${svgMarkup}</div>
+      </div>`;
+  } else if (layout === 'band_contrast') {
+    bodyHtml = `
+      <div class="body-band ${isWide ? 'is-wide' : ''}">
+        <div class="contrast-band">
+          <div class="band-tag">${figLabel}</div>
+          <div class="headline band-hl">${hl1}<br/><span class="band-dim">${hl2}</span></div>
+        </div>
+        <div class="visual band-art">${svgMarkup}</div>
+      </div>`;
+  } else {
+    // editorial_bottom_hero
+    bodyHtml = `
+      <div class="body-bottom-hero ${isWide ? 'is-wide' : ''}">
+        ${isWide ? `<div class="headline">${hl1}<br/><span class="line-dim">${hl2}</span></div>` : ''}
+        <div class="visual">${svgMarkup}</div>
+        ${!isWide ? `<div class="headline" style="margin-bottom:8px;">${hl1}<br/><span class="line-dim">${hl2}</span></div>` : ''}
+      </div>`;
+  }
+
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
     @font-face { font-family: 'Plus Jakarta Sans'; src: url(data:font/woff2;base64,${F_JAKARTA}) format('woff2'); font-weight: 400 800; }
     @font-face { font-family: 'IBM Plex Mono'; src: url(data:font/woff2;base64,${F_MONO}) format('woff2'); font-weight: 400 700; }
+    :root {
+      --bg: ${p.bg}; --fg: ${p.fg}; --dim: ${p.dim}; --muted: ${p.muted};
+      --surf: ${p.surface}; --border: ${p.border}; --ring: ${p.ring}; --ring-outer: ${p.ringOuter};
+      --accent: ${accentHex};
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       width: ${plat.width}px; height: ${plat.height}px; overflow: hidden;
-      background-color: ${p.bg}; color: ${p.fg}; ${gridCss}
+      background-color: var(--bg); color: var(--fg); ${gridCss}
       font-family: 'Plus Jakarta Sans', sans-serif;
       -webkit-font-smoothing: antialiased;
     }
     .wrap {
       width: 100%; height: 100%;
-      padding: ${isWide ? '64px 80px' : '64px 68px'};
-      display: flex; flex-direction: column; justify-content: space-between;
+      padding: ${isWide ? '56px 76px' : '58px 64px'};
+      display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
     }
-    .body-area {
-      flex: 1; min-height: 0;
-      display: ${isWide ? 'grid' : 'flex'};
-      ${isWide ? 'grid-template-columns: 44% 56%; align-items: center; gap: 40px;' : 'flex-direction: column; justify-content: space-between;'}
+    .visual { display: flex; align-items: center; justify-content: center; min-height: 0; min-width: 0; overflow: hidden; }
+    .visual svg { width: 100%; height: 100%; display: block; }
+    .headline { font-size: ${headSize}px; font-weight: 800; line-height: 1.02; letter-spacing: -0.045em; }
+    .line-dim { color: var(--dim); }
+    .eyebrow {
+      font-family: 'IBM Plex Mono', monospace; font-size: 18px; font-weight: 700;
+      letter-spacing: 0.14em; color: var(--dim); text-transform: uppercase;
+      display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
     }
-    .visual {
-      ${isWide ? 'height: 100%;' : 'flex: 1; min-height: 0;'}
-      display: flex; align-items: center; justify-content: center;
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+    /* Layout 1: editorial_bottom_hero */
+    .body-bottom-hero { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+    .body-bottom-hero .visual { flex: 1; }
+    .body-bottom-hero.is-wide { display: grid; grid-template-columns: 44% 56%; align-items: center; gap: 40px; }
+    .body-bottom-hero.is-wide .visual { height: 100%; }
+
+    /* Layout 2: editorial_top_headline */
+    .body-top-head { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+    .body-top-head .visual { flex: 1; }
+    .body-top-head.wide-split-rev { display: grid; grid-template-columns: 56% 44%; align-items: center; gap: 40px; }
+    .body-top-head.wide-split-rev .visual { order: 1; height: 100%; }
+    .body-top-head.wide-split-rev .head-block { order: 2; }
+
+    /* Layout 3: swiss_split_column */
+    .body-swiss-split { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+    .body-swiss-split .split-left { display: flex; flex-direction: column; gap: 8px; }
+    .body-swiss-split .mono-stat { font-family: 'IBM Plex Mono', monospace; font-size: ${isWide ? '128px' : '118px'}; font-weight: 700; line-height: 0.94; letter-spacing: -0.05em; margin-bottom: 6px; }
+    .body-swiss-split .split-hl { font-size: ${isWide ? '64px' : '70px'}; }
+    .body-swiss-split .split-divider { height: 1px; background: var(--border); width: 100%; }
+    .body-swiss-split .split-art { flex: 1; }
+    .body-swiss-split.is-wide { display: grid; grid-template-columns: 44% 1px 1fr; align-items: stretch; gap: 36px; }
+    .body-swiss-split.is-wide .split-left { justify-content: center; }
+    .body-swiss-split.is-wide .split-divider { width: 1px; height: 100%; }
+
+    /* Layout 4: framed_specimen */
+    .body-specimen { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 26px; }
+    .specimen-frame {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      background: var(--surf); border: 1.5px solid var(--border); border-radius: 26px; padding: 20px 26px 24px;
     }
-    .headline {
-      font-size: ${headSize}px; font-weight: 800;
-      line-height: 1.01; letter-spacing: -0.048em;
+    .specimen-bar {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 700;
+      letter-spacing: 0.12em; color: var(--dim); padding-bottom: 14px; border-bottom: 1px solid var(--border);
     }
-    .line-dim { color: ${p.dim}; }
+    .spec-status { display: flex; align-items: center; gap: 8px; color: var(--fg); }
+    .specimen-art { flex: 1; padding-top: 12px; }
+    .specimen-hl { text-align: center; font-size: ${isWide ? '72px' : '82px'}; }
+    .body-specimen.is-wide { display: grid; grid-template-columns: 58% 42%; align-items: center; gap: 40px; }
+    .body-specimen.is-wide .specimen-frame { height: 100%; }
+    .body-specimen.is-wide .specimen-hl { text-align: left; }
+
+    /* Layout 5: metric_monolith */
+    .body-monolith { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 22px; }
+    .monolith-top {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 28px;
+      padding-bottom: 22px; border-bottom: 1.5px solid var(--border);
+    }
+    .monolith-num {
+      font-family: 'IBM Plex Mono', monospace; font-size: ${isWide ? '138px' : '136px'};
+      font-weight: 700; line-height: 0.88; letter-spacing: -0.06em; flex-shrink: 0;
+    }
+    .monolith-copy { flex: 1; min-width: 0; }
+    .monolith-hl { font-size: ${isWide ? '60px' : '62px'}; }
+    .monolith-art { flex: 1; }
+    .body-monolith.is-wide { display: grid; grid-template-columns: 46% 54%; align-items: center; gap: 38px; }
+    .body-monolith.is-wide .monolith-top { flex-direction: column; align-items: flex-start; border-bottom: none; padding-bottom: 0; gap: 22px; }
+    .body-monolith.is-wide .monolith-art { height: 100%; }
+
+    /* Layout 6: band_contrast */
+    .body-band { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 24px; }
+    .contrast-band {
+      background: var(--fg); color: var(--bg); border-radius: 26px;
+      padding: ${isWide ? '44px 44px' : '38px 42px'};
+    }
+    .band-tag {
+      font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 700;
+      letter-spacing: 0.14em; opacity: 0.65; margin-bottom: 14px;
+    }
+    .band-hl { font-size: ${isWide ? '72px' : '78px'}; color: var(--bg); }
+    .band-dim { opacity: 0.66; }
+    .band-art { flex: 1; }
+    .body-band.is-wide { display: grid; grid-template-columns: 46% 54%; align-items: stretch; gap: 36px; }
+    .body-band.is-wide .contrast-band { display: flex; flex-direction: column; justify-content: center; }
+
     .foot {
       display: flex; align-items: center; justify-content: space-between;
-      padding-top: 24px; border-top: 1px solid ${p.border};
+      padding-top: 20px; border-top: 1px solid var(--border); flex-shrink: 0;
     }
     .logo { height: 36px; width: auto; display: block; mix-blend-mode: ${p.blend}; }
-    .url { font-family: 'IBM Plex Mono', monospace; font-size: 16px; color: ${p.muted}; letter-spacing: 0.04em; }
+    .url { font-family: 'IBM Plex Mono', monospace; font-size: 16px; color: var(--muted); letter-spacing: 0.04em; }
   </style></head><body>
     <div class="wrap">
-      <div class="body-area">
-        ${isWide ? `<div class="headline">${hl1}<br/><span class="line-dim">${hl2}</span></div>` : ''}
-        <div class="visual">${renderSceneSvg(scene, spec.poster_data, p)}</div>
-        ${!isWide ? `<div class="headline" style="margin-bottom:12px;">${hl1}<br/><span class="line-dim">${hl2}</span></div>` : ''}
-      </div>
+      ${bodyHtml}
       <div class="foot">
         <img class="logo" src="${p.logo}" alt="Olventech"/>
         <div class="url">olventech.com</div>
       </div>
     </div>
+    <script>
+      window.__auditAndFitSvg = function(isBespoke) {
+        const svg = document.querySelector('.visual svg');
+        if (!svg) return { ok: false, reason: 'missing svg' };
+        if (!isBespoke) return { ok: true, mode: 'procedural' };
+        const ns = 'http://www.w3.org/2000/svg';
+        const wrapG = document.createElementNS(ns, 'g');
+        const kids = Array.from(svg.childNodes).filter((n) => n.nodeType === 1 && n.tagName.toLowerCase() !== 'defs');
+        kids.forEach((k) => wrapG.appendChild(k));
+        svg.appendChild(wrapG);
+        let bb;
+        try { bb = wrapG.getBBox(); } catch (e) { return { ok: false, reason: 'getBBox failed' }; }
+        if (!bb || bb.width < 120 || bb.height < 80) {
+          return { ok: false, reason: 'svg bbox too small: ' + Math.round(bb ? bb.width : 0) + 'x' + Math.round(bb ? bb.height : 0) };
+        }
+        // Optical auto-fit inside [36..884, 30..650] preserving aspect ratio
+        const padX = 36, padY = 30, targetW = 920 - padX * 2, targetH = 680 - padY * 2;
+        const sc = Math.min(targetW / bb.width, targetH / bb.height, 1.25);
+        const tx = (920 - bb.width * sc) / 2 - bb.x * sc;
+        const ty = (680 - bb.height * sc) / 2 - bb.y * sc;
+        wrapG.setAttribute('transform', 'translate(' + tx.toFixed(2) + ' ' + ty.toFixed(2) + ') scale(' + sc.toFixed(4) + ')');
+
+        // Pairwise text-overlap audit inside bespoke SVG
+        const texts = Array.from(svg.querySelectorAll('text')).map((t) => ({
+          txt: (t.textContent || '').trim(),
+          r: t.getBoundingClientRect(),
+        })).filter((x) => x.txt.length > 0 && x.r.width > 1 && x.r.height > 1);
+        for (let i = 0; i < texts.length; i++) {
+          for (let j = i + 1; j < texts.length; j++) {
+            const a = texts[i].r, b = texts[j].r;
+            const ox = Math.min(a.right, b.right) - Math.max(a.left, b.left);
+            const oy = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+            if (ox > 6 && oy > 6) {
+              return { ok: false, reason: 'svg text overlap: "' + texts[i].txt + '" vs "' + texts[j].txt + '"' };
+            }
+          }
+        }
+        return { ok: true, mode: 'bespoke', bbox: { w: Math.round(bb.width), h: Math.round(bb.height) }, scale: Number(sc.toFixed(3)) };
+      };
+    </script>
   </body></html>`;
 }
 
@@ -384,7 +683,9 @@ async function main() {
   fs.mkdirSync(outDir, { recursive: true });
 
   const arch = PALETTES[spec.visual_archetype] ? spec.visual_archetype : 'mono_pure_black';
-  const scene = spec.icon_scene || 'chat_stopwatch';
+  const scene = spec.icon_scene || 'cache_decay';
+  const layout = VALID_LAYOUTS.has(spec.poster_layout) ? spec.poster_layout : 'editorial_bottom_hero';
+  let hasBespoke = typeof spec.poster_svg === 'string' && spec.poster_svg.includes('<svg');
 
   const browser = await chromium.launch({
     executablePath: detectChrome(),
@@ -393,21 +694,34 @@ async function main() {
   try {
     for (const plat of PLATFORMS) {
       const page = await browser.newPage({ viewport: { width: plat.width, height: plat.height }, deviceScaleFactor: 1 });
-      await page.setContent(buildHtml(spec, plat), { waitUntil: 'load' });
+      await page.setContent(buildHtml(spec, plat, !hasBespoke), { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
+      const audit = await page.evaluate((isB) => window.__auditAndFitSvg(isB), hasBespoke);
+      if (hasBespoke && !audit.ok) {
+        console.warn(`[Olven 10.4 Poster QA] Bespoke SVG rejected (${audit.reason}) — switching cleanly to procedural '${scene}'`);
+        hasBespoke = false;
+        await page.setContent(buildHtml(spec, plat, true), { waitUntil: 'load' });
+        await page.evaluate(() => document.fonts.ready);
+      }
       const outPath = path.join(outDir, plat.name);
       await page.screenshot({ path: outPath, type: 'png' });
       await page.close();
-      console.log(`[Olven 10.3 Poster OK] ${outPath} (${plat.width}x${plat.height})`);
+      console.log(`[Olven 10.4 Poster OK] ${outPath} (${plat.width}x${plat.height} · layout=${layout} · bespoke=${hasBespoke})`);
     }
   } finally {
     await browser.close();
   }
 
+  const metaphorSlug = String(spec.visual_metaphor || scene)
+    .toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 32) || scene;
   const meta = {
-    engine: 'olven-10.3-monochrome-directors-cut',
+    engine: 'olven-10.4-bespoke-monochrome',
     visual_archetype: arch,
-    scene_key: `${arch}::${scene}`,
+    poster_layout: layout,
+    visual_metaphor: spec.visual_metaphor || scene,
+    has_bespoke_svg: hasBespoke,
+    svg_fingerprint: hasBespoke ? (spec.svg_fingerprint || '') : '',
+    scene_key: `${arch}::${layout}::${metaphorSlug}`,
     icon_scene: scene,
     content_pillar: spec.content_pillar || 'P1_MARKET_STORY',
     topic_slug: spec.topic_slug || '',

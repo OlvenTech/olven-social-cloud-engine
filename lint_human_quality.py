@@ -188,13 +188,17 @@ def lint_visual_uniqueness(folder: Path, prev_override: list[Path] | None = None
 
     cur_sig = compute_spatial_rgb_signature(ig_path)
     cur_meta_path = folder / "visual-metadata.json"
+    cur_meta = {}
     cur_arch = None
     if cur_meta_path.exists():
         try:
-            meta = json.loads(cur_meta_path.read_text(encoding="utf-8"))
-            cur_arch = meta.get("scene_key") or meta.get("visual_archetype")
+            cur_meta = json.loads(cur_meta_path.read_text(encoding="utf-8"))
+            cur_arch = cur_meta.get("scene_key") or cur_meta.get("visual_archetype")
         except Exception:
             pass
+    cur_layout = cur_meta.get("poster_layout") or ""
+    cur_fp = cur_meta.get("svg_fingerprint") or ""
+    cur_metaphor = (cur_meta.get("visual_metaphor") or "").strip().lower()
 
     for idx, prev in enumerate(prev_folders):
         prev_ig = prev / "instagram.png"
@@ -206,17 +210,30 @@ def lint_visual_uniqueness(folder: Path, prev_override: list[Path] | None = None
             if dist < min_dist:
                 errors.append(
                     f"[VISUAL DUPLICATE BLOCK] {folder.name}/instagram.png is visually too similar to {prev.name}/instagram.png "
-                    f"(spatial RGB distance = {dist:.1f}, min = {min_dist:.1f}). Rotate Zine palette!"
+                    f"(spatial RGB distance = {dist:.1f}, min = {min_dist:.1f}). Rotate monochrome polarity & layout!"
                 )
 
         prev_meta_path = prev / "visual-metadata.json"
-        if cur_arch and prev_meta_path.exists():
+        if prev_meta_path.exists():
             try:
                 pmeta = json.loads(prev_meta_path.read_text(encoding="utf-8"))
                 prev_arch = pmeta.get("scene_key") or pmeta.get("visual_archetype")
-                if prev_arch == cur_arch:
+                if cur_arch and prev_arch == cur_arch:
                     errors.append(
                         f"[ARCHETYPE REPEAT BLOCK] {folder.name} repeats scene/archetype '{cur_arch}' from {prev.name}."
+                    )
+                if idx == 0 and cur_layout and pmeta.get("poster_layout") == cur_layout:
+                    errors.append(
+                        f"[LAYOUT REPEAT BLOCK] {folder.name} repeats poster_layout '{cur_layout}' from {prev.name}."
+                    )
+                if cur_fp and pmeta.get("svg_fingerprint") == cur_fp:
+                    errors.append(
+                        f"[ART REPEAT BLOCK] {folder.name} reuses identical SVG geometry fingerprint '{cur_fp}' from {prev.name}."
+                    )
+                prev_metaphor = (pmeta.get("visual_metaphor") or "").strip().lower()
+                if cur_metaphor and prev_metaphor and cur_metaphor == prev_metaphor:
+                    errors.append(
+                        f"[ART REPEAT BLOCK] {folder.name} repeats visual metaphor '{cur_metaphor}' from {prev.name}."
                     )
             except Exception:
                 pass

@@ -66,7 +66,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
 
-      - name: Execute Olven 10.3 Monochrome Director's Cut + ElevenLabs VO + Authentic Foley + Quality Gate
+      - name: Execute Olven 10.4 Bespoke Monochrome Director's Cut + ElevenLabs VO + Authentic Foley + Quality Gate
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
