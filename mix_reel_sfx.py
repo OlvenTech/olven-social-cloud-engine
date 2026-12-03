@@ -1,22 +1,26 @@
 #!/usr/bin/env python3
 """
-Olven Tech 10.3 — Production Studio Audio Master (ElevenLabs VO + Bundled Authentic Mixkit Foley SFX)
+Olven Tech 10.4 — Production Studio Audio Master (ElevenLabs VO + Bundled Authentic Mixkit Foley SFX)
 
 Enforces agent.md Section 3.3 & Section 2.1:
-  - ElevenLabs Studio Voiceover ("Eric — Smooth, Trustworthy", eleven_multilingual_v2) generated per Act
-    using ELEVENLABS_API_KEY from environment/GitHub Secrets (never hardcoded!).
-  - Reuses cached official "Olven Tech. Built clean." studio clip (assets/sfx/vo_outro_olventech.mp3)
-    for the Locked 4.85s Signature Outro.
+  - ElevenLabs Studio Voiceover ("Kristen - Upbeat social media influencer", voice_id=XZUXLIpE3dqJ9aCZUj2R,
+    eleven_multilingual_v2) generated per Act using ELEVENLABS_API_KEY from environment/GitHub Secrets (never hardcoded!).
+  - Auto-adds Kristen from ElevenLabs Voice Library if needed, and falls back gracefully to premade upbeat
+    American female voice ("Jessica", cgSgspJ2msm6clMCkdW9) if API key is on ElevenLabs Free tier (HTTP 402).
+  - Synthesizes & caches voice-matched "Olven Tech. Built clean." outro clip per voice_id so Acts 1-4
+    always share the exact same voice!
   - 100% authentic royalty-free studio-recorded Mixkit foley assets bundled in assets/sfx/ (zero synthetic beeps!).
   - Restrained low-passed minimalist pulse bed (assets/sfx/bed_deep_urban.mp3) tucked gently under voice
     (gain=0.072 + 62% sidechain voice ducking) and cut cleanly to silence right before the White Swash Outro!
-  - Outputs 48kHz stereo AAC (-14 LUFS, -1.0 dBTP) + exact vo_timings.json for millisecond video sync.
+  - Outputs 48kHz stereo WAV (-14 LUFS, -1.0 dBTP) + exact vo_timings.json for millisecond video sync.
 """
 import json
 import os
 import subprocess
 import sys
 import tempfile
+import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 import numpy as np
@@ -24,8 +28,12 @@ import numpy as np
 SR = 48000
 BASE_DIR = Path(__file__).resolve().parent
 SFX_DIR = BASE_DIR / "assets" / "sfx"
-DEFAULT_VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", "cjVigY5qzO86Huf0OWal").strip() or "cjVigY5qzO86Huf0OWal"
+KRISTEN_VOICE_ID = "XZUXLIpE3dqJ9aCZUj2R"
+PREMADE_FEMALE_FALLBACK_ID = "cgSgspJ2msm6clMCkdW9"  # Jessica — upbeat American female (works on all tiers)
+DEFAULT_VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", KRISTEN_VOICE_ID).strip() or KRISTEN_VOICE_ID
 DEFAULT_MODEL_ID = os.environ.get("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2").strip() or "eleven_multilingual_v2"
+_ACTIVE_VOICE_ID = DEFAULT_VOICE_ID
+_TRIED_LIBRARY_ADD = False
 
 
 def load_stereo(fp: Path, trim_silence=True, thresh=0.025, max_dur=None, fade_in=0.005, fade_out=0.03, af=None):
@@ -81,26 +89,46 @@ def place(buf: np.ndarray, at_sec: float, clip: np.ndarray, gain: float = 1.0, p
     buf[i0:i1, 1] += seg[:, 1] * right_g
 
 
-def synth_elevenlabs_clip(api_key: str, text: str, dst: Path, prev_text: str | None = None, next_text: str | None = None) -> bool:
-    if not api_key or not text.strip():
+def _try_add_library_voice(api_key: str, voice_id: str) -> bool:
+    """Looks up public_owner_id in ElevenLabs Voice Library and adds the shared voice to My Voices."""
+    global _TRIED_LIBRARY_ADD
+    if _TRIED_LIBRARY_ADD:
         return False
-    payload = {
-        "text": text.strip(),
-        "model_id": DEFAULT_MODEL_ID,
-        "voice_settings": {
-            "stability": 0.48,
-            "similarity_boost": 0.80,
-            "style": 0.22,
-            "use_speaker_boost": True,
-        },
-    }
-    if prev_text:
-        payload["previous_text"] = prev_text.strip()
-    if next_text:
-        payload["next_text"] = next_text.strip()
+    _TRIED_LIBRARY_ADD = True
+    try:
+        q = urllib.parse.urlencode({"search": "Kristen", "page_size": 30})
+        req = urllib.request.Request(
+            f"https://api.elevenlabs.io/v1/shared-voices?{q}",
+            headers={"xi-api-key": api_key, "Accept": "application/json"},
+            method="GET",
+        )
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        owner_id = None
+        for v in data.get("voices", []):
+            if v.get("voice_id") == voice_id and v.get("public_owner_id"):
+                owner_id = v["public_owner_id"]
+                break
+        if not owner_id:
+            return False
+        add_req = urllib.request.Request(
+            f"https://api.elevenlabs.io/v1/voices/add/{owner_id}/{voice_id}",
+            data=json.dumps({"new_name": "Kristen - Upbeat social media influencer"}).encode("utf-8"),
+            headers={"xi-api-key": api_key, "Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(add_req, timeout=20) as r:
+            r.read()
+        print(f"  [ElevenLabs VO] Auto-added Voice Library voice '{voice_id}' to My Voices.", flush=True)
+        return True
+    except Exception as exc:
+        print(f"  [ElevenLabs VO WARN] Could not auto-add library voice '{voice_id}': {exc}", flush=True)
+        return False
 
+
+def _post_elevenlabs_tts(api_key: str, voice_id: str, payload: dict, dst: Path) -> bool:
     req = urllib.request.Request(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{DEFAULT_VOICE_ID}?output_format=mp3_44100_128",
+        f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128",
         data=json.dumps(payload).encode("utf-8"),
         headers={
             "xi-api-key": api_key,
@@ -109,10 +137,58 @@ def synth_elevenlabs_clip(api_key: str, text: str, dst: Path, prev_text: str | N
         },
         method="POST",
     )
+    with urllib.request.urlopen(req, timeout=30) as r:
+        dst.write_bytes(r.read())
+    return dst.exists() and dst.stat().st_size > 1500
+
+
+def synth_elevenlabs_clip(api_key: str, text: str, dst: Path, prev_text: str | None = None, next_text: str | None = None) -> bool:
+    global _ACTIVE_VOICE_ID
+    if not api_key or not text.strip():
+        return False
+    payload = {
+        "text": text.strip(),
+        "model_id": DEFAULT_MODEL_ID,
+        "voice_settings": {
+            "stability": 0.45,
+            "similarity_boost": 0.80,
+            "style": 0.28,
+            "use_speaker_boost": True,
+        },
+    }
+    if prev_text:
+        payload["previous_text"] = prev_text.strip()
+    if next_text:
+        payload["next_text"] = next_text.strip()
+
     try:
-        with urllib.request.urlopen(req, timeout=30) as r:
-            dst.write_bytes(r.read())
-        return dst.exists() and dst.stat().st_size > 1500
+        return _post_elevenlabs_tts(api_key, _ACTIVE_VOICE_ID, payload, dst)
+    except urllib.error.HTTPError as he:
+        err_body = ""
+        try:
+            err_body = he.read().decode("utf-8", errors="ignore")[:240]
+        except Exception:
+            pass
+        if he.code == 404 and _try_add_library_voice(api_key, _ACTIVE_VOICE_ID):
+            try:
+                return _post_elevenlabs_tts(api_key, _ACTIVE_VOICE_ID, payload, dst)
+            except Exception as retry_exc:
+                print(f"  [ElevenLabs VO WARN] Retry after library add failed ({retry_exc}).", flush=True)
+        if he.code in (402, 403, 404) and _ACTIVE_VOICE_ID != PREMADE_FEMALE_FALLBACK_ID:
+            print(
+                f"  [ElevenLabs VO WARN] Voice '{_ACTIVE_VOICE_ID}' returned HTTP {he.code} ({err_body}). "
+                f"NOTE: ElevenLabs Voice Library voices require Starter+ API plan. "
+                f"Switching cleanly to premade American female voice '{PREMADE_FEMALE_FALLBACK_ID}' (Jessica) so Reel is never silent.",
+                flush=True,
+            )
+            _ACTIVE_VOICE_ID = PREMADE_FEMALE_FALLBACK_ID
+            try:
+                return _post_elevenlabs_tts(api_key, _ACTIVE_VOICE_ID, payload, dst)
+            except Exception as fb_exc:
+                print(f"  [ElevenLabs VO WARN] Fallback voice failed ({fb_exc}).", flush=True)
+                return False
+        print(f"  [ElevenLabs VO WARN] HTTP {he.code} synthesizing clip ({err_body}); continuing cleanly.", flush=True)
+        return False
     except Exception as exc:
         print(f"  [ElevenLabs VO WARN] Could not synthesize clip ({exc}); continuing cleanly.", flush=True)
         return False
@@ -141,16 +217,25 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
                 if synth_elevenlabs_clip(api_key, txt, p, prv, nxt):
                     vo_clips[idx] = load_stereo(p, trim_silence=True, thresh=0.02, fade_in=0.008, fade_out=0.04)
 
-        # Always reuse cached official studio "Olven Tech. Built clean." outro VO when text matches!
-        cached_outro = SFX_DIR / "vo_outro_olventech.mp3"
-        if t4.strip().lower() == "olven tech. built clean." and cached_outro.exists():
-            vo_clips[3] = load_stereo(cached_outro, trim_silence=True, thresh=0.02, fade_in=0.008, fade_out=0.04)
+        # Voice-matched Act 4 outro VO ("Olven Tech. Built clean.") — NEVER mix Kristen Acts 1-3 with legacy Eric outro!
+        voice_outro_cache = SFX_DIR / f"vo_outro_{_ACTIVE_VOICE_ID}.mp3"
+        legacy_outro = SFX_DIR / "vo_outro_olventech.mp3"
+        if t4.strip().lower() == "olven tech. built clean." and voice_outro_cache.exists():
+            vo_clips[3] = load_stereo(voice_outro_cache, trim_silence=True, thresh=0.02, fade_in=0.008, fade_out=0.04)
         elif api_key:
             p4 = tmp_dir / "vo_3.mp3"
             if synth_elevenlabs_clip(api_key, t4, p4, t3, None):
                 vo_clips[3] = load_stereo(p4, trim_silence=True, thresh=0.02, fade_in=0.008, fade_out=0.04)
+                if t4.strip().lower() == "olven tech. built clean.":
+                    try:
+                        (SFX_DIR / f"vo_outro_{_ACTIVE_VOICE_ID}.mp3").write_bytes(p4.read_bytes())
+                    except Exception:
+                        pass
+        elif legacy_outro.exists():
+            vo_clips[3] = load_stereo(legacy_outro, trim_silence=True, thresh=0.02, fade_in=0.008, fade_out=0.04)
 
     has_vo = any(c is not None for c in vo_clips[:3])
+    print(f"  [ElevenLabs VO] active_voice={_ACTIVE_VOICE_ID} | has_vo={has_vo}", flush=True)
     d1 = (len(vo_clips[0]) / SR) if vo_clips[0] is not None else 2.86
     d2 = (len(vo_clips[1]) / SR) if vo_clips[1] is not None else 3.35
     d3 = (len(vo_clips[2]) / SR) if vo_clips[2] is not None else 3.27

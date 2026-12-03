@@ -13,7 +13,7 @@
  *           - 6 distinct Act 2 Proof visual engines (radial_arc_gauge | decay_curve_graph | split_metric_duel | vertical_columns | ratio_matrix | horizontal_bars)
  *           - 6 distinct Act 3 Solution visual engines (pipeline_nodes | shield_lock | split_before_after | concentric_radar | layered_stack | liquid_morph_rail)
  *           - 4 rotated physical match-cut transitions (diagonal_shutter | vertical_curtain | horizontal_slide | radial_iris)
- *   - Millisecond-synced to ElevenLabs Studio VO ("Eric") + Authentic Mixkit Foley + Lowered Minimalist Pulse Bed
+ *   - Millisecond-synced to ElevenLabs Studio VO ("Kristen - Upbeat social media influencer") + Authentic Mixkit Foley + Lowered Minimalist Pulse Bed
  *   - Living Virtual Camera push-in + 3-frame spring micro-recoil + 35mm monochrome micro-grain
  *   - ZERO tiny mid-video logo watermark
  *   - MANDATORY 100% LOCKED 4.85s Signature Company Logo Outro (Pure White Curved Swash -> Infinity Morph -> 660px OV Olventech)
@@ -1362,14 +1362,23 @@ async function main() {
     const exactDur = totalFrames / FPS;
     const audioPath = path.join(path.dirname(outMp4), '_outro_audio.wav');
     execFileSync('python3', ['-c', `
-import subprocess, numpy as np
+import os, subprocess, tempfile, numpy as np
 from pathlib import Path
-from mix_reel_sfx import load_stereo, place, SR, SFX_DIR
+import mix_reel_sfx
+from mix_reel_sfx import load_stereo, place, synth_elevenlabs_clip, SR, SFX_DIR, DEFAULT_VOICE_ID
 dur = ${exactDur.toFixed(6)}
 n = int(round(dur * SR))
 vo = np.zeros((n, 2), dtype=np.float32)
 sfx = np.zeros((n, 2), dtype=np.float32)
-vo_p = SFX_DIR / "vo_outro_olventech.mp3"
+vo_p = SFX_DIR / f"vo_outro_{DEFAULT_VOICE_ID}.mp3"
+if not vo_p.exists() and os.environ.get("ELEVENLABS_API_KEY", "").strip():
+  with tempfile.TemporaryDirectory() as td:
+    tp = Path(td) / "outro.mp3"
+    if synth_elevenlabs_clip(os.environ["ELEVENLABS_API_KEY"].strip(), "Olven Tech. Built clean.", tp):
+      vo_p = SFX_DIR / f"vo_outro_{mix_reel_sfx._ACTIVE_VOICE_ID}.mp3"
+      vo_p.write_bytes(tp.read_bytes())
+if not vo_p.exists():
+  vo_p = SFX_DIR / "vo_outro_olventech.mp3"
 if vo_p.exists(): place(vo, 1.30, load_stereo(vo_p, trim_silence=True, thresh=0.02, fade_in=0.008, fade_out=0.04), gain=1.0)
 place(sfx, 0.00, load_stereo(SFX_DIR / "whoosh_swash.mp3", max_dur=0.75, fade_in=0.01, fade_out=0.16), gain=0.56)
 place(sfx, 0.28, load_stereo(SFX_DIR / "deep_heartbeat.mp3", max_dur=1.05, fade_in=0.01, fade_out=0.25), gain=0.38)
