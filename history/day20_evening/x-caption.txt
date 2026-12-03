@@ -1,5 +1,0 @@
-Gemini 4 wrote a compiler filling 97% of an LLM's weights with zero gradient descent.
-
-Training just 103M params on 1 GPU cut perplexity 11%.
-
-Are massive GPU clusters about to look primitive?

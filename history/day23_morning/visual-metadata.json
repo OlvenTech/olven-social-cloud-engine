@@ -1,0 +1,9 @@
+{
+  "engine": "olven-10.3-monochrome-directors-cut",
+  "visual_archetype": "mono_obsidian_grid",
+  "scene_key": "mono_obsidian_grid::demo_crack",
+  "icon_scene": "demo_crack",
+  "content_pillar": "P2_AI_BUILD",
+  "topic_slug": "ai-coding-agents-need-real-code-review",
+  "headline": "Why Cheap AI App Builds Crack Without Real Code Review"
+}

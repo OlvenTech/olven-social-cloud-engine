@@ -1,7 +1,5 @@
-An 8-minute coffee break on an AI coding agent turns a $0.04 prompt cache read into a $1.05 cache write.
+A developer with 17 years of freelance experience just explained why managing AI coding agents feels like endless code review. Anyone can generate an app with a few tokens today, yet every LLM line still needs validation before shipping to real users.
 
-Requesty tracked 30 days of coding-agent traffic and found 23.1% of Claude bills went to rebuilding expired caches, compared to 9.3% on GPT. The culprit is a 5-minute default cache TTL versus 30 minutes.
+At Olven Tech, we combine AI build speed with senior engineering review so your software launches fast and holds up under real traffic.
 
-Most teams watch token pricing per million and miss the timer hiding underneath.
-
-How long are your AI agent caches surviving between developer prompts?
+Speed without verification is just technical debt on a timer.
