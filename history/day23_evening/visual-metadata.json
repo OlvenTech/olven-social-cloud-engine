@@ -1,0 +1,13 @@
+{
+  "engine": "olven-10.4-bespoke-monochrome",
+  "visual_archetype": "mono_arch_gray",
+  "poster_layout": "metric_monolith",
+  "visual_metaphor": "chat_stopwatch",
+  "has_bespoke_svg": false,
+  "svg_fingerprint": "",
+  "scene_key": "mono_arch_gray::metric_monolith::chat_stopwatch",
+  "icon_scene": "chat_stopwatch",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "speed-to-lead-15min-rule",
+  "headline": "Why Waiting 15 Minutes to Reply Costs 78% of Your Leads"
+}

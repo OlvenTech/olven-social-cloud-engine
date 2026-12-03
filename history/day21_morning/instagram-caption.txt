@@ -1,4 +1,0 @@
-Your AI agent happily wrote 160 ADRs, 45 RFCs, and 300 plans.
-Good luck figuring out which architecture decision still applies.
-Pairing Claude with Obsidian keeps domain status visible.
-At Olven Tech, we build AI automation and apps that stay clear.

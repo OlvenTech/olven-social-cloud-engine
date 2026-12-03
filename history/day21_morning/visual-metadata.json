@@ -1,9 +1,0 @@
-{
-  "engine": "olven-7.0-editorial-comic-zine",
-  "visual_archetype": "zine_sky_blueprint",
-  "scene_key": "zine_sky_blueprint",
-  "comic_scene": "robot_chef_chaos_vs_conductor",
-  "content_pillar": "P2_AI_BUILD",
-  "art_engine": "procedural-zine-comic",
-  "poster_headline": "AI Wrote 505 Docs.\nNone Stayed Accurate."
-}

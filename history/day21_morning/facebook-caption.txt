@@ -1,4 +1,0 @@
-AI coding agents make generating 160 ADRs, 45 RFCs, and 300 plans look easy.
-Knowing which architecture doc actually expired is the real boss fight.
-Teams are pairing Claude with Obsidian so system decisions stay readable.
-How many expired plans are sitting in your repo?
