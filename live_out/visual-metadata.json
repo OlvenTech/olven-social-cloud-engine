@@ -1,13 +1,13 @@
 {
   "engine": "olven-10.4-bespoke-monochrome",
-  "visual_archetype": "mono_arch_gray",
-  "poster_layout": "metric_monolith",
-  "visual_metaphor": "chat_stopwatch",
+  "visual_archetype": "mono_pure_black",
+  "poster_layout": "editorial_top_headline",
+  "visual_metaphor": "spinner_bolt",
   "has_bespoke_svg": false,
   "svg_fingerprint": "",
-  "scene_key": "mono_arch_gray::metric_monolith::chat_stopwatch",
-  "icon_scene": "chat_stopwatch",
-  "content_pillar": "P1_MARKET_STORY",
-  "topic_slug": "speed-to-lead-15min-rule",
-  "headline": "Why Waiting 15 Minutes to Reply Costs 78% of Your Leads"
+  "scene_key": "mono_pure_black::editorial_top_headline::spinner_bolt",
+  "icon_scene": "spinner_bolt",
+  "content_pillar": "P2_AI_BUILD",
+  "topic_slug": "slow-app-3-second-bounce-tax",
+  "headline": "Why a 3-Second Mobile Load Time Kills 53% of Your Sales"
 }

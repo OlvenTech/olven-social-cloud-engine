@@ -1,3 +1,2 @@
-78% of buyers pick who replies first.
-Reply under 60s = 10x more booked clients. Wait 24h = -90% drop.
-Fix your speed before spending more on ads.
+53% of mobile users bounce after 3.0 seconds.
+Before rewriting your landing page copy, make your app load in 0.4 seconds.

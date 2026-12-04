@@ -1,0 +1,2 @@
+53% of mobile users bounce after 3.0 seconds.
+Before rewriting your landing page copy, make your app load in 0.4 seconds.

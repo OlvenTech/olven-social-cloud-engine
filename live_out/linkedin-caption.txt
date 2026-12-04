@@ -1,7 +1,7 @@
-78% of inbound buyers pick whichever business replies first.
+53% of mobile visitors close your site or app before it even finishes loading at 3.0 seconds.
 
-Waiting 15 minutes feels normal to a busy team, yet conversion drops 10x between a 60-second response and a next-day email.
+You can spend thousands on paid traffic and still lose half your pipeline to bloated templates, uncached APIs, and heavy scripts.
 
-Most founders don't have a lead generation problem. They have a response speed leak.
+At Olven Tech we engineer lean web and mobile apps targeting 0.4s load times so traffic actually converts.
 
-How fast does your team reply to a fresh lead right now?
+When was the last time you tested your checkout speed on 4G?
