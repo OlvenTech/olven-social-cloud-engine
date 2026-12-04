@@ -1,2 +1,3 @@
-53% of mobile users quit after 3.0s of loading.
-0.4s engineered speed beats another $5K in ad spend.
+A 20 RPM IP rate limiter let 10 AI API calls burn 160,000 tokens in 30 seconds.
+One retry loop at that pace drains 19.2M tokens in an hour.
+Are your LLM routes token-capped?

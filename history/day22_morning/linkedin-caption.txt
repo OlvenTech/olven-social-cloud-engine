@@ -1,5 +1,0 @@
-Most companies burn 6 months waiting on agencies to turn AI concepts into working software. Meanwhile, code-driven AI workflows now let tight engineering teams generate deterministic UI, test logic, and iterate without prompt guesswork.
-
-At Olven Tech, we skip bloated retainers. We ship custom AI automation, web apps, and mobile apps in focused 3-week sprints built for production speed.
-
-Ready to launch in 21 days instead of next quarter? Reach out at contact@olventech.com

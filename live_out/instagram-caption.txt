@@ -1,3 +1,3 @@
-53% of mobile buyers leave if your app takes over 3 seconds to load.
-Cutting load time to 0.4s turns the exact same traffic into higher revenue.
-Test your site on mobile data today.
+A 20 RPM rate limiter will not save your AI API budget.
+Just 10 requests in 30 seconds burned 160,000 tokens without tripping the limit. One broken loop hits 19.2 million tokens in an hour.
+How are you capping LLM token spend?

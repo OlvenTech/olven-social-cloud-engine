@@ -1,7 +1,7 @@
-53% of mobile visitors close your site or app before it even finishes loading at 3.0 seconds.
+Shipping an AI endpoint with a 20 requests per minute IP rate limiter feels safe until a retry loop hits production.
 
-You can spend thousands on paid traffic and still lose half your pipeline to bloated templates, uncached APIs, and heavy scripts.
+In one recent test, 10 requests in 30 seconds never tripped the limiter and burned 160,000 LLM tokens. At 20 RPM, one broken client loop hits 1,200 requests and drains 19.2 million tokens in one hour.
 
-At Olven Tech we engineer lean web and mobile apps targeting 0.4s load times so traffic actually converts.
+One prompt can pack 12,000 input tokens.
 
-When was the last time you tested your checkout speed on 4G?
+Are your AI APIs capped by token budgets, or only request counts?

@@ -1,2 +1,3 @@
-Bloated websites and slow apps quietly cost 53% of mobile buyers at the 3-second mark.
-Engineering sub-second 0.4s load speed fixes conversion without spending another dollar on ads.
+Traditional IP rate limits fail on generative AI endpoints because one prompt can carry 12,000 input tokens.
+At 20 requests per minute, one buggy frontend retry loop drains 19.2 million tokens in a single hour.
+Do you enforce per-user token limits on your AI routes?

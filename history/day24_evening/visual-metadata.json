@@ -1,0 +1,13 @@
+{
+  "engine": "olven-10.4-bespoke-monochrome",
+  "visual_archetype": "mono_pure_white",
+  "poster_layout": "framed_specimen",
+  "visual_metaphor": "Narrow 20-RPM aperture gate expanding into flooded 19.2M-token reservoir drain",
+  "has_bespoke_svg": true,
+  "svg_fingerprint": "d07922fef40ecfda",
+  "scene_key": "mono_pure_white::framed_specimen::narrow_20_rpm_aperture_gate_expa",
+  "icon_scene": "shield_lattice",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "unprotected-ai-endpoint-token-drain",
+  "headline": "Why Standard Rate Limiters Fail to Stop 19.2M Token Drains"
+}
