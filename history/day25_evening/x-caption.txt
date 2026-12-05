@@ -1,0 +1,3 @@
+NSA dropped P-256 in 2015. Now analysts think AI rediscovered the 256-bit attack.
+Curve25519 powers Chrome, Signal, and WireGuard, so PQC cannot wait.
+Will your team migrate encryption keys before exploits ship?

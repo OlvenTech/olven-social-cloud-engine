@@ -1,0 +1,4 @@
+NSA dropped P-256 in 2015. Now analysts think AI rediscovered why 256-bit curves are weak.
+Curve25519 secures browsers, VPNs, and messaging apps everywhere.
+Upgrading production APIs to post-quantum cryptography is urgent now.
+Are your apps still running 256-bit defaults, or upgrading?

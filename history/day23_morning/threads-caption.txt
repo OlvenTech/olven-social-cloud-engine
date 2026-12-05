@@ -1,3 +1,0 @@
-A 17-year developer warned that managing AI coding agents turns into endless code review.
-
-Tokens write apps in minutes, but unchecked LLM code breaks in production unless engineers verify every line.

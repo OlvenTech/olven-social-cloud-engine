@@ -1,3 +1,0 @@
-A 17-year web dev says managing AI coding agents feels like endless code review.
-
-Cheap tokens ship prototypes fast, but production software still needs strict engineering validation.

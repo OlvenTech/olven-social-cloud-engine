@@ -1,5 +1,7 @@
-Most apps still spin up heavy legacy containers just to render customer PDFs and reports.
+The NSA just warned teams off classic 256-bit elliptic curve cryptography, and researchers suspect AI models rediscovered a flaw hidden since 2015.
 
-Weavon shows what lean engineering looks like: 99.93% Pandoc parity packed into a 9.3 MB Rust binary that runs 15x to 50x faster with zero TeX bloat.
+Curve25519 and P-256 sit behind Chrome, Signal, WhatsApp, and WireGuard traffic. Once LLMs reproduce math attacks on 256-bit keys, old crypto defaults become a liability in production software.
 
-At Olven Tech, we apply that same mindset to every backend and AI pipeline we build. Smaller binaries, lower cloud bills, and instant app speed for your users.
+Moving APIs and auth pipelines to post-quantum standards beats scrambling after automated exploits hit.
+
+Are your production apps migrating past 256-bit keys yet?

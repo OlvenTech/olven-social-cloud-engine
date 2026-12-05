@@ -1,3 +1,0 @@
-A 17-year developer just called managing AI coding agents one endless code review. Cheap tokens build fast, but unchecked LLM code cracks under real traffic.
-
-At Olven Tech, we pair AI build speed with strict engineering review so your software ships ready.
