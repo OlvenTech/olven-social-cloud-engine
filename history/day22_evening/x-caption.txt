@@ -1,3 +1,0 @@
-An 8-minute pause turns a $0.04 AI prompt cache read into $1.05.
-23.1% of Claude agent spend rebuilds expired 5-min caches vs 9.3% on GPT's 30-min TTL.
-What is your prompt cache hit rate?

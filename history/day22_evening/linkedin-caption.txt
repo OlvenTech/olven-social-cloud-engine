@@ -1,7 +1,0 @@
-An 8-minute coffee break on an AI coding agent turns a $0.04 prompt cache read into a $1.05 cache write.
-
-Requesty tracked 30 days of coding-agent traffic and found 23.1% of Claude bills went to rebuilding expired caches, compared to 9.3% on GPT. The culprit is a 5-minute default cache TTL versus 30 minutes.
-
-Most teams watch token pricing per million and miss the timer hiding underneath.
-
-How long are your AI agent caches surviving between developer prompts?

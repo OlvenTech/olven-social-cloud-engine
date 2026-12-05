@@ -1,3 +1,0 @@
-An 8-minute coffee break turns a $0.04 AI cache read into a $1.05 rewrite.
-23.1% of Claude coding-agent spend went to expired 5-minute caches vs 9.3% on GPT's 30-minute TTL.
-Have you audited your prompt cache hit rate lately?

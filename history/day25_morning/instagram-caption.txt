@@ -1,0 +1,3 @@
+Stop paying cloud tax for bloated PDF servers.
+Weavon packs 99.93% Pandoc parity into a 9.3 MB Rust binary, running 50x faster with zero TeX.
+At Olven Tech, we engineer lean Rust and AI pipelines that keep your app instant.

@@ -1,7 +1,5 @@
-Shipping an AI endpoint with a 20 requests per minute IP rate limiter feels safe until a retry loop hits production.
+Most apps still spin up heavy legacy containers just to render customer PDFs and reports.
 
-In one recent test, 10 requests in 30 seconds never tripped the limiter and burned 160,000 LLM tokens. At 20 RPM, one broken client loop hits 1,200 requests and drains 19.2 million tokens in one hour.
+Weavon shows what lean engineering looks like: 99.93% Pandoc parity packed into a 9.3 MB Rust binary that runs 15x to 50x faster with zero TeX bloat.
 
-One prompt can pack 12,000 input tokens.
-
-Are your AI APIs capped by token budgets, or only request counts?
+At Olven Tech, we apply that same mindset to every backend and AI pipeline we build. Smaller binaries, lower cloud bills, and instant app speed for your users.

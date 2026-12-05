@@ -1,9 +1,0 @@
-{
-  "engine": "olven-10.3-monochrome-directors-cut",
-  "visual_archetype": "mono_pure_white",
-  "scene_key": "mono_pure_white::chat_stopwatch",
-  "icon_scene": "chat_stopwatch",
-  "content_pillar": "P1_MARKET_STORY",
-  "topic_slug": "claude-5-minute-prompt-cache-cost",
-  "headline": "Why 5-Minute AI Cache Expiry Wastes 23.1% of Spend"
-}
