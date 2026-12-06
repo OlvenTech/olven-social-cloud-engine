@@ -1,13 +1,13 @@
 {
   "engine": "olven-10.4-bespoke-monochrome",
-  "visual_archetype": "mono_pure_black",
-  "poster_layout": "editorial_bottom_hero",
-  "visual_metaphor": "shield_lattice",
-  "has_bespoke_svg": false,
-  "svg_fingerprint": "",
-  "scene_key": "mono_pure_black::editorial_bottom_hero::shield_lattice",
-  "icon_scene": "shield_lattice",
-  "content_pillar": "P3_DIRECT_OFFER",
-  "topic_slug": "production-ai-apps-3-week-sprints-no-ssrf",
-  "headline": "Ship Custom AI and Apps in 3 Weeks Without Leaks"
+  "visual_archetype": "mono_pure_white",
+  "poster_layout": "framed_specimen",
+  "visual_metaphor": "Lossy memory compression funnel contrasted with immutable SQL event ledger",
+  "has_bespoke_svg": true,
+  "svg_fingerprint": "906c2cb30cdb93f2",
+  "scene_key": "mono_pure_white::framed_specimen::lossy_memory_compression_funnel_",
+  "icon_scene": "pipeline_router",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "sql-event-logs-beat-fancy-ai-memory",
+  "headline": "Why Simple SQL Event Logs Beat Fancy AI Memory"
 }

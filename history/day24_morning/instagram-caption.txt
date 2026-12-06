@@ -1,3 +1,0 @@
-53% of mobile buyers leave if your app takes over 3 seconds to load.
-Cutting load time to 0.4s turns the exact same traffic into higher revenue.
-Test your site on mobile data today.

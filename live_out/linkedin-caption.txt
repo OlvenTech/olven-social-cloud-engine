@@ -1,7 +1,1 @@
-Coding agents like Mistral Vibe can trace massive codebases in 7 seconds, yet rushed AI builds still ship silent flaws.
-
-One classic example is a URL preview fetcher on EC2. Even with a build-time egress allowlist, link-local requests to 169.254.169.254 and DNS rebinding still leak IAM role credentials.
-
-Speed without security costs you twice. At Olven Tech, we ship custom AI automation, web, and mobile apps engineered for production in 3-week sprints.
-
-Book your next build: contact@olventech.com
+Teams spend weeks building complex AI memory layers, only to watch their agents forget key details. New research from Hatchery shows the Bitter Lesson hits agent memory too. Compressing past chats into summaries drops critical context early. Letting an LLM run 1 clean SQL query over an immutable event log beats specialized memory systems on major benchmarks. Are you storing raw event logs or still compressing agent memory?

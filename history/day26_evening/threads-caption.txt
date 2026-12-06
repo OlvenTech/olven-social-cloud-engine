@@ -1,0 +1,3 @@
+AI memory layers compress past chats and lose critical context.
+Benchmarks prove 1 clean SQL query over an immutable event log beats specialized memory systems.
+Still using lossy summaries, or switching to raw event logs?

@@ -1,0 +1,4 @@
+Most AI agents suffer from session amnesia, and memory compression quietly deletes useful context.
+Benchmarks show 1 direct SQL query over a raw event log beats complex memory layers.
+Stop summarizing too early.
+What breaks most often in your AI agent workflows?

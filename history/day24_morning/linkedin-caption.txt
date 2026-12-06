@@ -1,7 +1,0 @@
-53% of mobile visitors close your site or app before it even finishes loading at 3.0 seconds.
-
-You can spend thousands on paid traffic and still lose half your pipeline to bloated templates, uncached APIs, and heavy scripts.
-
-At Olven Tech we engineer lean web and mobile apps targeting 0.4s load times so traffic actually converts.
-
-When was the last time you tested your checkout speed on 4G?
