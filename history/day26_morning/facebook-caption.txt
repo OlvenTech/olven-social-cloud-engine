@@ -1,0 +1,3 @@
+A 7-second AI agent trace shows how 1 unchecked URL fetcher exposes EC2 IAM keys via 169.254.169.254. Fast code still needs real engineering.
+We ship hardened AI automation, web, and mobile apps in 3-week sprints.
+contact@olventech.com

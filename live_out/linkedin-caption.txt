@@ -1,7 +1,7 @@
-The NSA just warned teams off classic 256-bit elliptic curve cryptography, and researchers suspect AI models rediscovered a flaw hidden since 2015.
+Coding agents like Mistral Vibe can trace massive codebases in 7 seconds, yet rushed AI builds still ship silent flaws.
 
-Curve25519 and P-256 sit behind Chrome, Signal, WhatsApp, and WireGuard traffic. Once LLMs reproduce math attacks on 256-bit keys, old crypto defaults become a liability in production software.
+One classic example is a URL preview fetcher on EC2. Even with a build-time egress allowlist, link-local requests to 169.254.169.254 and DNS rebinding still leak IAM role credentials.
 
-Moving APIs and auth pipelines to post-quantum standards beats scrambling after automated exploits hit.
+Speed without security costs you twice. At Olven Tech, we ship custom AI automation, web, and mobile apps engineered for production in 3-week sprints.
 
-Are your production apps migrating past 256-bit keys yet?
+Book your next build: contact@olventech.com

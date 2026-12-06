@@ -1,4 +1,3 @@
-The NSA warned teams off 256-bit elliptic curves after a 2015 weakness resurfaced.
-Researchers suspect LLMs reproduced the attack on Curve25519 and P-256 keys.
-Time to audit your TLS and API encryption stack.
-Is your team moving to post-quantum keys yet?
+A 7-second AI agent trace shows how 1 unchecked URL fetcher exposes EC2 IAM keys via 169.254.169.254. Fast code still needs real engineering.
+We ship hardened AI automation, web, and mobile apps in 3-week sprints.
+contact@olventech.com
