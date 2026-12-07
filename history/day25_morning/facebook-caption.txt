@@ -1,3 +1,0 @@
-Bloated document servers slow down your entire app.
-Weavon delivers 99.93% Pandoc parity in a 9.3 MB Rust binary, running 15x to 50x faster without TeX.
-Lean software engineering cuts server bills and speeds up every user export.

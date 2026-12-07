@@ -1,2 +1,2 @@
-A read-only AWS AI agent diagnosed 3 live outages in 2.1 to 6.4 seconds.
-Python gathers CloudWatch evidence and the LLM explains it, with zero write permissions to break production.
+42% of inbound leads message after hours.
+You sleep at 2 AM. Your AI booking agent shouldn't.

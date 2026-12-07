@@ -1,5 +1,7 @@
-Most teams hesitate to give AI agents production access, and for good reason.
+42% of high-intent customer messages arrive at night or on weekends when your team is asleep.
 
-A recent AWS build proved a safer pattern: pair Python evidence gathering with Amazon Nova Pro under strict read-only IAM rules. When three CloudWatch alarms fired, the agent traced a 671-second SQS stall and posted the root cause in 2.1 seconds with zero write permissions.
+By 9 AM Monday, that buyer already booked with a competitor who answered at 2:14 AM.
 
-At Olven Tech, we engineer production AI systems with strict guardrails from day one.
+A custom AI booking agent qualifies questions in 11 seconds and locks calendar slots overnight across WhatsApp, web chat, and DMs.
+
+How many overnight inquiries went cold in your inbox this week?
