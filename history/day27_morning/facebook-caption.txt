@@ -1,0 +1,3 @@
+Giving AI agents write access to production is risky.
+A read-only AWS agent using Python and Amazon Nova Pro traced 3 alarms and a 671s queue stall in 2.1 seconds.
+The AI finds the exact root cause, and your engineers stay in full control.

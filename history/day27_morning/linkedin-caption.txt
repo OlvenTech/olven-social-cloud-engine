@@ -1,0 +1,5 @@
+Most teams hesitate to give AI agents production access, and for good reason.
+
+A recent AWS build proved a safer pattern: pair Python evidence gathering with Amazon Nova Pro under strict read-only IAM rules. When three CloudWatch alarms fired, the agent traced a 671-second SQS stall and posted the root cause in 2.1 seconds with zero write permissions.
+
+At Olven Tech, we engineer production AI systems with strict guardrails from day one.

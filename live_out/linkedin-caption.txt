@@ -1,1 +1,5 @@
-Teams spend weeks building complex AI memory layers, only to watch their agents forget key details. New research from Hatchery shows the Bitter Lesson hits agent memory too. Compressing past chats into summaries drops critical context early. Letting an LLM run 1 clean SQL query over an immutable event log beats specialized memory systems on major benchmarks. Are you storing raw event logs or still compressing agent memory?
+Most teams hesitate to give AI agents production access, and for good reason.
+
+A recent AWS build proved a safer pattern: pair Python evidence gathering with Amazon Nova Pro under strict read-only IAM rules. When three CloudWatch alarms fired, the agent traced a 671-second SQS stall and posted the root cause in 2.1 seconds with zero write permissions.
+
+At Olven Tech, we engineer production AI systems with strict guardrails from day one.

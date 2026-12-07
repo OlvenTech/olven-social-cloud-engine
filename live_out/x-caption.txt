@@ -1,3 +1,2 @@
-Complex AI memory systems drop details during compression.
-New benchmarks show 1 SQL query over an immutable event log beats specialized agent memory.
-Do you trust summaries or raw SQL logs?
+A read-only AWS AI agent traced 3 CloudWatch outages in 2.1 to 6.4 seconds.
+Python gathers the evidence, Amazon Nova Pro writes the root cause, and IAM blocks every write.

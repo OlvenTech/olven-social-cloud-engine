@@ -1,4 +1,3 @@
-Most AI agents suffer from session amnesia, and memory compression quietly deletes useful context.
-Benchmarks show 1 direct SQL query over a raw event log beats complex memory layers.
-Stop summarizing too early.
-What breaks most often in your AI agent workflows?
+Giving AI agents write access to production is risky.
+A read-only AWS agent using Python and Amazon Nova Pro traced 3 alarms and a 671s queue stall in 2.1 seconds.
+The AI finds the exact root cause, and your engineers stay in full control.

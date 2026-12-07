@@ -1,3 +1,2 @@
-AI memory layers compress past chats and lose critical context.
-Benchmarks prove 1 clean SQL query over an immutable event log beats specialized memory systems.
-Still using lossy summaries, or switching to raw event logs?
+A read-only AWS AI agent diagnosed 3 live outages in 2.1 to 6.4 seconds.
+Python gathers CloudWatch evidence and the LLM explains it, with zero write permissions to break production.

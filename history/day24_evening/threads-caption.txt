@@ -1,3 +1,0 @@
-Your 20 RPM rate limiter does not protect your LLM budget.
-In one test, 10 requests burned 160,000 tokens in 30 seconds, putting one retry loop on pace for 19.2M tokens an hour.
-Do you limit requests or tokens?

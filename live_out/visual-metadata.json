@@ -1,13 +1,13 @@
 {
   "engine": "olven-10.4-bespoke-monochrome",
-  "visual_archetype": "mono_pure_white",
-  "poster_layout": "framed_specimen",
-  "visual_metaphor": "Lossy memory compression funnel contrasted with immutable SQL event ledger",
+  "visual_archetype": "mono_obsidian_grid",
+  "poster_layout": "metric_monolith",
+  "visual_metaphor": "Tri-busbar cloud alarm monolith scanned by read-only optical beam behind IAM diode",
   "has_bespoke_svg": true,
-  "svg_fingerprint": "906c2cb30cdb93f2",
-  "scene_key": "mono_pure_white::framed_specimen::lossy_memory_compression_funnel_",
-  "icon_scene": "pipeline_router",
-  "content_pillar": "P1_MARKET_STORY",
-  "topic_slug": "sql-event-logs-beat-fancy-ai-memory",
-  "headline": "Why Simple SQL Event Logs Beat Fancy AI Memory"
+  "svg_fingerprint": "2f82d09e795448b1",
+  "scene_key": "mono_obsidian_grid::metric_monolith::tri_busbar_cloud_alarm_monolith_",
+  "icon_scene": "chat_stopwatch",
+  "content_pillar": "P2_AI_BUILD",
+  "topic_slug": "read-only-ai-agent-outage-triage",
+  "headline": "Read-Only AI Agent Traces 3 Outages in 2.1 Seconds"
 }

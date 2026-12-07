@@ -1,0 +1,3 @@
+A read-only AI agent traced 3 AWS alarms and a 671s queue stall in 2.1 seconds.
+Zero write access lets AI diagnose fast without breaking production.
+At Olven Tech, we engineer AI systems with strict guardrails.
