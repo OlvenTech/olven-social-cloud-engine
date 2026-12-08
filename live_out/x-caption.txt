@@ -1,2 +1,2 @@
-42% of inbound buyer messages arrive after hours.
-You sleep at 2:14 AM. Your AI agent should still be booking calls.
+An AI agent is one loop: inject context, output JSON, run tools, repeat.
+Clipboard hacks to skip a $20 API bill waste 80% of your speed. Automate the harness and finish tasks in 8 seconds.

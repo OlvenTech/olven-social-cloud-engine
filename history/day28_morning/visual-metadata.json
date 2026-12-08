@@ -1,0 +1,13 @@
+{
+  "engine": "olven-10.4-bespoke-monochrome",
+  "visual_archetype": "mono_pure_black",
+  "poster_layout": "swiss_split_column",
+  "visual_metaphor": "Broken manual clipboard shuttle versus closed-loop rotary agent flywheel",
+  "has_bespoke_svg": true,
+  "svg_fingerprint": "49b4e11d452476a9",
+  "scene_key": "mono_pure_black::swiss_split_column::broken_manual_clipboard_shuttle_",
+  "icon_scene": "pipeline_router",
+  "content_pillar": "P2_AI_BUILD",
+  "topic_slug": "structured-ai-agent-loops-beat-manual-hacks",
+  "headline": "Why Automated AI Agent Loops Beat Manual Prompt Hacks"
+}

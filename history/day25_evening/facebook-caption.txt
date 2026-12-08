@@ -1,4 +1,0 @@
-The NSA warned teams off 256-bit elliptic curves after a 2015 weakness resurfaced.
-Researchers suspect LLMs reproduced the attack on Curve25519 and P-256 keys.
-Time to audit your TLS and API encryption stack.
-Is your team moving to post-quantum keys yet?

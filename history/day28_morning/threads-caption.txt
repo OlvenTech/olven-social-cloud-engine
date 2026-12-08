@@ -1,0 +1,2 @@
+A new VS Code extension runs AI coding loops via manual clipboard copy-pasting to skip $20 API bills.
+Real AI systems automate that structured JSON loop so tasks finish in 8 seconds with zero human bottlenecks.
