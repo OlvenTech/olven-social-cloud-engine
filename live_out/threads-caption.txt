@@ -1,3 +1,2 @@
-A senior dev quit in 2026 because every tech call bends into AI within 5 minutes.
-Teams paste LLM answers and override 2 years of hard-won production scars.
-Are your code reviews still debating trade-offs?
+LLMs cut 4 hours of API schema and unit test scaffolding down to 15 seconds.
+The catch is treating 1 green test suite as finished software instead of reviewing edge cases.

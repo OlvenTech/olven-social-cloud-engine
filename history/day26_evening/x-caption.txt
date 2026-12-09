@@ -1,3 +1,0 @@
-Complex AI memory systems drop details during compression.
-New benchmarks show 1 SQL query over an immutable event log beats specialized agent memory.
-Do you trust summaries or raw SQL logs?

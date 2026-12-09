@@ -1,4 +1,0 @@
-AI models reset memory every session. Compressing chats into summaries drops key facts.
-New benchmarks show 1 clean SQL query over an immutable event log beats fancy AI memory systems.
-Keep the raw log. Query at runtime.
-How are you storing your AI agent history?

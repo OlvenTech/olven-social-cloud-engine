@@ -1,3 +1,2 @@
-A veteran dev quit in 2026 because every tech call bends into AI in 5 minutes.
-Teams paste LLM answers over 2 years of production lessons.
-Do your code reviews debate trade-offs, or ship the prompt?
+LLMs cut 4 hours of boilerplate and API schemas to 15 seconds.
+Passing 1 initial unit test suite still misses production edge cases without senior code review.
