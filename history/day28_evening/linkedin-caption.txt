@@ -1,0 +1,7 @@
+A veteran developer quit his career in 2026, and it was not because AI writes bad syntax.
+
+Every technical meeting now bends toward AI within 5 minutes. Instead of debating why a pattern failed 2 years ago, someone pastes an LLM answer and ends the call.
+
+Speed went up, while engineering intuition quietly eroded.
+
+Are your code reviews still debating architecture, or accepting the first AI paste?

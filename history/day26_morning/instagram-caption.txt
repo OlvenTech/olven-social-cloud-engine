@@ -1,3 +1,0 @@
-AI coding agents trace codebases in 7 seconds, yet 1 missed SSRF check on EC2 leaks IAM credentials via 169.254.169.254.
-Olven Tech builds custom AI automation, web, and mobile apps with real security in 3-week sprints.
-Start your sprint: contact@olventech.com

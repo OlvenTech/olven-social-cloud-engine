@@ -1,3 +1,0 @@
-Mistral Vibe traces SSRF flaws in 7 seconds, proving AI speed still needs senior guardrails against 169.254.169.254 leaks.
-Olven Tech ships custom AI automation, web, and mobile apps in 3-week sprints.
-contact@olventech.com

@@ -1,2 +1,3 @@
-A new VS Code extension runs AI coding loops via manual clipboard copy-pasting to skip $20 API bills.
-Real AI systems automate that structured JSON loop so tasks finish in 8 seconds with zero human bottlenecks.
+A senior dev quit in 2026 because every tech call bends into AI within 5 minutes.
+Teams paste LLM answers and override 2 years of hard-won production scars.
+Are your code reviews still debating trade-offs?

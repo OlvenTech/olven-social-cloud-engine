@@ -1,0 +1,3 @@
+A senior dev quit in 2026 because every tech call bends into AI within 5 minutes.
+Teams paste LLM answers and override 2 years of hard-won production scars.
+Are your code reviews still debating trade-offs?

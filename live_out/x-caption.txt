@@ -1,2 +1,3 @@
-An AI agent is one loop: inject context, output JSON, run tools, repeat.
-Clipboard hacks to skip a $20 API bill waste 80% of your speed. Automate the harness and finish tasks in 8 seconds.
+A veteran dev quit in 2026 because every tech call bends into AI in 5 minutes.
+Teams paste LLM answers over 2 years of production lessons.
+Do your code reviews debate trade-offs, or ship the prompt?
