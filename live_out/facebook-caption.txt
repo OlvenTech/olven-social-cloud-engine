@@ -1,2 +1,3 @@
-Anthropic launched Explore, letting employees build internal tools in 2 minutes. But AI dashboards need real PostgreSQL backends to prevent stale data.
-Are your teams building custom internal apps or waiting months on engineering backlogs?
+70% of customers drop off in clunky 5-step forms and slow apps.
+Olven Tech engineers fast custom software and AI automation in 3-week sprints.
+Reach out: contact@olventech.com
