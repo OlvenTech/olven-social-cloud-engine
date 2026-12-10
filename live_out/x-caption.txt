@@ -1,2 +1,2 @@
-LLMs cut 4 hours of boilerplate and API schemas to 15 seconds.
-Passing 1 initial unit test suite still misses production edge cases without senior code review.
+Anthropic Explore turns prompts into internal tools in 2 minutes. Without clean PostgreSQL pipelines, teams run 10 conflicting versions.
+Are you using AI to cut internal backlog tickets?

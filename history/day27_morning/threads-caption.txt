@@ -1,2 +1,0 @@
-A read-only AWS AI agent diagnosed 3 live outages in 2.1 to 6.4 seconds.
-Python gathers CloudWatch evidence and the LLM explains it, with zero write permissions to break production.

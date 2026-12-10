@@ -1,0 +1,13 @@
+{
+  "engine": "olven-10.4-bespoke-monochrome",
+  "visual_archetype": "mono_arch_gray",
+  "poster_layout": "framed_specimen",
+  "visual_metaphor": "Live-data Claude artifact chassis forking into dual desktop team apps",
+  "has_bespoke_svg": true,
+  "svg_fingerprint": "40a395f5072fe44b",
+  "scene_key": "mono_arch_gray::framed_specimen::live_data_claude_artifact_chassi",
+  "icon_scene": "pipeline_router",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "anthropic-explore-internal-ai-apps-infrastructure",
+  "headline": "Anthropic Explore Turns Claude Artifacts Into Internal Team Software"
+}

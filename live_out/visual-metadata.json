@@ -1,13 +1,13 @@
 {
   "engine": "olven-10.4-bespoke-monochrome",
-  "visual_archetype": "mono_obsidian_grid",
-  "poster_layout": "editorial_bottom_hero",
-  "visual_metaphor": "High-speed AI boilerplate spool feeding through a precision senior-review vernier caliper into a locked production rail",
+  "visual_archetype": "mono_arch_gray",
+  "poster_layout": "framed_specimen",
+  "visual_metaphor": "Live-data Claude artifact chassis forking into dual desktop team apps",
   "has_bespoke_svg": true,
-  "svg_fingerprint": "3d6fe0e8121a62b5",
-  "scene_key": "mono_obsidian_grid::editorial_bottom_hero::high_speed_ai_boilerplate_spool_",
-  "icon_scene": "shield_lattice",
-  "content_pillar": "P2_AI_BUILD",
-  "topic_slug": "ai-speed-needs-senior-code-review",
-  "headline": "AI Builds Boilerplate in Seconds, Senior Review Ships It Safely"
+  "svg_fingerprint": "40a395f5072fe44b",
+  "scene_key": "mono_arch_gray::framed_specimen::live_data_claude_artifact_chassi",
+  "icon_scene": "pipeline_router",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "anthropic-explore-internal-ai-apps-infrastructure",
+  "headline": "Anthropic Explore Turns Claude Artifacts Into Internal Team Software"
 }

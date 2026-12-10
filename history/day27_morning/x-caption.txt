@@ -1,2 +1,0 @@
-A read-only AWS AI agent traced 3 CloudWatch outages in 2.1 to 6.4 seconds.
-Python gathers the evidence, Amazon Nova Pro writes the root cause, and IAM blocks every write.

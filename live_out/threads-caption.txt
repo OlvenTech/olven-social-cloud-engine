@@ -1,2 +1,2 @@
-LLMs cut 4 hours of API schema and unit test scaffolding down to 15 seconds.
-The catch is treating 1 green test suite as finished software instead of reviewing edge cases.
+Anthropic Explore lets teams turn prompts into internal apps in 2 minutes. But without clean PostgreSQL pipelines, teams duplicate messy logic.
+Does your team use AI to replace internal backlog tickets?
