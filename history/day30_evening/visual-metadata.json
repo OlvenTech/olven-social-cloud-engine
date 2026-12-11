@@ -1,0 +1,13 @@
+{
+  "engine": "olven-10.4-bespoke-monochrome",
+  "visual_archetype": "mono_pure_white",
+  "poster_layout": "editorial_top_headline",
+  "visual_metaphor": "shield_lattice",
+  "has_bespoke_svg": false,
+  "svg_fingerprint": "",
+  "scene_key": "mono_pure_white::editorial_top_headline::shield_lattice",
+  "icon_scene": "shield_lattice",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "gitlab-hidden-dom-ai-prompt-injection",
+  "headline": "Why Hidden DOM Injections Hijack Autonomous AI Coding Agents"
+}

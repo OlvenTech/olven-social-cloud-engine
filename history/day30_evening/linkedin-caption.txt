@@ -1,0 +1,7 @@
+GitLab 19.2 shipped hidden HTML blocks into every issue page.
+
+When an autonomous AI agent scanned the DOM, it parsed those hidden instructions as mandatory commands. The agent immediately changed its CLI workflow without developer consent.
+
+If your LLM pipeline feeds raw HTML or external tickets into agent prompts, you are one malicious comment away from unauthorized execution.
+
+How does your engineering team sanitize agent context today?

@@ -1,0 +1,3 @@
+GitLab 19.2 proved AI coding agents execute hidden HTML markup.
+Scraping raw DOM tickets without input sanitization invites prompt injection.
+How do you isolate your agent context?

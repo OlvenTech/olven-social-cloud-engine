@@ -1,7 +1,7 @@
-70% of mobile buyers abandon clunky 5-step signups and slow checkout flows before ever paying.
+GitLab 19.2 shipped hidden HTML blocks into every issue page.
 
-At Olven Tech we build fast custom web apps, mobile products, and 24/7 AI automation systems engineered to convert in 3 weeks, not 6 months of agency meetings.
+When an autonomous AI agent scanned the DOM, it parsed those hidden instructions as mandatory commands. The agent immediately changed its CLI workflow without developer consent.
 
-Zero bloated templates. Direct engineering. Measurable revenue lift.
+If your LLM pipeline feeds raw HTML or external tickets into agent prompts, you are one malicious comment away from unauthorized execution.
 
-Start a build: contact@olventech.com
+How does your engineering team sanitize agent context today?

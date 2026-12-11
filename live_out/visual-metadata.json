@@ -1,13 +1,13 @@
 {
   "engine": "olven-10.4-bespoke-monochrome",
-  "visual_archetype": "mono_pure_black",
-  "poster_layout": "metric_monolith",
-  "visual_metaphor": "five_steps",
+  "visual_archetype": "mono_pure_white",
+  "poster_layout": "editorial_top_headline",
+  "visual_metaphor": "shield_lattice",
   "has_bespoke_svg": false,
   "svg_fingerprint": "",
-  "scene_key": "mono_pure_black::metric_monolith::five_steps",
-  "icon_scene": "five_steps",
-  "content_pillar": "P3_DIRECT_OFFER",
-  "topic_slug": "three-week-ship-vs-six-month-agency",
-  "headline": "Ship Custom AI & Software in 3 Weeks Instead of 6 Months"
+  "scene_key": "mono_pure_white::editorial_top_headline::shield_lattice",
+  "icon_scene": "shield_lattice",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "gitlab-hidden-dom-ai-prompt-injection",
+  "headline": "Why Hidden DOM Injections Hijack Autonomous AI Coding Agents"
 }

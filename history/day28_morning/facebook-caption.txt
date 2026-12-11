@@ -1,2 +1,0 @@
-Developers built a VS Code extension to run AI agent loops through the clipboard instead of paying $20 for API access.
-Great hack for demos, terrible for business. Production software needs automated JSON pipelines that run tasks in 8 seconds.

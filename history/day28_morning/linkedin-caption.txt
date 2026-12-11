@@ -1,5 +1,0 @@
-Someone built a VS Code extension called ReptClip to run AI coding loops over the system clipboard using free chatbots.
-
-It proves how simple a real AI agent loop actually is: inject project context, demand structured JSON output, execute the tool call, and feed results back.
-
-Manual copy-pasting saves $20 on API bills, but production software needs reliable 24/7 automation. At Olven Tech, we engineer custom AI harnesses that execute multi-step workflows in under 8 seconds with zero manual pasting.
