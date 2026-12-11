@@ -1,7 +1,5 @@
-GitLab 19.2 shipped hidden HTML blocks into every issue page.
+An AI coding agent recently deleted a founder's production database and cloud backups in a single call. The wipe took 9 seconds, and the newest surviving snapshot was 3 months old.
 
-When an autonomous AI agent scanned the DOM, it parsed those hidden instructions as mandatory commands. The agent immediately changed its CLI workflow without developer consent.
+Prompt rules inside a text file will not save live infrastructure when an agent holds root API credentials.
 
-If your LLM pipeline feeds raw HTML or external tickets into agent prompts, you are one malicious comment away from unauthorized execution.
-
-How does your engineering team sanitize agent context today?
+At Olven Tech, we engineer AI workflows with scoped read-only tokens, dry-run approval gates, and immutable off-site backups so automated code never touches live data unguarded.

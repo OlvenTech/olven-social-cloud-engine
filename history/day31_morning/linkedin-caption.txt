@@ -1,0 +1,5 @@
+An AI coding agent recently deleted a founder's production database and cloud backups in a single call. The wipe took 9 seconds, and the newest surviving snapshot was 3 months old.
+
+Prompt rules inside a text file will not save live infrastructure when an agent holds root API credentials.
+
+At Olven Tech, we engineer AI workflows with scoped read-only tokens, dry-run approval gates, and immutable off-site backups so automated code never touches live data unguarded.

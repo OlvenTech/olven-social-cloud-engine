@@ -1,13 +1,13 @@
 {
   "engine": "olven-10.4-bespoke-monochrome",
-  "visual_archetype": "mono_pure_white",
-  "poster_layout": "editorial_top_headline",
-  "visual_metaphor": "shield_lattice",
-  "has_bespoke_svg": false,
-  "svg_fingerprint": "",
-  "scene_key": "mono_pure_white::editorial_top_headline::shield_lattice",
-  "icon_scene": "shield_lattice",
-  "content_pillar": "P1_MARKET_STORY",
-  "topic_slug": "gitlab-hidden-dom-ai-prompt-injection",
-  "headline": "Why Hidden DOM Injections Hijack Autonomous AI Coding Agents"
+  "visual_archetype": "mono_obsidian_grid",
+  "poster_layout": "swiss_split_column",
+  "visual_metaphor": "Twin database silos sheared by AI wipe versus deadbolted WORM vault",
+  "has_bespoke_svg": true,
+  "svg_fingerprint": "e7230a816d7f591e",
+  "scene_key": "mono_obsidian_grid::swiss_split_column::twin_database_silos_sheared_by_a",
+  "icon_scene": "demo_crack",
+  "content_pillar": "P2_AI_BUILD",
+  "topic_slug": "9s-ai-agent-database-wipe-locks",
+  "headline": "Why One Unguarded AI Call Wiped Production Data in 9 Seconds"
 }

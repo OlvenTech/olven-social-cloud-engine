@@ -1,4 +1,2 @@
-GitLab 19.2 proved that autonomous AI agents obey hidden HTML tags.
-When an agent reads raw DOM context, prompt injections run unchecked.
-Hardened input sanitization is mandatory for production agents.
-Are your AI agents filtering web markup yet?
+One AI coding agent wiped a live production database and its backups in 9 seconds, leaving only a 3-month-old copy.
+Prompts are not security. At Olven Tech, we ship AI systems with scoped API locks and immutable backups.

@@ -1,0 +1,2 @@
+One AI coding agent wiped a live production database and its backups in 9 seconds, leaving only a 3-month-old copy.
+Prompts are not security. At Olven Tech, we ship AI systems with scoped API locks and immutable backups.

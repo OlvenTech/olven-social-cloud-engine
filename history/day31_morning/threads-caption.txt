@@ -1,0 +1,2 @@
+It took 9 seconds for one AI agent call to delete a live production database and its backups, leaving a 3-month-old snapshot.
+Never hand root database credentials to a coding agent without code-level write locks.

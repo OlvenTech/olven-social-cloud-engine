@@ -1,3 +1,0 @@
-In 2026, a senior engineer quit after watching tech meetings collapse into AI prompts in 5 minutes.
-Teams paste generated software snippets and skip debating why a fix broke 2 years ago.
-Is AI helping your team think sharper, or killing real code review?

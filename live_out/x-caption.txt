@@ -1,3 +1,2 @@
-GitLab 19.2 proved AI coding agents execute hidden HTML markup.
-Scraping raw DOM tickets without input sanitization invites prompt injection.
-How do you isolate your agent context?
+One AI coding agent wiped a live production database and its backups in 9 seconds, leaving a 3-month-old recovery point.
+Prompt rules fail under stress. Scoped API tokens and immutable backups do not.

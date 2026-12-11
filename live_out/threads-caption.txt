@@ -1,3 +1,2 @@
-GitLab 19.2 proved autonomous AI agents blindly execute hidden HTML tags.
-Raw DOM scraping turns every webpage into an unverified injection attack.
-Does your team sanitize agent inputs before execution?
+It took 9 seconds for one AI agent call to delete a live production database and its backups, leaving a 3-month-old snapshot.
+Never hand root database credentials to a coding agent without code-level write locks.

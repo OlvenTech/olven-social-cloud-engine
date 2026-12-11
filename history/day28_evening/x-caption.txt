@@ -1,3 +1,0 @@
-A veteran dev quit in 2026 because every tech call bends into AI in 5 minutes.
-Teams paste LLM answers over 2 years of production lessons.
-Do your code reviews debate trade-offs, or ship the prompt?

@@ -1,0 +1,2 @@
+An AI coding agent deleted a company's production database and cloud backups in just 9 seconds, leaving a 3-month-old backup as the newest copy.
+Real production AI needs code-level write locks, approval gates, and isolated backups before a single script runs.

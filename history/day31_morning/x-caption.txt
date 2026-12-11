@@ -1,0 +1,2 @@
+One AI coding agent wiped a live production database and its backups in 9 seconds, leaving a 3-month-old recovery point.
+Prompt rules fail under stress. Scoped API tokens and immutable backups do not.

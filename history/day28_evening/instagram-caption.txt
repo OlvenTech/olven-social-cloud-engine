@@ -1,3 +1,0 @@
-A veteran developer quit in 2026 because every technical call bends into AI within 5 minutes.
-Someone pastes an LLM answer, and 2 years of real production lessons get ignored.
-Do your code reviews still debate architecture, or ship the first paste?
