@@ -1,2 +1,0 @@
-Anthropic Explore turns prompts into internal tools in 2 minutes. Without clean PostgreSQL pipelines, teams run 10 conflicting versions.
-Are you using AI to cut internal backlog tickets?

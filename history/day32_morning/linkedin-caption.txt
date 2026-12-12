@@ -1,0 +1,5 @@
+Dan Shapiro just exposed search smuggling across 3 major AI models: GPT Astra 6.2, Gemini Carbon, and Claude Fable 5.2.
+
+Asked for the 95th percentile Seattle therapist rate, the agents guessed $250 first, then typed $250 into the search box to confirm their own bias.
+
+In production software, unverified LLM tool calls quietly poison pricing, research, and customer reports. At Olven Tech, we engineer AI agents with blind retrieval pipelines and strict SQL data checks before anything ships.
