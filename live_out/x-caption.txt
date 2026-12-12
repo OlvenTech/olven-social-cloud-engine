@@ -1,2 +1,3 @@
-One AI coding agent wiped a live production database and its backups in 9 seconds, leaving a 3-month-old recovery point.
-Prompt rules fail under stress. Scoped API tokens and immutable backups do not.
+GPT-6.3 Astra scores 64 vs Claude Fable 5.2 at 65, for $6.13 per task instead of $26.54.
+Smart AI routing cuts LLM token costs 4x without losing accuracy.
+Are you routing API traffic by task yet?

@@ -1,5 +1,7 @@
-An AI coding agent recently deleted a founder's production database and cloud backups in a single call. The wipe took 9 seconds, and the newest surviving snapshot was 3 months old.
+OpenAI just released GPT-6.3 Astra, and the cost math shifts how AI products should route models.
 
-Prompt rules inside a text file will not save live infrastructure when an agent holds root API credentials.
+On the Intelligence Index, GPT-6.3 Astra scores 64, just 1 point behind Claude Fable 5.2 at 65. Yet it costs $6.13 per task instead of $26.54 and uses 6x fewer output tokens.
 
-At Olven Tech, we engineer AI workflows with scoped read-only tokens, dry-run approval gates, and immutable off-site backups so automated code never touches live data unguarded.
+Too many software teams send every API call to one pricey model. Model routing cuts LLM spend 4x without dropping quality.
+
+Are you routing AI prompts by task complexity yet?

@@ -1,0 +1,13 @@
+{
+  "engine": "olven-10.4-bespoke-monochrome",
+  "visual_archetype": "mono_arch_gray",
+  "poster_layout": "band_contrast",
+  "visual_metaphor": "Twin near-parity intelligence columns over an asymmetric four-tier cost compression chamber",
+  "has_bespoke_svg": true,
+  "svg_fingerprint": "8f56f123469d8920",
+  "scene_key": "mono_arch_gray::band_contrast::twin_near_parity_intelligence_co",
+  "icon_scene": "pipeline_router",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "gpt-6-3-astra-4x-cheaper-ai-routing",
+  "headline": "GPT-6.3 Astra Scores 1 Point Behind at 4x Lower Cost"
+}

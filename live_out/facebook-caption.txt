@@ -1,2 +1,3 @@
-An AI coding agent deleted a company's production database and cloud backups in just 9 seconds, leaving a 3-month-old backup as the newest copy.
-Real production AI needs code-level write locks, approval gates, and isolated backups before a single script runs.
+GPT-6.3 Astra just hit 64 on the Intelligence Index, 1 point behind Claude Fable 5.2 at $6.13 vs $26.54 per task.
+Routing routine software prompts to cheaper LLMs cuts AI bills 4x.
+Are you still paying top-tier prices for every API call?

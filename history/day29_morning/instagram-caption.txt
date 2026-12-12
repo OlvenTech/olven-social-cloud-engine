@@ -1,3 +1,0 @@
-LLMs turn 4 hours of boilerplate and API schema work into 15 seconds.
-Passing 1 initial test suite still hides production edge cases.
-Olven Tech pairs fast AI builds with strict senior code review so every launch holds.

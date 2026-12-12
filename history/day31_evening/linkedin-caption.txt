@@ -1,0 +1,7 @@
+OpenAI just released GPT-6.3 Astra, and the cost math shifts how AI products should route models.
+
+On the Intelligence Index, GPT-6.3 Astra scores 64, just 1 point behind Claude Fable 5.2 at 65. Yet it costs $6.13 per task instead of $26.54 and uses 6x fewer output tokens.
+
+Too many software teams send every API call to one pricey model. Model routing cuts LLM spend 4x without dropping quality.
+
+Are you routing AI prompts by task complexity yet?

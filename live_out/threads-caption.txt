@@ -1,2 +1,3 @@
-It took 9 seconds for one AI agent call to delete a live production database and its backups, leaving a 3-month-old snapshot.
-Never hand root database credentials to a coding agent without code-level write locks.
+GPT-6.3 Astra is 1 point behind Claude Fable 5.2 (64 vs 65) at $6.13 instead of $26.54 per task.
+One smart AI router cuts LLM API costs 4x using 6x fewer tokens.
+Which model wins your default route this week?

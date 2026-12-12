@@ -1,2 +1,0 @@
-LLMs cut 4 hours of boilerplate and API schemas to 15 seconds.
-Passing 1 initial unit test suite still misses production edge cases without senior code review.

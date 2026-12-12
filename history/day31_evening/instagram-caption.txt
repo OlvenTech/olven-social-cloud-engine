@@ -1,0 +1,3 @@
+GPT-6.3 Astra scores 64 vs 65 for Claude Fable 5.2, yet costs $6.13 per task instead of $26.54.
+Smart AI model routing cuts spend 4x using 6x fewer output tokens.
+Which LLM handles your production API calls right now?
