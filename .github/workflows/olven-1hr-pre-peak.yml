@@ -1,8 +1,12 @@
-name: Olven Tech 2.1 — 1-Hour-Before-Peak Cloud Generator & Anti-Newspaper Gate
+name: Olven Tech 10.5 — Self-Scheduled Bespoke Cloud Studio & Ultra-Lean 5-Platform Publisher
 
-# NOTE: Triggered deterministically at T-45 min (PKT) by Make.com Scenario 8619522 via workflow_dispatch
-# (eliminates GitHub Actions free-tier schedule cron delays/drops).
+# Runs autonomously 2x/day on GitHub Actions free unlimited minutes once MAKE_PUBLISH_WEBHOOK_URL
+# is configured (eliminating Make.com Trigger Scenario 8619522 & Google Sheets polling to save ~56% Make ops!).
+# Also supports manual workflow_dispatch anytime (including publish_only='true' to dispatch an already-staged wave).
 on:
+  schedule:
+    - cron: '45 6 * * *'   # 06:45 UTC = 11:45 AM PKT (Morning Wave)
+    - cron: '45 13 * * *'  # 13:45 UTC = 06:45 PM PKT / 08:45 AM EST (Evening Wave)
   workflow_dispatch:
     inputs:
       day_num:
@@ -17,6 +21,14 @@ on:
         description: 'video or image (leave empty to auto-alternate from state/wave_cursor.json)'
         required: false
         default: ''
+      publish_now:
+        description: 'Run direct cloud publish step (true/false, default true when MAKE_PUBLISH_WEBHOOK_URL is set)'
+        required: false
+        default: 'true'
+      publish_only:
+        description: 'Skip rendering and publish the currently staged live_out/manifest.json wave (true/false)'
+        required: false
+        default: 'false'
 
 permissions:
   contents: write
@@ -29,22 +41,38 @@ jobs:
   generate-lint-stage-1hr-before:
     runs-on: ubuntu-latest
     steps:
+      - name: Guard scheduled runs until Ultra-Lean Webhook mode is enabled
+        id: gate
+        env:
+          HAS_MAKE_WEBHOOK: ${{ secrets.MAKE_PUBLISH_WEBHOOK_URL != '' }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$HAS_MAKE_WEBHOOK" != "true" ]; then
+            echo "run_job=false" >> "$GITHUB_OUTPUT"
+            echo "[HOLD] Scheduled cloud mode waiting for MAKE_PUBLISH_WEBHOOK_URL secret (prevents conflict with legacy Make.com Trigger Scenario)."
+          else
+            echo "run_job=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout Olven Social Cloud Engine
+        if: steps.gate.outputs.run_job == 'true'
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
 
       - name: Set up Python 3.12
+        if: steps.gate.outputs.run_job == 'true'
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
       - name: Set up Node.js 20
+        if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '20'
 
       - name: Cache pip & node_modules for fast deterministic CI runs
+        if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         uses: actions/cache@v4
         with:
           path: |
@@ -53,6 +81,7 @@ jobs:
           key: olven-ci-deps-${{ runner.os }}-${{ hashFiles('package.json') }}-v3
 
       - name: Install Python deps (Pillow, NumPy, Requests), Node deps & FFmpeg
+        if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
             DEBIAN_FRONTEND=noninteractive sudo apt-get update -qq
@@ -66,7 +95,8 @@ jobs:
             npx playwright install --with-deps chromium
           fi
 
-      - name: Execute Olven 10.4 Bespoke Monochrome Director's Cut + ElevenLabs VO + Authentic Foley + Quality Gate
+      - name: Execute Olven 10.5 Bespoke Monochrome Director's Cut + Kristen ElevenLabs VO + Authentic Foley + Quality Gate
+        if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -79,6 +109,7 @@ jobs:
           python3 run_cloud_wave.py "${{ github.event.inputs.day_num }}" "${{ github.event.inputs.slot }}" "${{ github.event.inputs.media_type }}"
 
       - name: Commit verified wave to live_out/, update forever topic memory, and advance cursor
+        if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         id: commit_wave
         run: |
           git config user.name "olven-cloud-engine"
@@ -94,7 +125,7 @@ jobs:
           fi
 
       - name: Purge jsDelivr CDN cache for freshly pushed media
-        if: steps.commit_wave.outputs.changed == 'true'
+        if: steps.gate.outputs.run_job == 'true' && (steps.commit_wave.outputs.changed == 'true' || github.event.inputs.publish_only == 'true')
         run: |
           for f in manifest.json linkedin.png facebook.png instagram.png x.png walkthrough-video.mp4; do
             curl -fsSL "https://purge.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/live_out/${f}" || true
@@ -103,4 +134,29 @@ jobs:
           for f in linkedin.png facebook.png instagram.png x.png walkthrough-video.mp4; do
             curl -fsSL "https://purge.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/${WAVE_SLUG}/${f}" || true
           done
-          echo "CDN purged (live_out/ + history/${WAVE_SLUG}/); Make Scenario 8619522 will fetch fresh manifest from GitHub API and stage QUEUED row."
+          echo "CDN purged (live_out/ + history/${WAVE_SLUG}/)."
+
+      - name: Publish Across All 5 Platforms + Slack #socials (Ultra-Lean Cloud Mode — 6 Make Ops!)
+        if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_now != 'false'
+        env:
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          LINKEDIN_WEBHOOK_URL: ${{ secrets.LINKEDIN_WEBHOOK_URL }}
+          MAKE_PUBLISH_WEBHOOK_URL: ${{ secrets.MAKE_PUBLISH_WEBHOOK_URL }}
+        run: |
+          if [ -n "$MAKE_PUBLISH_WEBHOOK_URL" ]; then
+            sleep 10
+            python3 publish_social_cloud.py
+          else
+            echo "[INFO] MAKE_PUBLISH_WEBHOOK_URL not configured — legacy Make.com staging mode active."
+          fi
+
+      - name: Commit published_waves audit log
+        if: steps.gate.outputs.run_job == 'true'
+        run: |
+          git config user.name "olven-cloud-engine"
+          git config user.email "contact@olventech.com"
+          git add state/published_waves.json || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(publish): record verified 5-platform publish log"
+            git push origin main
+          fi

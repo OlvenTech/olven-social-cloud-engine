@@ -39,6 +39,8 @@ MONO_ICON_SCENES = [
     "shield_lattice",
     "pipeline_router",
     "orbital_nodes",
+    "waveform_pulse",
+    "prism_funnel",
 ]
 
 # 6 Distinct Swiss Editorial Poster Compositions (rotated so consecutive posts NEVER share a layout)

@@ -29,5 +29,8 @@ See [`agent.md`](agent.md) for the locked Creative Constitution, Monochrome Colo
 | Secret Name | Purpose |
 |---|---|
 | `ELEVENLABS_API_KEY` | Generates natural per-Act studio voiceovers (`Kristen · XZUXLIpE3dqJ9aCZUj2R · eleven_multilingual_v2`) |
-| `GEMINI_API_KEY` | Live R&D, copywriting & bespoke per-post monochrome SVG art generation (falls back cleanly to `olven10_mono_library.py`) |
-| `MAKE_API_TOKEN` | Make.com integration |
+| `GEMINI_API_KEY` | Live R&D, copywriting & bespoke per-post monochrome SVG art (`gemini-4-hydrogen` / `gemini-3.8-flash` / `gemini-3.6-flash` / `gemini-3.5-flash-lite`) |
+| `BUFFER_API_TOKEN` | Publishes X (`@olventech`) & Threads (`@olven_tech`) + resolves live URLs directly from GitHub Actions (`0` Make.com ops!) |
+| `LINKEDIN_WEBHOOK_URL` | Publishes LinkedIn native video/image directly from GitHub Actions with local base64 encoding |
+| `MAKE_PUBLISH_WEBHOOK_URL` | Ultra-Lean Make.com Custom Webhook (`6` ops/wave for Facebook + Instagram + Slack `#socials` — stays permanently under Make's 1,000 op/mo Free plan) |
+| `MAKE_API_TOKEN` | Legacy Make.com token (no longer needed once Ultra-Lean Webhook mode is active) |

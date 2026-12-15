@@ -159,23 +159,69 @@ function renderSceneSvg(scene, data, p) {
 
   if (scene === 'shield_lattice') {
     const winVal = esc(d.top_stat || '99.9%');
-    const winLbl = esc((d.top_tag || 'VERIFIED SHIELD').replace(/^0\d\s*[·.-]\s*/i, '').slice(0, 20));
+    const rawLbl = (d.top_tag || 'VERIFIED SHIELD').replace(/^0\d\s*[·.-]\s*/i, '').trim().slice(0, 24).trim();
+    const badgeRaw = `${rawLbl} · ${String(d.top_stat || '99.9%').trim().slice(0, 8)}`;
+    const badgeText = esc(badgeRaw);
+    const fontSz = badgeRaw.length > 22 ? 20 : 23;
+    const pillW = Math.min(760, Math.max(280, Math.round(badgeRaw.length * fontSz * 0.64 + 64)));
+    const pillX = Math.round(460 - pillW / 2);
     return `<svg viewBox="0 0 920 680" width="100%" height="100%">
-      <circle cx="460" cy="330" r="250" fill="none" stroke="${p.ringOuter}" stroke-width="1.8"/>
-      <circle cx="460" cy="330" r="196" fill="none" stroke="${p.ring}" stroke-width="2" stroke-dasharray="10 10"/>
-      <polygon points="460,112 632,208 632,418 460,544 288,418 288,208" fill="${surf}" stroke="${fg}" stroke-width="4"/>
-      <polygon points="460,158 588,230 588,392 460,488 332,392 332,230" fill="none" stroke="#0057FF" stroke-width="3"/>
-      <line x1="460" y1="158" x2="460" y2="488" stroke="${border}" stroke-width="1.8"/>
-      <line x1="332" y1="230" x2="588" y2="392" stroke="${border}" stroke-width="1.8"/>
-      <line x1="588" y1="230" x2="332" y2="392" stroke="${border}" stroke-width="1.8"/>
-      <circle cx="460" cy="322" r="56" fill="#00C853"/>
-      <polyline points="434,324 452,342 488,302" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="288" cy="208" r="10" fill="#0057FF"/>
-      <circle cx="632" cy="208" r="10" fill="#0057FF"/>
-      <circle cx="288" cy="418" r="10" fill="${fg}"/>
-      <circle cx="632" cy="418" r="10" fill="${fg}"/>
-      <rect x="330" y="574" width="260" height="52" rx="26" fill="${fg}"/>
-      <text x="460" y="608" fill="${p.bg}" font-family="IBM Plex Mono" font-size="24" font-weight="700" text-anchor="middle">${winLbl} · ${winVal}</text>
+      <circle cx="460" cy="326" r="246" fill="none" stroke="${p.ringOuter}" stroke-width="1.8"/>
+      <circle cx="460" cy="326" r="192" fill="none" stroke="${p.ring}" stroke-width="2" stroke-dasharray="10 10"/>
+      <polygon points="460,110 630,206 630,414 460,538 290,414 290,206" fill="${surf}" stroke="${fg}" stroke-width="4"/>
+      <polygon points="460,156 586,228 586,388 460,482 334,388 334,228" fill="none" stroke="#0057FF" stroke-width="3"/>
+      <line x1="460" y1="156" x2="460" y2="482" stroke="${border}" stroke-width="1.8"/>
+      <line x1="334" y1="228" x2="586" y2="388" stroke="${border}" stroke-width="1.8"/>
+      <line x1="586" y1="228" x2="334" y2="388" stroke="${border}" stroke-width="1.8"/>
+      <circle cx="460" cy="318" r="56" fill="#00C853"/>
+      <polyline points="434,320 452,338 488,298" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="290" cy="206" r="10" fill="#0057FF"/>
+      <circle cx="630" cy="206" r="10" fill="#0057FF"/>
+      <circle cx="290" cy="414" r="10" fill="${fg}"/>
+      <circle cx="630" cy="414" r="10" fill="${fg}"/>
+      <rect x="${pillX}" y="574" width="${pillW}" height="52" rx="26" fill="${fg}"/>
+      <text x="460" y="608" fill="${p.bg}" font-family="IBM Plex Mono" font-size="${fontSz}" font-weight="700" text-anchor="middle">${badgeText}</text>
+    </svg>`;
+  }
+
+  if (scene === 'waveform_pulse') {
+    const winVal = esc(d.top_stat || '0.4s');
+    const lossVal = esc(d.bot_stat || 'SPIKE');
+    return `<svg viewBox="0 0 920 680" width="100%" height="100%">
+      <rect x="64" y="80" width="792" height="500" rx="28" fill="${surf}" stroke="${border}" stroke-width="2"/>
+      <line x1="112" y1="220" x2="808" y2="220" stroke="${border}" stroke-width="1.5" stroke-dasharray="6 8"/>
+      <line x1="112" y1="430" x2="808" y2="430" stroke="${border}" stroke-width="1.5" stroke-dasharray="6 8"/>
+      <path d="M 112 220 L 210 220 L 245 140 L 278 292 L 315 118 L 352 298 L 392 150 L 430 220 L 490 220" fill="none" stroke="#FF2424" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 490 220 C 540 220, 560 430, 620 430 L 808 430" fill="none" stroke="#0057FF" stroke-width="4" stroke-dasharray="8 8"/>
+      <path d="M 112 430 L 620 430 L 650 402 L 680 430 L 808 430" fill="none" stroke="#00C853" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <line x1="490" y1="108" x2="490" y2="548" stroke="${fg}" stroke-width="2.5" stroke-dasharray="8 8"/>
+      <circle cx="315" cy="118" r="10" fill="#FF2424"/>
+      <circle cx="776" cy="430" r="14" fill="#00C853"/>
+      <circle cx="776" cy="430" r="30" fill="rgba(0,200,83,0.18)"/>
+      <text x="116" y="138" fill="#FF2424" font-family="IBM Plex Mono" font-size="22" font-weight="700">RAW NOISE · ${lossVal}</text>
+      <text x="802" y="388" fill="#00C853" font-family="IBM Plex Mono" font-size="34" font-weight="700" text-anchor="end">${winVal}</text>
+      <text x="802" y="486" fill="${dim}" font-family="IBM Plex Mono" font-size="19" font-weight="700" text-anchor="end">CLEAN SIGNAL LOCKED</text>
+      <rect x="380" y="514" width="220" height="40" rx="20" fill="${fg}"/>
+      <text x="490" y="540" fill="${p.bg}" font-family="IBM Plex Mono" font-size="18" font-weight="700" text-anchor="middle">OLVEN FILTER</text>
+    </svg>`;
+  }
+
+  if (scene === 'prism_funnel') {
+    const winVal = esc(d.top_stat || '10×');
+    const lossVal = esc(d.bot_stat || '-80%');
+    return `<svg viewBox="0 0 920 680" width="100%" height="100%">
+      <polygon points="150,120 770,120 560,360 360,360" fill="${surf}" stroke="${fg}" stroke-width="4" stroke-linejoin="round"/>
+      <line x1="210" y1="196" x2="710" y2="196" stroke="${border}" stroke-width="2"/>
+      <line x1="278" y1="278" x2="642" y2="278" stroke="${border}" stroke-width="2"/>
+      <rect x="360" y="360" width="200" height="92" rx="18" fill="#0057FF"/>
+      <text x="460" y="415" fill="#FFFFFF" font-family="IBM Plex Mono" font-size="24" font-weight="700" text-anchor="middle">AI CORE</text>
+      <line x1="460" y1="452" x2="460" y2="528" stroke="#00C853" stroke-width="6"/>
+      <rect x="310" y="528" width="300" height="68" rx="34" fill="rgba(0,200,83,0.14)" stroke="#00C853" stroke-width="4"/>
+      <text x="460" y="572" fill="#00C853" font-family="IBM Plex Mono" font-size="32" font-weight="700" text-anchor="middle">${winVal} OUTPUT</text>
+      <circle cx="260" cy="158" r="10" fill="#FF2424"/>
+      <circle cx="460" cy="158" r="10" fill="${dim}"/>
+      <circle cx="660" cy="158" r="10" fill="#FF2424"/>
+      <text x="460" y="88" fill="${dim}" font-family="IBM Plex Mono" font-size="20" font-weight="700" text-anchor="middle">RAW INPUT CHAOS (${lossVal} WASTE)</text>
     </svg>`;
   }
 

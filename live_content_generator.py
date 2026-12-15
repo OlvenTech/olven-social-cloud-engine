@@ -55,14 +55,26 @@ BASE_DIR = Path(__file__).resolve().parent
 PKT = ZoneInfo("Asia/Karachi")
 TOPIC_MEMORY_FILE = BASE_DIR / "state" / "topic_memory.json"
 
-# Resilient cascades (env overrides GEMINI_MODEL / GEMINI_IMAGE_MODEL always tried first)
+# Resilient live Dec 2026 free-tier cascades (env override GEMINI_MODEL always tried first)
+# Drops paid-only gemini-4-neon (HTTP 429 on free tier) and retired gemini-3-flash / gemini-2.5-flash (HTTP 404).
 DEFAULT_GEMINI_CASCADE = [
-    "gemini-4-neon",
-    "gemini-4-hydrogen",
-    "gemini-3.8-flash",
-    "gemini-3-flash",
-    "gemini-2.5-flash",
+    "gemini-4-hydrogen",      # Free tier — newest Gemini 4 flagship
+    "gemini-3.8-flash",       # Free tier — Google's primary fast workhorse
+    "gemini-3.6-flash",       # Free tier — strong code, JSON & spatial SVG craft
+    "gemini-3.5-flash-lite",  # Free tier — official 2.5-flash replacement, high quota
+    "gemini-3.1-flash-lite",  # Free tier — high-availability backup
+    "gemini-3-flash-preview", # Preview fallback
 ]
+STAGE3_GEMINI_CASCADE = [
+    "gemini-3.6-flash",       # Independent RPM bucket from Stage 2 + crisp SVG precision
+    "gemini-3.8-flash",
+    "gemini-4-hydrogen",
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3-flash-preview",
+]
+_DEAD_GEMINI_MODELS: set[str] = set()
+_COOLING_GEMINI_MODELS: dict[str, float] = {}
 DEFAULT_IMAGE_CASCADE = [
     "gemini-nano-banana-2.1",
     "gemini-3.1-flash-image-preview",
@@ -430,7 +442,11 @@ def choose_next_creative_rig(memory: dict, seq_index: int, media_type: str = "im
     t23_pool = [t for t in REEL_TRANSITIONS if t != trans_1_2]
     trans_2_3 = t23_pool[(int(seq_index) + 2) % len(t23_pool)]
 
-    recent_icons = [e.get("scene_file") or e.get("comic_scene") for e in entries[-4:] if (e.get("scene_file") or e.get("comic_scene")) in MONO_ICON_SCENES]
+    recent_icons = [
+        e.get("scene_file") or e.get("comic_scene")
+        for e in entries[-6:]
+        if (e.get("scene_file") or e.get("comic_scene")) in MONO_ICON_SCENES
+    ]
     avail_icons = [ic for ic in MONO_ICON_SCENES if ic not in recent_icons] or list(MONO_ICON_SCENES)
     fallback_icon = avail_icons[int(seq_index) % len(avail_icons)]
 
@@ -444,6 +460,7 @@ def choose_next_creative_rig(memory: dict, seq_index: int, media_type: str = "im
         "act2_bg": "#F2F2F2" if (int(seq_index) % 2 == 0) else "#FFFFFF",
         "act3_bg": "#000000",
         "fallback_icon": fallback_icon,
+        "recent_icons": recent_icons,
     }
 
 
@@ -464,12 +481,13 @@ def _detect_llm_provider() -> tuple[str | None, str | None]:
     return None, None
 
 
-def _get_gemini_model_cascade() -> list[str]:
+def _get_gemini_model_cascade(preferred_models: list[str] | None = None) -> list[str]:
     override = os.environ.get("GEMINI_MODEL", "").strip()
+    base_list = preferred_models if preferred_models else DEFAULT_GEMINI_CASCADE
     cascade = []
-    if override:
+    if override and not preferred_models:
         cascade.append(override)
-    for m in DEFAULT_GEMINI_CASCADE:
+    for m in base_list:
         if m not in cascade:
             cascade.append(m)
     return cascade
@@ -497,16 +515,16 @@ def _urlopen_with_backoff(req: urllib.request.Request, model_label: str, timeout
             if he.code in (429, 500, 502, 503, 504) and attempt < max_tries:
                 retry_hdr = he.headers.get("Retry-After") if he.headers else None
                 try:
-                    wait_s = min(15.0, float(retry_hdr)) if retry_hdr else (3.2 * (2 ** (attempt - 1)) + random.uniform(0.4, 1.4))
+                    wait_s = min(10.0, float(retry_hdr)) if retry_hdr else (2.4 * (2 ** (attempt - 1)) + random.uniform(0.3, 1.0))
                 except Exception:
-                    wait_s = 3.5 * attempt
+                    wait_s = 2.8 * attempt
                 print(f"  [Backoff] {model_label} HTTP {he.code} (attempt {attempt}/{max_tries}) -> retrying in {wait_s:.1f}s...")
                 time.sleep(wait_s)
                 continue
             raise
         except Exception as exc:
             if attempt < max_tries and ("timed out" in str(exc).lower() or "reset" in str(exc).lower()):
-                wait_s = 3.0 * attempt + random.uniform(0.3, 1.0)
+                wait_s = 2.5 * attempt + random.uniform(0.3, 0.9)
                 print(f"  [Backoff] {model_label} transient error ({exc}) -> retrying in {wait_s:.1f}s...")
                 time.sleep(wait_s)
                 continue
@@ -519,9 +537,19 @@ def _call_gemini_text(
     user_prompt: str,
     json_mode: bool = True,
     use_google_search: bool = False,
+    preferred_models: list[str] | None = None,
+    max_tries: int = 2,
 ) -> tuple[str, str]:
     last_err = None
-    for model in _get_gemini_model_cascade():
+    now_ts = time.time()
+    raw_cascade = _get_gemini_model_cascade(preferred_models)
+    live_models = [m for m in raw_cascade if m not in _DEAD_GEMINI_MODELS]
+    # Try healthy (non-cooling) models first; append any still-cooling models at the end as last resort
+    ready = [m for m in live_models if _COOLING_GEMINI_MODELS.get(m, 0.0) <= now_ts]
+    cooling = [m for m in live_models if _COOLING_GEMINI_MODELS.get(m, 0.0) > now_ts]
+    ordered = ready + cooling
+
+    for model in ordered:
         payload: dict = {
             "system_instruction": {"parts": [{"text": system_prompt}]},
             "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
@@ -540,20 +568,26 @@ def _call_gemini_text(
                 method="POST",
             )
             try:
-                data = _urlopen_with_backoff(req, model, timeout=90, max_tries=3)
+                data = _urlopen_with_backoff(req, model, timeout=75, max_tries=max_tries)
                 parts = data["candidates"][0]["content"]["parts"]
                 text = "".join(p.get("text", "") for p in parts if "text" in p).strip()
                 if text:
+                    _COOLING_GEMINI_MODELS.pop(model, None)
                     return text, model
             except urllib.error.HTTPError as he:
                 err_txt = he.read().decode("utf-8", errors="ignore")[:220]
                 last_err = f"{model} HTTP {he.code}: {err_txt}"
                 if he.code == 403 and "aiplatform.googleapis.com" not in url:
                     continue
+                if he.code in (404, 403):
+                    _DEAD_GEMINI_MODELS.add(model)
+                elif he.code in (429, 503):
+                    _COOLING_GEMINI_MODELS[model] = time.time() + (50.0 if he.code == 429 else 25.0)
                 print(f"  [Gemini cascade] {model} unavailable (HTTP {he.code}), trying next model...")
                 break
             except Exception as exc:
                 last_err = f"{model}: {exc}"
+                _COOLING_GEMINI_MODELS[model] = time.time() + 20.0
                 print(f"  [Gemini cascade] {model} failed ({exc}), trying next model...")
                 break
 
@@ -713,7 +747,13 @@ Return ONLY valid JSON:
     try:
         if provider == "gemini":
             raw, model_used = _call_gemini_text(
-                api_key, sys_prompt, user_prompt, json_mode=False, use_google_search=True
+                api_key,
+                sys_prompt,
+                user_prompt,
+                json_mode=False,
+                use_google_search=True,
+                preferred_models=["gemini-3.8-flash", "gemini-3.6-flash"],
+                max_tries=1,
             )
         elif provider == "openai":
             raw, model_used = _call_openai(api_key, sys_prompt, user_prompt, json_mode=True)
@@ -967,9 +1007,13 @@ Return ONE valid JSON object with EXACTLY these keys:
         spec["poster_layout"] = rig["poster_layout"]
         spec["reel_mode"] = chosen_reel
         spec["art_engine"] = "olven-10.4-bespoke-monochrome"
-        if spec.get("icon_scene") not in allowed_icons:
+        recent_ic_set = set(rig.get("recent_icons") or [])
+        if spec.get("icon_scene") not in allowed_icons or spec.get("icon_scene") in recent_ic_set:
             brief_ic = (brief or {}).get("icon_scene")
-            spec["icon_scene"] = brief_ic if brief_ic in allowed_icons else rig["fallback_icon"]
+            if brief_ic in allowed_icons and brief_ic not in recent_ic_set:
+                spec["icon_scene"] = brief_ic
+            else:
+                spec["icon_scene"] = rig["fallback_icon"]
         if isinstance(spec.get("reel_script"), dict):
             spec["reel_script"]["icon_scene"] = spec["icon_scene"]
             spec["reel_script"]["vo_act4"] = "Olven Tech. Built clean."
@@ -1023,6 +1067,7 @@ def validate_and_sanitize_svg(
     expected_h: int,
     label: str = "poster_svg",
     used_fingerprints: set[str] | None = None,
+    min_prims: int = 8,
 ) -> tuple[str | None, str, list[str]]:
     """
     Hard programmatic gate for LLM-crafted bespoke monochrome SVGs:
@@ -1134,8 +1179,8 @@ def validate_and_sanitize_svg(
             if not el.get("font-family"):
                 el.set("font-family", "IBM Plex Mono, monospace")
 
-    if prim_count < 8:
-        errors.append(f"{label}: too sparse ({prim_count} vector shapes; need >= 8 bespoke geometric primitives).")
+    if prim_count < min_prims:
+        errors.append(f"{label}: too sparse ({prim_count} vector shapes; need >= {min_prims} bespoke geometric primitives).")
     if text_nodes > 9:
         errors.append(f"{label}: too many SVG text labels ({text_nodes}; max 9 to stay clean & zero-clutter).")
 
@@ -1267,13 +1312,22 @@ Return ONE raw JSON object with EXACTLY these keys:
 }}"""
 
     feedback = ""
+    best_partial: dict = {}
     for attempt in range(1, 4):
         prompt = base_prompt + (
             f"\n\nPREVIOUS SVG ATTEMPT FAILED QA — FIX EVERY ISSUE:\n{feedback}" if feedback else ""
         )
         try:
             if provider == "gemini":
-                raw, model_used = _call_gemini_text(api_key, sys_prompt, prompt, json_mode=True, use_google_search=False)
+                raw, model_used = _call_gemini_text(
+                    api_key,
+                    sys_prompt,
+                    prompt,
+                    json_mode=True,
+                    use_google_search=False,
+                    preferred_models=STAGE3_GEMINI_CASCADE,
+                    max_tries=2,
+                )
             elif provider == "openai":
                 raw, model_used = _call_openai(api_key, sys_prompt, prompt, json_mode=True)
             else:
@@ -1286,17 +1340,38 @@ Return ONE raw JSON object with EXACTLY these keys:
 
         all_errs: list[str] = []
         poster_svg, poster_fp, p_errs = validate_and_sanitize_svg(
-            art.get("poster_svg", ""), 920, 680, "poster_svg", used_fingerprints=used_fps
+            art.get("poster_svg", ""), 920, 680, "poster_svg", used_fingerprints=used_fps, min_prims=8
         )
         all_errs.extend(p_errs)
 
         act_svgs: dict[str, str] = {}
         if want_reel_svgs:
             for ak in ("act1_svg", "act2_svg", "act3_svg"):
-                clean_a, _, a_errs = validate_and_sanitize_svg(art.get(ak, ""), 880, 560, ak)
+                clean_a, _, a_errs = validate_and_sanitize_svg(art.get(ak, ""), 880, 560, ak, min_prims=6)
                 all_errs.extend(a_errs)
                 if clean_a:
                     act_svgs[ak] = clean_a
+
+        # Preserve any valid bespoke poster_svg / act SVGs so a passing poster is NEVER discarded if one Reel act fails!
+        if poster_svg and not best_partial.get("poster_svg"):
+            best_partial = {
+                "poster_svg": poster_svg,
+                "poster_fp": poster_fp,
+                "art": art,
+                "model_used": model_used,
+                "act_svgs": dict(act_svgs),
+            }
+        elif poster_svg and len(act_svgs) > len(best_partial.get("act_svgs") or {}):
+            best_partial = {
+                "poster_svg": poster_svg,
+                "poster_fp": poster_fp,
+                "art": art,
+                "model_used": model_used,
+                "act_svgs": dict(act_svgs),
+            }
+        elif act_svgs and best_partial.get("poster_svg"):
+            for ak, clean_a in act_svgs.items():
+                best_partial.setdefault("act_svgs", {}).setdefault(ak, clean_a)
 
         if not all_errs and poster_svg:
             spec["poster_svg"] = poster_svg
@@ -1321,9 +1396,28 @@ Return ONE raw JSON object with EXACTLY these keys:
             print(f"    - {e}")
         feedback = "\n".join(f"- {e}" for e in all_errs)
 
+    if best_partial.get("poster_svg"):
+        art = best_partial["art"]
+        spec["poster_svg"] = best_partial["poster_svg"]
+        spec["svg_fingerprint"] = best_partial["poster_fp"]
+        spec["visual_metaphor"] = (art.get("visual_metaphor") or spec.get("headline", ""))[:120]
+        if art.get("hero_stat"):
+            spec["hero_stat"] = str(art["hero_stat"]).strip()[:10]
+        if art.get("figure_label"):
+            spec["figure_label"] = str(art["figure_label"]).strip()[:36]
+        if want_reel_svgs and isinstance(spec.get("reel_script"), dict):
+            for ak, clean_a in (best_partial.get("act_svgs") or {}).items():
+                spec["reel_script"][ak] = clean_a
+        print(
+            f"  [Stage 3 Bespoke Art PARTIAL-PASS via {best_partial['model_used']}] "
+            f"kept verified poster_svg + {len(best_partial.get('act_svgs') or {})}/3 reel_svgs | "
+            f"fp={best_partial['poster_fp']}"
+        )
+        return None
+
     print(
         f"  [Stage 3 Bespoke Art] Falling back cleanly to rotated procedural rig "
-        f"(layout={spec.get('poster_layout')}, act2={rig['act2_engine']}, act3={rig['act3_engine']})"
+        f"(layout={spec.get('poster_layout')}, icon={spec.get('icon_scene')}, act2={rig['act2_engine']}, act3={rig['act3_engine']})"
     )
     return None
 
@@ -1332,11 +1426,12 @@ def pick_unposted_curated_fallback(case_notes: dict, seq_index: int, media_type:
     """
     Olven 10.4 High-Retention Monochrome Curated Fallback:
     Selects the next unposted viral client-generating topic from OLVEN10_MONO_LIBRARY
-    and binds a non-repeating creative rig (layout + Reel engines + transitions).
+    and binds a non-repeating creative rig (layout + unused icon_scene + Reel engines + transitions).
     """
     memory = load_topic_memory()
     pillar = get_pillar_for_seq(seq_index)
     rig = choose_next_creative_rig(memory, seq_index, media_type)
+    recent_ic_set = set(rig.get("recent_icons") or [])
     used_slugs = {(e.get("topic_slug") or "").strip().lower() for e in memory.get("entries", [])}
     used_posters = {_normalize_text(e.get("poster_headline", "")) for e in memory.get("entries", [])}
     used_openers = {(e.get("linkedin_opener") or "").strip().lower() for e in memory.get("entries", [])}
@@ -1349,19 +1444,32 @@ def pick_unposted_curated_fallback(case_notes: dict, seq_index: int, media_type:
 
     chosen_spec = None
     pillar_pool = [item for item in OLVEN10_MONO_LIBRARY if item.get("content_pillar") == pillar]
+    # Prefer unused items whose icon_scene also wasn't used in the last 6 posts
     for cand in pillar_pool:
-        if _is_unused(cand):
+        if _is_unused(cand) and cand.get("icon_scene") not in recent_ic_set:
             chosen_spec = copy.deepcopy(cand)
             break
-
+    if chosen_spec is None:
+        for cand in pillar_pool:
+            if _is_unused(cand):
+                chosen_spec = copy.deepcopy(cand)
+                break
+    if chosen_spec is None:
+        for cand in OLVEN10_MONO_LIBRARY:
+            if _is_unused(cand) and cand.get("icon_scene") not in recent_ic_set:
+                chosen_spec = copy.deepcopy(cand)
+                break
     if chosen_spec is None:
         for cand in OLVEN10_MONO_LIBRARY:
             if _is_unused(cand):
                 chosen_spec = copy.deepcopy(cand)
                 break
-
     if chosen_spec is None:
         chosen_spec = copy.deepcopy(OLVEN10_MONO_LIBRARY[int(seq_index) % len(OLVEN10_MONO_LIBRARY)])
+
+    # NEVER repeat an icon_scene from the last 6 waves (even if Stage 3 LLM is offline!)
+    if chosen_spec.get("icon_scene") in recent_ic_set or chosen_spec.get("icon_scene") not in MONO_ICON_SCENES:
+        chosen_spec["icon_scene"] = rig["fallback_icon"]
 
     chosen_spec.setdefault("doc_id", f"OLVEN #{seq_index:02d} · MONOCHROME STUDIO")
     chosen_spec["poster_layout"] = rig["poster_layout"]
@@ -1370,6 +1478,7 @@ def pick_unposted_curated_fallback(case_notes: dict, seq_index: int, media_type:
     chosen_spec["art_engine"] = "olven-10.4-bespoke-monochrome"
     if isinstance(chosen_spec.get("reel_script"), dict):
         rs = chosen_spec["reel_script"]
+        rs["icon_scene"] = chosen_spec["icon_scene"]
         rs["act2_engine"] = rig["act2_engine"]
         rs["act3_engine"] = rig["act3_engine"]
         rs["trans_1_2"] = rig["trans_1_2"]

@@ -142,9 +142,9 @@ def main():
         raise RuntimeError(f"3-Layer Quality Gate blocked {day_label} after {max_attempts} self-healing attempts.")
 
     if media_type == "video":
-        print(f"[5/6] Rendering 9:16 (1080x1920) 30fps Olven 10.3 Director's Cut Reel (ElevenLabs VO + Real Foley + Locked Outro)...")
+        print(f"[5/6] Rendering 9:16 (1080x1920) 30fps Olven 10.4 Director's Cut Reel (Kristen ElevenLabs VO + Real Foley + Locked Outro)...", flush=True)
         os.environ["OLVEN_SEQ_INDEX"] = str(seq_index)
-        run_cmd(["node", str(BASE_DIR / "render_video.js"), str(spec_path), str(wave_dir)])
+        subprocess.run(["node", str(BASE_DIR / "render_video.js"), str(spec_path), str(wave_dir)], check=True)
     else:
         print(f"[5/6] Image wave ({day_label}) — skipping Reel render (next wave will auto-alternate to video).")
 

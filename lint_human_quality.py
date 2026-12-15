@@ -177,14 +177,13 @@ def lint_visual_uniqueness(folder: Path, prev_override: list[Path] | None = None
         prev_folders = []
         for i, candidate in enumerate(ordered):
             if candidate.resolve() == folder.resolve():
-                if i > 0:
-                    prev_folders.append(ordered[i - 1])
-                if i > 1:
-                    prev_folders.append(ordered[i - 2])
+                for back in range(1, 5):
+                    if i - back >= 0:
+                        prev_folders.append(ordered[i - back])
                 break
         else:
             if ordered:
-                prev_folders = list(reversed(ordered[-2:]))
+                prev_folders = list(reversed(ordered[-4:]))
 
     cur_sig = compute_spatial_rgb_signature(ig_path)
     cur_meta_path = folder / "visual-metadata.json"
@@ -199,6 +198,8 @@ def lint_visual_uniqueness(folder: Path, prev_override: list[Path] | None = None
     cur_layout = cur_meta.get("poster_layout") or ""
     cur_fp = cur_meta.get("svg_fingerprint") or ""
     cur_metaphor = (cur_meta.get("visual_metaphor") or "").strip().lower()
+    cur_has_bespoke = bool(cur_meta.get("has_bespoke_svg"))
+    cur_icon = (cur_meta.get("icon_scene") or "").strip().lower()
 
     for idx, prev in enumerate(prev_folders):
         prev_ig = prev / "instagram.png"
@@ -218,7 +219,7 @@ def lint_visual_uniqueness(folder: Path, prev_override: list[Path] | None = None
             try:
                 pmeta = json.loads(prev_meta_path.read_text(encoding="utf-8"))
                 prev_arch = pmeta.get("scene_key") or pmeta.get("visual_archetype")
-                if cur_arch and prev_arch == cur_arch:
+                if idx < 2 and cur_arch and prev_arch == cur_arch:
                     errors.append(
                         f"[ARCHETYPE REPEAT BLOCK] {folder.name} repeats scene/archetype '{cur_arch}' from {prev.name}."
                     )
@@ -234,6 +235,12 @@ def lint_visual_uniqueness(folder: Path, prev_override: list[Path] | None = None
                 if cur_metaphor and prev_metaphor and cur_metaphor == prev_metaphor:
                     errors.append(
                         f"[ART REPEAT BLOCK] {folder.name} repeats visual metaphor '{cur_metaphor}' from {prev.name}."
+                    )
+                prev_icon = (pmeta.get("icon_scene") or "").strip().lower()
+                if not cur_has_bespoke and cur_icon and prev_icon and cur_icon == prev_icon:
+                    errors.append(
+                        f"[ART REPEAT BLOCK] {folder.name} uses procedural fallback '{cur_icon}' which was already used in {prev.name}. "
+                        f"Rotate to a fresh unused monochrome scene!"
                     )
             except Exception:
                 pass
