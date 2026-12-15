@@ -136,10 +136,14 @@ jobs:
           done
           echo "CDN purged (live_out/ + history/${WAVE_SLUG}/)."
 
-      - name: Publish Across All 5 Platforms + Slack #socials (Ultra-Lean Cloud Mode — 6 Make Ops!)
+      - name: Publish Across All Active Platforms (FB, IG, LI, X, Threads, TikTok, YouTube Shorts) + Slack #socials
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_now != 'false'
         env:
           BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          BUFFER_YOUTUBE_API_TOKEN: ${{ secrets.BUFFER_YOUTUBE_API_TOKEN }}
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
           LINKEDIN_WEBHOOK_URL: ${{ secrets.LINKEDIN_WEBHOOK_URL }}
           MAKE_PUBLISH_WEBHOOK_URL: ${{ secrets.MAKE_PUBLISH_WEBHOOK_URL }}
         run: |
