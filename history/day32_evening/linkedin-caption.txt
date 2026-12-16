@@ -1,0 +1,5 @@
+Cybercriminals are not burning zero-days to breach corporate networks. They are running autonomous AI tools like ARTEX that chain 3 low-level misconfigurations together in under 60 seconds.
+
+Old API keys, unpatched staging endpoints, and sloppy tech debt used to sit unnoticed for years. Now, LLM-driven scanners probe millions of IP addresses continuously to exploit exposed credentials.
+
+Automated AI has turned unresolved tech debt into an immediate margin call. How often does your engineering team audit dormant API endpoints?
