@@ -1,0 +1,13 @@
+{
+  "engine": "olven-10.4-bespoke-monochrome",
+  "visual_archetype": "mono_obsidian_grid",
+  "poster_layout": "metric_monolith",
+  "visual_metaphor": "Aperture iris shutter breached by sequential token shackle bridge",
+  "has_bespoke_svg": true,
+  "svg_fingerprint": "2a0b23cd1116dcc5",
+  "scene_key": "mono_obsidian_grid::metric_monolith::aperture_iris_shutter_breached_b",
+  "icon_scene": "cache_decay",
+  "content_pillar": "P2_AI_BUILD",
+  "topic_slug": "ios-camera-token-ownership-check",
+  "headline": "Why One Unchecked Token Bypassed iOS Camera Permissions"
+}

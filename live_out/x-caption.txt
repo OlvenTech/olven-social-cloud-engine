@@ -1,1 +1,3 @@
-AI attack tools like ARTEX now chain 3 minor code flaws in 30 seconds to breach servers. Tech debt is an open door. How often do you rotate production API keys?
+CVE-2026-86990 let a sandboxed iOS app stream live camera frames in 4 steps while permission read denied.
+
+The daemon skipped caller token ownership checks. Never trust an ID without verifying its owner.

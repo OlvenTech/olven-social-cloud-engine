@@ -1,0 +1,3 @@
+CVE-2026-86990 proved a sandboxed iOS app could read live camera frames in 4 steps after tapping Don't Allow.
+
+The daemon stored audit tokens, then forgot to check caller ownership. Always verify token owners on every API boundary.
