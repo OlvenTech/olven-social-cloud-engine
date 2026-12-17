@@ -1264,8 +1264,12 @@ async function renderToMp4(html, totalFrames, audioPath, outMp4) {
     await page.waitForFunction(() => window.__READY__ === true);
     bespokeSummary = await page.evaluate(() => window.__BESPOKE_SUMMARY__ || { act1: false, act2: false, act3: false });
 
-    const exactDur = (totalFrames / FPS).toFixed(6);
+    const durSec = totalFrames / FPS;
+    const exactDur = durSec.toFixed(6);
     const gop = FPS * 2; // Strict 2.000s closed GOP (Meta Reels Graph API requirement: 2-5s closed GOP)
+    // Cap video bitrate dynamically so every 9:16 Reel stays comfortably under Make.com's 5 MB Free tier limit
+    // (target ~3.5-4.3 MB total MP4) while preserving razor-sharp pure monochrome vector graphics.
+    const targetVideoKbps = Math.max(850, Math.min(1550, Math.floor((4_200_000 * 8) / (durSec * 1000) - 160)));
     const ff = spawn('ffmpeg', [
       '-y', '-loglevel', 'error',
       '-f', 'image2pipe', '-vcodec', 'mjpeg', '-r', String(FPS), '-i', '-',
@@ -1278,8 +1282,8 @@ async function renderToMp4(html, totalFrames, audioPath, outMp4) {
       '-bf', '0', '-g', String(gop), '-keyint_min', String(gop), '-sc_threshold', '0',
       '-flags', '+cgop', '-x264-params', `open-gop=0:scenecut=0:keyint=${gop}:min-keyint=${gop}:bframes=0`,
       '-fps_mode', 'cfr', '-r', String(FPS), '-video_track_timescale', '15360',
-      '-crf', '21', '-maxrate', '4500k', '-bufsize', '9000k', '-preset', 'medium',
-      '-c:a', 'aac', '-profile:a', 'aac_low', '-b:a', '192k', '-ar', '48000', '-ac', '2',
+      '-crf', '24', '-maxrate', `${targetVideoKbps}k`, '-bufsize', `${targetVideoKbps * 2}k`, '-preset', 'medium',
+      '-c:a', 'aac', '-profile:a', 'aac_low', '-b:a', '128k', '-ar', '48000', '-ac', '2',
       '-af', `apad,atrim=0:${exactDur},asetpts=(N+1024)/SR/TB`,
       '-t', exactDur,
       '-map_metadata', '-1', '-use_editlist', '0', '-movflags', '+faststart',
@@ -1302,11 +1306,46 @@ async function renderToMp4(html, totalFrames, audioPath, outMp4) {
   } finally {
     await browser.close();
   }
+
+  // Hard safety net: if an unusually dense animation still exceeds 4.5 MiB, re-encode tightly under 4.2 MB
+  // so Make.com Free Tier (5 MB max file size) NEVER fails with MaxFileSizeExceededError.
+  const MAX_SAFE_BYTES = 4_718_592; // 4.5 MiB
+  if (fs.statSync(outMp4).size > MAX_SAFE_BYTES) {
+    const durSec = totalFrames / FPS;
+    const exactDur = durSec.toFixed(6);
+    const gop = FPS * 2;
+    const safeKbps = Math.max(700, Math.floor((3_900_000 * 8) / (durSec * 1000) - 160));
+    const tmpMp4 = `${outMp4}.cap.mp4`;
+    execFileSync('ffmpeg', [
+      '-y', '-loglevel', 'error',
+      '-i', outMp4,
+      '-map', '0:v:0', '-map', '0:a:0',
+      '-vf', 'scale=in_range=tv:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1',
+      '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.1',
+      '-pix_fmt', 'yuv420p',
+      '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+      '-bf', '0', '-g', String(gop), '-keyint_min', String(gop), '-sc_threshold', '0',
+      '-flags', '+cgop', '-x264-params', `open-gop=0:scenecut=0:keyint=${gop}:min-keyint=${gop}:bframes=0`,
+      '-fps_mode', 'cfr', '-r', String(FPS), '-video_track_timescale', '15360',
+      '-b:v', `${safeKbps}k`, '-maxrate', `${safeKbps}k`, '-bufsize', `${safeKbps * 2}k`, '-preset', 'medium',
+      '-c:a', 'aac', '-profile:a', 'aac_low', '-b:a', '128k', '-ar', '48000', '-ac', '2',
+      '-af', `apad,atrim=0:${exactDur},asetpts=(N+1024)/SR/TB`,
+      '-t', exactDur,
+      '-map_metadata', '-1', '-use_editlist', '0', '-movflags', '+faststart',
+      tmpMp4,
+    ], { stdio: 'inherit' });
+    fs.renameSync(tmpMp4, outMp4);
+  }
+
   validateMetaReelsMp4(outMp4);
   return bespokeSummary;
 }
 
 function validateMetaReelsMp4(mp4Path) {
+  const fileBytes = fs.statSync(mp4Path).size;
+  if (fileBytes > 4_950_000) {
+    throw new Error(`Meta/Make Gate FAIL: MP4 size ${(fileBytes / 1048576).toFixed(2)} MiB exceeds 4.72 MiB Make.com Free 5 MB limit`);
+  }
   const probeRaw = execFileSync('ffprobe', [
     '-v', 'error', '-show_streams', '-show_format', '-of', 'json', mp4Path,
   ], { encoding: 'utf8' });
