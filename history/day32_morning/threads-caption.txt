@@ -1,3 +1,0 @@
-3 top AI models guessed a $250 rate first, then searched specifically to confirm their own guess.
-
-Production AI agents need blind retrieval pipelines and strict tool-call audits, not confirmation bias.

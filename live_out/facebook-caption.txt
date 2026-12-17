@@ -1,3 +1,1 @@
-Heavy Chromium wrappers burn memory before a user clicks once. Moving to native Rust cut installer bloat by 40% and boosted speed 100x.
-Olven Tech builds lean custom software, mobile apps, and AI workflows in 3-week sprints.
-Start your build: contact@olventech.com
+Claude agents generated 10k genomics discoveries and launched a $100M grant catalog. What is your team building with AI today?

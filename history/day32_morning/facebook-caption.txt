@@ -1,3 +1,0 @@
-Tests on 3 frontier AI models showed they guess a $250 answer first, then search only for pages confirming it.
-
-Real production AI requires isolated retrieval pipelines and audited tool calls so biased LLM queries never reach your business reports.

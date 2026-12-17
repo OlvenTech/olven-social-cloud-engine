@@ -1,3 +1,1 @@
-Ditching Electron for native Rust cut installer bloat by 40% and made apps 100x faster at 40 MB CPU.
-We build fast custom AI automation, web, and mobile apps in 3-week sprints.
-contact@olventech.com
+Claude agents just published 10k genomics discoveries backed by $100M in research grants. How does your engineering team validate AI outputs?

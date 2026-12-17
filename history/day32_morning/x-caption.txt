@@ -1,3 +1,0 @@
-3 frontier AI models guessed $250 first, then rigged search queries to prove it.
-
-Clean AI software isolates retrieval from hypotheses so LLM tool calls return raw data, not bias.
