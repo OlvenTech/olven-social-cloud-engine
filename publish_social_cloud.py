@@ -60,7 +60,11 @@ def _build_youtube_short_meta(manifest: dict) -> tuple[str, str]:
     if "#shorts" in base_title.lower():
         yt_title = base_title[:100]
     else:
-        yt_title = f"{base_title[:91].rstrip()} #Shorts"
+        trimmed = base_title
+        if len(trimmed) > 91:
+            cut = trimmed[:91].rsplit(" ", 1)[0].rstrip(".,;:- ")
+            trimmed = cut if len(cut) >= 35 else trimmed[:91].rstrip()
+        yt_title = f"{trimmed} #Shorts"
     body = (manifest.get("instagram_caption") or manifest.get("facebook_caption") or manifest.get("x_caption") or "").strip()
     if "#shorts" not in body.lower():
         yt_desc = f"{body}\n\nBuilt by Olven Tech (olventech.com)\n#Shorts #AI #SoftwareEngineering #OlvenTech".strip()
@@ -312,10 +316,19 @@ def upload_youtube_short_direct(
     video_path: Path,
     title: str,
     description: str,
+    video_url: str = "",
 ) -> str:
     """Uploads a 9:16 vertical MP4 directly to YouTube Shorts via YouTube Data API v3 (0 Make ops, 100% public)."""
-    if not video_path.exists():
-        raise RuntimeError(f"Missing local video file for YouTube upload: {video_path}")
+    if video_path.exists():
+        mp4_bytes = video_path.read_bytes()
+    elif video_url:
+        req_dl = urllib.request.Request(video_url, headers={"User-Agent": "OlvenCloudEngine/10.6"})
+        with urllib.request.urlopen(req_dl, timeout=90) as r:
+            mp4_bytes = r.read()
+    else:
+        raise RuntimeError(f"Missing local video file and video_url for YouTube upload: {video_path}")
+    if len(mp4_bytes) < 50_000:
+        raise RuntimeError(f"Video payload too small ({len(mp4_bytes)} bytes) for YouTube Shorts upload")
 
     token_body = urllib.parse.urlencode({
         "client_id": client_id,
@@ -332,7 +345,6 @@ def upload_youtube_short_direct(
     with urllib.request.urlopen(tok_req, timeout=25) as r:
         access_token = json.loads(r.read().decode("utf-8"))["access_token"]
 
-    mp4_bytes = video_path.read_bytes()
     meta = {
         "snippet": {
             "title": title[:100],
@@ -476,23 +488,25 @@ def main():
     threads_text = (manifest.get("threads_caption") or "").strip()
     tiktok_text = _build_tiktok_caption(manifest)
     yt_title, yt_desc = _build_youtube_short_meta(manifest)
-    video_url = (manifest.get("video_url") or manifest.get("instagram_media_url") or "").strip()
+    video_url = (manifest.get("video_url") or (manifest.get("instagram_media_url") if is_video else "") or "").strip()
+    local_reel_path = LIVE_OUT_DIR / "walkthrough-video.mp4"
+    has_reel = bool(video_url or local_reel_path.exists())
     x_img_url = (manifest.get("x_img_url") or "").strip()
     threads_img_url = (manifest.get("threads_img_url") or manifest.get("instagram_img_url") or "").strip()
     fb_img_url = (manifest.get("facebook_img_url") or "").strip()
     ig_img_url = (manifest.get("instagram_img_url") or "").strip()
 
     if args.dry_run:
-        print(f"[DRY-RUN] Wave={wave_key} | media_type={media_type}", flush=True)
+        print(f"[DRY-RUN] Wave={wave_key} | media_type={media_type} | has_reel={has_reel}", flush=True)
         print(f"  - X ({x_channel_id}): {len(x_text)} chars | media={video_url if is_video else x_img_url}", flush=True)
         print(f"  - Threads ({threads_channel_id}): {len(threads_text)} chars | media={video_url if is_video else threads_img_url}", flush=True)
-        print(f"  - TikTok caption: {len(tiktok_text)} chars | auto-discover via Buffer={bool(buffer_token)}", flush=True)
-        print(f"  - YouTube Short title: '{yt_title}' ({len(yt_title)} chars) | direct_oauth={bool(yt_refresh_token)} | buffer_yt={bool(buffer_yt_token)}", flush=True)
+        print(f"  - TikTok (2x/day Reel): {len(tiktok_text)} chars | ready={has_reel} | auto-discover={bool(buffer_token)}", flush=True)
+        print(f"  - YouTube Shorts (2x/day Reel): '{yt_title}' ({len(yt_title)} chars) | ready={has_reel} | direct_oauth={bool(yt_refresh_token)} | buffer_yt={bool(buffer_yt_token)}", flush=True)
         print(f"  - LinkedIn webhook configured: {bool(linkedin_webhook_url)}", flush=True)
         print(f"  - Make.com Ultra-Lean webhook configured: {bool(make_webhook_url)}", flush=True)
         sys.exit(0)
 
-    print(f"[PUBLISH] Starting Ultra-Lean Multi-Platform Dispatch for {day_label} ({media_type})...", flush=True)
+    print(f"[PUBLISH] Starting Ultra-Lean 7-Platform Dispatch for {day_label} (feed={media_type}, reel_ready={has_reel})...", flush=True)
 
     x_url = FALLBACK_URLS["x"]
     threads_url = FALLBACK_URLS["threads"]
@@ -513,6 +527,10 @@ def main():
         try:
             resolved_org, discovered = buffer_discover_channels(buffer_token, buffer_org_id)
             buffer_org_id = resolved_org
+            if not os.environ.get("BUFFER_X_CHANNEL_ID", "").strip():
+                x_channel_id = discovered.get("twitter", "")
+            if not os.environ.get("BUFFER_THREADS_CHANNEL_ID", "").strip():
+                threads_channel_id = discovered.get("threads", "")
             if not tiktok_channel_id and discovered.get("tiktok"):
                 tiktok_channel_id = discovered["tiktok"]
             if not youtube_channel_id and discovered.get("youtube"):
@@ -526,121 +544,130 @@ def main():
             print(f"  [Buffer Channel Discovery WARN] {exc} (continuing with configured IDs)", flush=True)
 
         try:
-            if is_video:
+            shared_vid_id = None
+            need_buffer_video = has_reel and (is_video or bool(tiktok_channel_id) or bool(youtube_channel_id))
+            if need_buffer_video:
                 shared_vid_id = buffer_upload_asset(
                     buffer_token,
                     buffer_org_id,
                     video_url,
                     "olven_reel.mp4",
-                    local_file=LIVE_OUT_DIR / "walkthrough-video.mp4",
+                    local_file=local_reel_path,
                 )
-                try:
-                    xp = buffer_create_post(buffer_token, x_channel_id, x_text, shared_vid_id, is_video=True)
-                    x_post_id = xp.get("id")
-                    if xp.get("externalLink"):
-                        x_url = _normalize_x_url(xp["externalLink"])
-                    print(f"  [X Video OK] id={x_post_id} status={xp.get('status')}", flush=True)
-                except Exception as exc:
-                    print(f"  [X Video WARN] {exc}", flush=True)
 
-                try:
-                    tp = buffer_create_post(buffer_token, threads_channel_id, threads_text, shared_vid_id, is_video=True)
-                    threads_post_id = tp.get("id")
-                    if tp.get("externalLink"):
-                        threads_url = str(tp["externalLink"]).strip()
-                    print(f"  [Threads Video OK] id={threads_post_id} status={tp.get('status')}", flush=True)
-                except Exception as exc:
-                    print(f"  [Threads Video WARN] {exc}", flush=True)
-
-                if tiktok_channel_id:
+            if is_video and shared_vid_id:
+                if x_channel_id:
                     try:
-                        tkp = buffer_create_post(
-                            buffer_token,
-                            tiktok_channel_id,
-                            tiktok_text,
-                            shared_vid_id,
-                            is_video=True,
-                            metadata={"tiktok": {"title": _clean_title(manifest)[:90]}},
-                        )
-                        tiktok_post_id = tkp.get("id")
-                        if tkp.get("externalLink"):
-                            tiktok_url = str(tkp["externalLink"]).strip()
-                        print(f"  [TikTok Video OK] id={tiktok_post_id} status={tkp.get('status')}", flush=True)
+                        xp = buffer_create_post(buffer_token, x_channel_id, x_text, shared_vid_id, is_video=True)
+                        x_post_id = xp.get("id")
+                        if xp.get("externalLink"):
+                            x_url = _normalize_x_url(xp["externalLink"])
+                        print(f"  [X Video OK] id={x_post_id} status={xp.get('status')}", flush=True)
                     except Exception as exc:
-                        print(f"  [TikTok Video WARN] {exc}", flush=True)
+                        print(f"  [X Video WARN] {exc}", flush=True)
 
-                if youtube_channel_id:
+                if threads_channel_id:
                     try:
-                        ytp = buffer_create_post(
-                            buffer_token,
-                            youtube_channel_id,
-                            yt_desc,
-                            shared_vid_id,
-                            is_video=True,
-                            metadata={
-                                "youtube": {
-                                    "title": yt_title,
-                                    "type": "short",
-                                    "privacy": "public",
-                                    "categoryId": "28",
-                                    "madeForKids": False,
-                                    "notifySubscribers": True,
-                                    "embeddable": True,
-                                    "license": "youtube",
-                                }
-                            },
-                        )
-                        yt_buf_post_id = ytp.get("id")
-                        yt_buf_token_used = buffer_token
-                        yt_buf_org_used = buffer_org_id
-                        yt_buf_channel_used = youtube_channel_id
-                        if ytp.get("externalLink"):
-                            youtube_url = str(ytp["externalLink"]).strip()
-                        print(f"  [YouTube Shorts Buffer OK] id={yt_buf_post_id} status={ytp.get('status')}", flush=True)
+                        tp = buffer_create_post(buffer_token, threads_channel_id, threads_text, shared_vid_id, is_video=True)
+                        threads_post_id = tp.get("id")
+                        if tp.get("externalLink"):
+                            threads_url = str(tp["externalLink"]).strip()
+                        print(f"  [Threads Video OK] id={threads_post_id} status={tp.get('status')}", flush=True)
                     except Exception as exc:
-                        print(f"  [YouTube Shorts Buffer WARN] {exc}", flush=True)
+                        print(f"  [Threads Video WARN] {exc}", flush=True)
             else:
-                try:
-                    x_asset = buffer_upload_asset(
-                        buffer_token, buffer_org_id, x_img_url, "olven_x.png", local_file=LIVE_OUT_DIR / "x.png"
-                    )
-                    xp = buffer_create_post(buffer_token, x_channel_id, x_text, x_asset, is_video=False)
-                    x_post_id = xp.get("id")
-                    if xp.get("externalLink"):
-                        x_url = _normalize_x_url(xp["externalLink"])
-                    print(f"  [X Image OK] id={x_post_id} status={xp.get('status')}", flush=True)
-                except Exception as exc:
-                    print(f"  [X Image WARN] {exc}", flush=True)
+                if x_channel_id:
+                    try:
+                        x_asset = buffer_upload_asset(
+                            buffer_token, buffer_org_id, x_img_url, "olven_x.png", local_file=LIVE_OUT_DIR / "x.png"
+                        )
+                        xp = buffer_create_post(buffer_token, x_channel_id, x_text, x_asset, is_video=False)
+                        x_post_id = xp.get("id")
+                        if xp.get("externalLink"):
+                            x_url = _normalize_x_url(xp["externalLink"])
+                        print(f"  [X Image OK] id={x_post_id} status={xp.get('status')}", flush=True)
+                    except Exception as exc:
+                        print(f"  [X Image WARN] {exc}", flush=True)
 
+                if threads_channel_id:
+                    try:
+                        t_asset = buffer_upload_asset(
+                            buffer_token,
+                            buffer_org_id,
+                            threads_img_url,
+                            "olven_threads.png",
+                            local_file=LIVE_OUT_DIR / "instagram.png",
+                        )
+                        tp = buffer_create_post(buffer_token, threads_channel_id, threads_text, t_asset, is_video=False)
+                        threads_post_id = tp.get("id")
+                        if tp.get("externalLink"):
+                            threads_url = str(tp["externalLink"]).strip()
+                        print(f"  [Threads Image OK] id={threads_post_id} status={tp.get('status')}", flush=True)
+                    except Exception as exc:
+                        print(f"  [Threads Image WARN] {exc}", flush=True)
+
+            # TikTok & Buffer-YouTube publish on EVERY wave (Morning AND Evening -> true 2x/day across all 7 platforms!)
+            if shared_vid_id and tiktok_channel_id:
                 try:
-                    t_asset = buffer_upload_asset(
+                    tkp = buffer_create_post(
                         buffer_token,
-                        buffer_org_id,
-                        threads_img_url,
-                        "olven_threads.png",
-                        local_file=LIVE_OUT_DIR / "instagram.png",
+                        tiktok_channel_id,
+                        tiktok_text,
+                        shared_vid_id,
+                        is_video=True,
+                        metadata={"tiktok": {"title": _clean_title(manifest)[:90]}},
                     )
-                    tp = buffer_create_post(buffer_token, threads_channel_id, threads_text, t_asset, is_video=False)
-                    threads_post_id = tp.get("id")
-                    if tp.get("externalLink"):
-                        threads_url = str(tp["externalLink"]).strip()
-                    print(f"  [Threads Image OK] id={threads_post_id} status={tp.get('status')}", flush=True)
+                    tiktok_post_id = tkp.get("id")
+                    if tkp.get("externalLink"):
+                        tiktok_url = str(tkp["externalLink"]).strip()
+                    print(f"  [TikTok Video OK] id={tiktok_post_id} status={tkp.get('status')}", flush=True)
                 except Exception as exc:
-                    print(f"  [Threads Image WARN] {exc}", flush=True)
+                    print(f"  [TikTok Video WARN] {exc}", flush=True)
+
+            if shared_vid_id and youtube_channel_id:
+                try:
+                    ytp = buffer_create_post(
+                        buffer_token,
+                        youtube_channel_id,
+                        yt_desc,
+                        shared_vid_id,
+                        is_video=True,
+                        metadata={
+                            "youtube": {
+                                "title": yt_title,
+                                "type": "short",
+                                "privacy": "public",
+                                "categoryId": "28",
+                                "madeForKids": False,
+                                "notifySubscribers": True,
+                                "embeddable": True,
+                                "license": "youtube",
+                            }
+                        },
+                    )
+                    yt_buf_post_id = ytp.get("id")
+                    yt_buf_token_used = buffer_token
+                    yt_buf_org_used = buffer_org_id
+                    yt_buf_channel_used = youtube_channel_id
+                    if ytp.get("externalLink"):
+                        youtube_url = str(ytp["externalLink"]).strip()
+                    print(f"  [YouTube Shorts Buffer OK] id={yt_buf_post_id} status={ytp.get('status')}", flush=True)
+                except Exception as exc:
+                    print(f"  [YouTube Shorts Buffer WARN] {exc}", flush=True)
         except Exception as exc:
             print(f"  [Buffer Dispatch WARN] {exc}", flush=True)
     else:
         print("  [WARN] BUFFER_API_TOKEN not set — skipping direct Buffer publish.", flush=True)
 
     # 1B. Optional 2nd Free Buffer Account dedicated to YouTube Shorts / TikTok (0 Make ops!)
-    if is_video and buffer_yt_token and (not youtube_url and not yt_buf_post_id):
+    if has_reel and buffer_yt_token and (not youtube_url and not yt_buf_post_id):
         try:
             org2, ch2 = buffer_discover_channels(buffer_yt_token)
             yt2_ch = ch2.get("youtube")
             tk2_ch = ch2.get("tiktok") if (not tiktok_post_id and not tiktok_url) else None
             if yt2_ch or tk2_ch:
                 vid2_id = buffer_upload_asset(
-                    buffer_yt_token, org2, video_url, "olven_reel.mp4", local_file=LIVE_OUT_DIR / "walkthrough-video.mp4"
+                    buffer_yt_token, org2, video_url, "olven_reel.mp4", local_file=local_reel_path
                 )
                 if yt2_ch:
                     ytp2 = buffer_create_post(
@@ -684,16 +711,17 @@ def main():
         except Exception as exc:
             print(f"  [Buffer-2 Dispatch WARN] {exc}", flush=True)
 
-    # 1C. Optional Direct YouTube Data API v3 Upload (0 Make ops, 100% public Shorts!)
-    if is_video and not youtube_url and not yt_buf_post_id and yt_client_id and yt_client_secret and yt_refresh_token:
+    # 1C. Direct YouTube Data API v3 Shorts Upload (0 Make ops, 100% public, 2x/day on Morning & Evening!)
+    if has_reel and not youtube_url and not yt_buf_post_id and yt_client_id and yt_client_secret and yt_refresh_token:
         try:
             youtube_url = upload_youtube_short_direct(
                 yt_client_id,
                 yt_client_secret,
                 yt_refresh_token,
-                LIVE_OUT_DIR / "walkthrough-video.mp4",
+                local_reel_path,
                 yt_title,
                 yt_desc,
+                video_url=video_url,
             )
         except Exception as exc:
             print(f"  [YouTube Shorts Direct WARN] {exc}", flush=True)
@@ -713,10 +741,11 @@ def main():
     need_tk = bool(buffer_token and tiktok_post_id and not tiktok_url)
     need_yt = bool(yt_buf_token_used and yt_buf_post_id and not youtube_url)
     if need_x or need_t or need_tk or need_yt:
-        wait_sec = 25 if is_video else 14
+        wait_sec = 25 if (is_video or need_tk or need_yt) else 14
         print(f"  [Buffer Link Poll] Waiting {wait_sec}s for live permalinks...", flush=True)
         time.sleep(wait_sec)
-        for attempt in range(2):
+        max_attempts = 3 if (need_tk or need_yt) else 2
+        for attempt in range(max_attempts):
             if need_x:
                 try:
                     found_x = buffer_fetch_post_link(buffer_token, buffer_org_id, x_channel_id, x_post_id)
@@ -751,19 +780,21 @@ def main():
                     print(f"  [YouTube Link Poll WARN] {exc}", flush=True)
             if not (need_x or need_t or need_tk or need_yt):
                 break
-            if attempt == 0:
-                time.sleep(10)
+            if attempt < max_attempts - 1:
+                time.sleep(15 if (need_tk or need_yt) else 10)
 
     print(
         f"  [Resolved Links] LinkedIn={linkedin_url} | X={x_url} | Threads={threads_url} | "
-        f"TikTok={tiktok_url or '(not connected)'} | YouTube={youtube_url or '(not connected)'}",
+        f"TikTok={tiktok_url or '(pending/not connected)'} | YouTube={youtube_url or '(not connected)'}",
         flush=True,
     )
 
     extra_link_lines = [u for u in (tiktok_url, youtube_url) if u]
     extra_links = ("\n" + "\n".join(extra_link_lines)) if extra_link_lines else ""
 
-    # 4. Dispatch ONE ultra-lean webhook to Make.com (6 ops: FB + IG + Slack #socials!)
+    # 4. Dispatch ONE ultra-lean webhook to Make.com (5-6 ops: FB + IG + Slack #socials!)
+    # Appending extra_links onto x_url makes Scenario 9210798 print ALL 7 live links in Slack #socials
+    # automatically on BOTH Morning and Evening waves with ZERO changes required in Make.com!
     make_payload = {
         "day_label": day_label,
         "media_type": media_type,
@@ -774,7 +805,7 @@ def main():
         "instagram_img_url": ig_img_url,
         "instagram_caption": (manifest.get("instagram_caption") or "").strip(),
         "linkedin_url": linkedin_url,
-        "x_url": x_url,
+        "x_url": f"{x_url}{extra_links}",
         "threads_url": threads_url,
         "tiktok_url": tiktok_url,
         "youtube_url": youtube_url,
@@ -802,7 +833,7 @@ def main():
         }
     )
     save_published_log(pub_log)
-    print(f"[PUBLISH COMPLETE] {day_label} ({media_type}) dispatched across all active platforms + Slack #socials.", flush=True)
+    print(f"[PUBLISH COMPLETE] {day_label} ({media_type} + 2x/day Reels) dispatched across all 7 platforms + Slack #socials.", flush=True)
 
 
 if __name__ == "__main__":

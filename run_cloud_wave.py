@@ -103,6 +103,7 @@ def main():
     spec, signals = build_spec_for_day(day_num, seq_index=seq_index, slot=slot, media_type=media_type)
     spec["seq_index"] = seq_index
     spec["media_type"] = media_type
+    spec["_generate_reel_art"] = True
     os.environ["OLVEN_MEDIA_TYPE"] = media_type
 
     from live_content_generator import generate_bespoke_editorial_art
@@ -141,25 +142,24 @@ def main():
     else:
         raise RuntimeError(f"3-Layer Quality Gate blocked {day_label} after {max_attempts} self-healing attempts.")
 
-    if media_type == "video":
-        print(f"[5/6] Rendering 9:16 (1080x1920) 30fps Olven 10.4 Director's Cut Reel (Kristen ElevenLabs VO + Real Foley + Locked Outro)...", flush=True)
-        os.environ["OLVEN_SEQ_INDEX"] = str(seq_index)
-        subprocess.run(["node", str(BASE_DIR / "render_video.js"), str(spec_path), str(wave_dir)], check=True)
-    else:
-        print(f"[5/6] Image wave ({day_label}) — skipping Reel render (next wave will auto-alternate to video).")
+    # Always render a bespoke 9:16 Director's Cut Reel on EVERY wave (Morning AND Evening)
+    # so TikTok & YouTube Shorts publish 2x/day alongside FB/IG/LinkedIn/X/Threads!
+    reel_scope = "all 7 platforms" if media_type == "video" else "TikTok + YouTube Shorts (while FB/IG/LI/X/Threads get bespoke Poster)"
+    print(f"[5/6] Rendering 9:16 (1080x1920) 30fps Olven 10.4 Director's Cut Reel for {reel_scope}...", flush=True)
+    os.environ["OLVEN_SEQ_INDEX"] = str(seq_index)
+    subprocess.run(["node", str(BASE_DIR / "render_video.js"), str(spec_path), str(wave_dir)], check=True)
 
     write_research_dossier(f"{day_num} ({slot})", spec, signals, wave_dir)
     spec_path.unlink(missing_ok=True)
     (wave_dir / "hero_art.png").unlink(missing_ok=True)
 
-    print(f"[6/6] Staging verified {day_label} ({media_type}) package into ./live_out/, updating forever memory, and advancing cursor...")
+    print(f"[6/6] Staging verified {day_label} ({media_type} + 9:16 Reel) package into ./live_out/, updating forever memory, and advancing cursor...")
     stage_files = [
         "linkedin.png", "facebook.png", "instagram.png", "x.png",
         "linkedin-caption.txt", "facebook-caption.txt", "instagram-caption.txt",
-        "x-caption.txt", "threads-caption.txt", "research-dossier.md", "visual-metadata.json"
+        "x-caption.txt", "threads-caption.txt", "research-dossier.md", "visual-metadata.json",
+        "walkthrough-video.mp4",
     ]
-    if media_type == "video":
-        stage_files.append("walkthrough-video.mp4")
 
     for fname in stage_files:
         src = wave_dir / fname
@@ -175,8 +175,8 @@ def main():
     hn_top = (signals.get("hn_frontpage") or [{"title": "Live AI & Software Industry Signals"}])[0].get("title", "")
     # Unique per-render filename guarantees EVERY jsDelivr CF/Fastly PoP serves fresh bytes even on wave re-runs!
     video_url = ""
-    if media_type == "video":
-        src_mp4 = wave_dir / "walkthrough-video.mp4"
+    src_mp4 = wave_dir / "walkthrough-video.mp4"
+    if src_mp4.exists():
         for old_reel in wave_dir.glob("reel_*.mp4"):
             old_reel.unlink(missing_ok=True)
         unique_mp4_name = f"reel_{v_tag}.mp4"

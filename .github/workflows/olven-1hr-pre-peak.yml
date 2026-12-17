@@ -1,7 +1,8 @@
-name: Olven Tech 10.5 — Self-Scheduled Bespoke Cloud Studio & Ultra-Lean 5-Platform Publisher
+name: Olven Tech 10.6 — Self-Scheduled Bespoke Cloud Studio & 2x/Day 7-Platform Publisher
 
 # Runs autonomously 2x/day on GitHub Actions free unlimited minutes once MAKE_PUBLISH_WEBHOOK_URL
 # is configured (eliminating Make.com Trigger Scenario 8619522 & Google Sheets polling to save ~56% Make ops!).
+# Morning: Video Reel across all 7 platforms. Evening: Bespoke Poster on FB/IG/LI/X/Threads + Video Reel on TikTok & YouTube Shorts!
 # Also supports manual workflow_dispatch anytime (including publish_only='true' to dispatch an already-staged wave).
 on:
   schedule:
@@ -95,7 +96,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
 
-      - name: Execute Olven 10.5 Bespoke Monochrome Director's Cut + Kristen ElevenLabs VO + Authentic Foley + Quality Gate
+      - name: Execute Olven 10.6 Bespoke Monochrome Director's Cut + ElevenLabs VO + Authentic Foley + Quality Gate
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -108,13 +109,13 @@ jobs:
         run: |
           python3 run_cloud_wave.py "${{ github.event.inputs.day_num }}" "${{ github.event.inputs.slot }}" "${{ github.event.inputs.media_type }}"
 
-      - name: Commit verified wave to live_out/, update forever topic memory, and advance cursor
+      - name: Commit verified wave to live_out/, update forever topic memory, cache outro VO, and advance cursor
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         id: commit_wave
         run: |
           git config user.name "olven-cloud-engine"
           git config user.email "contact@olventech.com"
-          git add state/ live_out/ history/
+          git add state/ live_out/ history/ assets/sfx/vo_outro_*.mp3 || git add state/ live_out/ history/
           if git diff --staged --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No wave changes staged — skipping push."
@@ -136,7 +137,7 @@ jobs:
           done
           echo "CDN purged (live_out/ + history/${WAVE_SLUG}/)."
 
-      - name: Publish Across All Active Platforms (FB, IG, LI, X, Threads, TikTok, YouTube Shorts) + Slack #socials
+      - name: Publish Across All 7 Platforms (FB, IG, LI, X, Threads, TikTok, YouTube Shorts) + Slack #socials
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_now != 'false'
         env:
           BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
@@ -161,6 +162,6 @@ jobs:
           git config user.email "contact@olventech.com"
           git add state/published_waves.json || true
           if ! git diff --staged --quiet; then
-            git commit -m "chore(publish): record verified 5-platform publish log"
+            git commit -m "chore(publish): record verified 7-platform publish log"
             git push origin main
           fi

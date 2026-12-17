@@ -30,9 +30,12 @@ BASE_DIR = Path(__file__).resolve().parent
 SFX_DIR = BASE_DIR / "assets" / "sfx"
 KRISTEN_VOICE_ID = "XZUXLIpE3dqJ9aCZUj2R"
 PREMADE_FEMALE_FALLBACK_ID = "cgSgspJ2msm6clMCkdW9"  # Jessica — upbeat American female (works on all tiers)
+FREE_TIER_FLASH_MODEL_ID = "eleven_flash_v2_5"       # 0.5 credits/char = 20,000 free chars/mo (covers 60 Reels/mo!)
 DEFAULT_VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", KRISTEN_VOICE_ID).strip() or KRISTEN_VOICE_ID
 DEFAULT_MODEL_ID = os.environ.get("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2").strip() or "eleven_multilingual_v2"
+_EXPLICIT_MODEL_ENV = bool(os.environ.get("ELEVENLABS_MODEL_ID", "").strip())
 _ACTIVE_VOICE_ID = DEFAULT_VOICE_ID
+_ACTIVE_MODEL_ID = DEFAULT_MODEL_ID
 _TRIED_LIBRARY_ADD = False
 
 
@@ -143,12 +146,12 @@ def _post_elevenlabs_tts(api_key: str, voice_id: str, payload: dict, dst: Path) 
 
 
 def synth_elevenlabs_clip(api_key: str, text: str, dst: Path, prev_text: str | None = None, next_text: str | None = None) -> bool:
-    global _ACTIVE_VOICE_ID
+    global _ACTIVE_VOICE_ID, _ACTIVE_MODEL_ID
     if not api_key or not text.strip():
         return False
     payload = {
         "text": text.strip(),
-        "model_id": DEFAULT_MODEL_ID,
+        "model_id": _ACTIVE_MODEL_ID,
         "voice_settings": {
             "stability": 0.45,
             "similarity_boost": 0.80,
@@ -175,10 +178,13 @@ def synth_elevenlabs_clip(api_key: str, text: str, dst: Path, prev_text: str | N
             except Exception as retry_exc:
                 print(f"  [ElevenLabs VO WARN] Retry after library add failed ({retry_exc}).", flush=True)
         if he.code in (402, 403, 404) and _ACTIVE_VOICE_ID != PREMADE_FEMALE_FALLBACK_ID:
+            if not _EXPLICIT_MODEL_ENV:
+                _ACTIVE_MODEL_ID = FREE_TIER_FLASH_MODEL_ID
+                payload["model_id"] = _ACTIVE_MODEL_ID
             print(
                 f"  [ElevenLabs VO WARN] Voice '{_ACTIVE_VOICE_ID}' returned HTTP {he.code} ({err_body}). "
-                f"NOTE: ElevenLabs Voice Library voices require Starter+ API plan. "
-                f"Switching cleanly to premade American female voice '{PREMADE_FEMALE_FALLBACK_ID}' (Jessica) so Reel is never silent.",
+                f"Switching cleanly to premade American female voice '{PREMADE_FEMALE_FALLBACK_ID}' (Jessica) "
+                f"on '{_ACTIVE_MODEL_ID}' (0.5 credits/char = 20K free chars/mo for 2x/day Reels).",
                 flush=True,
             )
             _ACTIVE_VOICE_ID = PREMADE_FEMALE_FALLBACK_ID
@@ -235,7 +241,7 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
             vo_clips[3] = load_stereo(legacy_outro, trim_silence=True, thresh=0.02, fade_in=0.008, fade_out=0.04)
 
     has_vo = any(c is not None for c in vo_clips[:3])
-    print(f"  [ElevenLabs VO] active_voice={_ACTIVE_VOICE_ID} | has_vo={has_vo}", flush=True)
+    print(f"  [ElevenLabs VO] active_voice={_ACTIVE_VOICE_ID} | active_model={_ACTIVE_MODEL_ID} | has_vo={has_vo}", flush=True)
     d1 = (len(vo_clips[0]) / SR) if vo_clips[0] is not None else 2.86
     d2 = (len(vo_clips[1]) / SR) if vo_clips[1] is not None else 3.35
     d3 = (len(vo_clips[2]) / SR) if vo_clips[2] is not None else 3.27

@@ -426,7 +426,7 @@ def choose_next_creative_rig(memory: dict, seq_index: int, media_type: str = "im
     avail_layouts = [x for x in POSTER_LAYOUTS if x not in recent_layouts] or list(POSTER_LAYOUTS)
     poster_layout = avail_layouts[int(seq_index) % len(avail_layouts)]
 
-    vid_entries = [e for e in entries if e.get("media_type") == "video"]
+    vid_entries = [e for e in entries if e.get("act2_engine") or e.get("media_type") == "video"]
     recent_a2 = [e.get("act2_engine") for e in vid_entries[-3:] if e.get("act2_engine") in REEL_ACT2_ENGINES]
     avail_a2 = [x for x in REEL_ACT2_ENGINES if x not in recent_a2] or list(REEL_ACT2_ENGINES)
     act2_engine = avail_a2[int(seq_index) % len(avail_a2)]
