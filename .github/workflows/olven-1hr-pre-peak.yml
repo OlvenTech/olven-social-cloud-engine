@@ -60,6 +60,7 @@ jobs:
         if: steps.gate.outputs.run_job == 'true'
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 1
 
       - name: Set up Python 3.12
