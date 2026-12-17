@@ -1,3 +1,3 @@
-In CVE-2026-86990, tapping Don't Allow did not stop a sandboxed iOS app from reading live camera frames. In 4 steps, it guessed sequential source tokens because the daemon never verified caller ownership.
-
-Clean software architecture always validates who owns the token on every API call.
+Over 50 years of research shows top thinkers spend more time framing a problem than rushing to solve it.
+Modern AI models skip straight to generating software from rigid prompts.
+Are AI coding tools saving your team time or hiding bad specs?

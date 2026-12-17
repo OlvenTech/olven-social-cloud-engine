@@ -1,13 +1,13 @@
-# Olven Tech 10.4 — Bespoke Per-Post Monochrome Strategy Dossier (`Day 33 (Morning)`)
+# Olven Tech 10.4 — Bespoke Per-Post Monochrome Strategy Dossier (`Day 33 (Evening)`)
 
-- **R&D Execution Timestamp (PKT):** `2026-12-17 02:57:16 PKT`
+- **R&D Execution Timestamp (PKT):** `2026-12-17 18:48:44 PKT`
 - **Generation Engine Mode:** `LIVE_LLM:gemini-4-hydrogen` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
-- **Content Pillar (50/35/15 Mix):** `P2_AI_BUILD`
-- **Live Trigger Signal:** *Tapping Don't Allow did not stop an app from accessing camera in iOS*
-- **Selected Story:** `DAY 33 (MORNING) · OLVEN MONOCHROME` — *Why One Unchecked Token Bypassed iOS Camera Permissions*
-- **Monochrome World & Layout:** `mono_obsidian_grid` × `metric_monolith` *(Strict Dark <-> Light Alternation + Non-Repeating Swiss Grid)*
-- **Bespoke Art Creative:** `olven-10.4-bespoke-monochrome` (`bespoke_svg=True`, metaphor: *Aperture iris shutter breached by sequential token shackle bridge*)
-- **Director's Cut Reel:** `olven_10_4_bespoke_directors_cut` (`act2=ratio_matrix`, `act3=shield_lock`, **Locked 4.85s OV Olventech Swash Outro**)
+- **Content Pillar (50/35/15 Mix):** `P1_MARKET_STORY`
+- **Live Trigger Signal:** *AI undermines decades of research on effective problem solving*
+- **Selected Story:** `DAY 33 (EVENING) · OLVEN MONOCHROME` — *Why AI Models Solve the Wrong Problems Faster*
+- **Monochrome World & Layout:** `mono_arch_gray` × `editorial_top_headline` *(Strict Dark <-> Light Alternation + Non-Repeating Swiss Grid)*
+- **Bespoke Art Creative:** `olven-10.4-bespoke-monochrome` (`bespoke_svg=True`, metaphor: *High-speed AI ballistic vector striking a misaligned decoy diamond while a 27-tick exploration reticle locks the true pr*)
+- **Director's Cut Reel:** `olven_10_4_bespoke_directors_cut` (`act2=radial_arc_gauge`, `act3=split_before_after`, **Locked 4.85s OV Olventech Swash Outro**)
 - **CTA Strategy:** Reach-first discussion / brand-recognition hook (`olventech.com`)
 
 ---
@@ -15,41 +15,41 @@
 ## 1. Live AI, SaaS & Software Signals Scanned Today
 
 ### Hacker News Front-Page Signals
-- **The end of Anna's Archive** (1455 pts, 331 comments) — https://annas-archive.gl/
-- **Gemini Titanium** (575 pts, 270 comments) — https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/
-- **Google to pay $1B, let schools opt out of AI mode in FTC settlement** (491 pts, 204 comments) — https://www.reuters.com/business/google-pay-1-billion-let-schools-opt-out-ai-mode-ftc-settlement-2026-12-16/
-- **Volumetric clouds in WebGL 2, rendered in real time in the browser** (418 pts, 83 comments) — https://cloud-lab-lovis.vercel.app
-- **Micron and Apple expand partnership with American-made memory** (369 pts, 153 comments) — https://www.apple.com/newsroom/2026/12/micron-and-apple-expand-partnership-with-american-made-memory/
-- **Opensky – Open-source alternative to OpenAI Skydive** (346 pts, 95 comments) — https://github.com/saadkamal/opensky
+- **The end of Anna's Archive** (3499 pts, 869 comments) — https://annas-archive.gl/
+- **Tell HN: Canada just passed privacy-destroying Bill C-22, companies are leaving** (1958 pts, 773 comments) — https://news.ycombinator.com/item?id=50927980
+- **Own Your Phone** (1436 pts, 396 comments) — https://www.ownyourphone.org/
+- **Windscribe Is Leaving Canada** (576 pts, 133 comments) — https://windscribe.com/blog/windscribe-is-leaving-canada/
+- **Opensky – Open-source alternative to OpenAI Skydive** (552 pts, 147 comments) — https://github.com/saadkamal/opensky
+- **AI undermines decades of research on effective problem solving** (551 pts, 227 comments) — https://www.fast.ai/posts/2026-12-09-problem-finding/
 
 ### Recent High-Signal Tech & AI Stories
-- **Muse Ember 1.1** — https://dev.meta.ai/models/muse-ember
-- **Gemini Live 1 and Gemini Live Duplex 1** — https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-live-duplex-1/
-- **Own Your Phone Initiative** — https://www.ownyourphone.org/
-- **Xorg-Server 26.1.0** — https://lists.x.org/archives/xorg-announce/2026-December/003775.html
-- **Missouri governor declares state of emergency over escalating cyber threats** — https://governor.mo.gov/press-releases/archive/governor-kehoe-signs-executive-order-declaring-state-emergency-further
+- **TikTok Fined a Record $2B in Europe over 'Addictive Design'** — https://www.nytimes.com/2026/12/17/business/tiktok-europe-fine-addictive-design.html
+- **Ask HN: Anyone nervous we'll see an explosion in cyber attacks over Christmas?** — https://news.ycombinator.com/item?id=50933620
+- **Opus5.5 safeguards trigger when asking about Huawei GPU and local models** — https://news.ycombinator.com/item?id=50933107
+- **Our buildings have grown uglier** — https://www.worksinprogress.news/p/will-we-ever-love-modern-architecture
+- **Reflections on xkcd's “Internet Friends”** — https://www.standingpad.org/posts/2026/12/reflections-on-xkcd-s-internet-friends/
 
 ### Dev.to AI & Software Discussions
-- **You don't have to want to be a developer to build something anymore 🛠️** (63 reactions) — https://dev.to/codenewbie/you-dont-have-to-want-to-be-a-developer-to-build-something-anymore-10ac
-- **More Tests, Less Confidence: Unit Testing in the AI Age** (150 reactions) — https://dev.to/gramli/more-tests-less-confidence-unit-testing-in-the-ai-age-40gp
-- **I Just Wanted a Browser Translator That Felt Right ☕** (99 reactions) — https://dev.to/thethirdcup/i-just-wanted-a-browser-translator-that-felt-right-4dki
-- **The 36 Stratagems: Beyond the Final Page** (119 reactions) — https://dev.to/thethirdcup/the-36-stratagems-beyond-the-final-page-1cg0
+- **I Just Wanted a Browser Translator That Felt Right ☕** (101 reactions) — https://dev.to/thethirdcup/i-just-wanted-a-browser-translator-that-felt-right-4dki
 - **Congrats to the Presage SmartSpectra SDK Challenge Winners!** (61 reactions) — https://dev.to/devteam/congrats-to-the-presage-smartspectra-sdk-challenge-winners-563b
+- **Will MCP Apps Kill the Web? Let's Find Out (Live Demo🚀)** (106 reactions) — https://dev.to/sylwia-lask/will-mcp-apps-kill-the-web-lets-find-out-live-demo-1dp2
+- **The Third Cup: Less Is More** (85 reactions) — https://dev.to/thethirdcup/the-third-cup-less-is-more-2005
+- **I ask this question 1 year ago and still no one is able to answer it: "We Automated Writing Code. But WHO Is Going to Understand the System?"** (32 reactions) — https://dev.to/marcosomma/i-ask-this-question-1-year-ago-and-still-no-one-is-able-to-answer-it-we-automated-writing-code-4cgb
 
 ### Active Engineering Threads (Lobsters)
-- **The one ring** (33 pts) — https://joeyh.name/blog/entry/the_one_ring/
-- **Cube-root attacks** (43 pts) — https://projectbullrun.org/statements/20261214-cuberoot.html
-- **Internet Friends** (49 pts) — https://xkcd.com/3338/
-- **Decoupling the Unix Dynamic Linker from the C Library** (14 pts) — https://arxiv.org/abs/2612.23815
-- **Rewriting Paperback in Rust, mostly by hand** (12 pts) — https://quin.fyi/posts/paperback-rust.html
+- **The end of Anna's Archive** (111 pts) — https://annas-archive.gl/
+- **Internet Friends** (435 pts) — https://xkcd.com/3338/
+- **CVE-2026-145930 "Dirty Wrap": Linux privilege escalation on every kernel from v4.20 (2018) to v7.4-rc6** (34 pts) — https://seclists.org/oss-sec/2026/q4/1214
+- **Execution in the Kingdom of Agents - Bryan Cantrill** (3 pts) — https://www.youtube.com/watch?v=rsmju4w0nPw
+- **Feed readers have design issues** (46 pts) — https://dynomight.net/feed-readers/
 
 ---
 
 ## 2. Olven Tech 10.4 — Same Monochrome Theme, Bespoke Art Every Post
 
-1. **Cohesive Pure Monochrome Identity (`mono_obsidian_grid`):**
+1. **Cohesive Pure Monochrome Identity (`mono_arch_gray`):**
    - Pure `#000000` / `#FFFFFF` / `#111111` / `#F2F2F2` alternation with surgical `#FF2424`, `#0057FF`, `#00C853` accents only.
-2. **Zero Recycled Creatives (`metric_monolith` · *Aperture iris shutter breached by sequential token shackle bridge*):**
+2. **Zero Recycled Creatives (`editorial_top_headline` · *High-speed AI ballistic vector striking a misaligned decoy diamond while a 27-tick exploration reticle locks the true pr*):**
    - Topic-bespoke vector art and rotated Swiss layouts ensure every poster and Reel Act 1–3 looks fresh while ONLY the 4.85s `OV Olventech` White Swash Outro remains locked.
-3. **50/35/15 Reach-First Balance (`P2_AI_BUILD`):**
+3. **50/35/15 Reach-First Balance (`P1_MARKET_STORY`):**
    - Concrete takeaway (`IMPACT: VERIFIED`, `SPEED: FAST`) designed for shares, saves, and inbound client trust.

@@ -1,0 +1,3 @@
+50 years of research says finding the right problem is the hard part.
+AI models skip straight to generating code from a single prompt.
+Have you shipped fast AI software that solved the wrong goal?

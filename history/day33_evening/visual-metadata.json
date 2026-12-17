@@ -1,0 +1,13 @@
+{
+  "engine": "olven-10.4-bespoke-monochrome",
+  "visual_archetype": "mono_arch_gray",
+  "poster_layout": "editorial_top_headline",
+  "visual_metaphor": "High-speed AI ballistic vector striking a misaligned decoy diamond while a 27-tick exploration reticle locks the true pr",
+  "has_bespoke_svg": true,
+  "svg_fingerprint": "29579340bafe6a16",
+  "scene_key": "mono_arch_gray::editorial_top_headline::high_speed_ai_ballistic_vector_s",
+  "icon_scene": "prism_funnel",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "ai-skips-problem-finding-research",
+  "headline": "Why AI Models Solve the Wrong Problems Faster"
+}

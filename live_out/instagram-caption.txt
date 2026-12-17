@@ -1,3 +1,3 @@
-CVE-2026-86990 let a sandboxed iOS app stream live camera frames in 4 steps after the user tapped Don't Allow, because the daemon skipped token ownership checks.
-
-At Olven Tech, we engineer custom apps and AI APIs with strict per-caller token verification from day one.
+50 years of research proves the hardest part of building software is finding the right problem, not generating code.
+AI models rush straight to answers from rigid prompts.
+How often does fast AI code force a full rebuild on your team?
