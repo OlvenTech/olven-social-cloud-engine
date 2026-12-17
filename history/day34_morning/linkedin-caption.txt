@@ -1,0 +1,7 @@
+OpenCode just replaced Electron with native Rust on Rune, making their app up to 100x faster while dropping footprint to 40 MB CPU and shrinking installers by 40%.
+
+Bloated software wrappers quietly kill retention before users even reach your core product.
+
+At Olven Tech, we build lean custom web apps, mobile apps, and AI automation in focused 3-week sprints so your software launches fast and scales cleanly.
+
+Ready to ship without the bloat? Reach us at contact@olventech.com

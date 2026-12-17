@@ -1,0 +1,13 @@
+{
+  "engine": "olven-10.4-bespoke-monochrome",
+  "visual_archetype": "mono_pure_black",
+  "poster_layout": "swiss_split_column",
+  "visual_metaphor": "spinner_bolt",
+  "has_bespoke_svg": false,
+  "svg_fingerprint": "",
+  "scene_key": "mono_pure_black::swiss_split_column::spinner_bolt",
+  "icon_scene": "spinner_bolt",
+  "content_pillar": "P3_DIRECT_OFFER",
+  "topic_slug": "native-apps-100x-faster-three-week-sprints",
+  "headline": "Build 100x Faster Native Apps Without Bloated Chromium Overhead"
+}

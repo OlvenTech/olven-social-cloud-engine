@@ -1,0 +1,3 @@
+Replacing Electron with native Rust cut installer size 40% and ran 100x faster on 40 MB CPU.
+We ship fast custom web, mobile, and AI automation apps in 3-week sprints.
+contact@olventech.com
