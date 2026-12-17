@@ -6,8 +6,10 @@ name: Olven Tech 10.6 — Self-Scheduled Bespoke Cloud Studio & 2x/Day 7-Platfor
 # Also supports manual workflow_dispatch anytime (including publish_only='true' to dispatch an already-staged wave).
 on:
   schedule:
-    - cron: '45 6 * * *'   # 06:45 UTC = 11:45 AM PKT (Morning Wave)
-    - cron: '45 13 * * *'  # 13:45 UTC = 06:45 PM PKT / 08:45 AM EST (Evening Wave)
+    - cron: '23 6 * * *'   # 06:23 UTC = 11:23 AM PKT (Morning Wave Primary — off-peak minute)
+    - cron: '29 8 * * *'   # 08:29 UTC = 01:29 PM PKT (Morning Wave Backup — auto-skips if Primary ran)
+    - cron: '23 13 * * *'  # 13:23 UTC = 06:23 PM PKT / 08:23 AM EST (Evening Wave Primary — off-peak minute)
+    - cron: '29 15 * * *'  # 15:29 UTC = 08:29 PM PKT / 10:29 AM EST (Evening Wave Backup — auto-skips if Primary ran)
   workflow_dispatch:
     inputs:
       day_num:

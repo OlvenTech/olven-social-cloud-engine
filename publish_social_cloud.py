@@ -39,6 +39,7 @@ FALLBACK_URLS = {
     "linkedin": "https://www.linkedin.com/company/olven-tech/posts/",
     "x": "https://x.com/olventech",
     "threads": "https://www.threads.com/@olven_tech",
+    "tiktok": "https://www.tiktok.com/@olven.tech",
 }
 
 
@@ -282,16 +283,19 @@ def buffer_create_post(
     raise RuntimeError(f"Buffer createPost error on channel {channel_id}: {cp.get('message') or json.dumps(cp)[:220]}")
 
 
-def buffer_fetch_post_link(token: str, org_id: str, channel_id: str, post_id: str | None = None) -> str:
+def buffer_fetch_post_status(
+    token: str, org_id: str, channel_id: str, post_id: str | None = None
+) -> tuple[str, str, str]:
+    """Returns (externalLink, status, error_message) for the exact post_id (never leaks a previous wave's URL)."""
     query = """
     query LatestChannelPost($orgId: OrganizationId!, $chIds: [ChannelId!]) {
-      posts(first: 3, input: {
+      posts(first: 5, input: {
         organizationId: $orgId,
         filter: { channelIds: $chIds },
         sort: [{ field: createdAt, direction: desc }]
       }) {
         edges {
-          node { id status externalLink }
+          node { id status externalLink error { message } }
         }
       }
     }
@@ -300,13 +304,27 @@ def buffer_fetch_post_link(token: str, org_id: str, channel_id: str, post_id: st
     edges = (res.get("data", {}).get("posts") or {}).get("edges") or []
     for edge in edges:
         node = edge.get("node") or {}
-        if post_id and node.get("id") == post_id and node.get("externalLink"):
-            return str(node["externalLink"]).strip()
-    if edges:
-        node = edges[0].get("node") or {}
-        if node.get("externalLink"):
-            return str(node["externalLink"]).strip()
-    return ""
+        if post_id and node.get("id") != post_id:
+            continue
+        link = str(node.get("externalLink") or "").strip()
+        st = str(node.get("status") or "").strip().lower()
+        err = str((node.get("error") or {}).get("message") or "").strip()
+        return link, st, err
+    return "", "", ""
+
+
+def buffer_fetch_post_link(token: str, org_id: str, channel_id: str, post_id: str | None = None) -> str:
+    link, _, _ = buffer_fetch_post_status(token, org_id, channel_id, post_id)
+    return link
+
+
+def _urlopen_read(req: urllib.request.Request, timeout: int) -> tuple[bytes, dict]:
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.read(), dict(r.headers.items())
+    except urllib.error.HTTPError as he:
+        err_body = he.read().decode("utf-8", errors="ignore")[:400]
+        raise RuntimeError(f"HTTP {he.code}: {err_body}") from he
 
 
 def upload_youtube_short_direct(
@@ -318,13 +336,12 @@ def upload_youtube_short_direct(
     description: str,
     video_url: str = "",
 ) -> str:
-    """Uploads a 9:16 vertical MP4 directly to YouTube Shorts via YouTube Data API v3 (0 Make ops, 100% public)."""
+    """Uploads a 9:16 vertical MP4 directly to YouTube Shorts via YouTube Data API v3 (0 Make ops)."""
     if video_path.exists():
         mp4_bytes = video_path.read_bytes()
     elif video_url:
         req_dl = urllib.request.Request(video_url, headers={"User-Agent": "OlvenCloudEngine/10.6"})
-        with urllib.request.urlopen(req_dl, timeout=90) as r:
-            mp4_bytes = r.read()
+        mp4_bytes, _ = _urlopen_read(req_dl, timeout=90)
     else:
         raise RuntimeError(f"Missing local video file and video_url for YouTube upload: {video_path}")
     if len(mp4_bytes) < 50_000:
@@ -342,8 +359,8 @@ def upload_youtube_short_direct(
         headers={"Content-Type": "application/x-www-form-urlencoded"},
         method="POST",
     )
-    with urllib.request.urlopen(tok_req, timeout=25) as r:
-        access_token = json.loads(r.read().decode("utf-8"))["access_token"]
+    tok_raw, _ = _urlopen_read(tok_req, timeout=25)
+    access_token = json.loads(tok_raw.decode("utf-8"))["access_token"]
 
     meta = {
         "snippet": {
@@ -368,8 +385,8 @@ def upload_youtube_short_direct(
         },
         method="POST",
     )
-    with urllib.request.urlopen(init_req, timeout=30) as r:
-        upload_url = r.headers.get("Location")
+    _, init_hdrs = _urlopen_read(init_req, timeout=30)
+    upload_url = init_hdrs.get("Location") or init_hdrs.get("location")
     if not upload_url:
         raise RuntimeError("YouTube resumable init did not return Location header")
 
@@ -383,13 +400,20 @@ def upload_youtube_short_direct(
         },
         method="PUT",
     )
-    with urllib.request.urlopen(put_req, timeout=180) as r:
-        resp_data = json.loads(r.read().decode("utf-8"))
+    put_raw, _ = _urlopen_read(put_req, timeout=180)
+    resp_data = json.loads(put_raw.decode("utf-8"))
     vid_id = resp_data.get("id")
     if not vid_id:
         raise RuntimeError(f"YouTube upload returned no video id: {str(resp_data)[:200]}")
+    actual_privacy = ((resp_data.get("status") or {}).get("privacyStatus") or "unknown").lower()
     url = f"https://www.youtube.com/shorts/{vid_id}"
-    print(f"  [YouTube Shorts Direct OK] -> {url}", flush=True)
+    print(f"  [YouTube Shorts Direct OK] privacy={actual_privacy} -> {url}", flush=True)
+    if actual_privacy != "public":
+        print(
+            "  [YouTube Shorts Direct WARN] Google locked this Short to non-public "
+            "(unverified Google Cloud YouTube API project). Use BUFFER_YOUTUBE_API_TOKEN for guaranteed public Shorts.",
+            flush=True,
+        )
     return url
 
 
@@ -517,10 +541,15 @@ def main():
     x_post_id = None
     threads_post_id = None
     tiktok_post_id = None
+    tk_buf_token_used = ""
+    tk_buf_org_used = ""
+    tk_buf_channel_used = ""
+    tiktok_failed = False
     yt_buf_post_id = None
     yt_buf_token_used = ""
     yt_buf_org_used = ""
     yt_buf_channel_used = ""
+    youtube_failed = False
 
     # 1. Primary Buffer Account (X + Threads + Auto-Discovered TikTok / YouTube Shorts — 0 Make ops!)
     if buffer_token:
@@ -618,6 +647,9 @@ def main():
                         metadata={"tiktok": {"title": _clean_title(manifest)[:90]}},
                     )
                     tiktok_post_id = tkp.get("id")
+                    tk_buf_token_used = buffer_token
+                    tk_buf_org_used = buffer_org_id
+                    tk_buf_channel_used = tiktok_channel_id
                     if tkp.get("externalLink"):
                         tiktok_url = str(tkp["externalLink"]).strip()
                     print(f"  [TikTok Video OK] id={tiktok_post_id} status={tkp.get('status')}", flush=True)
@@ -660,10 +692,10 @@ def main():
         print("  [WARN] BUFFER_API_TOKEN not set — skipping direct Buffer publish.", flush=True)
 
     # 1B. Optional 2nd Free Buffer Account dedicated to YouTube Shorts / TikTok (0 Make ops!)
-    if has_reel and buffer_yt_token and (not youtube_url and not yt_buf_post_id):
+    if has_reel and buffer_yt_token and ((not youtube_url and not yt_buf_post_id) or (not tiktok_url and not tiktok_post_id)):
         try:
             org2, ch2 = buffer_discover_channels(buffer_yt_token)
-            yt2_ch = ch2.get("youtube")
+            yt2_ch = ch2.get("youtube") if (not youtube_url and not yt_buf_post_id) else None
             tk2_ch = ch2.get("tiktok") if (not tiktok_post_id and not tiktok_url) else None
             if yt2_ch or tk2_ch:
                 vid2_id = buffer_upload_asset(
@@ -705,13 +737,17 @@ def main():
                         is_video=True,
                         metadata={"tiktok": {"title": _clean_title(manifest)[:90]}},
                     )
+                    tiktok_post_id = tkp2.get("id")
+                    tk_buf_token_used = buffer_yt_token
+                    tk_buf_org_used = org2
+                    tk_buf_channel_used = tk2_ch
                     if tkp2.get("externalLink"):
                         tiktok_url = str(tkp2["externalLink"]).strip()
-                    print(f"  [TikTok Video Buffer-2 OK] id={tkp2.get('id')} status={tkp2.get('status')}", flush=True)
+                    print(f"  [TikTok Video Buffer-2 OK] id={tiktok_post_id} status={tkp2.get('status')}", flush=True)
         except Exception as exc:
             print(f"  [Buffer-2 Dispatch WARN] {exc}", flush=True)
 
-    # 1C. Direct YouTube Data API v3 Shorts Upload (0 Make ops, 100% public, 2x/day on Morning & Evening!)
+    # 1C. Direct YouTube Data API v3 Shorts Upload (0 Make ops, 2x/day on Morning & Evening!)
     if has_reel and not youtube_url and not yt_buf_post_id and yt_client_id and yt_client_secret and yt_refresh_token:
         try:
             youtube_url = upload_youtube_short_direct(
@@ -736,56 +772,82 @@ def main():
         print("  [WARN] LINKEDIN_WEBHOOK_URL not set — skipping direct LinkedIn publish.", flush=True)
 
     # 3. Resolve live permalinks inside GitHub Actions (0 Make Sleep/poll ops!)
+    # TikTok & YouTube Shorts video transcoding typically takes 2-4 minutes via Buffer,
+    # so we poll up to ~5 minutes and exit immediately once every pending permalink resolves.
     need_x = bool(buffer_token and x_post_id and x_url == FALLBACK_URLS["x"])
     need_t = bool(buffer_token and threads_post_id and threads_url == FALLBACK_URLS["threads"])
-    need_tk = bool(buffer_token and tiktok_post_id and not tiktok_url)
+    need_tk = bool(tk_buf_token_used and tiktok_post_id and not tiktok_url)
     need_yt = bool(yt_buf_token_used and yt_buf_post_id and not youtube_url)
     if need_x or need_t or need_tk or need_yt:
         wait_sec = 25 if (is_video or need_tk or need_yt) else 14
-        print(f"  [Buffer Link Poll] Waiting {wait_sec}s for live permalinks...", flush=True)
+        max_attempts = 16 if (need_tk or need_yt) else 3
+        poll_interval = 18 if (need_tk or need_yt) else 10
+        print(
+            f"  [Buffer Link Poll] Waiting {wait_sec}s (then up to {max_attempts} checks every {poll_interval}s) for live permalinks...",
+            flush=True,
+        )
         time.sleep(wait_sec)
-        max_attempts = 3 if (need_tk or need_yt) else 2
         for attempt in range(max_attempts):
             if need_x:
                 try:
-                    found_x = buffer_fetch_post_link(buffer_token, buffer_org_id, x_channel_id, x_post_id)
+                    found_x, st_x, err_x = buffer_fetch_post_status(buffer_token, buffer_org_id, x_channel_id, x_post_id)
                     if found_x:
                         x_url = _normalize_x_url(found_x)
+                        need_x = False
+                    elif st_x == "error":
+                        print(f"  [X Publish ERROR] {err_x or 'Buffer reported error'}", flush=True)
                         need_x = False
                 except Exception as exc:
                     print(f"  [X Link Poll WARN] {exc}", flush=True)
             if need_t:
                 try:
-                    found_t = buffer_fetch_post_link(buffer_token, buffer_org_id, threads_channel_id, threads_post_id)
+                    found_t, st_t, err_t = buffer_fetch_post_status(buffer_token, buffer_org_id, threads_channel_id, threads_post_id)
                     if found_t:
                         threads_url = found_t
+                        need_t = False
+                    elif st_t == "error":
+                        print(f"  [Threads Publish ERROR] {err_t or 'Buffer reported error'}", flush=True)
                         need_t = False
                 except Exception as exc:
                     print(f"  [Threads Link Poll WARN] {exc}", flush=True)
             if need_tk:
                 try:
-                    found_tk = buffer_fetch_post_link(buffer_token, buffer_org_id, tiktok_channel_id, tiktok_post_id)
+                    found_tk, st_tk, err_tk = buffer_fetch_post_status(tk_buf_token_used, tk_buf_org_used, tk_buf_channel_used, tiktok_post_id)
                     if found_tk:
                         tiktok_url = found_tk
+                        need_tk = False
+                        print(f"  [TikTok Permalink Resolved] {tiktok_url} (attempt {attempt + 1}/{max_attempts})", flush=True)
+                    elif st_tk == "error":
+                        print(f"  [TikTok Publish ERROR] {err_tk or 'Buffer reported error'}", flush=True)
+                        tiktok_failed = True
                         need_tk = False
                 except Exception as exc:
                     print(f"  [TikTok Link Poll WARN] {exc}", flush=True)
             if need_yt:
                 try:
-                    found_yt = buffer_fetch_post_link(yt_buf_token_used, yt_buf_org_used, yt_buf_channel_used, yt_buf_post_id)
+                    found_yt, st_yt, err_yt = buffer_fetch_post_status(yt_buf_token_used, yt_buf_org_used, yt_buf_channel_used, yt_buf_post_id)
                     if found_yt:
                         youtube_url = found_yt
+                        need_yt = False
+                        print(f"  [YouTube Permalink Resolved] {youtube_url} (attempt {attempt + 1}/{max_attempts})", flush=True)
+                    elif st_yt == "error":
+                        print(f"  [YouTube Publish ERROR] {err_yt or 'Buffer reported error'}", flush=True)
+                        youtube_failed = True
                         need_yt = False
                 except Exception as exc:
                     print(f"  [YouTube Link Poll WARN] {exc}", flush=True)
             if not (need_x or need_t or need_tk or need_yt):
                 break
             if attempt < max_attempts - 1:
-                time.sleep(15 if (need_tk or need_yt) else 10)
+                time.sleep(poll_interval)
+
+    if tiktok_post_id and not tiktok_url and not tiktok_failed:
+        tiktok_url = FALLBACK_URLS["tiktok"]
+        print(f"  [TikTok Permalink Fallback] Still transcoding after poll -> using profile link {tiktok_url}", flush=True)
 
     print(
         f"  [Resolved Links] LinkedIn={linkedin_url} | X={x_url} | Threads={threads_url} | "
-        f"TikTok={tiktok_url or '(pending/not connected)'} | YouTube={youtube_url or '(not connected)'}",
+        f"TikTok={tiktok_url or '(not connected)'} | YouTube={youtube_url or '(not connected)'}",
         flush=True,
     )
 
