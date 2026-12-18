@@ -1,0 +1,19 @@
+{
+  "published": [
+    {
+      "campaign_key": "custom_01::01_aphelion",
+      "video_num": 1,
+      "slug": "01_aphelion",
+      "label": "Showcase 1/4: Aphelion",
+      "target_date_utc": "2026-12-18",
+      "published_at_utc": "2026-12-18T12:07:05Z",
+      "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/custom_campaign/01_aphelion.mp4",
+      "linkedin_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7539662102207238144",
+      "x_url": "https://twitter.com/olventech/status/2133896263913427020",
+      "threads_url": "https://www.threads.com/@olven_tech/post/DhFtm1fRB8e",
+      "tiktok_url": "https://tiktok.com/@olven.tech/video/7720613911258467590",
+      "youtube_title": "Aphelion: Interactive Deep-Space WebGL Website #Shorts",
+      "make_dispatched": true
+    }
+  ]
+}
