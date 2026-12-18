@@ -1,0 +1,86 @@
+name: Olven Tech — 4-Day 5PM PKT Showcase Queue (7 Platforms)
+
+# Dedicated isolated publisher for the 4 founder showcase videos (1..4) at 5:00 PM PKT (12:00 UTC)
+# on Dec 18, 19, 20, and 21, 2026. Runs IN ADDITION TO the regular 2x/day automated pipeline
+# without touching live_out/, state/wave_cursor.json, or state/published_waves.json.
+# Staggered backup crons protect against GitHub Actions schedule drops; idempotency in
+# state/custom_campaign_published.json guarantees each video publishes exactly once.
+on:
+  schedule:
+    - cron: '53 11 18-21 12 *'  # 11:53 UTC = 4:53 PM PKT (Primary — lands ~5:00 PM PKT with GH lag)
+    - cron: '07 12 18-21 12 *'  # 12:07 UTC = 5:07 PM PKT (Backup 1 — auto-skips if Primary ran)
+    - cron: '23 12 18-21 12 *'  # 12:23 UTC = 5:23 PM PKT (Backup 2 — auto-skips if already published)
+    - cron: '47 12 18-21 12 *'  # 12:47 UTC = 5:47 PM PKT (Backup 3 — auto-skips if already published)
+    - cron: '17 13 18-21 12 *'  # 13:17 UTC = 6:17 PM PKT (Backup 4 — auto-skips if already published)
+  workflow_dispatch:
+    inputs:
+      video_num:
+        description: 'Video number 1..4 (leave empty to auto-match today UTC date)'
+        required: false
+        default: ''
+      force:
+        description: 'Re-publish even if already recorded in state/custom_campaign_published.json (true/false)'
+        required: false
+        default: 'false'
+      dry_run:
+        description: 'Validate without publishing (true/false)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: olven-custom-5pm-campaign
+  cancel-in-progress: false
+
+jobs:
+  publish-custom-5pm-video:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Purge jsDelivr CDN cache for custom campaign MP4s
+        run: |
+          for f in 01_aphelion.mp4 02_caustic.mp4 03_solstice.mp4 04_the_claremont.mp4; do
+            curl -fsSL "https://purge.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/custom_campaign/${f}" || true
+          done
+
+      - name: Publish Scheduled Custom Video Across All 7 Platforms + Slack #socials
+        env:
+          BUFFER_API_TOKEN: ${{ secrets.BUFFER_API_TOKEN }}
+          LINKEDIN_WEBHOOK_URL: ${{ secrets.LINKEDIN_WEBHOOK_URL }}
+          MAKE_PUBLISH_WEBHOOK_URL: ${{ secrets.MAKE_PUBLISH_WEBHOOK_URL }}
+        run: |
+          ARGS=()
+          if [ -n "${{ github.event.inputs.video_num }}" ]; then
+            ARGS+=(--video-num "${{ github.event.inputs.video_num }}")
+          fi
+          if [ "${{ github.event.inputs.force }}" = "true" ]; then
+            ARGS+=(--force)
+          fi
+          if [ "${{ github.event.inputs.dry_run }}" = "true" ]; then
+            ARGS+=(--dry-run)
+          fi
+          python3 publish_custom_campaign.py "${ARGS[@]}"
+
+      - name: Commit custom_campaign_published audit log
+        if: github.event.inputs.dry_run != 'true'
+        run: |
+          git config user.name "olven-cloud-engine"
+          git config user.email "contact@olventech.com"
+          git add state/custom_campaign_published.json || true
+          if ! git diff --staged --quiet; then
+            git commit -m "chore(custom-campaign): record verified 7-platform 5PM PKT publish"
+            git pull --rebase origin main
+            git push origin main
+          fi
