@@ -1,0 +1,1 @@
+AI agents trust poisoned logs. In 12 of 40 tests, prompt injection hijacked the system. Treat log data as untrusted input. How are you securing 1 agent?

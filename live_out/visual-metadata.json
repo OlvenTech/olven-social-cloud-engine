@@ -1,13 +1,13 @@
 {
   "engine": "olven-10.4-bespoke-monochrome",
-  "visual_archetype": "mono_obsidian_grid",
-  "poster_layout": "editorial_bottom_hero",
-  "visual_metaphor": "Orthogonal crystalline verification lattice mapping formal Lean machine code proofs",
+  "visual_archetype": "mono_arch_gray",
+  "poster_layout": "framed_specimen",
+  "visual_metaphor": "40-segment log buffer matrix showing 12 corrupted prompt injection payloads breaching an SRE execution core",
   "has_bespoke_svg": true,
-  "svg_fingerprint": "0b87eee432f148ed",
-  "scene_key": "mono_obsidian_grid::editorial_bottom_hero::orthogonal_crystalline_verificat",
-  "icon_scene": "five_steps",
-  "content_pillar": "P2_AI_BUILD",
-  "topic_slug": "formally-verifying-signal-security-with-alpha-proof-code",
-  "headline": "Verifying Signal machine code security using automated AI proofs"
+  "svg_fingerprint": "8af5c25d0e1ea0ef",
+  "scene_key": "mono_arch_gray::framed_specimen::40_segment_log_buffer_matrix_sho",
+  "icon_scene": "shield_lattice",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "ai-agent-injection-vulnerabilities",
+  "headline": "Why AI SRE agents trust malicious log input"
 }

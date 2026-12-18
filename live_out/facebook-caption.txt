@@ -1,1 +1,1 @@
-Manual code audits miss critical flaws. AI and Lean proof assistants verify 4.0 million code lines instantly. Olven Tech builds secure systems.
+AI agents trust poisoned logs. In 12 of 40 live tests, prompt injection hijacked the system. Treat log data as untrusted input. How do you secure your AI logic? 1

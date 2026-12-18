@@ -1,3 +1,0 @@
-In CVE-2026-86990, tapping Don't Allow did not stop a sandboxed iOS app from reading live camera frames. In 4 steps, it guessed sequential source tokens because the daemon never verified caller ownership.
-
-Clean software architecture always validates who owns the token on every API call.

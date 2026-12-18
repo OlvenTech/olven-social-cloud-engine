@@ -1,0 +1,1 @@
+Your AI agent reads production logs as absolute truth. That is a security failure. In recent testing, 12 of 40 prompt injection attacks successfully hijacked a live AI SRE tool. Read-only permissions do not protect against malicious log text injection. How are you sanitizing logs before your agents process them? 1 #AI
