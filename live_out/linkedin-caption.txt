@@ -1,1 +1,1 @@
-Claude agents just analyzed public genomics data to surface 10k biological discoveries, backed by a $100M grant catalog. How will autonomous AI agents change your software research pipeline this year?
+Manual security audits leave blind spots in compiled machine code. By combining autonomous AI agents with Lean proof assistants, teams can verify 4.0 million lines of cryptographic logic instantly. Olven Tech engineers bulletproof software architectures using rigorous formal verification.
