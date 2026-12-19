@@ -1,3 +1,0 @@
-Native Rust just beat Electron by 100x speed and 40% smaller installers at 40 MB CPU.
-Olven Tech builds fast custom apps and AI automation in 3-week sprints.
-contact@olventech.com
