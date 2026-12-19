@@ -1,0 +1,1 @@
+Model Context Protocol apps render interactive HTML inside AI chats with 100k request limits. Olven Tech builds clean.

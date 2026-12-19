@@ -1,1 +1,1 @@
-AI agents trust poisoned logs. In 12 of 40 live tests, prompt injection hijacked the system. Treat log data as untrusted input. How do you secure your AI logic? 1
+MCP apps render interactive HTML inside LLM chats with 100k request limits. Olven Tech builds clean.

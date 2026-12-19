@@ -1,7 +1,0 @@
-A fast.ai keynote at NeurIPS 2026 exposed a core flaw in how teams ship AI today.
-
-Over 50 years of research shows the hardest work happens before coding starts. In a 1-hour study with 27 objects, top thinkers spent longer exploring constraints before acting.
-
-AI models skip that step. They accept a prompt and generate software for the wrong problem in seconds.
-
-Does your team spend more time framing the problem or fixing fast AI output?

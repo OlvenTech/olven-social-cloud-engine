@@ -1,3 +1,0 @@
-50 years of research proves the hardest part of building software is finding the right problem, not generating code.
-AI models rush straight to answers from rigid prompts.
-How often does fast AI code force a full rebuild on your team?

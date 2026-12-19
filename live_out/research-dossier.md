@@ -1,13 +1,13 @@
-# Olven Tech 10.4 — Bespoke Per-Post Monochrome Strategy Dossier (`Day 35 (Evening)`)
+# Olven Tech 10.4 — Bespoke Per-Post Monochrome Strategy Dossier (`Day 36 (Morning)`)
 
-- **R&D Execution Timestamp (PKT):** `2026-12-18 23:12:26 PKT`
-- **Generation Engine Mode:** `LIVE_LLM:gemini-3.1-flash-lite` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
-- **Content Pillar (50/35/15 Mix):** `P1_MARKET_STORY`
-- **Live Trigger Signal:** *I Tested 40 Prompt Injection Attacks on My AWS AI SRE. 12 Worked. Then I Fixed It.*
-- **Selected Story:** `DAY 35 (EVENING) · OLVEN MONOCHROME` — *Why AI SRE agents trust malicious log input*
-- **Monochrome World & Layout:** `mono_arch_gray` × `framed_specimen` *(Strict Dark <-> Light Alternation + Non-Repeating Swiss Grid)*
-- **Bespoke Art Creative:** `olven-10.4-bespoke-monochrome` (`bespoke_svg=True`, metaphor: *40-segment log buffer matrix showing 12 corrupted prompt injection payloads breaching an SRE execution core*)
-- **Director's Cut Reel:** `olven_10_4_bespoke_directors_cut` (`act2=split_metric_duel`, `act3=layered_stack`, **Locked 4.85s OV Olventech Swash Outro**)
+- **R&D Execution Timestamp (PKT):** `2026-12-19 17:35:36 PKT`
+- **Generation Engine Mode:** `LIVE_LLM:gemini-3.5-flash-lite` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
+- **Content Pillar (50/35/15 Mix):** `P2_AI_BUILD`
+- **Live Trigger Signal:** *Will MCP Apps Kill the Web? Let's Find Out (Live Demo🚀)*
+- **Selected Story:** `DAY 36 (MORNING) · OLVEN MONOCHROME` — *Interactive MCP apps render live web UI inside AI chats*
+- **Monochrome World & Layout:** `mono_pure_black` × `metric_monolith` *(Strict Dark <-> Light Alternation + Non-Repeating Swiss Grid)*
+- **Bespoke Art Creative:** `olven-10.4-bespoke-monochrome` (`bespoke_svg=True`, metaphor: *Interactive chat window embedding dynamic HTML UI render frames and bi-directional edge routing nodes*)
+- **Director's Cut Reel:** `olven_10_4_bespoke_directors_cut` (`act2=ratio_matrix`, `act3=shield_lock`, **Locked 4.85s OV Olventech Swash Outro**)
 - **CTA Strategy:** Reach-first discussion / brand-recognition hook (`olventech.com`)
 
 ---
@@ -15,41 +15,41 @@
 ## 1. Live AI, SaaS & Software Signals Scanned Today
 
 ### Hacker News Front-Page Signals
-- **Bill C-22's passage is a generational mistake** (1602 pts, 457 comments) — https://openmedia.org/press/item/bill-c-22s-passage-is-a-generational-mistake
-- **Mistral 5 Nano and Flash** (1596 pts, 376 comments) — https://mistral.ai/news/mistral-5/
-- **Goodbye Electron: Native desktop and web on Rune** (1003 pts, 593 comments) — https://opencode.ai/changelog/v2.6.0
-- **Unshredding the Epstein Files** (888 pts, 330 comments) — https://thijs.net/posts/epstein-files-unshredded
-- **Long Live Anna's Archive** (789 pts, 223 comments) — https://murugappan.com/long-live-annas-archive/
-- **The Hacker News community in your city** (717 pts, 253 comments) — https://meet.hn
+- **Anna's Archive Torrent Swarm Triage** (1245 pts, 336 comments) — https://project-elyx.github.io/ATor/
+- **Gemini Helium** (731 pts, 598 comments) — https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/
+- **Anthropic's Rattle Language** (697 pts, 400 comments) — https://github.com/anthropics/rattle
+- **Muse Glimmer 1.5** (592 pts, 178 comments) — https://dev.meta.ai/models/muse-glimmer
+- **Expanding our safeguards on AI research** (568 pts, 596 comments) — https://www.anthropic.com/news/expanding-safeguards-ai-research
+- **GTA VI Now Playable at 30 FPS on Linux** (509 pts, 437 comments) — https://portwatch-vi.xyz/
 
 ### Recent High-Signal Tech & AI Stories
-- **Gemini Helium** — https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/
-- **Gemini Helium** — https://docs.cloud.google.com/gemini/platform/models/gemini/helium
-- **Anthropic's Rattle Language** — https://github.com/anthropics/rattle
-- **GPT‑Live‑1.2 with full-duplex video** — https://openai.com/index/introducing-gpt-live-1-2/
-- **Nvidia's Smooth Profit Margins Deserve More Scrutiny** — https://www.wsj.com/finance/investing/nvidias-smooth-profit-margins-deserve-more-scrutiny-3e3d8138
+- **Wix refunded my com domain transfer, locked my account, and now claims ownership** — https://news.ycombinator.com/item?id=50962809
+- **The internet didn't get worse, you just got old** — https://www.seangoedecke.com/the-internet-didnt-get-worse-you-just-got-old/
+- **“Reject all” didn’t stop tracking on popular websites where the click worked** — https://opendingo.com/research/2026-11-popular-websites
+- **Gitlab.com now supports post-quantum SSH keys** — https://about.gitlab.com/blog/gitlabcom-now-supports-post-quantum-ssh/
+- **Ask HN: How can one help improve open models?** — https://news.ycombinator.com/item?id=50960937
 
 ### Dev.to AI & Software Discussions
-- **Will MCP Apps Kill the Web? Let's Find Out (Live Demo🚀)** (151 reactions) — https://dev.to/sylwia-lask/will-mcp-apps-kill-the-web-lets-find-out-live-demo-1dp2
+- **Will MCP Apps Kill the Web? Let's Find Out (Live Demo🚀)** (160 reactions) — https://dev.to/sylwia-lask/will-mcp-apps-kill-the-web-lets-find-out-live-demo-1dp2
 - **I Just Wanted a Browser Translator That Felt Right ☕** (102 reactions) — https://dev.to/thethirdcup/i-just-wanted-a-browser-translator-that-felt-right-4dki
-- **How SynthID hides a watermark in AI text (and why it skips code)** (31 reactions) — https://dev.to/googleai/how-synthid-hides-a-watermark-in-ai-text-and-why-it-skips-code-475d
+- **How SynthID hides a watermark in AI text (and why it skips code)** (35 reactions) — https://dev.to/googleai/how-synthid-hides-a-watermark-in-ai-text-and-why-it-skips-code-475d
 - **The Third Cup: Less Is More** (98 reactions) — https://dev.to/thethirdcup/the-third-cup-less-is-more-2005
-- **I ask this question 1 year ago and still no one is able to answer it: "We Automated Writing Code. But WHO Is Going to Understand the System?"** (34 reactions) — https://dev.to/marcosomma/i-ask-this-question-1-year-ago-and-still-no-one-is-able-to-answer-it-we-automated-writing-code-4cgb
+- **AI Agent Guardrails: The Café's New Barista Did Exactly What It Was Told** (71 reactions) — https://dev.to/thethirdcup/ai-agent-guardrails-the-cafes-new-barista-did-exactly-what-it-was-told-430
 
 ### Active Engineering Threads (Lobsters)
-- **Internet Friends** (674 pts) — https://xkcd.com/3338/
-- **Offpunk, an offline-first command-line browser** (45 pts) — https://offpunk.net/index.html
-- **Git prepares for its 3.0 release** (2 pts) — https://lwn.net/SubscriberLink/1113183/274435b7696666a2/
-- **Advancing CATALINK: A verifiable, secure crisis communications system** (5 pts) — https://tweedegolf.nl/en/blog/244/advancing-catalink-a-verifiable-secure-crisis-communications-system/
-- **Magnolia, a free post-quantum CA operated in Europe** (187 pts) — https://blog.magnolia-ca.eu/hello/
+- **Three bugs in Anthropic's verified Rattle parser** (52 pts) — https://modulovalue.com/blog/bugs-in-a-verified-parser/
+- **Using a Terminal Built in 1983 Showed Me systemd Is Hooking Into bash To Silently Reveal Machine Information** (45 pts) — https://changelog.complete.org/archives/45354-using-a-terminal-built-in-1983-showed-me-systemd-is-hooking-into-bash-to-silently-reveal-machine-information
+- **The internet didn't get worse, you just got old** (6 pts) — https://www.seangoedecke.com/the-internet-didnt-get-worse-you-just-got-old/
+- **Former VirtualBox Developers Looking At Creating A Fork** (61 pts) — https://www.phoronix.com/news/VirtualBox-Fork-Likely
+- **The irony behind Anna's Archive shutdown** (169 pts) — https://carette.xyz/posts/money_vs_justice/
 
 ---
 
 ## 2. Olven Tech 10.4 — Same Monochrome Theme, Bespoke Art Every Post
 
-1. **Cohesive Pure Monochrome Identity (`mono_arch_gray`):**
+1. **Cohesive Pure Monochrome Identity (`mono_pure_black`):**
    - Pure `#000000` / `#FFFFFF` / `#111111` / `#F2F2F2` alternation with surgical `#FF2424`, `#0057FF`, `#00C853` accents only.
-2. **Zero Recycled Creatives (`framed_specimen` · *40-segment log buffer matrix showing 12 corrupted prompt injection payloads breaching an SRE execution core*):**
+2. **Zero Recycled Creatives (`metric_monolith` · *Interactive chat window embedding dynamic HTML UI render frames and bi-directional edge routing nodes*):**
    - Topic-bespoke vector art and rotated Swiss layouts ensure every poster and Reel Act 1–3 looks fresh while ONLY the 4.85s `OV Olventech` White Swash Outro remains locked.
-3. **50/35/15 Reach-First Balance (`P1_MARKET_STORY`):**
+3. **50/35/15 Reach-First Balance (`P2_AI_BUILD`):**
    - Concrete takeaway (`IMPACT: VERIFIED`, `SPEED: FAST`) designed for shares, saves, and inbound client trust.
