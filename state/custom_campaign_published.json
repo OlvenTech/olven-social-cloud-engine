@@ -14,6 +14,21 @@
       "tiktok_url": "https://tiktok.com/@olven.tech/video/7720613911258467590",
       "youtube_title": "Aphelion: Interactive Deep-Space WebGL Website #Shorts",
       "make_dispatched": true
+    },
+    {
+      "campaign_key": "custom_02::02_caustic",
+      "video_num": 2,
+      "slug": "02_caustic",
+      "label": "Showcase 2/4: Caustic",
+      "target_date_utc": "2026-12-19",
+      "published_at_utc": "2026-12-19T16:07:03Z",
+      "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/custom_campaign/02_caustic.mp4",
+      "linkedin_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7540084961064738818",
+      "x_url": "https://twitter.com/olventech/status/2134319131843239978",
+      "threads_url": "https://www.threads.com/@olven_tech/post/DhIt2K5hder",
+      "tiktok_url": "https://tiktok.com/@olven.tech/video/7721046964799900934",
+      "youtube_title": "Caustic: Real-Time Raymarched Glass Shaders in WebGL #Shorts",
+      "make_dispatched": true
     }
   ]
 }
