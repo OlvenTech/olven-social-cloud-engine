@@ -29,6 +29,21 @@
       "tiktok_url": "https://tiktok.com/@olven.tech/video/7721046964799900934",
       "youtube_title": "Caustic: Real-Time Raymarched Glass Shaders in WebGL #Shorts",
       "make_dispatched": true
+    },
+    {
+      "campaign_key": "custom_03::03_solstice",
+      "video_num": 3,
+      "slug": "03_solstice",
+      "label": "Showcase 3/4: Solstice",
+      "target_date_utc": "2026-12-20",
+      "published_at_utc": "2026-12-20T16:24:45Z",
+      "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/custom_campaign/03_solstice.mp4",
+      "linkedin_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7540451726143860736",
+      "x_url": "https://twitter.com/olventech/status/2134685898801303652",
+      "threads_url": "https://www.threads.com/@olven_tech/post/DhLUolLBaAX",
+      "tiktok_url": "https://tiktok.com/@olven.tech/video/7721422467499085108",
+      "youtube_title": "Solstice: 4-Pass Raymarched WebGL Light & Cloud Engine #Shorts",
+      "make_dispatched": true
     }
   ]
 }
