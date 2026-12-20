@@ -1,0 +1,13 @@
+{
+  "engine": "olven-10.4-bespoke-monochrome",
+  "visual_archetype": "mono_arch_gray",
+  "poster_layout": "band_contrast",
+  "visual_metaphor": "missed_call",
+  "has_bespoke_svg": false,
+  "svg_fingerprint": "",
+  "scene_key": "mono_arch_gray::band_contrast::missed_call",
+  "icon_scene": "missed_call",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "typescript-content-mapper-api",
+  "headline": "TypeScript Content Mappers Bring Native Asset Typing"
+}

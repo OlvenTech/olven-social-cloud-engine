@@ -1,1 +1,1 @@
-Cut Claude API costs by 40 percent with smart routing and lean software architecture. Olven Tech builds clean.
+TypeScript 7.1 introduces native Content Mappers. Import SQL and TOML directly into your code with complete types. Which file format do you map most?

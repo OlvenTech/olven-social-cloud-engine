@@ -1,0 +1,1 @@
+TypeScript 7.1 introduces Content Mappers, a first-party plugin system built directly into the compiler. You can now import .sql, .toml, and template files directly into your .ts files with full type checking. What external file formats do you want supported next?
