@@ -1,1 +1,1 @@
-TypeScript 7.1 adds native Content Mappers for importing SQL and TOML directly into your code with full types. What asset do you map most?
+Untrusted logs break AI agents. We build custom AI and apps in 3 weeks. contact@olventech.com
