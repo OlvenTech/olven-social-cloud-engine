@@ -44,6 +44,21 @@
       "tiktok_url": "https://tiktok.com/@olven.tech/video/7721422467499085108",
       "youtube_title": "Solstice: 4-Pass Raymarched WebGL Light & Cloud Engine #Shorts",
       "make_dispatched": true
+    },
+    {
+      "campaign_key": "custom_04::04_the_claremont",
+      "video_num": 4,
+      "slug": "04_the_claremont",
+      "label": "Showcase 4/4: The Claremont",
+      "target_date_utc": "2026-12-21",
+      "published_at_utc": "2026-12-21T20:29:46Z",
+      "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/custom_campaign/04_the_claremont.mp4",
+      "linkedin_url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7540876079289389056",
+      "x_url": "https://twitter.com/olventech/status/2135110228303618268",
+      "threads_url": "https://www.threads.com/@olven_tech/post/DhOVmMeK-hQ",
+      "tiktok_url": "https://tiktok.com/@olven.tech/video/7721856983724264722",
+      "youtube_title": "The Claremont: Luxury NYC Sky-Residence Web Design #Shorts",
+      "make_dispatched": true
     }
   ]
 }
