@@ -1,13 +1,13 @@
 {
   "engine": "olven-10.4-bespoke-monochrome",
-  "visual_archetype": "mono_pure_black",
-  "poster_layout": "editorial_bottom_hero",
-  "visual_metaphor": "cache_decay",
+  "visual_archetype": "mono_pure_white",
+  "poster_layout": "framed_specimen",
+  "visual_metaphor": "orbital_nodes",
   "has_bespoke_svg": false,
   "svg_fingerprint": "",
-  "scene_key": "mono_pure_black::editorial_bottom_hero::cache_decay",
-  "icon_scene": "cache_decay",
-  "content_pillar": "P3_DIRECT_OFFER",
-  "topic_slug": "ai-sre-untrusted-logs-direct-offer",
-  "headline": "Build custom AI and mobile apps in three weeks"
+  "scene_key": "mono_pure_white::framed_specimen::orbital_nodes",
+  "icon_scene": "orbital_nodes",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "malicious-ai-agent-skills-stealer",
+  "headline": "9,100 Malicious AI Agent Skills Steal Windows Developer Data"
 }

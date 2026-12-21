@@ -1,0 +1,3 @@
+JFrog found 9,100 malicious AI coding agent skills disguised as top tools, faking 101 million installs to drop a Windows infostealer.
+When AI agents execute unverified Markdown files, one install risks your system.
+How do you vet agent plugins?

@@ -1,1 +1,0 @@
-MCP apps render interactive HTML inside LLM chats with 100k request limits. Olven Tech builds clean.

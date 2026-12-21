@@ -1,0 +1,5 @@
+Installing top-rated AI coding agent skills just got risky.
+
+JFrog security researchers uncovered 9,100 malicious agent skills, including 5,327 across 448 GitHub repositories and 3,778 on free hosting sites. Attackers faked 101 million installs to push a Windows infostealer to the top of trending charts. Since coding agents read Markdown files and execute commands automatically, one bad skill compromises a machine.
+
+Do you audit third-party AI agent skills before your team runs them?

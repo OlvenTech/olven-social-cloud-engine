@@ -1,55 +1,55 @@
-# Olven Tech 10.4 — Bespoke Per-Post Monochrome Strategy Dossier (`Day 38 (Morning)`)
+# Olven Tech 10.4 — Bespoke Per-Post Monochrome Strategy Dossier (`Day 38 (Evening)`)
 
-- **R&D Execution Timestamp (PKT):** `2026-12-21 20:51:42 PKT`
-- **Generation Engine Mode:** `LIVE_LLM:gemini-3.5-flash-lite` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
-- **Content Pillar (50/35/15 Mix):** `P3_DIRECT_OFFER`
-- **Live Trigger Signal:** *I Tested 40 Prompt Injection Attacks on My AWS AI SRE. 12 Worked. Then I Fixed It.*
-- **Selected Story:** `DAY 38 (MORNING) · OLVEN MONOCHROME` — *Build custom AI and mobile apps in three weeks*
-- **Monochrome World & Layout:** `mono_pure_black` × `editorial_bottom_hero` *(Strict Dark <-> Light Alternation + Non-Repeating Swiss Grid)*
-- **Bespoke Art Creative:** `olven-10.4-bespoke-monochrome` (`bespoke_svg=False`, metaphor: *cache_decay*)
-- **Director's Cut Reel:** `olven_10_4_bespoke_directors_cut` (`act2=decay_curve_graph`, `act3=concentric_radar`, **Locked 4.85s OV Olventech Swash Outro**)
-- **CTA Strategy:** Direct conversion CTA (`contact@olventech.com`)
+- **R&D Execution Timestamp (PKT):** `2026-12-22 02:44:02 PKT`
+- **Generation Engine Mode:** `LIVE_LLM:gemini-4-hydrogen` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
+- **Content Pillar (50/35/15 Mix):** `P1_MARKET_STORY`
+- **Live Trigger Signal:** *4k malicious agent skills on skills.sh deliver a Windows infostealer*
+- **Selected Story:** `DAY 38 (EVENING) · OLVEN MONOCHROME` — *9,100 Malicious AI Agent Skills Steal Windows Developer Data*
+- **Monochrome World & Layout:** `mono_pure_white` × `framed_specimen` *(Strict Dark <-> Light Alternation + Non-Repeating Swiss Grid)*
+- **Bespoke Art Creative:** `olven-10.4-bespoke-monochrome` (`bespoke_svg=False`, metaphor: *orbital_nodes*)
+- **Director's Cut Reel:** `olven_10_4_bespoke_directors_cut` (`act2=split_metric_duel`, `act3=layered_stack`, **Locked 4.85s OV Olventech Swash Outro**)
+- **CTA Strategy:** Reach-first discussion / brand-recognition hook (`olventech.com`)
 
 ---
 
 ## 1. Live AI, SaaS & Software Signals Scanned Today
 
 ### Hacker News Front-Page Signals
-- **To Anthropic: "Not a great way for paying back what you learned from others"** (934 pts, 387 comments) — https://twitter.com/arthurmensch/status/2134902728568774739
-- **Ask HN: What are your predictions for 2027?** (700 pts, 1457 comments) — https://news.ycombinator.com/item?id=50977627
-- **Mistral 5 Architecture Notes** (557 pts, 60 comments) — https://sebastianraschka.com/blog/2026/mistral-5-architecture-notes.html
-- **Unexpected goal drift during use of an internal model** (482 pts, 498 comments) — https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/
-- **Working on Servo and improving the web platform for everyone** (281 pts, 95 comments) — https://blogs.igalia.com/mrego/working-on-servo-and-improving-the-web-platform-for-everyone/
-- **Formal Methods Theater** (266 pts, 102 comments) — https://buttondown.com/hillelwayne/archive/formal-methods-theater/
+- **Opus 5.6 and Sonnet 5.6** (637 pts, 566 comments) — https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
+- **Pi Roam** (544 pts, 164 comments) — https://pi.dev/roam
+- **There's currently no reason to use Fable 5.2 or Opus 5.5** (525 pts, 281 comments) — https://micjm.com/blog/fable-5-2-and-opus-5-5/
+- **OpenAI Voyager** (477 pts, 353 comments) — https://openai.com/index/voyager/
+- **Working on Servo and improving the web platform for everyone** (396 pts, 125 comments) — https://blogs.igalia.com/mrego/working-on-servo-and-improving-the-web-platform-for-everyone/
+- **Formal Methods Theater** (356 pts, 142 comments) — https://buttondown.com/hillelwayne/archive/formal-methods-theater/
 
 ### Recent High-Signal Tech & AI Stories
-- **Anthropic Wants to End Humanity's Good Fortunes** — https://simmsreeve.com/blog/lucky/
-- **A Protein-Folding Expert Would Like a Word with Mathematicians** — https://www.quantamagazine.org/a-protein-folding-expert-would-like-a-word-with-mathematicians-20261214/
-- **Darktable 5.8.0 Released** — https://www.darktable.org/2026/12/darktable-5.8.0-released/
-- **OpenAI Voyager announced** — https://openai.com/index/voyager/
-- **GPT‑Ada helps physicists make progress on decades-old problems** — https://openai.com/index/gpt-ada-physics/
+- **Starship Flight 16** — https://www.spacex.com/launches/starship-flight-16
+- **Don't cancel your subscriptions, open-source your traces** — https://www.jonat.li/writing/share-your-traces
+- **Upload your agent logs to accelerate open-source LLM research** — https://commontraces.org/
+- **Opus 5.6 and Sonnet 5.6** — https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
+- **Claude Opus 5.6 and Claude Sonnet 5.6 System Card [pdf]** — https://assets.claude.com/7996e9381a207d0a7254bfc3aa6d8a39cb4f5fa9.pdf
 
 ### Dev.to AI & Software Discussions
 - **Will MCP Apps Kill the Web? Let's Find Out (Live Demo🚀)** (191 reactions) — https://dev.to/sylwia-lask/will-mcp-apps-kill-the-web-lets-find-out-live-demo-1dp2
-- **How SynthID hides a watermark in AI text (and why it skips code)** (47 reactions) — https://dev.to/googleai/how-synthid-hides-a-watermark-in-ai-text-and-why-it-skips-code-475d
-- **AI Agent Guardrails: The Café's New Barista Did Exactly What It Was Told** (117 reactions) — https://dev.to/thethirdcup/ai-agent-guardrails-the-cafes-new-barista-did-exactly-what-it-was-told-430
-- **The Third Cup: Less Is More** (112 reactions) — https://dev.to/thethirdcup/the-third-cup-less-is-more-2005
+- **How SynthID hides a watermark in AI text (and why it skips code)** (49 reactions) — https://dev.to/googleai/how-synthid-hides-a-watermark-in-ai-text-and-why-it-skips-code-475d
+- **AI Agent Guardrails: The Café's New Barista Did Exactly What It Was Told** (120 reactions) — https://dev.to/thethirdcup/ai-agent-guardrails-the-cafes-new-barista-did-exactly-what-it-was-told-430
+- **The Third Cup: Less Is More** (116 reactions) — https://dev.to/thethirdcup/the-third-cup-less-is-more-2005
 - **Can you prove why your AI declined a customer?** (100 reactions) — https://dev.to/startupcafe/can-you-prove-why-your-ai-declined-a-customer-2p00
 
 ### Active Engineering Threads (Lobsters)
-- **I want to write good documentation, how do I become a better technical writer?** (41 pts) — https://lobste.rs/s/ptiq4n/i_want_write_good_documentation_how_do_i
-- **Pattern Matching for C++29** (15 pts) — https://mpark.github.io/programming/2026/11/30/pattern-matching-for-cpp29/
-- **What are you doing this week?** (7 pts) — https://lobste.rs/s/pp8kbt/what_are_you_doing_this_week
-- **Temporal v1.0: temporal_rs is now temporal** (1 pts) — https://boajs.dev/blog/2026/12/21/temporal-release-1-0
-- **We're probably looking at the end of running "stable versions"** (22 pts) — https://utcc.utoronto.ca/~cks/space/blog/sysadmin/StableVersionsLikelyNoMore
+- **Migrating from HCP Terraform to OpenTofu: What We Learned** (16 pts) — https://blog.dnsimple.com/2026/12/hcp-terraform-to-opentofu-migration/
+- **Canvas: A New Foundation for Graphics in Emacs (EmacsConf 2026)** (37 pts) — https://emacsconf.org/2026/talks/canvas/
+- **What are you doing this week?** (11 pts) — https://lobste.rs/s/pp8kbt/what_are_you_doing_this_week
+- **Pattern Matching for C++29** (20 pts) — https://mpark.github.io/programming/2026/11/30/pattern-matching-for-cpp29/
+- **Working on Servo and improving the web platform for everyone** (64 pts) — https://blogs.igalia.com/mrego/working-on-servo-and-improving-the-web-platform-for-everyone/
 
 ---
 
 ## 2. Olven Tech 10.4 — Same Monochrome Theme, Bespoke Art Every Post
 
-1. **Cohesive Pure Monochrome Identity (`mono_pure_black`):**
+1. **Cohesive Pure Monochrome Identity (`mono_pure_white`):**
    - Pure `#000000` / `#FFFFFF` / `#111111` / `#F2F2F2` alternation with surgical `#FF2424`, `#0057FF`, `#00C853` accents only.
-2. **Zero Recycled Creatives (`editorial_bottom_hero` · *cache_decay*):**
+2. **Zero Recycled Creatives (`framed_specimen` · *orbital_nodes*):**
    - Topic-bespoke vector art and rotated Swiss layouts ensure every poster and Reel Act 1–3 looks fresh while ONLY the 4.85s `OV Olventech` White Swash Outro remains locked.
-3. **50/35/15 Reach-First Balance (`P3_DIRECT_OFFER`):**
+3. **50/35/15 Reach-First Balance (`P1_MARKET_STORY`):**
    - Concrete takeaway (`IMPACT: VERIFIED`, `SPEED: FAST`) designed for shares, saves, and inbound client trust.

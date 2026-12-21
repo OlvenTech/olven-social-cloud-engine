@@ -1,1 +1,3 @@
-Untrusted logs break AI agents. We build custom AI and apps in 3 weeks. contact@olventech.com
+9,100 malicious AI agent skills used 101M fake installs across 448 GitHub repos to drop a Windows infostealer.
+Coding agents execute Markdown files automatically.
+Do you audit AI skills before running them?
