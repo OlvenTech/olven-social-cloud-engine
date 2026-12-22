@@ -1,0 +1,1 @@
+Anthropic Rattle is 70.3% open source code across 13.2M lines, with only 5.8% net-new logic. Are you auditing your AI codebase?

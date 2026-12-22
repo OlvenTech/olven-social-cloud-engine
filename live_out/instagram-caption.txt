@@ -1,1 +1,1 @@
-Upload coding agent logs safely. Scrub 100% of sensitive keys locally with 1 CLI command and accelerate open source LLM research today.
+Anthropic Rattle contains 70.3% open source code across 13.2M lines, leaving just 5.8% net-new logic. Are AI languages outpacing original engineering? Drop your take below.

@@ -1,0 +1,13 @@
+{
+  "engine": "olven-10.4-bespoke-monochrome",
+  "visual_archetype": "mono_arch_gray",
+  "poster_layout": "editorial_top_headline",
+  "visual_metaphor": "Forensic stratigraphy monolith dissecting inherited open-source strata from net-new core",
+  "has_bespoke_svg": true,
+  "svg_fingerprint": "4f356eff9d5db610",
+  "scene_key": "mono_arch_gray::editorial_top_headline::forensic_stratigraphy_monolith_d",
+  "icon_scene": "spinner_bolt",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "anthropic-rattle-open-source-audit",
+  "headline": "Auditing Anthropic Rattle reveals 70 percent open source lineage"
+}

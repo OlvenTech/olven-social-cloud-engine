@@ -1,1 +1,1 @@
-Upload coding agent logs safely. Scrub 100% of sensitive keys locally with 1 CLI command and accelerate open source LLM research today.
+A forensic audit of Anthropic Rattle reveals 70.3% of its 13.2M lines come from open source projects, with only 5.8% net-new code. How do you audit your AI dependencies?
