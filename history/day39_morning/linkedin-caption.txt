@@ -1,0 +1,1 @@
+Open source AI models lack real coding agent sessions compared to closed labs. By running 1 command to scrub and upload sanitized logs under CC0 public domain, developers can accelerate open weight research with 100% local key privacy. Olven Tech engineers clean pipelines that protect sensitive data.

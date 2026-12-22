@@ -1,1 +1,0 @@
-Open source maintainers are drawing hard lines. New licenses like MITNC restrict model pretraining for 1 out of 1 major AI labs while keeping code free for 100% of standard developers. How will your team handle custom software dependencies? Drop your thoughts below.

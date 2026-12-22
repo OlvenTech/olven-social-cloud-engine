@@ -1,0 +1,1 @@
+Upload coding agent logs safely. Scrub 100% of sensitive keys locally with 1 CLI command and accelerate open source LLM research today.

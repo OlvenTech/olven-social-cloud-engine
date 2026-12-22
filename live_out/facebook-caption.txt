@@ -1,3 +1,1 @@
-Researchers found 9,100 malicious AI coding skills across 448 GitHub repos using 101M fake installs to drop a Windows infostealer.
-Coding agents run Markdown instructions automatically, turning trending tools into instant security risks.
-Do you sandbox your AI agent plugins?
+Upload coding agent logs safely. Scrub 100% of sensitive keys locally with 1 CLI command and accelerate open source LLM research today.

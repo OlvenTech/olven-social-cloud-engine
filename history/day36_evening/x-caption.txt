@@ -1,1 +1,0 @@
-Open source repos now block AI training. 1 new license restricts specific labs while 100% of devs keep access. Are your dependencies protected?

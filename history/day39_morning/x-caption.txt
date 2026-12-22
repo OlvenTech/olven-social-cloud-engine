@@ -1,0 +1,1 @@
+Scrub 100% of local API keys using 1 CLI command to share anonymous coding agent traces for open source LLM research.
