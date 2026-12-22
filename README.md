@@ -35,3 +35,16 @@ See [`agent.md`](agent.md) for the locked Creative Constitution, Monochrome Colo
 | `LINKEDIN_WEBHOOK_URL` | Publishes LinkedIn native video/image directly from GitHub Actions with local base64 encoding |
 | `MAKE_PUBLISH_WEBHOOK_URL` | Ultra-Lean Make.com Custom Webhook (`6` ops/wave for Facebook + Instagram + Slack `#socials` — stays permanently under Make's 1,000 op/mo Free plan) |
 | `MAKE_API_TOKEN` | Legacy Make.com token (no longer needed once Ultra-Lean Webhook mode is active) |
+
+---
+
+## Pause / Resume Individual Platforms (1-Click Toggle)
+
+Auto-posting for each platform is controlled by [`config/platform_toggles.json`](config/platform_toggles.json). Assets continue to render normally so re-enabling any paused platform takes effect immediately on the very next scheduled wave.
+
+- **1-Click GitHub Actions Toggle:** Open **Actions → Olven Tech — Pause / Resume Platforms (1-Click Toggle) → Run workflow**:
+  - Pick **`enable_all_7`** to re-enable all 7 platforms immediately.
+  - Pick **`pause_linkedin_and_instagram`** to pause LinkedIn & Instagram for manual posting while keeping Facebook, X, Threads, TikTok, and YouTube Shorts running automatically.
+  - Or leave **`custom`** and flip any individual platform (`keep` / `enable` / `pause`).
+- **Direct File Edit:** Edit [`config/platform_toggles.json`](config/platform_toggles.json) on GitHub and change any `false` back to `true`.
+
