@@ -30,6 +30,27 @@ BASE_DIR = Path(__file__).resolve().parent
 LIVE_OUT_DIR = BASE_DIR / "live_out"
 MANIFEST_PATH = LIVE_OUT_DIR / "manifest.json"
 PUBLISHED_LOG_PATH = BASE_DIR / "state" / "published_waves.json"
+PLATFORM_TOGGLES_PATH = BASE_DIR / "config" / "platform_toggles.json"
+
+DEFAULT_PLATFORM_TOGGLES = {
+    "linkedin": True,
+    "instagram": True,
+    "facebook": True,
+    "x": True,
+    "threads": True,
+    "tiktok": True,
+    "youtube": True,
+}
+
+PLATFORM_DISPLAY_NAMES = {
+    "linkedin": "LinkedIn",
+    "instagram": "Instagram",
+    "facebook": "Facebook",
+    "x": "X",
+    "threads": "Threads",
+    "tiktok": "TikTok",
+    "youtube": "YouTube Shorts",
+}
 
 DEFAULT_BUFFER_ORG_ID = "6afb401fd5296d2cac7d8ab4"
 DEFAULT_BUFFER_X_CHANNEL_ID = "6afb40a8ece6dfde5fe7bd09"
@@ -41,6 +62,35 @@ FALLBACK_URLS = {
     "threads": "https://www.threads.com/@olven_tech",
     "tiktok": "https://www.tiktok.com/@olven.tech",
 }
+
+
+def load_platform_toggles() -> dict[str, bool]:
+    """Loads per-platform publish switches from config/platform_toggles.json with optional OLVEN_ENABLE_<PLATFORM> overrides."""
+    toggles = dict(DEFAULT_PLATFORM_TOGGLES)
+    if PLATFORM_TOGGLES_PATH.exists():
+        try:
+            raw = json.loads(PLATFORM_TOGGLES_PATH.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                for key in DEFAULT_PLATFORM_TOGGLES:
+                    if key in raw and isinstance(raw[key], bool):
+                        toggles[key] = raw[key]
+        except Exception as exc:
+            print(f"  [WARN] Could not parse {PLATFORM_TOGGLES_PATH}: {exc} (defaulting all enabled)", flush=True)
+    for key in DEFAULT_PLATFORM_TOGGLES:
+        env_val = os.environ.get(f"OLVEN_ENABLE_{key.upper()}", "").strip().lower()
+        if env_val in ("true", "1", "yes", "on"):
+            toggles[key] = True
+        elif env_val in ("false", "0", "no", "off"):
+            toggles[key] = False
+    return toggles
+
+
+def build_slack_footer(toggles: dict[str, bool]) -> str:
+    enabled = [k for k, v in toggles.items() if v]
+    paused = [PLATFORM_DISPLAY_NAMES[k] for k, v in toggles.items() if not v]
+    if not paused:
+        return "Like, repost. (Published across all 7 platforms)"
+    return f"Like, repost. (Published across {len(enabled)} active platforms | Paused for manual posting: {', '.join(paused)})"
 
 
 def _bearer(tok: str) -> str:
@@ -508,6 +558,18 @@ def main():
         )
         sys.exit(0)
 
+    toggles = load_platform_toggles()
+    en_li = toggles["linkedin"]
+    en_ig = toggles["instagram"]
+    en_fb = toggles["facebook"]
+    en_x = toggles["x"]
+    en_threads = toggles["threads"]
+    en_tiktok = toggles["tiktok"]
+    en_yt = toggles["youtube"]
+    paused_list = [k for k, v in toggles.items() if not v]
+    active_list = [k for k, v in toggles.items() if v]
+    slack_footer = build_slack_footer(toggles)
+
     x_text = (manifest.get("x_caption") or "").strip()[:278]
     threads_text = (manifest.get("threads_caption") or "").strip()
     tiktok_text = _build_tiktok_caption(manifest)
@@ -522,19 +584,26 @@ def main():
 
     if args.dry_run:
         print(f"[DRY-RUN] Wave={wave_key} | media_type={media_type} | has_reel={has_reel}", flush=True)
-        print(f"  - X ({x_channel_id}): {len(x_text)} chars | media={video_url if is_video else x_img_url}", flush=True)
-        print(f"  - Threads ({threads_channel_id}): {len(threads_text)} chars | media={video_url if is_video else threads_img_url}", flush=True)
-        print(f"  - TikTok (2x/day Reel): {len(tiktok_text)} chars | ready={has_reel} | auto-discover={bool(buffer_token)}", flush=True)
-        print(f"  - YouTube Shorts (2x/day Reel): '{yt_title}' ({len(yt_title)} chars) | ready={has_reel} | direct_oauth={bool(yt_refresh_token)} | buffer_yt={bool(buffer_yt_token)}", flush=True)
-        print(f"  - LinkedIn webhook configured: {bool(linkedin_webhook_url)}", flush=True)
-        print(f"  - Make.com Ultra-Lean webhook configured: {bool(make_webhook_url)}", flush=True)
+        print(f"  - Active platforms ({len(active_list)}): {', '.join(active_list) or 'none'}", flush=True)
+        print(f"  - Paused platforms ({len(paused_list)}): {', '.join(paused_list) or 'none'}", flush=True)
+        print(f"  - X ({'ACTIVE' if en_x else 'PAUSED'}): {len(x_text)} chars | media={video_url if is_video else x_img_url}", flush=True)
+        print(f"  - Threads ({'ACTIVE' if en_threads else 'PAUSED'}): {len(threads_text)} chars | media={video_url if is_video else threads_img_url}", flush=True)
+        print(f"  - TikTok ({'ACTIVE' if en_tiktok else 'PAUSED'}): {len(tiktok_text)} chars | ready={has_reel}", flush=True)
+        print(f"  - YouTube Shorts ({'ACTIVE' if en_yt else 'PAUSED'}): '{yt_title}' ({len(yt_title)} chars) | ready={has_reel}", flush=True)
+        print(f"  - LinkedIn ({'ACTIVE' if en_li else 'PAUSED'}): webhook_configured={bool(linkedin_webhook_url)}", flush=True)
+        print(f"  - Facebook ({'ACTIVE' if en_fb else 'PAUSED'}) | Instagram ({'ACTIVE' if en_ig else 'PAUSED'}): make_webhook={bool(make_webhook_url)}", flush=True)
+        print(f"  - Slack footer: {slack_footer}", flush=True)
         sys.exit(0)
 
-    print(f"[PUBLISH] Starting Ultra-Lean 7-Platform Dispatch for {day_label} (feed={media_type}, reel_ready={has_reel})...", flush=True)
+    print(
+        f"[PUBLISH] Starting Ultra-Lean Cloud Dispatch for {day_label} "
+        f"(feed={media_type}, reel_ready={has_reel}, active={active_list}, paused={paused_list})...",
+        flush=True,
+    )
 
-    x_url = FALLBACK_URLS["x"]
-    threads_url = FALLBACK_URLS["threads"]
-    linkedin_url = FALLBACK_URLS["linkedin"]
+    x_url = FALLBACK_URLS["x"] if en_x else "X: Paused (manual posting)"
+    threads_url = FALLBACK_URLS["threads"] if en_threads else "Threads: Paused (manual posting)"
+    linkedin_url = FALLBACK_URLS["linkedin"] if en_li else "LinkedIn: Paused (manual posting)"
     tiktok_url = ""
     youtube_url = ""
 
@@ -552,7 +621,7 @@ def main():
     youtube_failed = False
 
     # 1. Primary Buffer Account (X + Threads + Auto-Discovered TikTok / YouTube Shorts — 0 Make ops!)
-    if buffer_token:
+    if buffer_token and (en_x or en_threads or en_tiktok or en_yt):
         try:
             resolved_org, discovered = buffer_discover_channels(buffer_token, buffer_org_id)
             buffer_org_id = resolved_org
@@ -574,7 +643,11 @@ def main():
 
         try:
             shared_vid_id = None
-            need_buffer_video = has_reel and (is_video or bool(tiktok_channel_id) or bool(youtube_channel_id))
+            need_buffer_video = has_reel and (
+                (is_video and (en_x or en_threads))
+                or (en_tiktok and bool(tiktok_channel_id))
+                or (en_yt and bool(youtube_channel_id))
+            )
             if need_buffer_video:
                 shared_vid_id = buffer_upload_asset(
                     buffer_token,
@@ -585,7 +658,7 @@ def main():
                 )
 
             if is_video and shared_vid_id:
-                if x_channel_id:
+                if en_x and x_channel_id:
                     try:
                         xp = buffer_create_post(buffer_token, x_channel_id, x_text, shared_vid_id, is_video=True)
                         x_post_id = xp.get("id")
@@ -594,8 +667,10 @@ def main():
                         print(f"  [X Video OK] id={x_post_id} status={xp.get('status')}", flush=True)
                     except Exception as exc:
                         print(f"  [X Video WARN] {exc}", flush=True)
+                elif not en_x:
+                    print("  [X PAUSED] Skipped via config/platform_toggles.json.", flush=True)
 
-                if threads_channel_id:
+                if en_threads and threads_channel_id:
                     try:
                         tp = buffer_create_post(buffer_token, threads_channel_id, threads_text, shared_vid_id, is_video=True)
                         threads_post_id = tp.get("id")
@@ -604,8 +679,10 @@ def main():
                         print(f"  [Threads Video OK] id={threads_post_id} status={tp.get('status')}", flush=True)
                     except Exception as exc:
                         print(f"  [Threads Video WARN] {exc}", flush=True)
+                elif not en_threads:
+                    print("  [Threads PAUSED] Skipped via config/platform_toggles.json.", flush=True)
             else:
-                if x_channel_id:
+                if en_x and x_channel_id:
                     try:
                         x_asset = buffer_upload_asset(
                             buffer_token, buffer_org_id, x_img_url, "olven_x.png", local_file=LIVE_OUT_DIR / "x.png"
@@ -617,8 +694,10 @@ def main():
                         print(f"  [X Image OK] id={x_post_id} status={xp.get('status')}", flush=True)
                     except Exception as exc:
                         print(f"  [X Image WARN] {exc}", flush=True)
+                elif not en_x:
+                    print("  [X PAUSED] Skipped via config/platform_toggles.json.", flush=True)
 
-                if threads_channel_id:
+                if en_threads and threads_channel_id:
                     try:
                         t_asset = buffer_upload_asset(
                             buffer_token,
@@ -634,9 +713,11 @@ def main():
                         print(f"  [Threads Image OK] id={threads_post_id} status={tp.get('status')}", flush=True)
                     except Exception as exc:
                         print(f"  [Threads Image WARN] {exc}", flush=True)
+                elif not en_threads:
+                    print("  [Threads PAUSED] Skipped via config/platform_toggles.json.", flush=True)
 
-            # TikTok & Buffer-YouTube publish on EVERY wave (Morning AND Evening -> true 2x/day across all 7 platforms!)
-            if shared_vid_id and tiktok_channel_id:
+            # TikTok & Buffer-YouTube publish on EVERY wave when enabled
+            if en_tiktok and shared_vid_id and tiktok_channel_id:
                 try:
                     tkp = buffer_create_post(
                         buffer_token,
@@ -655,8 +736,10 @@ def main():
                     print(f"  [TikTok Video OK] id={tiktok_post_id} status={tkp.get('status')}", flush=True)
                 except Exception as exc:
                     print(f"  [TikTok Video WARN] {exc}", flush=True)
+            elif not en_tiktok:
+                print("  [TikTok PAUSED] Skipped via config/platform_toggles.json.", flush=True)
 
-            if shared_vid_id and youtube_channel_id:
+            if en_yt and shared_vid_id and youtube_channel_id:
                 try:
                     ytp = buffer_create_post(
                         buffer_token,
@@ -688,15 +771,19 @@ def main():
                     print(f"  [YouTube Shorts Buffer WARN] {exc}", flush=True)
         except Exception as exc:
             print(f"  [Buffer Dispatch WARN] {exc}", flush=True)
-    else:
+    elif not buffer_token:
         print("  [WARN] BUFFER_API_TOKEN not set — skipping direct Buffer publish.", flush=True)
+    else:
+        print("  [Buffer PAUSED] All Buffer platforms paused via config/platform_toggles.json.", flush=True)
 
     # 1B. Optional 2nd Free Buffer Account dedicated to YouTube Shorts / TikTok (0 Make ops!)
-    if has_reel and buffer_yt_token and ((not youtube_url and not yt_buf_post_id) or (not tiktok_url and not tiktok_post_id)):
+    if has_reel and buffer_yt_token and (
+        (en_yt and not youtube_url and not yt_buf_post_id) or (en_tiktok and not tiktok_url and not tiktok_post_id)
+    ):
         try:
             org2, ch2 = buffer_discover_channels(buffer_yt_token)
-            yt2_ch = ch2.get("youtube") if (not youtube_url and not yt_buf_post_id) else None
-            tk2_ch = ch2.get("tiktok") if (not tiktok_post_id and not tiktok_url) else None
+            yt2_ch = ch2.get("youtube") if (en_yt and not youtube_url and not yt_buf_post_id) else None
+            tk2_ch = ch2.get("tiktok") if (en_tiktok and not tiktok_post_id and not tiktok_url) else None
             if yt2_ch or tk2_ch:
                 vid2_id = buffer_upload_asset(
                     buffer_yt_token, org2, video_url, "olven_reel.mp4", local_file=local_reel_path
@@ -748,7 +835,7 @@ def main():
             print(f"  [Buffer-2 Dispatch WARN] {exc}", flush=True)
 
     # 1C. Direct YouTube Data API v3 Shorts Upload (0 Make ops, 2x/day on Morning & Evening!)
-    if has_reel and not youtube_url and not yt_buf_post_id and yt_client_id and yt_client_secret and yt_refresh_token:
+    if en_yt and has_reel and not youtube_url and not yt_buf_post_id and yt_client_id and yt_client_secret and yt_refresh_token:
         try:
             youtube_url = upload_youtube_short_direct(
                 yt_client_id,
@@ -763,7 +850,9 @@ def main():
             print(f"  [YouTube Shorts Direct WARN] {exc}", flush=True)
 
     # 2. LinkedIn via existing LinkedIn Cloud Webhook
-    if linkedin_webhook_url:
+    if not en_li:
+        print("  [LinkedIn PAUSED] Skipped via config/platform_toggles.json (manual posting mode).", flush=True)
+    elif linkedin_webhook_url:
         try:
             linkedin_url = publish_linkedin_webhook(linkedin_webhook_url, manifest, is_video=is_video)
         except Exception as exc:
@@ -774,10 +863,10 @@ def main():
     # 3. Resolve live permalinks inside GitHub Actions (0 Make Sleep/poll ops!)
     # TikTok & YouTube Shorts video transcoding typically takes 2-4 minutes via Buffer,
     # so we poll up to ~5 minutes and exit immediately once every pending permalink resolves.
-    need_x = bool(buffer_token and x_post_id and x_url == FALLBACK_URLS["x"])
-    need_t = bool(buffer_token and threads_post_id and threads_url == FALLBACK_URLS["threads"])
-    need_tk = bool(tk_buf_token_used and tiktok_post_id and not tiktok_url)
-    need_yt = bool(yt_buf_token_used and yt_buf_post_id and not youtube_url)
+    need_x = bool(en_x and buffer_token and x_post_id and x_url == FALLBACK_URLS["x"])
+    need_t = bool(en_threads and buffer_token and threads_post_id and threads_url == FALLBACK_URLS["threads"])
+    need_tk = bool(en_tiktok and tk_buf_token_used and tiktok_post_id and not tiktok_url)
+    need_yt = bool(en_yt and yt_buf_token_used and yt_buf_post_id and not youtube_url)
     if need_x or need_t or need_tk or need_yt:
         wait_sec = 25 if (is_video or need_tk or need_yt) else 14
         max_attempts = 16 if (need_tk or need_yt) else 3
@@ -847,38 +936,48 @@ def main():
 
     print(
         f"  [Resolved Links] LinkedIn={linkedin_url} | X={x_url} | Threads={threads_url} | "
-        f"TikTok={tiktok_url or '(not connected)'} | YouTube={youtube_url or '(not connected)'}",
+        f"TikTok={tiktok_url or ('PAUSED' if not en_tiktok else '(not connected)')} | "
+        f"Instagram={'ACTIVE' if en_ig else 'PAUSED'} | YouTube={'ACTIVE' if en_yt else 'PAUSED'}",
         flush=True,
     )
 
     extra_link_lines = [u for u in (tiktok_url, youtube_url) if u]
     extra_links = ("\n" + "\n".join(extra_link_lines)) if extra_link_lines else ""
 
-    # 4. Dispatch ONE ultra-lean webhook to Make.com (5-6 ops: FB + IG + Slack #socials!)
-    # Appending extra_links onto x_url makes Scenario 9210798 print ALL 7 live links in Slack #socials
-    # automatically on BOTH Morning and Evening waves with ZERO changes required in Make.com!
-    make_payload = {
-        "day_label": day_label,
-        "media_type": media_type,
-        "title": _clean_title(manifest),
-        "video_url": video_url,
-        "facebook_img_url": fb_img_url,
-        "facebook_caption": (manifest.get("facebook_caption") or "").strip(),
-        "instagram_img_url": ig_img_url,
-        "instagram_caption": (manifest.get("instagram_caption") or "").strip(),
-        "linkedin_url": linkedin_url,
-        "x_url": f"{x_url}{extra_links}",
-        "threads_url": threads_url,
-        "tiktok_url": tiktok_url,
-        "youtube_url": youtube_url,
-        "youtube_title": yt_title,
-        "youtube_description": yt_desc,
-        "extra_links": extra_links,
-    }
-    code, body = _http_json(make_webhook_url, make_payload, {}, timeout=90)
-    if code >= 400:
-        raise RuntimeError(f"Make.com Ultra-Lean Webhook failed (HTTP {code}): {str(body)[:260]}")
-    print(f"  [Make.com Ultra-Lean Webhook OK] HTTP {code} -> {str(body)[:120]}", flush=True)
+    # 4. Dispatch ONE ultra-lean webhook to Make.com (YouTube Shorts + FB + optional IG + Slack #socials!)
+    if not en_ig:
+        print("  [Instagram PAUSED] Sending publish_instagram=false to Make.com (manual posting mode).", flush=True)
+
+    if en_fb or en_ig or en_yt:
+        make_payload = {
+            "day_label": day_label,
+            "media_type": media_type,
+            "title": _clean_title(manifest),
+            "video_url": video_url,
+            "facebook_img_url": fb_img_url if en_fb else "",
+            "facebook_caption": (manifest.get("facebook_caption") or "").strip() if en_fb else "",
+            "instagram_img_url": ig_img_url if en_ig else "",
+            "instagram_caption": (manifest.get("instagram_caption") or "").strip() if en_ig else "",
+            "linkedin_url": linkedin_url,
+            "x_url": f"{x_url}{extra_links}",
+            "threads_url": threads_url,
+            "tiktok_url": tiktok_url,
+            "youtube_url": youtube_url,
+            "youtube_title": yt_title,
+            "youtube_description": yt_desc,
+            "extra_links": extra_links,
+            "publish_linkedin": "true" if en_li else "false",
+            "publish_instagram": "true" if en_ig else "false",
+            "publish_facebook": "true" if en_fb else "false",
+            "publish_youtube": "true" if en_yt else "false",
+            "slack_footer": slack_footer,
+        }
+        code, body = _http_json(make_webhook_url, make_payload, {}, timeout=90)
+        if code >= 400:
+            raise RuntimeError(f"Make.com Ultra-Lean Webhook failed (HTTP {code}): {str(body)[:260]}")
+        print(f"  [Make.com Ultra-Lean Webhook OK] HTTP {code} -> {str(body)[:120]}", flush=True)
+    else:
+        print("  [Make.com PAUSED] Facebook, Instagram, and YouTube are all paused — skipping Make.com webhook.", flush=True)
 
     # 5. Record idempotent publish lock in state/published_waves.json
     pub_log.setdefault("waves", []).append(
@@ -887,15 +986,16 @@ def main():
             "day_label": day_label,
             "media_type": media_type,
             "published_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-            "linkedin_url": linkedin_url,
-            "x_url": x_url,
-            "threads_url": threads_url,
-            "tiktok_url": tiktok_url,
-            "youtube_url": youtube_url,
+            "paused_platforms": paused_list,
+            "linkedin_url": linkedin_url if en_li else "PAUSED",
+            "x_url": x_url if en_x else "PAUSED",
+            "threads_url": threads_url if en_threads else "PAUSED",
+            "tiktok_url": tiktok_url if en_tiktok else "PAUSED",
+            "youtube_url": youtube_url if en_yt else "PAUSED",
         }
     )
     save_published_log(pub_log)
-    print(f"[PUBLISH COMPLETE] {day_label} ({media_type} + 2x/day Reels) dispatched across all 7 platforms + Slack #socials.", flush=True)
+    print(f"[PUBLISH COMPLETE] {day_label} dispatched across {len(active_list)} active platform(s) (paused: {paused_list or 'none'}).", flush=True)
 
 
 if __name__ == "__main__":

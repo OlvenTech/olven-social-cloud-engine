@@ -30,6 +30,8 @@ from publish_social_cloud import (
     buffer_discover_channels,
     buffer_fetch_post_status,
     buffer_upload_asset,
+    build_slack_footer,
+    load_platform_toggles,
     publish_linkedin_webhook,
 )
 
@@ -157,26 +159,43 @@ def main():
     threads_channel_id = os.environ.get("BUFFER_THREADS_CHANNEL_ID", DEFAULT_BUFFER_THREADS_CHANNEL_ID).strip() or DEFAULT_BUFFER_THREADS_CHANNEL_ID
     tiktok_channel_id = os.environ.get("BUFFER_TIKTOK_CHANNEL_ID", "").strip()
 
+    toggles = load_platform_toggles()
+    en_li = toggles["linkedin"]
+    en_ig = toggles["instagram"]
+    en_fb = toggles["facebook"]
+    en_x = toggles["x"]
+    en_threads = toggles["threads"]
+    en_tiktok = toggles["tiktok"]
+    en_yt = toggles["youtube"]
+    paused_list = [k for k, v in toggles.items() if not v]
+    active_list = [k for k, v in toggles.items() if v]
+    slack_footer = build_slack_footer(toggles)
+
     if args.dry_run:
         print(f"[DRY-RUN] {label} | key={campaign_key} | date={target_date_utc}", flush=True)
+        print(f"  - Active ({len(active_list)}): {', '.join(active_list)} | Paused ({len(paused_list)}): {', '.join(paused_list) or 'none'}", flush=True)
         print(f"  - MP4: {local_mp4.name} ({mp4_size:,} bytes = {mp4_size / (1024 * 1024):.2f} MiB) | url={video_url}", flush=True)
-        print(f"  - X ({len(x_text)} chars): {x_text.splitlines()[0]}", flush=True)
-        print(f"  - Threads ({len(threads_text)} chars)", flush=True)
-        print(f"  - TikTok ({len(tiktok_text)} chars)", flush=True)
-        print(f"  - LinkedIn ({len(li_text)} chars)", flush=True)
-        print(f"  - Facebook ({len(fb_text)} chars) | Instagram ({len(ig_text)} chars)", flush=True)
-        print(f"  - YouTube Shorts ({len(yt_title)} chars): {yt_title}", flush=True)
+        print(f"  - X ({'ACTIVE' if en_x else 'PAUSED'}, {len(x_text)} chars): {x_text.splitlines()[0]}", flush=True)
+        print(f"  - Threads ({'ACTIVE' if en_threads else 'PAUSED'}, {len(threads_text)} chars)", flush=True)
+        print(f"  - TikTok ({'ACTIVE' if en_tiktok else 'PAUSED'}, {len(tiktok_text)} chars)", flush=True)
+        print(f"  - LinkedIn ({'ACTIVE' if en_li else 'PAUSED'}, {len(li_text)} chars)", flush=True)
+        print(f"  - Facebook ({'ACTIVE' if en_fb else 'PAUSED'}) | Instagram ({'ACTIVE' if en_ig else 'PAUSED'})", flush=True)
+        print(f"  - YouTube Shorts ({'ACTIVE' if en_yt else 'PAUSED'}, {len(yt_title)} chars): {yt_title}", flush=True)
         sys.exit(0)
 
-    if not make_webhook_url:
+    if (en_fb or en_ig or en_yt) and not make_webhook_url:
         raise RuntimeError("MAKE_PUBLISH_WEBHOOK_URL secret is required to publish FB, IG, YouTube Shorts, and Slack.")
 
-    print(f"[CUSTOM CAMPAIGN PUBLISH] {label} ({filename}, {mp4_size / (1024 * 1024):.2f} MiB) across all 7 platforms...", flush=True)
+    print(
+        f"[CUSTOM CAMPAIGN PUBLISH] {label} ({filename}, {mp4_size / (1024 * 1024):.2f} MiB) "
+        f"| active={active_list} | paused={paused_list}...",
+        flush=True,
+    )
     verify_cdn_url(video_url, mp4_size, filename)
 
-    x_url = FALLBACK_URLS["x"]
-    threads_url = FALLBACK_URLS["threads"]
-    linkedin_url = FALLBACK_URLS["linkedin"]
+    x_url = FALLBACK_URLS["x"] if en_x else "X: Paused (manual posting)"
+    threads_url = FALLBACK_URLS["threads"] if en_threads else "Threads: Paused (manual posting)"
+    linkedin_url = FALLBACK_URLS["linkedin"] if en_li else "LinkedIn: Paused (manual posting)"
     tiktok_url = ""
     youtube_url = ""
 
@@ -186,7 +205,7 @@ def main():
     tiktok_failed = False
 
     # 1. Buffer (X + Threads + TikTok — shared single video asset upload)
-    if buffer_token:
+    if buffer_token and (en_x or en_threads or en_tiktok):
         try:
             resolved_org, discovered = buffer_discover_channels(buffer_token, buffer_org_id)
             buffer_org_id = resolved_org
@@ -212,7 +231,7 @@ def main():
                 local_file=local_mp4,
             )
 
-            if x_channel_id:
+            if en_x and x_channel_id:
                 try:
                     xp = buffer_create_post(buffer_token, x_channel_id, x_text, shared_vid_id, is_video=True)
                     x_post_id = xp.get("id")
@@ -222,7 +241,7 @@ def main():
                 except Exception as exc:
                     print(f"  [X Video WARN] {exc}", flush=True)
 
-            if threads_channel_id:
+            if en_threads and threads_channel_id:
                 try:
                     tp = buffer_create_post(buffer_token, threads_channel_id, threads_text, shared_vid_id, is_video=True)
                     threads_post_id = tp.get("id")
@@ -232,7 +251,7 @@ def main():
                 except Exception as exc:
                     print(f"  [Threads Video WARN] {exc}", flush=True)
 
-            if tiktok_channel_id:
+            if en_tiktok and tiktok_channel_id:
                 try:
                     tkp = buffer_create_post(
                         buffer_token,
@@ -250,11 +269,15 @@ def main():
                     print(f"  [TikTok Video WARN] {exc}", flush=True)
         except Exception as exc:
             print(f"  [Buffer Dispatch WARN] {exc}", flush=True)
-    else:
+    elif not buffer_token:
         print("  [WARN] BUFFER_API_TOKEN not set — skipping X, Threads, TikTok.", flush=True)
+    else:
+        print("  [Buffer PAUSED] X, Threads, and TikTok are paused via config/platform_toggles.json.", flush=True)
 
     # 2. LinkedIn Cloud Webhook (Video)
-    if linkedin_webhook_url:
+    if not en_li:
+        print("  [LinkedIn PAUSED] Skipped via config/platform_toggles.json (manual posting mode).", flush=True)
+    elif linkedin_webhook_url:
         try:
             li_manifest = {
                 "video_url": video_url,
@@ -268,9 +291,9 @@ def main():
         print("  [WARN] LINKEDIN_WEBHOOK_URL not set — skipping LinkedIn.", flush=True)
 
     # 3. Poll Buffer for live X, Threads, and TikTok permalinks (~5m max for TikTok video transcode)
-    need_x = bool(buffer_token and x_post_id and x_url == FALLBACK_URLS["x"])
-    need_t = bool(buffer_token and threads_post_id and threads_url == FALLBACK_URLS["threads"])
-    need_tk = bool(buffer_token and tiktok_post_id and not tiktok_url)
+    need_x = bool(en_x and buffer_token and x_post_id and x_url == FALLBACK_URLS["x"])
+    need_t = bool(en_threads and buffer_token and threads_post_id and threads_url == FALLBACK_URLS["threads"])
+    need_tk = bool(en_tiktok and buffer_token and tiktok_post_id and not tiktok_url)
 
     if need_x or need_t or need_tk:
         wait_sec = 25
@@ -327,35 +350,41 @@ def main():
         print(f"  [TikTok Permalink Fallback] Still transcoding -> profile link {tiktok_url}", flush=True)
 
     print(
-        f"  [Resolved Links] LinkedIn={linkedin_url} | X={x_url} | Threads={threads_url} | TikTok={tiktok_url or '(none)'}",
+        f"  [Resolved Links] LinkedIn={linkedin_url} | X={x_url} | Threads={threads_url} | TikTok={tiktok_url or ('PAUSED' if not en_tiktok else '(none)')}",
         flush=True,
     )
 
     extra_links = f"\n{tiktok_url}" if tiktok_url else ""
 
-    # 4. Dispatch Make.com Ultra-Lean 7-Platform Webhook (YouTube Shorts + Facebook + Instagram + Slack #socials)
-    make_payload = {
-        "day_label": label,
-        "media_type": "video",
-        "title": title,
-        "video_url": video_url,
-        "facebook_img_url": "",
-        "facebook_caption": fb_text,
-        "instagram_img_url": "",
-        "instagram_caption": ig_text,
-        "linkedin_url": linkedin_url,
-        "x_url": f"{x_url}{extra_links}",
-        "threads_url": threads_url,
-        "tiktok_url": tiktok_url,
-        "youtube_url": youtube_url,
-        "youtube_title": yt_title,
-        "youtube_description": yt_desc,
-        "extra_links": extra_links,
-    }
-    code, body = _http_json(make_webhook_url, make_payload, {}, timeout=120)
-    if code >= 400:
-        raise RuntimeError(f"Make.com Ultra-Lean Webhook failed (HTTP {code}): {str(body)[:260]}")
-    print(f"  [Make.com 7-Platform Webhook OK] HTTP {code} -> {str(body)[:120]}", flush=True)
+    # 4. Dispatch Make.com Ultra-Lean 7-Platform Webhook (YouTube Shorts + Facebook + optional Instagram + Slack #socials)
+    if en_fb or en_ig or en_yt:
+        make_payload = {
+            "day_label": label,
+            "media_type": "video",
+            "title": title,
+            "video_url": video_url,
+            "facebook_img_url": "",
+            "facebook_caption": fb_text if en_fb else "",
+            "instagram_img_url": "",
+            "instagram_caption": ig_text if en_ig else "",
+            "linkedin_url": linkedin_url,
+            "x_url": f"{x_url}{extra_links}",
+            "threads_url": threads_url,
+            "tiktok_url": tiktok_url,
+            "youtube_url": youtube_url,
+            "youtube_title": yt_title,
+            "youtube_description": yt_desc,
+            "extra_links": extra_links,
+            "publish_linkedin": "true" if en_li else "false",
+            "publish_instagram": "true" if en_ig else "false",
+            "publish_facebook": "true" if en_fb else "false",
+            "publish_youtube": "true" if en_yt else "false",
+            "slack_footer": slack_footer,
+        }
+        code, body = _http_json(make_webhook_url, make_payload, {}, timeout=120)
+        if code >= 400:
+            raise RuntimeError(f"Make.com Ultra-Lean Webhook failed (HTTP {code}): {str(body)[:260]}")
+        print(f"  [Make.com 7-Platform Webhook OK] HTTP {code} -> {str(body)[:120]}", flush=True)
 
     # 5. Record idempotent publish lock in state/custom_campaign_published.json
     pub_log.setdefault("published", []).append(
@@ -366,17 +395,18 @@ def main():
             "label": label,
             "target_date_utc": target_date_utc,
             "published_at_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "paused_platforms": paused_list,
             "video_url": video_url,
-            "linkedin_url": linkedin_url,
-            "x_url": x_url,
-            "threads_url": threads_url,
-            "tiktok_url": tiktok_url,
+            "linkedin_url": linkedin_url if en_li else "PAUSED",
+            "x_url": x_url if en_x else "PAUSED",
+            "threads_url": threads_url if en_threads else "PAUSED",
+            "tiktok_url": tiktok_url if en_tiktok else "PAUSED",
             "youtube_title": yt_title,
-            "make_dispatched": True,
+            "make_dispatched": bool(en_fb or en_ig or en_yt),
         }
     )
     save_campaign_log(pub_log)
-    print(f"[CUSTOM CAMPAIGN COMPLETE] {label} dispatched across all 7 platforms + Slack #socials.", flush=True)
+    print(f"[CUSTOM CAMPAIGN COMPLETE] {label} dispatched across {len(active_list)} active platform(s) (paused: {paused_list or 'none'}).", flush=True)
 
 
 if __name__ == "__main__":

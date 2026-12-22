@@ -1,0 +1,159 @@
+name: Olven Tech — Pause / Resume Platforms (1-Click Toggle)
+
+# Easily pause or re-enable automated AI posting on any platform in 1 click without editing code.
+# Updates config/platform_toggles.json directly on main; takes effect immediately on the next wave!
+on:
+  workflow_dispatch:
+    inputs:
+      quick_preset:
+        description: 'Quick Preset (pick enable_all_7 to re-enable everything in 1 click, or leave custom to use individual switches below)'
+        type: choice
+        required: true
+        default: 'custom'
+        options:
+          - custom
+          - enable_all_7
+          - pause_linkedin_and_instagram
+      linkedin:
+        description: 'LinkedIn auto-posting'
+        type: choice
+        required: false
+        default: 'keep'
+        options:
+          - keep
+          - enable
+          - pause
+      instagram:
+        description: 'Instagram auto-posting'
+        type: choice
+        required: false
+        default: 'keep'
+        options:
+          - keep
+          - enable
+          - pause
+      facebook:
+        description: 'Facebook auto-posting'
+        type: choice
+        required: false
+        default: 'keep'
+        options:
+          - keep
+          - enable
+          - pause
+      x:
+        description: 'X (Twitter) auto-posting'
+        type: choice
+        required: false
+        default: 'keep'
+        options:
+          - keep
+          - enable
+          - pause
+      threads:
+        description: 'Threads auto-posting'
+        type: choice
+        required: false
+        default: 'keep'
+        options:
+          - keep
+          - enable
+          - pause
+      tiktok:
+        description: 'TikTok auto-posting'
+        type: choice
+        required: false
+        default: 'keep'
+        options:
+          - keep
+          - enable
+          - pause
+      youtube:
+        description: 'YouTube Shorts auto-posting'
+        type: choice
+        required: false
+        default: 'keep'
+        options:
+          - keep
+          - enable
+          - pause
+
+permissions:
+  contents: write
+
+concurrency:
+  group: olven-platform-toggles
+  cancel-in-progress: false
+
+jobs:
+  update-platform-toggles:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Update config/platform_toggles.json
+        env:
+          QUICK_PRESET: ${{ github.event.inputs.quick_preset }}
+          IN_LINKEDIN: ${{ github.event.inputs.linkedin }}
+          IN_INSTAGRAM: ${{ github.event.inputs.instagram }}
+          IN_FACEBOOK: ${{ github.event.inputs.facebook }}
+          IN_X: ${{ github.event.inputs.x }}
+          IN_THREADS: ${{ github.event.inputs.threads }}
+          IN_TIKTOK: ${{ github.event.inputs.tiktok }}
+          IN_YOUTUBE: ${{ github.event.inputs.youtube }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          path = Path("config/platform_toggles.json")
+          path.parent.mkdir(parents=True, exist_ok=True)
+          toggles = {
+              "linkedin": True,
+              "instagram": True,
+              "facebook": True,
+              "x": True,
+              "threads": True,
+              "tiktok": True,
+              "youtube": True,
+          }
+          if path.exists():
+              toggles.update(json.loads(path.read_text(encoding="utf-8")))
+
+          preset = os.environ.get("QUICK_PRESET", "custom").strip()
+          if preset == "enable_all_7":
+              for k in toggles:
+                  toggles[k] = True
+          elif preset == "pause_linkedin_and_instagram":
+              for k in toggles:
+                  toggles[k] = k not in ("linkedin", "instagram")
+          else:
+              for k in list(toggles.keys()):
+                  val = os.environ.get(f"IN_{k.upper()}", "keep").strip().lower()
+                  if val == "enable":
+                      toggles[k] = True
+                  elif val == "pause":
+                      toggles[k] = False
+
+          path.write_text(json.dumps(toggles, indent=2) + "\n", encoding="utf-8")
+          print("Updated config/platform_toggles.json:")
+          print(json.dumps(toggles, indent=2))
+          PY
+
+      - name: Commit and push updated platform toggles
+        run: |
+          git config user.name "olven-cloud-engine"
+          git config user.email "contact@olventech.com"
+          git add config/platform_toggles.json
+          if git diff --staged --quiet; then
+            echo "No toggle changes — already matches requested state."
+          else
+            SUMMARY=$(python3 -c 'import json; t=json.load(open("config/platform_toggles.json")); p=[k for k,v in t.items() if not v]; print("all 7 enabled" if not p else "paused: " + ", ".join(p))')
+            git commit -m "chore(toggles): update platform switches (${SUMMARY})"
+            git pull --rebase origin main
+            git push origin main
+          fi
