@@ -1,1 +1,3 @@
-61 days of security testing proved AI agents need strict oversight. Olven Tech builds secure software with zero bypasses.
+A new Rust and Metal 4.1 inference engine called Inferrax fits 95B MoE AI models into roughly 23 GiB of RAM on Apple Silicon.
+Clean architecture cuts massive hardware overhead.
+Do you prefer local AI inference or hosted APIs?

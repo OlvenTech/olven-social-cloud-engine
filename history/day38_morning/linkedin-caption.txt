@@ -1,1 +1,0 @@
-Untrusted logs can easily compromise your AI SRE or automated agent workflows. We build custom AI architectures and secure mobile apps in 3-week sprints. Stop patching fragile prompt wrappers and launch production-grade software. Contact us at contact@olventech.com.

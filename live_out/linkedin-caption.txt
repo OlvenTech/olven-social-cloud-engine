@@ -1,1 +1,7 @@
-During a 61-day security assessment, embedded researchers tested whether AI agents could bypass safety filters. We engineer strict oversight loops for enterprise applications at Olven Tech.
+Running a 95B parameter AI model no longer requires a massive server rack.
+
+Inferrax, a new open source inference and serving engine written in Rust and Metal 4.1, runs 95B Mixture-of-Experts models in roughly 23 GiB of RAM on Apple Silicon.
+
+When lean systems engineering replaces bloated Python wrappers, memory overhead drops and teams ship faster AI products without runaway hardware bills.
+
+Would you deploy local 95B models in production, or stick with cloud APIs?

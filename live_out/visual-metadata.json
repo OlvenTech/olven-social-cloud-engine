@@ -1,13 +1,13 @@
 {
   "engine": "olven-10.4-bespoke-monochrome",
-  "visual_archetype": "mono_pure_black",
-  "poster_layout": "swiss_split_column",
-  "visual_metaphor": "Concentric security audit chamber with dual telemetry probes monitoring privilege escalation trajectories",
+  "visual_archetype": "mono_pure_white",
+  "poster_layout": "band_contrast",
+  "visual_metaphor": "Sparse MoE expert matrix compressing into unified silicon memory",
   "has_bespoke_svg": true,
-  "svg_fingerprint": "cfa32667aed2496f",
-  "scene_key": "mono_pure_black::swiss_split_column::concentric_security_audit_chambe",
-  "icon_scene": "shield_lattice",
-  "content_pillar": "P2_AI_BUILD",
-  "topic_slug": "anthropic-agent-control-assessment-safety",
-  "headline": "Testing Internal AI Agent Security and Oversight Defenses"
+  "svg_fingerprint": "581c0cb08834bda5",
+  "scene_key": "mono_pure_white::band_contrast::sparse_moe_expert_matrix_compres",
+  "icon_scene": "pipeline_router",
+  "content_pillar": "P1_MARKET_STORY",
+  "topic_slug": "inferrax-rust-metal-95b-moe-23gib",
+  "headline": "Running 95B MoE AI Models Inside 23 GiB RAM"
 }
