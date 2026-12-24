@@ -388,7 +388,7 @@ def _gemini_native_image_request(api_key: str, model: str, prompt: str, aspect_r
                     return base64.b64decode(inline["data"])
     except urllib.error.HTTPError as he:
         err = he.read().decode("utf-8", errors="ignore")[:180]
-        if he.code in (400, 403, 404):
+        if he.code in (400, 403, 404, 429):
             # If imageConfig isn't accepted by an older model, retry once without imageConfig
             if he.code == 400 and "imageConfig" in err:
                 payload["generationConfig"].pop("imageConfig", None)
@@ -408,7 +408,7 @@ def _gemini_native_image_request(api_key: str, model: str, prompt: str, aspect_r
                                 return base64.b64decode(inline["data"])
                 except Exception:
                     pass
-            if he.code in (403, 404):
+            if he.code in (403, 404) or (he.code == 429 and ("quota" in err.lower() or "billing" in err.lower())):
                 _DEAD_IMAGE_MODELS.add(model)
         print(f"  [AI Cinema Image] {model} HTTP {he.code}: {err}", flush=True)
     except Exception as exc:
@@ -440,7 +440,7 @@ def _imagen_predict_request(api_key: str, model: str, prompt: str, aspect_ratio:
             return base64.b64decode(preds[0]["bytesBase64Encoded"])
     except urllib.error.HTTPError as he:
         err = he.read().decode("utf-8", errors="ignore")[:180]
-        if he.code in (403, 404):
+        if he.code in (403, 404) or (he.code == 429 and ("quota" in err.lower() or "billing" in err.lower())):
             _DEAD_IMAGE_MODELS.add(model)
         print(f"  [Imagen] {model} HTTP {he.code}: {err}", flush=True)
     except Exception as exc:

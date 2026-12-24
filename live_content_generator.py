@@ -389,7 +389,7 @@ def _call_gemini_text(
                 method="POST",
             )
             try:
-                data = _urlopen_with_backoff(req, model, timeout=75, max_tries=max_tries)
+                data = _urlopen_with_backoff(req, model, timeout=38, max_tries=max_tries)
                 parts = data["candidates"][0]["content"]["parts"]
                 text = "".join(p.get("text", "") for p in parts if "text" in p).strip()
                 if text:

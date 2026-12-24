@@ -103,39 +103,107 @@ function highlightAccent(line, accentWord, accentHex) {
   );
 }
 
-// Lush procedural 3D studio art SVG used ONLY when no Gemini AI hero_art.png is present
+// 5 rotating bespoke 2027 Apple-Keynote 3D studio sculptures (used when Gemini AI hero_art.png is absent)
 function proceduralCinemaArt(p, heroStat, seedNum) {
   const a = p.accent;
-  const darkBg = p.isDark ? '#0A0D16' : '#10131C';
-  const ringRot = (seedNum * 37) % 180;
+  const darkBg = p.isDark ? '#080B12' : '#0E121B';
+  const variant = ((Math.abs(Math.floor(seedNum || 0)) % 5) + 5) % 5;
+  const grid = `<g opacity="0.10" stroke="#FFFFFF" stroke-width="1">
+    ${Array.from({ length: 12 }, (_, i) => `<line x1="${i * 72}" y1="0" x2="${i * 72}" y2="800"/>`).join('')}
+    ${Array.from({ length: 12 }, (_, i) => `<line x1="0" y1="${i * 72}" x2="800" y2="${i * 72}"/>`).join('')}
+  </g>`;
+
+  let artSvg = '';
+  if (variant === 0) {
+    // 0: 3D Obsidian Silicon Microprocessor Wafer + Illuminated Bus Traces
+    const pins = [-120, -72, -24, 24, 72, 120].map((v, idx) => `
+      <line x1="${400 + v}" y1="240" x2="${400 + v * 1.4}" y2="40" stroke="${idx % 2 === 0 ? a : 'rgba(255,255,255,0.24)'}" stroke-width="${idx === 2 ? 3 : 2}"/>
+      <line x1="${400 + v}" y1="560" x2="${400 + v * 1.4}" y2="760" stroke="${idx % 2 === 1 ? a : 'rgba(255,255,255,0.24)'}" stroke-width="${idx === 3 ? 3 : 2}"/>
+      <line x1="240" y1="${400 + v}" x2="40" y2="${400 + v * 1.4}" stroke="${idx % 2 === 0 ? a : 'rgba(255,255,255,0.22)'}" stroke-width="2"/>
+      <line x1="560" y1="${400 + v}" x2="760" y2="${400 + v * 1.4}" stroke="${idx % 2 === 1 ? a : 'rgba(255,255,255,0.22)'}" stroke-width="2"/>
+      <circle cx="${400 + v * 1.2}" cy="120" r="5" fill="${idx % 2 === 0 ? a : '#FFFFFF'}"/>
+      <circle cx="${400 + v * 1.2}" cy="680" r="5" fill="${idx % 2 === 1 ? a : '#FFFFFF'}"/>
+    `).join('');
+    artSvg = `${pins}
+      <rect x="240" y="240" width="320" height="320" rx="38" fill="rgba(12,16,26,0.92)" stroke="${a}" stroke-opacity="0.72" stroke-width="3.5"/>
+      <rect x="288" y="288" width="224" height="224" rx="24" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.24)" stroke-width="2"/>
+      <circle cx="400" cy="400" r="118" fill="url(#coreG)"/>
+      <rect x="352" y="352" width="96" height="96" rx="16" fill="rgba(255,255,255,0.12)" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2"/>`;
+  } else if (variant === 1) {
+    // 1: 3D Optical Glass Prism Splitting Volumetric Light Beams
+    artSvg = `
+      <line x1="0" y1="355" x2="360" y2="395" stroke="#FFFFFF" stroke-width="7" stroke-opacity="0.9"/>
+      <line x1="425" y1="382" x2="800" y2="210" stroke="${a}" stroke-width="14" stroke-opacity="0.72"/>
+      <line x1="430" y1="396" x2="800" y2="355" stroke="#FFFFFF" stroke-width="9" stroke-opacity="0.62"/>
+      <line x1="428" y1="412" x2="800" y2="515" stroke="${a}" stroke-width="12" stroke-opacity="0.55"/>
+      <line x1="422" y1="426" x2="800" y2="665" stroke="#38BDF8" stroke-width="8" stroke-opacity="0.45"/>
+      <polygon points="400,155 615,575 185,575" fill="url(#prismG)" stroke="rgba(255,255,255,0.58)" stroke-width="3"/>
+      <line x1="400" y1="155" x2="425" y2="575" stroke="${a}" stroke-width="2.5" stroke-opacity="0.82"/>
+      <circle cx="400" cy="395" r="125" fill="url(#coreG)" opacity="0.65"/>`;
+  } else if (variant === 2) {
+    // 2: 3D Neural Synapse Constellation Lattice
+    const nodes = [
+      [400, 175], [565, 255], [615, 420], [520, 580], [295, 595],
+      [185, 435], [235, 250], [400, 395], [475, 325], [315, 335], [450, 485], [325, 475],
+    ];
+    let lines = '';
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const d = Math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1]);
+        if (d < 235) {
+          lines += `<line x1="${nodes[i][0]}" y1="${nodes[i][1]}" x2="${nodes[j][0]}" y2="${nodes[j][1]}" stroke="${(i + j) % 3 === 0 ? a : 'rgba(255,255,255,0.24)'}" stroke-width="${(i + j) % 3 === 0 ? 2.4 : 1.3}"/>`;
+        }
+      }
+    }
+    const dots = nodes.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i === 7 ? 16 : (i % 3 === 0 ? 11 : 7)}" fill="${i % 2 === 0 ? a : '#FFFFFF'}" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>`).join('');
+    artSvg = `<circle cx="400" cy="395" r="220" fill="url(#coreG)" opacity="0.48"/>${lines}${dots}`;
+  } else if (variant === 3) {
+    // 3: 3D Architectural Titanium Monolith Corridor
+    const pillars = [0, 1, 2, 3, 4, 5, 6].map((i) => {
+      const norm = (i - 3) / 3;
+      const cx = 400 + norm * 285;
+      const w = 82 - Math.abs(norm) * 24;
+      const h = 480 - Math.abs(norm) * 145;
+      const barH = 120 + ((i * 73) % 190);
+      return `<rect x="${cx - w / 2}" y="${400 - h / 2}" width="${w}" height="${h}" rx="14" fill="rgba(14,18,28,0.88)" stroke="${Math.abs(i - 3) <= 1 ? a : 'rgba(255,255,255,0.18)'}" stroke-width="2.2"/>
+        <rect x="${cx - 4}" y="${400 + h / 2 - 28 - barH}" width="8" height="${barH}" rx="4" fill="${i === 3 ? '#FFFFFF' : a}"/>`;
+    }).join('');
+    artSvg = `<circle cx="400" cy="400" r="240" fill="url(#coreG)" opacity="0.52"/>${pillars}`;
+  } else {
+    // 4: 3D Quantum Titanium Gyroscope Rings
+    const ringRot = ((seedNum || 1) * 37) % 180;
+    artSvg = `<g transform="translate(400 395) rotate(${ringRot})">
+      <ellipse cx="0" cy="0" rx="285" ry="118" fill="none" stroke="url(#beamG)" stroke-width="3.5"/>
+      <ellipse cx="0" cy="0" rx="235" ry="235" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="1.6" stroke-dasharray="6 10"/>
+      <ellipse cx="0" cy="0" rx="310" ry="88" transform="rotate(56)" fill="none" stroke="${a}" stroke-opacity="0.62" stroke-width="2.4"/>
+      <ellipse cx="0" cy="0" rx="260" ry="145" transform="rotate(-42)" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.8"/>
+    </g>
+    <circle cx="400" cy="395" r="158" fill="url(#coreG)"/>
+    <circle cx="400" cy="395" r="64" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.42)" stroke-width="2"/>`;
+  }
+
   return `<div style="position:relative;width:100%;height:100%;background:radial-gradient(circle at 72% 28%, ${p.accentGlow}, transparent 58%), radial-gradient(circle at 24% 78%, rgba(255,255,255,0.10), transparent 52%), linear-gradient(155deg, ${darkBg} 0%, #05060A 100%);overflow:hidden;">
     <svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block;">
       <defs>
-        <radialGradient id="coreG" cx="42%" cy="38%" r="58%">
+        <radialGradient id="coreG" cx="44%" cy="40%" r="58%">
           <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
           <stop offset="32%" stop-color="${a}" stop-opacity="0.85"/>
           <stop offset="72%" stop-color="${a}" stop-opacity="0.14"/>
           <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
         </radialGradient>
         <linearGradient id="beamG" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"/>
-          <stop offset="50%" stop-color="${a}" stop-opacity="0.75"/>
-          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.06"/>
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52"/>
+          <stop offset="50%" stop-color="${a}" stop-opacity="0.82"/>
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+        </linearGradient>
+        <linearGradient id="prismG" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
+          <stop offset="55%" stop-color="${a}" stop-opacity="0.26"/>
+          <stop offset="100%" stop-color="#06080E" stop-opacity="0.92"/>
         </linearGradient>
       </defs>
-      <g opacity="0.12" stroke="#FFFFFF" stroke-width="1">
-        ${Array.from({ length: 12 }, (_, i) => `<line x1="${i * 72}" y1="0" x2="${i * 72}" y2="800"/>`).join('')}
-        ${Array.from({ length: 12 }, (_, i) => `<line x1="0" y1="${i * 72}" x2="800" y2="${i * 72}"/>`).join('')}
-      </g>
-      <g transform="translate(400 390) rotate(${ringRot})">
-        <ellipse cx="0" cy="0" rx="285" ry="118" fill="none" stroke="url(#beamG)" stroke-width="3.2"/>
-        <ellipse cx="0" cy="0" rx="235" ry="235" fill="none" stroke="rgba(255,255,255,0.18)" stroke-width="1.5" stroke-dasharray="6 10"/>
-        <ellipse cx="0" cy="0" rx="310" ry="88" transform="rotate(56)" fill="none" stroke="${a}" stroke-opacity="0.55" stroke-width="2.2"/>
-        <ellipse cx="0" cy="0" rx="260" ry="145" transform="rotate(-42)" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.8"/>
-      </g>
-      <circle cx="400" cy="390" r="158" fill="url(#coreG)"/>
-      <circle cx="400" cy="390" r="76" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.34)" stroke-width="1.8"/>
-      <text x="400" y="408" text-anchor="middle" fill="#FFFFFF" font-family="Plus Jakarta Sans" font-size="52" font-weight="800" letter-spacing="-0.03em">${esc(heroStat)}</text>
+      ${grid}
+      ${artSvg}
     </svg>
   </div>`;
 }

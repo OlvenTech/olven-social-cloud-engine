@@ -102,6 +102,7 @@ function buildReelConfig(spec) {
       after_val: sd.after_val || '$0 / token',
     },
     scene_uris: sceneUris,
+    seq_index: Number(spec.seq_index || process.env.OLVEN_SEQ_INDEX || 0),
   };
 }
 
@@ -289,27 +290,191 @@ function buildHtml(cfg, timings, outroOnly = false) {
     }
     c.restore();
 
-    // Sculptural rotating orbital titanium rings in upper center (looks like Apple Keynote 3D glass!)
+    // Rotate 6 radically distinct 2027 Apple-Keynote 3D studio sculptures across beats & waves
+    const seqSeed = Number(CFG.seq_index || 0);
+    const sceneId = ((Math.abs(Math.floor(variant)) + seqSeed) % 6 + 6) % 6;
+
     c.save();
-    c.translate(W / 2, H * 0.36);
-    for (let r = 0; r < 3; r++) {
+    if (sceneId === 0) {
+      // SCENE 0: 3D Isometric Obsidian Silicon Microprocessor Wafer + Streaming Data Traces
+      c.translate(W / 2, H * 0.36);
+      // Radiating etched copper/accent circuit bus traces + racing signal pulses
+      for (let side = 0; side < 4; side++) {
+        c.save();
+        c.rotate(side * Math.PI / 2 + 0.06 * Math.sin(t * 0.6));
+        for (let k = -3; k <= 3; k++) {
+          const off = k * 28;
+          c.strokeStyle = (Math.abs(k) % 2 === 0) ? hexToRgba(accentHex, 0.34) : 'rgba(255,255,255,0.12)';
+          c.lineWidth = (k === 0) ? 2.5 : 1.4;
+          c.beginPath();
+          c.moveTo(off, 108);
+          c.lineTo(off, 190);
+          c.lineTo(off * 1.45, 290);
+          c.stroke();
+          // Moving glowing data packet along trace
+          const p = ((t * 0.85 + side * 0.25 + (k + 3) * 0.17) % 1);
+          const py = lerp(112, 285, p);
+          const px = p < 0.45 ? off : lerp(off, off * 1.45, (p - 0.45) / 0.55);
+          c.fillStyle = (k % 2 === 0) ? accentHex : '#FFFFFF';
+          c.beginPath(); c.arc(px, py, 3.6, 0, Math.PI * 2); c.fill();
+        }
+        c.restore();
+      }
+      // Tilted layered obsidian silicon die
       c.save();
-      c.rotate(t * (0.28 + r * 0.14) * (r % 2 === 0 ? 1 : -1) + variant);
-      c.scale(1, 0.42 + r * 0.14);
-      c.strokeStyle = r === 0 ? hexToRgba(accentHex, 0.45) : 'rgba(255,255,255,0.14)';
-      c.lineWidth = r === 0 ? 3 : 1.5;
-      c.beginPath();
-      c.arc(0, 0, 210 + r * 68, 0, Math.PI * 2);
-      c.stroke();
+      c.rotate(Math.sin(t * 0.45) * 0.05);
+      c.fillStyle = 'rgba(12,16,24,0.92)';
+      c.strokeStyle = hexToRgba(accentHex, 0.62);
+      c.lineWidth = 2.5;
+      rrect(c, -118, -118, 236, 236, 28); c.fill(); c.stroke();
+      c.strokeStyle = 'rgba(255,255,255,0.18)';
+      c.lineWidth = 1.5;
+      rrect(c, -86, -86, 172, 172, 18); c.stroke();
+      // Pulsing central die core
+      const dieGlow = c.createRadialGradient(0, 0, 8, 0, 0, 96);
+      dieGlow.addColorStop(0, '#FFFFFF');
+      dieGlow.addColorStop(0.32, hexToRgba(accentHex, 0.92));
+      dieGlow.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = dieGlow;
+      c.beginPath(); c.arc(0, 0, 86 + 8 * Math.sin(t * 4), 0, Math.PI * 2); c.fill();
       c.restore();
+    } else if (sceneId === 1) {
+      // SCENE 1: 3D Rotating Neural Constellation & Synaptic Pulse Lattice
+      c.translate(W / 2, H * 0.36);
+      const pts = [];
+      const N = 22;
+      for (let i = 0; i < N; i++) {
+        const phi = Math.acos(1 - 2 * (i + 0.5) / N);
+        const theta = Math.PI * (1 + Math.sqrt(5)) * i + t * 0.38;
+        const R = 235;
+        const x3 = R * Math.sin(phi) * Math.cos(theta);
+        const y3 = R * Math.cos(phi) * 0.85;
+        const z3 = R * Math.sin(phi) * Math.sin(theta);
+        const persp = 560 / (560 + z3);
+        pts.push({ x: x3 * persp, y: y3 * persp, z: z3, s: persp });
+      }
+      // Synaptic edges
+      for (let i = 0; i < N; i++) {
+        for (let j = i + 1; j < N; j++) {
+          const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 175) {
+            const alpha = (1 - dist / 175) * 0.36;
+            c.strokeStyle = ((i + j) % 4 === 0) ? hexToRgba(accentHex, alpha * 1.6) : ('rgba(255,255,255,' + alpha.toFixed(3) + ')');
+            c.lineWidth = ((i + j) % 4 === 0) ? 2.0 : 1.1;
+            c.beginPath(); c.moveTo(pts[i].x, pts[i].y); c.lineTo(pts[j].x, pts[j].y); c.stroke();
+          }
+        }
+      }
+      // Glowing neural nodes sorted by depth
+      pts.sort((a, b) => b.z - a.z);
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const r = (5 + 6 * p.s) * (0.85 + 0.25 * Math.sin(t * 4.5 + i));
+        c.fillStyle = (i % 3 === 0) ? accentHex : '#FFFFFF';
+        c.shadowColor = (i % 3 === 0) ? accentHex : '#FFFFFF';
+        c.shadowBlur = 16;
+        c.beginPath(); c.arc(p.x, p.y, r, 0, Math.PI * 2); c.fill();
+      }
+      c.shadowBlur = 0;
+    } else if (sceneId === 2) {
+      // SCENE 2: 3D Architectural Glass Prism Splitting Volumetric Laser Beams
+      c.translate(W / 2, H * 0.36);
+      // Incoming razor-sharp light beam from left
+      const inG = c.createLinearGradient(-540, -60, -20, 0);
+      inG.addColorStop(0, 'rgba(255,255,255,0)');
+      inG.addColorStop(1, 'rgba(255,255,255,0.92)');
+      c.strokeStyle = inG; c.lineWidth = 6;
+      c.beginPath(); c.moveTo(-540, -65 + 14 * Math.sin(t * 0.9)); c.lineTo(-24, 0); c.stroke();
+      // Refracted volumetric fan to right
+      const rayCols = [accentHex, '#38BDF8', '#FFFFFF', accentHex, '#00E676'];
+      for (let r = 0; r < 5; r++) {
+        const ang = (-0.32 + r * 0.16) + 0.03 * Math.sin(t * 1.4 + r);
+        const ex = 540, ey = Math.tan(ang) * 520;
+        const rg = c.createLinearGradient(25, 0, ex, ey);
+        rg.addColorStop(0, hexToRgba(rayCols[r], 0.85));
+        rg.addColorStop(1, 'rgba(0,0,0,0)');
+        c.strokeStyle = rg;
+        c.lineWidth = 10 - r * 1.1;
+        c.beginPath(); c.moveTo(22, (r - 2) * 14); c.lineTo(ex, ey); c.stroke();
+      }
+      // Faceted glass triangle monolith
+      c.save();
+      c.rotate(Math.sin(t * 0.5) * 0.04);
+      const pGrad = c.createLinearGradient(-150, -160, 160, 170);
+      pGrad.addColorStop(0, 'rgba(255,255,255,0.22)');
+      pGrad.addColorStop(0.5, hexToRgba(accentHex, 0.24));
+      pGrad.addColorStop(1, 'rgba(8,12,20,0.88)');
+      c.fillStyle = pGrad;
+      c.strokeStyle = 'rgba(255,255,255,0.52)';
+      c.lineWidth = 2.4;
+      c.beginPath();
+      c.moveTo(0, -195); c.lineTo(185, 145); c.lineTo(-185, 145); c.closePath();
+      c.fill(); c.stroke();
+      // Inner refraction ridge
+      c.strokeStyle = hexToRgba(accentHex, 0.72); c.lineWidth = 2;
+      c.beginPath(); c.moveTo(0, -195); c.lineTo(18, 145); c.stroke();
+      c.restore();
+    } else if (sceneId === 3) {
+      // SCENE 3: 3D Holographic Topographic Signal Wave Ribbons
+      for (let layer = 0; layer < 8; layer++) {
+        const yBase = H * 0.24 + layer * 44;
+        const alpha = 0.16 + (layer / 8) * 0.62;
+        c.strokeStyle = (layer % 2 === 0) ? hexToRgba(accentHex, alpha) : ('rgba(255,255,255,' + (alpha * 0.45).toFixed(3) + ')');
+        c.lineWidth = layer === 6 ? 3.8 : 2.0;
+        c.beginPath();
+        for (let x = 0; x <= W; x += 24) {
+          const nx = x / W;
+          const env = Math.sin(nx * Math.PI);
+          const y = yBase
+            + Math.sin(nx * 6.5 + t * 1.9 + layer * 0.55) * 42 * env
+            + Math.cos(nx * 12.0 - t * 1.3 + layer) * 18 * env;
+          if (x === 0) c.moveTo(x, y); else c.lineTo(x, y);
+        }
+        c.stroke();
+      }
+    } else if (sceneId === 4) {
+      // SCENE 4: 3D Architectural Titanium Server Monolith Corridor
+      const cols = 7;
+      for (let i = 0; i < cols; i++) {
+        const norm = (i - (cols - 1) / 2) / 3;
+        const cx = W / 2 + norm * 330;
+        const mw = 92 - Math.abs(norm) * 26;
+        const mh = 430 - Math.abs(norm) * 110;
+        const cy = H * 0.36;
+        const g = c.createLinearGradient(cx - mw / 2, cy - mh / 2, cx + mw / 2, cy + mh / 2);
+        g.addColorStop(0, 'rgba(255,255,255,0.12)');
+        g.addColorStop(1, 'rgba(8,10,16,0.92)');
+        c.fillStyle = g;
+        c.strokeStyle = Math.abs(i - 3) <= 1 ? hexToRgba(accentHex, 0.52) : 'rgba(255,255,255,0.14)';
+        c.lineWidth = 1.8;
+        rrect(c, cx - mw / 2, cy - mh / 2, mw, mh, 14); c.fill(); c.stroke();
+        // Pulsing vertical optical strip inside each monolith
+        const pulseH = mh * (0.28 + 0.36 * (0.5 + 0.5 * Math.sin(t * 2.8 + i * 0.9)));
+        c.fillStyle = (i === 3) ? '#FFFFFF' : hexToRgba(accentHex, 0.82);
+        rrect(c, cx - 3, cy + mh / 2 - 28 - pulseH, 6, pulseH, 3); c.fill();
+      }
+    } else {
+      // SCENE 5: 3D Quantum Titanium Gyroscope Orbital Core
+      c.translate(W / 2, H * 0.36);
+      for (let r = 0; r < 3; r++) {
+        c.save();
+        c.rotate(t * (0.28 + r * 0.14) * (r % 2 === 0 ? 1 : -1) + variant);
+        c.scale(1, 0.42 + r * 0.14);
+        c.strokeStyle = r === 0 ? hexToRgba(accentHex, 0.52) : 'rgba(255,255,255,0.16)';
+        c.lineWidth = r === 0 ? 3.2 : 1.5;
+        c.beginPath();
+        c.arc(0, 0, 210 + r * 68, 0, Math.PI * 2);
+        c.stroke();
+        c.restore();
+      }
+      const core = c.createRadialGradient(-24, -24, 6, 0, 0, 96);
+      core.addColorStop(0, '#FFFFFF');
+      core.addColorStop(0.28, accentHex);
+      core.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = core;
+      c.beginPath(); c.arc(0, 0, 96, 0, Math.PI * 2); c.fill();
     }
-    // Glowing core sphere
-    const core = c.createRadialGradient(-24, -24, 6, 0, 0, 92);
-    core.addColorStop(0, '#FFFFFF');
-    core.addColorStop(0.28, accentHex);
-    core.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = core;
-    c.beginPath(); c.arc(0, 0, 92, 0, Math.PI * 2); c.fill();
     c.restore();
   }
 
@@ -499,11 +664,21 @@ function buildHtml(cfg, timings, outroOnly = false) {
   function drawCommentPill(c, t, localT, isLight, accentHex) {
     const p = easeOutBack(clamp((localT - 0.35) / 0.45));
     if (p <= 0.01) return;
-    const txt = 'COMMENT:  ' + String(CFG.comment_prompt || 'Would you switch?').slice(0, 38);
+    let promptRaw = String(CFG.comment_prompt || 'Would you switch?').trim();
+    if (promptRaw.length > 56) {
+      promptRaw = promptRaw.slice(0, 56).replace(/\s+\S*$/, '').trim();
+      if (!/[?!.]$/.test(promptRaw)) promptRaw += '?';
+    }
+    const txt = 'COMMENT:  ' + promptRaw;
     c.save();
-    c.font = '700 28px "Plus Jakarta Sans", sans-serif';
+    let sz = 28;
+    c.font = '700 ' + sz + 'px "Plus Jakarta Sans", sans-serif';
+    while (c.measureText(txt).width > 820 && sz > 19) {
+      sz -= 1;
+      c.font = '700 ' + sz + 'px "Plus Jakarta Sans", sans-serif';
+    }
     const tw = c.measureText(txt).width;
-    const pw = Math.min(880, tw + 64), ph = 66;
+    const pw = Math.min(900, tw + 68), ph = 66;
     const cx = W / 2, cy = 1275;
     c.translate(cx, cy);
     const breathe = 1 + 0.02 * Math.sin(t * 5.2);
