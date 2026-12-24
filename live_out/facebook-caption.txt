@@ -1,1 +1,4 @@
-Fermion Research just packed a 26B reasoning model into a 4.8 GB local checkpoint. Local AI is moving fast. Would you trust a local model over cloud servers? Olven Tech. Built clean.
+Cloudflare logged a 3,000% surge in cyberattack calls from AI hacking tools.
+Generic SaaS tools leak data.
+Olven Tech builds custom AI automation, web, and mobile apps in 3-week sprints.
+Reach out at contact@olventech.com

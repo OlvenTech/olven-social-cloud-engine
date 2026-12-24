@@ -1,14 +1,14 @@
 {
   "version": "11.0",
   "art_engine": "olven-11.0-viral-2027-studio",
-  "viral_format": "cinema_ai_minidoc",
-  "visual_archetype": "editorial_ivory_crimson",
-  "scene_key": "editorial_ivory_crimson",
-  "poster_layout": "high_impact_stat_cover",
-  "visual_metaphor": "neutrino-2-frontier-reasoning-in-4-8-gb_high_impact_stat_cover_1",
-  "svg_fingerprint": "v11_editorial_ivory_crimson_high_impact_stat_cover_1",
+  "viral_format": "live_screen_drama",
+  "visual_archetype": "cinema_carbon_emerald",
+  "scene_key": "cinema_carbon_emerald",
+  "poster_layout": "floating_glass_hud",
+  "visual_metaphor": "Extreme close-up macro photograph of a dark titanium server blade glowing with sharp emerald signal light beam",
+  "svg_fingerprint": "4cb204111be8be4c",
   "has_bespoke_svg": true,
   "has_ai_hero": false,
-  "icon_scene": "waveform_pulse",
-  "content_pillar": "P1_MARKET_STORY"
+  "icon_scene": "shield_lattice",
+  "content_pillar": "P3_DIRECT_OFFER"
 }

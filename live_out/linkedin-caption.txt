@@ -1,1 +1,5 @@
-Fermion Research released Neutrino-2, packing a 26.4B reasoning model into just 4.8 GB. Retaining 98.8 percent accuracy across nine benchmarks, it proves local compression beats massive cloud footprints. Would you run local weights for enterprise workloads? Olven Tech. Built clean.
+Cloudflare reported a 3,000% jump in cyberattack response calls this month as automated AI hacking tools target generic API endpoints. Off-the-shelf software and hasty prompt wrappers leave critical databases exposed to autonomous scripts.
+
+At Olven Tech, we build custom AI automations, web platforms, and mobile apps in focused 3-week sprints with production security. Stop relying on leaky tools.
+
+Ready to scale safely? Reach out at contact@olventech.com

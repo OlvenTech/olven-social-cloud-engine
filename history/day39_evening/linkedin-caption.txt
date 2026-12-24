@@ -1,1 +1,0 @@
-Auditing Anthropic Rattle shows 70.3 percent of its 13.28M lines derive from 204 open-source projects, with under 5.8 percent net-new code. What do you think about AI code lineage audits?
