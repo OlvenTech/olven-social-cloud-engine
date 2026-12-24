@@ -1,1 +1,3 @@
-A 26B parameter reasoning model now runs in just 4.8 GB of memory. Neutrino-2 retains 98.8% accuracy while being 11x smaller than raw model weights. Will local AI replace cloud APIs in 2027? #AI
+$78B AI lab Cognition just launched Devin on iPhone and iPad, letting devs merge PRs without a laptop. One bot even built their Android app.
+At Olven Tech, we watch pocket workflows become normal.
+Would you merge production code from your phone?

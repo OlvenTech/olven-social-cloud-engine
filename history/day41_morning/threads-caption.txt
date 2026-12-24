@@ -1,1 +1,2 @@
-A 26B parameter reasoning model now fits inside 4.8 GB. Neutrino-2 retains 98.8% benchmark accuracy while running offline on consumer laptops. Is cloud AI getting replaced? #AI
+$78B AI lab Cognition just put coding agent Devin on iPhone and iPad. Cloud bots keep building offline, and one bot built their Android app.
+Honest question: would you merge a production PR on a 6-inch screen?

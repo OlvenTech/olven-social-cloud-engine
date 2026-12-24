@@ -1,1 +1,5 @@
-Running frontier AI used to require massive server clusters with hundreds of gigabytes of VRAM. Fermion Research just launched Neutrino-2, packing a 26 billion parameter reasoning model into just 4.8 GB. At 11x smaller than raw weights, it retains 98.8% benchmark accuracy on local hardware. At Olven Tech, we design clean local-first architectures so engineering teams ship faster without bloated API bills. Are you running local reasoning models yet? #AI
+Cognition, now valued at $78 billion, just shipped its coding agent Devin to iPhone and iPad. Developers can kick off tasks from a phone, let cloud bots keep coding in the background, and merge pull requests without opening a laptop. One Devin bot even built the company's Android app now in testing.
+
+At Olven Tech, we see mobile agent oversight shifting how small engineering teams ship production software.
+
+Would you trust yourself to review and merge a production PR from a phone screen?
