@@ -1,0 +1,1 @@
+A 26B parameter reasoning model now fits inside 4.8 GB. Neutrino-2 retains 98.8% benchmark accuracy while running offline on consumer laptops. Is cloud AI getting replaced? #AI

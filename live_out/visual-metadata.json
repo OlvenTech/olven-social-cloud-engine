@@ -1,13 +1,14 @@
 {
-  "engine": "olven-10.4-bespoke-monochrome",
-  "visual_archetype": "mono_pure_white",
-  "poster_layout": "band_contrast",
-  "visual_metaphor": "Sparse MoE expert matrix compressing into unified silicon memory",
+  "version": "11.0",
+  "art_engine": "olven-11.0-viral-2027-studio",
+  "viral_format": "cinema_ai_minidoc",
+  "visual_archetype": "cinema_carbon_emerald",
+  "scene_key": "cinema_carbon_emerald",
+  "poster_layout": "high_impact_stat_cover",
+  "visual_metaphor": "A extreme macro studio photograph of a dark emerald translucent silicon microchip resting on matte carbon fibe",
+  "svg_fingerprint": "7834a792d67d73b2",
   "has_bespoke_svg": true,
-  "svg_fingerprint": "581c0cb08834bda5",
-  "scene_key": "mono_pure_white::band_contrast::sparse_moe_expert_matrix_compres",
+  "has_ai_hero": false,
   "icon_scene": "pipeline_router",
-  "content_pillar": "P1_MARKET_STORY",
-  "topic_slug": "inferrax-rust-metal-95b-moe-23gib",
-  "headline": "Running 95B MoE AI Models Inside 23 GiB RAM"
+  "content_pillar": "P2_AI_BUILD"
 }

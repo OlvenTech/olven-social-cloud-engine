@@ -1,3 +1,1 @@
-Inferrax just fit 95B MoE AI models inside 23 GiB of RAM using pure Rust and Metal 4.1.
-Lean code always beats bloated cloud wrappers.
-Would you self-host 95B models locally?
+A 26B parameter reasoning model now fits inside 4.8 GB. Neutrino-2 retains 98.8% benchmark accuracy while running offline on consumer laptops. Is cloud AI getting replaced? #AI

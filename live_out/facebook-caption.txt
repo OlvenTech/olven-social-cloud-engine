@@ -1,3 +1,1 @@
-A new Rust and Metal 4.1 inference engine called Inferrax fits 95B MoE AI models into roughly 23 GiB of RAM on Apple Silicon.
-Clean architecture cuts massive hardware overhead.
-Do you prefer local AI inference or hosted APIs?
+A 26B parameter reasoning model now runs in just 4.8 GB of memory. Neutrino-2 retains 98.8% accuracy while being 11x smaller than raw model weights. Will local AI replace cloud APIs in 2027? #AI

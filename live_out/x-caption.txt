@@ -1,3 +1,1 @@
-Inferrax runs 95B MoE AI models in 23 GiB of RAM using Rust and Metal 4.1 on Apple Silicon.
-Lean inference engineering beats bloated stacks.
-Would you run 95B models locally?
+A 26B parameter reasoning AI now fits inside 4.8 GB. Neutrino-2 preserves 98.8% accuracy at 11x smaller size. Will local models beat cloud APIs this year? #AI

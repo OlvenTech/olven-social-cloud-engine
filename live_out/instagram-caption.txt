@@ -1,3 +1,1 @@
-Inferrax runs 95B MoE AI models in 23 GiB of RAM using Rust and Metal 4.1.
-Lean native engineering beats bloated AI wrappers every single time.
-Would you run 95B models locally or stick with cloud APIs?
+A 26B parameter reasoning model now runs in just 4.8 GB of memory. Neutrino-2 retains 98.8% accuracy while being 11x smaller than raw model weights. Will local AI replace cloud APIs in 2027? #AI

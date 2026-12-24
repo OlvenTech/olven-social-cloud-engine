@@ -1,0 +1,1 @@
+A 26B parameter reasoning AI now fits inside 4.8 GB. Neutrino-2 preserves 98.8% accuracy at 11x smaller size. Will local models beat cloud APIs this year? #AI

@@ -1,0 +1,1 @@
+A 26B parameter reasoning model now runs in just 4.8 GB of memory. Neutrino-2 retains 98.8% accuracy while being 11x smaller than raw model weights. Will local AI replace cloud APIs in 2027? #AI
