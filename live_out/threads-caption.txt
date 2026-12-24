@@ -1,2 +1,1 @@
-$78B AI lab Cognition just put coding agent Devin on iPhone and iPad. Cloud bots keep building offline, and one bot built their Android app.
-Honest question: would you merge a production PR on a 6-inch screen?
+A 26B reasoning model now fits in 4.8 gigabytes. Would you run local AI over cloud servers? Olven Tech. Built clean.

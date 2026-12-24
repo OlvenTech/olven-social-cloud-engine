@@ -1,2 +1,1 @@
-Devin, the coding agent from $78B startup Cognition, just landed on iPhone and iPad. Cloud bots code after you close the app, and one bot even built their Android release.
-Would you approve a live pull request from your phone?
+Fermion Research just packed a 26B reasoning model into a 4.8 GB local checkpoint. Local AI is moving fast. Would you trust a local model over cloud servers? Olven Tech. Built clean.

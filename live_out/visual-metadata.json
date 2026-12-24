@@ -1,14 +1,14 @@
 {
   "version": "11.0",
   "art_engine": "olven-11.0-viral-2027-studio",
-  "viral_format": "editorial_visual_essay",
-  "visual_archetype": "editorial_paper_amber",
-  "scene_key": "editorial_paper_amber",
-  "poster_layout": "cinema_bleed_cover",
-  "visual_metaphor": "Dramatic macro studio photograph of a brushed titanium smartphone resting on warm travertine stone under a cri",
-  "svg_fingerprint": "ebe98c6c4c7f0d3e",
+  "viral_format": "cinema_ai_minidoc",
+  "visual_archetype": "editorial_ivory_crimson",
+  "scene_key": "editorial_ivory_crimson",
+  "poster_layout": "high_impact_stat_cover",
+  "visual_metaphor": "neutrino-2-frontier-reasoning-in-4-8-gb_high_impact_stat_cover_1",
+  "svg_fingerprint": "v11_editorial_ivory_crimson_high_impact_stat_cover_1",
   "has_bespoke_svg": true,
   "has_ai_hero": false,
-  "icon_scene": "pipeline_router",
-  "content_pillar": "P2_AI_BUILD"
+  "icon_scene": "waveform_pulse",
+  "content_pillar": "P1_MARKET_STORY"
 }

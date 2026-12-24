@@ -1,2 +1,1 @@
-$78B lab Cognition just shipped coding agent Devin to iPhone and iPad. Cloud bots code in the background, and one bot even built their Android app.
-Would you merge production PRs from your phone?
+Neutrino-2 packs a 26B reasoning model into 4.8 GB. Would you run local or cloud AI? Olven Tech. Built clean.

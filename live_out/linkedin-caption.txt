@@ -1,5 +1,1 @@
-Cognition, now valued at $78 billion, just shipped its coding agent Devin to iPhone and iPad. Developers can kick off tasks from a phone, let cloud bots keep coding in the background, and merge pull requests without opening a laptop. One Devin bot even built the company's Android app now in testing.
-
-At Olven Tech, we see mobile agent oversight shifting how small engineering teams ship production software.
-
-Would you trust yourself to review and merge a production PR from a phone screen?
+Fermion Research released Neutrino-2, packing a 26.4B reasoning model into just 4.8 GB. Retaining 98.8 percent accuracy across nine benchmarks, it proves local compression beats massive cloud footprints. Would you run local weights for enterprise workloads? Olven Tech. Built clean.

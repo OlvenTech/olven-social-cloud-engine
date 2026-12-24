@@ -1,0 +1,1 @@
+A 26B reasoning model now fits in 4.8 gigabytes. Would you run local AI over cloud servers? Olven Tech. Built clean.
