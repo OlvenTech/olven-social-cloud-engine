@@ -1,64 +1,36 @@
-# Olven Tech (`olventech.com`) — Social Media & Motion Engineering Constitution (`agent.md`)
+# Olven Tech (`olventech.com`) — 2027 Hyper-Viral AI Content & Motion Constitution (`agent.md`)
 
-> **Status:** ACTIVE MANDATORY SPECIFICATION FOR ALL AGENTS & RENDERERS  
-> **Brand Mode:** Pure Monochrome Kinetic Motion + Hybrid Studio (#2)  
-> **Primary Objective:** High retention, high shares/saves, and inbound client generation across Instagram Reels, Instagram Feed, LinkedIn, and X.
-
----
-
-## 1. Non-Negotiable Visual Laws (Zero AI Slop)
-
-1. **Pure Monochrome Foundation (90%+ of every frame):**
-   - Backgrounds and architecture MUST be pure monochrome only:
-     - Pure Black: `#000000`
-     - Pure White: `#FFFFFF`
-     - Architectural Neutral Grays: `#0E0E0E`, `#1A1A1A`, `#262626`, `#525252`, `#8A8A8A`, `#D4D4D4`, `#F2F2F2`
-   - **BANNED:** Blue-tinted dark themes (`#0F172A`), neon purple/cyan AI gradients, AI-generated cartoons/anime/illustrations, stock-photo collages, fake cluttered SaaS dashboards, or glassmorphism slop.
-2. **Surgical Primary Accents ONLY (≤10% of frame area):**
-   - **Bright Signal Red (`#FF2424`)** — Pain, delay, loss, dropped leads, friction, errors.
-   - **Electric Signal Blue (`#0057FF`)** — AI intelligence core, active automation, signal transfer.
-   - **Signal Green (`#00C853`)** — Booked outcome, speed win, verified live state, status pulse.
-   - Never mix all three chaotically in one static beat; each color must carry an instant semantic meaning.
-3. **Zero Text Walls / Zero Footnote Dictionaries:**
-   - Static Posters: **Maximum 4–10 crisp words** for the main hook/headline + minimal crisp numeric/icon labels (e.g., `12s`, `-53%`, `2:14 AM`). Zero paragraphs, zero multi-sentence descriptions inside images.
-   - Reels / Short Videos: Let **recognizable icons, shape-morphing animations, breathing physics, and visual data motion** tell the story. On-screen text must be punchy, scannable in under 1 second, and readable with sound OFF.
-4. **No Microscopic Mid-Video Logo Watermark:**
-   - **NEVER** place a tiny bottom-middle watermark logo (e.g., 26px) during Acts 1–3 of any video.
-   - Keep the main storytelling frames 100% clean and distraction-free so the massive **Locked Signature Company Outro** lands with maximum brand recall (Apple / Nothing Tech standard).
-   - Static posters use a clean, legible footer logo (`height: 36px`–`40px`, official White-on-Black `image_2.png` on dark posters, official Black-on-White `image_3.png` on light posters) opposite `olventech.com`.
+> **Status:** ACTIVE MANDATORY SPECIFICATION FOR ALL AGENTS & RENDERERS (Olven 11.0)
+> **Brand Mode:** Mixed 2027 Viral Formats (AI Cinema Mini-Doc · Live UI Drama · Editorial Visual Essay) + Snappy 2.30s Signature Swash Outro
+> **Primary Objective:** Maximum 2027 organic views, watch-time, shares, comments, and inbound client authority across TikTok, YouTube Shorts, Facebook, X, Threads, Instagram, and LinkedIn.
 
 ---
 
-## 2. The 1.5-Second Instant Hook Law (Mandatory for Every Video & Poster)
+## 1. Olven 11.0 — 2027 Viral Content & Visual Architecture
 
-Viewers decide within **1.0–1.7 seconds** (usually muted) whether to stay or scroll.
+1. **3-Format Viral Roulette (`viral_studio_2027.py`, strictly non-repeating):**
+   - **`cinema_ai_minidoc`** (*A24 × Cleo Abram × Apple Keynote*): 3 bespoke zero-text Gemini AI studio/macro keyframes (`Nano Banana 2.1` / `Gemini 3.1 Flash Image` / `Imagen` cascade, EXIF-stripped via Pillow) with smooth Ken Burns dolly/pan, frosted glass HUD contrast cards, and glowing word-by-word kinetic subtitles.
+   - **`live_screen_drama`** (*2027 Founder POV Interactive Glass UI*): Animated macOS/iOS glass notification storm, live character-by-character terminal & glowing sparkline monitor, interactive Before → After split-screen flip, and debate comment pill.
+   - **`editorial_visual_essay`** (*Wired × Fireship × Vox Kinetic Magazine*): High-contrast Dark Obsidian ↔ Warm Editorial Ivory polarity flips, `Instrument Serif Italic` + `Plus Jakarta Sans ExtraBold` mixed typography slams, animated accent highlight swipes, and giant hero stat monoliths.
+2. **Fireship × Cleo Abram Viral Storytelling (Zero Dry Jargon):**
+   - Harvests live breaking AI, robotics, startup & consumer-tech signals across **Google News AI, TechCrunch AI, The Verge AI, Reddit AI, Hacker News, and Dev.to** scored for plain-English human scale and curiosity shock.
+   - Opens every Reel & poster with an instant `<1.2s` pattern-interrupt curiosity hook (never boring press-release titles), runs a crisp **4-Beat zero-dead-air voiceover arc (`~13–15s`)**, generates dedicated high-CTR `youtube_title` (`<= 85 chars + #Shorts`) and `tiktok_caption`, and closes with a debate-triggering comment prompt.
+3. **Millisecond Word-Synced Kinetic Subtitles + Format-Matched Audio (`mix_reel_sfx.py`):**
+   - Uses ElevenLabs `/v1/text-to-speech/{voice_id}/with-timestamps` to lock glowing 3-word kinetic caption chunks to the exact spoken millisecond.
+   - Pairs format-matched background tracks (`nyc_felt_piano_mvt1`, `zine_midnight_groove_neon`, `bed_deep_urban`) deeply sidechain-ducked (`-64%`) under voice + Mixkit studio foley on every cut and UI ping.
+4. **Snappy 2.30s Signature `OV Olventech` White Swash Outro (`OUTRO_DUR = 2.30s`):**
+   - Preserves the exact curved Pure White Liquid Swash wipe → 128-vertex Circle-to-Infinity Morph → 660px breathing `OV Olventech` logo → `Built clean.` + green status dot `olventech.com` + voice-matched `"Olven Tech. Built clean."`, sped up cleanly to `2.30s` for peak TikTok & YouTube Shorts completion rates.
+5. **4-Layout 2027 Magazine-Cover Poster Engine (`render_case_study.js`):**
+   - Rotates `cinema_bleed_cover`, `editorial_split_magazine`, `floating_glass_hud`, and `high_impact_stat_cover` across 4 alternating dark/light worlds (`cinema_obsidian_cobalt`, `editorial_ivory_crimson`, `cinema_carbon_emerald`, `editorial_paper_amber`), compositing bespoke AI cinema photography with zero AI EXIF metadata.
+6. **Hard Broadcast & Make.com Size Gate (`validateMetaReelsMp4`):**
+   - Strictly `< 4.72 MiB` (Make.com Free Tier 5 MB ceiling), `1080×1920`, `30/1` CFR, `yuv420p` TV Rec.709, `has_b_frames=0`, `2.0s` closed GOP, `48 kHz` stereo AAC (`-14 LUFS`), zero `elst` edit lists, `+faststart`.
 
-- **Frame 0 (`t = 0.00s`) MUST immediately communicate the concrete idea:**
-  - Zero blank intro frames, zero slow fades, zero cryptic abstract geometry that requires 3–4 seconds to decipher.
-  - Lead with a **universally recognizable real-world icon/symbol** (e.g., Incoming Lead Chat Bubble + Stopwatch, Stalled Loading Ring, 2:14 AM Crescent Moon, Missed Phone Call, Checkout Cart) paired with an **immediate concrete hook** visible by `t = 0.35s`.
-- **Standard 4-Act Kinetic Video Arc (14.0s · 1080×1920 · 30fps):**
-  - **Act 1 (`0.00s – 2.60s`) — INSTANT HOOK:** Recognizable symbol + visceral 4–7 word pain hook right on Frame 0 so the viewer knows *exactly* what the video is about in <1.5 seconds.
-  - **Act 2 (`2.60s – 5.80s`) — VISUAL PROOF / STAKES:** Clean monochrome visual comparison, decay curve, or animated bar contrast proving *why* the problem costs real money/clients.
-  - **Act 3 (`5.80s – 9.15s`) — LIQUID MORPH SOLUTION:** High-craft **128-vertex shape morphing** (molding the broken red symbol directly into the breathing **Electric Blue `#0057FF`** AI core) + concentric breathing echo ripples + crisp transformation into a **Signal Green `#00C853`** win metric.
-  - **Act 4 (`T - 4.85s – T`) — LOCKED SIGNATURE COMPANY LOGO OUTRO (MANDATORY):** See Section 3 below.
+---
 
-### 2.1 Director's Cut Motion Craft Laws (Zero Flat Canvas / Zero PowerPoint Crossfades)
-1. **Zero Opacity Crossfades Between Acts:** Never fade scenes out/in with `globalAlpha`. Always use **physical match-cuts & kinetic transitions**:
-   - Act 1 → Act 2: Diagonal **Polarity Shutter Whip** (Pure Black `#000` → Architectural Light Gray `#F2F2F2`) with directional velocity motion-blur sheen.
-   - Act 2 → Act 3: **Physical Radial Iris Match-Cut** opening directly from the pain metric into the 128-vertex liquid AI morph.
-   - Act 3 → Act 4: **LOCKED Curved Pure White Swash Wipe** (Section 3).
-2. **Mid-Video Polarity Pattern-Interrupt:** Flip Act 2 onto **Architectural Light Gray (`#F2F2F2`)** with Pure Black bars/type so the scroll-retention drop-off window (`~3.3s`) triggers an Apple *"Don't Blink"* visual contrast reset before snapping back to Pure Black for the glowing Electric Blue AI Spark.
-3. **Living Virtual Camera & Micro-Recoil:** Subtle camera tension push-in (`1.00 → 1.046`) + crisp damped-spring 3-frame micro-recoil on major impacts (`15:00` drop, `10×` lock, `BOOKED · 00:12` snap).
-4. **Voice-Locked Live Micro-Counters & Optical Motion Blur:** Numbers live-count cleanly in lockstep with the ElevenLabs voiceover (`1× → 10×`, `00:00 → 00:12`), paired with directional velocity motion trails and subtle `2%–3%` 35mm monochrome cinema micro-grain to eliminate flat digital banding.
-5. **Minimalist Studio Pulse Bed (Lowered Under Voice):** Tuck a low-passed (`<1.7 kHz`) restrained minimalist pulse bed (`assets/sfx/bed_deep_urban.mp3`, **`gain = 0.072`**, **`62%` voice-aware sidechain ducking**) across Acts 1–3, and **cut it cleanly to pure silence right before the `outroStart` White Swash** so the swash & *"Olven Tech. Built clean."* hit with maximum contrast.
+## 2. Zero-AI-Slop Quality Gate (`lint_human_quality.py`)
 
-### 2.2 Permanent Baseline & Bespoke Art Per Post Mandate (Olven 10.4 — Going Forward)
-- **SAME THEME, NEW ART EVERY POST, LOCKED OUTRO ONLY:** Every future automated wave MUST keep the **Olven Pure Monochrome + surgical RGB theme** (`#000`, `#FFF`, `#111`, `#F2F2F2` + `#FF2424` / `#0057FF` / `#00C853`, `Plus Jakarta Sans` + `IBM Plex Mono`, ElevenLabs VO, Mixkit foley, lowered pulse bed) AND the **exact locked 4.85s `OV Olventech` White Swash Outro (Act 4)** — **NEVER** reusing the same art creative, poster skeleton, Act 2 bar chart, or Act 3 star-to-check graphic across posts!
-- **Controlled Content & Art Diversification (Zero Recycled Creatives):**
-  - **Stage 3 Bespoke Monochrome SVG Art Director (`live_content_generator.py`):** Crafts brand-new, topic-specific monochrome vector artwork (`poster_svg` + animated `act1_svg` / `act2_svg` / `act3_svg` with `data-anim` motion hooks) for EVERY post, audited via strict XML/palette rules, forever SVG geometry fingerprinting (`state/topic_memory.json`), and live Chromium `getBBox()` + zero-text-overlap QA.
-  - **6 Non-Repeating Swiss Editorial Poster Layouts (`render_case_study.js`):** Rotates `editorial_bottom_hero`, `editorial_top_headline`, `swiss_split_column`, `framed_specimen`, `metric_monolith`, and `band_contrast` (hard-blocked from repeating on consecutive posts by `lint_human_quality.py`).
-  - **Multi-Engine Reel Acts 1–3 (`render_video.js`):** Even when procedural fallback runs, rotates 10 distinct Act 1 animations, **6 Act 2 Proof paradigms** (`radial_arc_gauge`, `decay_curve_graph`, `split_metric_duel`, `vertical_columns`, `ratio_matrix`, `horizontal_bars`), **6 Act 3 Solution paradigms** (`pipeline_nodes`, `shield_lock`, `split_before_after`, `concentric_radar`, `layered_stack`, `liquid_morph_rail`), and **4 physical match-cuts** (`diagonal_shutter`, `vertical_curtain`, `horizontal_slide`, `radial_iris`). **ONLY Act 4 (the 4.85s White Swash OV Olventech Outro) stays identical.**
-  - **Fresh Topics Every Wave & Strict 4-World Dark ↔ Light Alternation:** `mono_pure_black (#000000)` → `mono_pure_white (#FFFFFF)` → `mono_obsidian_grid (#111111)` → `mono_arch_gray (#F2F2F2)`, 50/35/15 pillar rotation (`P1_MARKET_STORY` → `P2_AI_BUILD` → `P3_DIRECT_OFFER`).
+- Strictly blocks em-dashes (`—`), LLM clichés (`delve`, `tapestry`, `elevate`, `seamless`, `game-changer`, `unlock`, etc.), outbound URLs, hashtag stuffing, repetitive hooks, >18% 4-gram overlap, and AI generator EXIF metadata.
+- Enforces 50/35/15 pillar mix (`P1_MARKET_STORY`, `P2_AI_BUILD`, `P3_DIRECT_OFFER`) and honors `config/platform_toggles.json` for 1-click pause/resume per platform.
 
 ---
 

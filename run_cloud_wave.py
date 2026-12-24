@@ -117,9 +117,9 @@ def main():
     spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
 
     print(
-        f"[2/6] Rendering Olven 10.4 Bespoke Monochrome Posters "
-        f"[pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}, "
-        f"layout={spec.get('poster_layout', 'editorial_bottom_hero')}, bespoke_svg={bool(spec.get('poster_svg'))}] via Playwright..."
+        f"[2/6] Rendering Olven 11.0 2027 Editorial Cover Posters "
+        f"[format={spec.get('viral_format')}, pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}, "
+        f"layout={spec.get('poster_layout', 'cinema_bleed_cover')}, ai_images={spec.get('ai_images_generated', 0)}] via Playwright..."
     )
     run_cmd(["node", str(BASE_DIR / "render_case_study.js"), str(spec_path), str(wave_dir)])
 
@@ -146,16 +146,18 @@ def main():
 
     # Always render a bespoke 9:16 Director's Cut Reel on EVERY wave (Morning AND Evening)
     # so TikTok & YouTube Shorts publish 2x/day alongside FB/IG/LinkedIn/X/Threads!
-    reel_scope = "all 7 platforms" if media_type == "video" else "TikTok + YouTube Shorts (while FB/IG/LI/X/Threads get bespoke Poster)"
-    print(f"[5/6] Rendering 9:16 (1080x1920) 30fps Olven 10.4 Director's Cut Reel for {reel_scope}...", flush=True)
+    reel_scope = "all active platforms" if media_type == "video" else "TikTok + YouTube Shorts (while FB/IG/LI/X/Threads get bespoke 2027 Cover)"
+    print(f"[5/6] Rendering 9:16 (1080x1920) 30fps Olven 11.0 2027 Viral Reel [{spec.get('viral_format')}] for {reel_scope}...", flush=True)
     os.environ["OLVEN_SEQ_INDEX"] = str(seq_index)
     subprocess.run(["node", str(BASE_DIR / "render_video.js"), str(spec_path), str(wave_dir)], check=True)
 
     write_research_dossier(f"{day_num} ({slot})", spec, signals, wave_dir)
     spec_path.unlink(missing_ok=True)
     (wave_dir / "hero_art.png").unlink(missing_ok=True)
+    for sc_img in wave_dir.glob("scene_*.jpg"):
+        sc_img.unlink(missing_ok=True)
 
-    print(f"[6/6] Staging verified {day_label} ({media_type} + 9:16 Reel) package into ./live_out/, updating forever memory, and advancing cursor...")
+    print(f"[6/6] Staging verified {day_label} ({media_type} + 2027 Viral Reel [{spec.get('viral_format', 'cinema_ai_minidoc')}]) package into ./live_out/...")
     stage_files = [
         "linkedin.png", "facebook.png", "instagram.png", "x.png",
         "linkedin-caption.txt", "facebook-caption.txt", "instagram-caption.txt",
@@ -174,7 +176,7 @@ def main():
     wave_slug = f"day{day_num}_{slot.lower()}"
     wave_cdn_base = f"https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/{wave_slug}"
     wave_raw_base = f"https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/{wave_slug}"
-    hn_top = (signals.get("hn_frontpage") or [{"title": "Live AI & Software Industry Signals"}])[0].get("title", "")
+    hn_top = (signals.get("viral_ai_news") or signals.get("hn_frontpage") or [{"title": "Live 2027 AI Signals"}])[0].get("title", "")
     # Unique per-render filename guarantees EVERY jsDelivr CF/Fastly PoP serves fresh bytes even on wave re-runs!
     video_url = ""
     src_mp4 = wave_dir / "walkthrough-video.mp4"
@@ -195,7 +197,7 @@ def main():
         media_type=media_type,
         spec=spec,
         linkedin_text=linkedin_final,
-        generation_mode=spec.get("generation_mode", "CURATED_MONO_LIBRARY"),
+        generation_mode=spec.get("generation_mode", "CURATED_2027_VIRAL_LIBRARY"),
     )
 
     manifest = {
@@ -204,16 +206,21 @@ def main():
         "slot": slot,
         "seq_index": seq_index,
         "media_type": media_type,
+        "viral_format": spec.get("viral_format", "cinema_ai_minidoc"),
         "content_pillar": spec.get("content_pillar", "P1_MARKET_STORY"),
-        "comic_scene": spec.get("icon_scene", "chat_stopwatch"),
-        "generation_mode": spec.get("generation_mode", "CURATED_MONO_LIBRARY"),
-        "art_engine": spec.get("art_engine", "olven-10.3-monochrome-directors-cut"),
+        "comic_scene": spec.get("icon_scene", "orbital_nodes"),
+        "generation_mode": spec.get("generation_mode", "CURATED_2027_VIRAL_LIBRARY"),
+        "art_engine": spec.get("art_engine", "olven-11.0-viral-2027-studio"),
         "source_signal": spec.get("source_signal", hn_top),
         "source_url": spec.get("source_url", ""),
         "generated_at_utc": now_utc,
         "visual_archetype": spec.get("visual_archetype"),
+        "poster_layout": spec.get("poster_layout"),
         "reel_mode": spec.get("reel_mode"),
         "hn_top_signal": hn_top,
+        "headline": spec.get("headline", ""),
+        "youtube_title": spec.get("youtube_title", ""),
+        "tiktok_caption": spec.get("tiktok_caption", ""),
         "linkedin_img_url": f"{wave_raw_base}/linkedin.png?v={v_tag}",
         "facebook_img_url": f"{wave_raw_base}/facebook.png?v={v_tag}",
         "instagram_img_url": instagram_img_url,

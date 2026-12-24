@@ -2366,80 +2366,83 @@ contact@olventech.com""",
 
 
 def write_research_dossier(day_num, spec, signals, out_dir):
-    """Writes a transparent founder R&D report (`research-dossier.md`) for Google Drive."""
-    hn_lines = "\n".join(
-        f"- **{item['title']}** ({item.get('points', 0)} pts, {item.get('comments', 0)} comments) — {item['url']}"
-        for item in signals.get("hn_frontpage", [])[:6]
-    ) or "- Live feed snapshot captured via local engineering corpus."
+    """Writes a transparent founder R&D report (`research-dossier.md`) for Olven 11.0 2027 Studio."""
+    viral_lines = "\n".join(
+        f"- **[{item.get('source', 'News')}] {item['title']}** (viral_score={item.get('viral_score', 0)}) — {item.get('url', '')}"
+        for item in signals.get("viral_ai_news", [])[:6]
+    ) or "- Live mainstream 2027 AI/tech RSS feeds captured."
 
-    ops_lines = "\n".join(
-        f"- **{item['title']}** — {item['url']}"
-        for item in signals.get("hn_infra_ops", [])[:5]
-    ) or "- Evaluated current production webhook, ERP, and database reliability signals."
+    reddit_lines = "\n".join(
+        f"- **[{item.get('source', 'Reddit')}] {item['title']}** ({item.get('points', 0)} pts) — {item.get('url', '')}"
+        for item in signals.get("reddit_viral", [])[:5]
+    ) or "- Evaluated Reddit AI/tech communities."
+
+    hn_lines = "\n".join(
+        f"- **{item['title']}** ({item.get('points', 0)} pts, {item.get('comments', 0)} comments) — {item.get('url', '')}"
+        for item in signals.get("hn_frontpage", [])[:6]
+    ) or "- Live feed snapshot captured via Hacker News."
 
     dev_lines = "\n".join(
-        f"- **{item['title']}** ({item.get('reactions', 0)} reactions) — {item['url']}"
+        f"- **{item['title']}** ({item.get('reactions', 0)} reactions) — {item.get('url', '')}"
         for item in signals.get("devto_architecture", [])[:5]
-    ) or "- Cross-checked developer architecture discussions."
+    ) or "- Cross-checked Dev.to AI & builder discussions."
 
-    lob_lines = "\n".join(
-        f"- **{item['title']}** ({item.get('score', 0)} pts) — {item['url']}"
-        for item in signals.get("lobsters_active", [])[:5]
-    ) or "- Cross-checked active engineering community discussions."
-
-    archetype = spec.get("visual_archetype", "mono_pure_black")
-    poster_layout = spec.get("poster_layout", "editorial_bottom_hero")
-    visual_metaphor = spec.get("visual_metaphor") or spec.get("icon_scene", "bespoke")
-    has_bespoke = bool(spec.get("poster_svg"))
-    reel_mode = spec.get("reel_mode", "olven_10_4_bespoke_directors_cut")
-    rs = spec.get("reel_script") or {}
+    archetype = spec.get("visual_archetype", "cinema_obsidian_cobalt")
+    poster_layout = spec.get("poster_layout", "cinema_bleed_cover")
+    viral_format = spec.get("viral_format", "cinema_ai_minidoc")
+    ai_imgs = int(spec.get("ai_images_generated", 0) or 0)
+    visual_metaphor = spec.get("visual_metaphor") or spec.get("headline", "2027-cinema")
+    reel_mode = spec.get("reel_mode", f"olven_11_0_{viral_format}")
     pillar = spec.get("content_pillar", "P1_MARKET_STORY")
-    art_engine = spec.get("art_engine", "olven-10.4-bespoke-monochrome")
+    art_engine = spec.get("art_engine", "olven-11.0-viral-2027-studio")
     gen_mode = spec.get("generation_mode", "LIVE_AUTONOMOUS")
-    source_sig = spec.get("source_signal", "Live T-45m multi-source AI & software briefing")
-    metrics = spec.get("metrics", [{"label": "IMPACT", "value": "VERIFIED"}, {"label": "SPEED", "value": "FAST"}])
+    source_sig = spec.get("source_signal", "Live T-45m multi-source 2027 viral AI & tech briefing")
+    yt_title = spec.get("youtube_title", "")
+    metrics = spec.get("metrics") or [{"label": "IMPACT", "value": spec.get("hero_stat", "2027")}]
     m0 = metrics[0]
     m1 = metrics[1] if len(metrics) > 1 else metrics[0]
-    cta_line = "Direct conversion CTA (`contact@olventech.com`)" if pillar == "P3_DIRECT_OFFER" else "Reach-first discussion / brand-recognition hook (`olventech.com`)"
+    cta_line = "Direct conversion CTA (`contact@olventech.com`)" if pillar == "P3_DIRECT_OFFER" else "Viral debate / comment-trigger hook + brand recall (`olventech.com`)"
 
-    content = f"""# Olven Tech 10.4 — Bespoke Per-Post Monochrome Strategy Dossier (`Day {day_num}`)
+    content = f"""# Olven Tech 11.0 — 2027 Hyper-Viral AI Studio Dossier (`Day {day_num}`)
 
 - **R&D Execution Timestamp (PKT):** `{signals.get('timestamp_pkt')}`
 - **Generation Engine Mode:** `{gen_mode}` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
 - **Content Pillar (50/35/15 Mix):** `{pillar}`
+- **2027 Viral Format:** `{viral_format}` *(Rotates `cinema_ai_minidoc` / `live_screen_drama` / `editorial_visual_essay`)*
 - **Live Trigger Signal:** *{source_sig}*
 - **Selected Story:** `{spec.get('doc_id', '')}` — *{spec.get('headline', '')}*
-- **Monochrome World & Layout:** `{archetype}` × `{poster_layout}` *(Strict Dark <-> Light Alternation + Non-Repeating Swiss Grid)*
-- **Bespoke Art Creative:** `{art_engine}` (`bespoke_svg={has_bespoke}`, metaphor: *{visual_metaphor}*)
-- **Director's Cut Reel:** `{reel_mode}` (`act2={rs.get('act2_engine', 'bespoke')}`, `act3={rs.get('act3_engine', 'bespoke')}`, **Locked 4.85s OV Olventech Swash Outro**)
+- **YouTube Shorts Title:** `{yt_title}`
+- **Visual World & Cover Layout:** `{archetype}` × `{poster_layout}` *(Strict Dark <-> Light Alternation + 4-Cover Rotation)*
+- **AI Cinema Visual Engine:** `{art_engine}` (`ai_images_generated={ai_imgs}`, art direction: *{visual_metaphor}*)
+- **Reel Spec:** `{reel_mode}` *(Word-Synced Kinetic Captions + ElevenLabs VO + Snappy 2.30s OV Olventech White Swash Outro)*
 - **CTA Strategy:** {cta_line}
 
 ---
 
-## 1. Live AI, SaaS & Software Signals Scanned Today
+## 1. Live 2027 Viral AI, Robotics & Tech Signals Scanned
+
+### Mainstream Breaking AI & Tech News (Google News / TechCrunch / The Verge)
+{viral_lines}
+
+### Viral Community Signals (Reddit AI / Singularity / LocalLLaMA)
+{reddit_lines}
 
 ### Hacker News Front-Page Signals
 {hn_lines}
 
-### Recent High-Signal Tech & AI Stories
-{ops_lines}
-
-### Dev.to AI & Software Discussions
+### Dev.to Top AI & Builder Stories
 {dev_lines}
-
-### Active Engineering Threads (Lobsters)
-{lob_lines}
 
 ---
 
-## 2. Olven Tech 10.4 — Same Monochrome Theme, Bespoke Art Every Post
+## 2. Olven Tech 11.0 — 2027 Retention & Visual Strategy
 
-1. **Cohesive Pure Monochrome Identity (`{archetype}`):**
-   - Pure `#000000` / `#FFFFFF` / `#111111` / `#F2F2F2` alternation with surgical `#FF2424`, `#0057FF`, `#00C853` accents only.
-2. **Zero Recycled Creatives (`{poster_layout}` · *{visual_metaphor}*):**
-   - Topic-bespoke vector art and rotated Swiss layouts ensure every poster and Reel Act 1–3 looks fresh while ONLY the 4.85s `OV Olventech` White Swash Outro remains locked.
+1. **Alternating Dark/Light Cinema Identity (`{archetype}` × `{poster_layout}`):**
+   - Full-bleed Gemini AI cinema photography / 3D studio lighting with `Instrument Serif Italic` + `Plus Jakarta Sans` editorial typography.
+2. **Word-Synced Retention Pacing (`{viral_format}`):**
+   - Sub-1.2s plain-English Fireship × Cleo Abram hook, 4 tight spoken beats, word-level glowing captions, format-matched ducked music, and snappy 2.30s `OV Olventech` White Swash Outro.
 3. **50/35/15 Reach-First Balance (`{pillar}`):**
-   - Concrete takeaway (`{m0['label']}: {m0['value']}`, `{m1['label']}: {m1['value']}`) designed for shares, saves, and inbound client trust.
+   - Concrete takeaway (`{m0.get('label', 'IMPACT')}: {m0.get('value', '2027')}`, `{m1.get('label', 'PROOF')}: {m1.get('value', 'VERIFIED')}`) crafted for shares, debate comments, and inbound client trust.
 """
     dossier_path = out_dir / "research-dossier.md"
     dossier_path.write_text(content, encoding="utf-8")

@@ -94,6 +94,12 @@ CONCRETE_ANCHORS = [
     "datadog", "smtp", "inbox", "vendor", "kyb", "scraper", "deploy", "ssl",
     "tls", "cert", "interchange", "fx", "refund", "refunds", "forecast",
     "trial", "pixel", "capi", "roas", "microservice", "sigterm", "license",
+    # 2027 mainstream viral tech, AI, robotics & hardware anchors (Olven 11.0)
+    "laptop", "macbook", "iphone", "ipad", "android", "robot", "robots", "robotics",
+    "humanoid", "nvidia", "apple", "google", "meta", "tesla", "anthropic", "devin",
+    "model", "models", "billion", "million", "chip", "chips", "silicon", "ram", "gb", "gib",
+    "offline", "local", "voice", "video", "reasoning", "autonomous", "brain", "quantum",
+    "browser", "battery", "2027", "future", "rust", "python", "coding", "vibe", "tech",
 ]
 
 PLATFORM_LIMITS = {
