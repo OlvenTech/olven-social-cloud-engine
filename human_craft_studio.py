@@ -1,59 +1,70 @@
 #!/usr/bin/env python3
 """
-Olven Tech 12.0 — Human Craft & Visual Storytelling Studio (human_craft_studio.py)
+Olven Tech 13.0 — Enterprise IT Explainer & Mixed-Media Agency Studio (human_craft_studio.py)
 
-Built for genuine human connection, deep client trust, and unmistakable software craft
-(Stripe Press x Linear x 37signals x Vox Visual Essays).
+$0-for-life creative architecture combining:
+  - ~75% What-a-Story style Enterprise IT, Cloud & AI Explainer Films (35-40s):
+      * enterprise_it_explainer     (40%): Real corporate cinema + animated architecture pipelines + executive VO
+      * saas_dashboard_explainer    (25%): Real team/laptop footage + animated interactive SaaS KPI/chart UI + VO
+      * corporate_profile_explainer (10%): Executive agency profile blending cinema + real olventech.com proofs + VO
+  - ~25% Motion-The-Agency style Extended Mixed-Media Sizzle Reels (32-35s):
+      * agency_sizzle_extended      (25%): Fast-cut HD cinema + whip-wipes + real Skuvo/Edict/Aphelion/Caustic/Solstice/Claremont
 
-Core principles:
-  1. ZERO tabloid AI clickbait ("AI wedding", "3,000% panic", "Here Is How").
-  2. ZERO decorative neon orbs, random cyber-chips, blinking live pills, or "COMMENT:" bait.
-  3. Priority 0: Real founder stories dropped into config/founder_stories.json (optional).
-  4. Priority 1: Live thoughtful builder, product-craft, UX, team-workflow & software-judgment
-     signals from Dev.to, Hacker News, and thoughtful engineering essays.
-  5. 3 rotated human-craft visual storytelling formats:
-       - craft_ui_teardown   : Tactile Before -> After real software UI anatomy & UX craft
-       - visual_mental_model : Story-bound animated conceptual diagram (6 bespoke archetypes)
-       - founder_field_note  : Saveable archival studio monograph & 3-rule builder playbook
-  6. 4 warm, grown-up editorial palettes alternating Light <-> Dark for effortless visual rhythm.
+Verified Olven Technologies brand DNA (from https://olventech.com/):
+  - Dual Obsidian (#070709) & Warm Alabaster (#F4EFE6) worlds + Brushed Brass (#E5B869) + Deep Emerald (#096A66)
+  - Official tagline: "Engineered for What's Next."
+  - 6 verified services: Custom solutions, Web & mobile, Full-stack systems, DevOps, Game development, IT services
+  - Real verified portfolio work: Skuvo, Edict, Aphelion, Caustic, Solstice, The Claremont
 """
-import copy
 import datetime
 import html as html_lib
 import json
 import re
 import urllib.request
 from pathlib import Path
-from zoneinfo import ZoneInfo
 
-PKT = ZoneInfo("Asia/Karachi")
 BASE_DIR = Path(__file__).resolve().parent
 FOUNDER_STORIES_FILE = BASE_DIR / "config" / "founder_stories.json"
+PKT = datetime.timezone(datetime.timedelta(hours=5), name="PKT")
 
+# Weighted 8-wave cycle: 75% Enterprise IT/Cloud/Profile Explainers + 25% Extended Mixed-Media Agency Sizzle
+VIDEO_FORMAT_CYCLE_13 = [
+    "enterprise_it_explainer",      # Wave 0: What a Story IT/Software Pipeline Explainer (36-40s)
+    "saas_dashboard_explainer",     # Wave 1: What a Story Cloud/AIOps Interactive Dashboard Explainer (35-38s)
+    "enterprise_it_explainer",      # Wave 2: What a Story Enterprise AI / Automation Explainer (36-40s)
+    "agency_sizzle_extended",       # Wave 3: Motion The Agency Extended Mixed-Media Sizzle (32-35s)
+    "enterprise_it_explainer",      # Wave 4: What a Story Legacy Modernization / Systems Explainer (36-40s)
+    "saas_dashboard_explainer",     # Wave 5: What a Story Operational Visibility / Ledger Explainer (35-38s)
+    "corporate_profile_explainer",  # Wave 6: What a Story Executive Company Profile Film (36-38s)
+    "agency_sizzle_extended",       # Wave 7: Motion The Agency Extended Mixed-Media Sizzle (32-35s)
+]
+
+# Keep legacy export names so all glue files stay 100% compatible
 CRAFT_FORMATS_12 = [
-    "craft_ui_teardown",
-    "visual_mental_model",
-    "founder_field_note",
+    "enterprise_it_explainer",
+    "saas_dashboard_explainer",
+    "corporate_profile_explainer",
+    "agency_sizzle_extended",
 ]
 
 DIAGRAM_ARCHETYPES_12 = [
-    "comparison_split",
-    "funnel_clarity",
-    "loop_vs_line",
-    "iceberg_depth",
-    "matrix_2x2",
-    "timeline_evolution",
+    "pipeline_convergence",
+    "live_kpi_dashboard",
+    "cloud_layers",
+    "portfolio_showcase",
 ]
 
-# Alternating Light <-> Deep Warm Editorial palettes (zero cyberpunk neon, always > 80 RGB spatial contrast)
+# Alternating Obsidian Dark <-> Warm Alabaster Light poster & world cadence matching olventech.com
 WORLDS_12_ROTATION = [
-    "archival_linen",     # Light warm paper (#F6F2EA) + Editorial Terracotta (#C2412D)
-    "studio_charcoal",    # Deep matte charcoal (#141518) + Warm Ochre (#D99138)
-    "sage_monograph",     # Soft warm stone (#EFECE4) + Deep Botanical Forest (#1F5E4B)
-    "midnight_espresso",  # Deep warm espresso ink (#171412) + Editorial Cobalt (#4C84E0)
+    "obsidian_brass",      # Dark (#070709) + Brushed Brass (#E5B869) + Emerald (#096A66)
+    "alabaster_emerald",   # Light (#F4EFE6) + Deep Emerald (#096A66) + Obsidian Ink (#0B0B0E)
+    "obsidian_emerald",    # Dark (#090B0E) + Bright Emerald (#14B89A) + Brass (#E5B869)
+    "alabaster_brass",     # Light (#F6F1E8) + Warm Bronze (#B4651E) + Obsidian Ink (#0B0B0E)
 ]
 
 LIGHT_WORLDS_12 = {
+    "alabaster_emerald",
+    "alabaster_brass",
     "archival_linen",
     "sage_monograph",
     "editorial_ivory_crimson",
@@ -62,6 +73,8 @@ LIGHT_WORLDS_12 = {
     "mono_arch_gray",
 }
 DARK_WORLDS_12 = {
+    "obsidian_brass",
+    "obsidian_emerald",
     "studio_charcoal",
     "midnight_espresso",
     "cinema_obsidian_cobalt",
@@ -71,74 +84,94 @@ DARK_WORLDS_12 = {
 }
 
 WORLD_PALETTES_12 = {
-    "archival_linen": {
-        "label": "Archival Linen · Terracotta Ink",
-        "is_light": True,
-        "bg": "#F6F2EA",
-        "surface": "#FCFBF8",
-        "ink": "#18181B",
-        "muted": "#5E5A54",
-        "accent": "#C2412D",
-        "accent_name": "terracotta",
-        "secondary": "#1F5E4B",
-    },
-    "studio_charcoal": {
-        "label": "Warm Studio Charcoal · Ochre Gold",
+    "obsidian_brass": {
+        "label": "Obsidian Architecture · Brushed Brass",
         "is_light": False,
-        "bg": "#141518",
-        "surface": "#1D1F24",
-        "ink": "#F4F1EA",
-        "muted": "#9E9A90",
-        "accent": "#D99138",
-        "accent_name": "ochre",
-        "secondary": "#4AA889",
+        "bg": "#070709",
+        "surface": "#121318",
+        "ink": "#F7F3EC",
+        "muted": "#ABA59B",
+        "accent": "#E5B869",
+        "accent_name": "brass",
+        "secondary": "#14B89A",
     },
-    "sage_monograph": {
-        "label": "Editorial Stone · Botanical Forest",
+    "alabaster_emerald": {
+        "label": "Warm Alabaster · Botanical Emerald",
         "is_light": True,
-        "bg": "#EFECE4",
-        "surface": "#FAF8F3",
-        "ink": "#141816",
-        "muted": "#565E59",
-        "accent": "#1F5E4B",
-        "accent_name": "forest",
-        "secondary": "#C2412D",
+        "bg": "#F4EFE6",
+        "surface": "#FCFBF7",
+        "ink": "#0B0B0E",
+        "muted": "#55524C",
+        "accent": "#096A66",
+        "accent_name": "emerald",
+        "secondary": "#C59445",
     },
-    "midnight_espresso": {
-        "label": "Warm Espresso Ink · Studio Cobalt",
+    "obsidian_emerald": {
+        "label": "Obsidian Cloud · Signal Emerald",
         "is_light": False,
-        "bg": "#171412",
-        "surface": "#221E1B",
-        "ink": "#F5F0E6",
-        "muted": "#A39B91",
-        "accent": "#4C84E0",
-        "accent_name": "cobalt",
-        "secondary": "#D99138",
+        "bg": "#090C0E",
+        "surface": "#13191D",
+        "ink": "#F4F7F6",
+        "muted": "#9AA8A5",
+        "accent": "#18C2A2",
+        "accent_name": "emerald",
+        "secondary": "#E5B869",
+    },
+    "alabaster_brass": {
+        "label": "Editorial Stone · Warm Bronze",
+        "is_light": True,
+        "bg": "#F6F1E8",
+        "surface": "#FDFCF9",
+        "ink": "#101013",
+        "muted": "#5C564D",
+        "accent": "#B86B22",
+        "accent_name": "bronze",
+        "secondary": "#096A66",
     },
 }
 
-# Content pillars centered on real client connection & earned builder authority
-CRAFT_PILLARS_12 = [
-    "CLIENT_REALITY",     # 35% — Shared founder/product pain, empathy, honest reality
-    "VISUAL_BLUEPRINT",   # 30% — Saveable UX/product/architecture mental model
-    "HUMAN_LENS",         # 25% — Calm human judgment on a real live engineering/AI shift
-    "STUDIO_PHILOSOPHY",  # 10% — Quiet craft principles & what good software feels like
+POSTER_STYLES_13 = [
+    "obsidian_cinema_showcase",
+    "alabaster_portfolio_triptych",
+    "obsidian_architecture_billboard",
+    "alabaster_cinema_split",
 ]
 
-# Reward thoughtful human/product/engineering judgment signals
+CRAFT_PILLARS_12 = [
+    "CUSTOM_SOFTWARE",
+    "CLOUD_DEVOPS",
+    "AI_AUTOMATION",
+    "FULLSTACK_IT",
+    "BRAND_SHOWCASE",
+]
+
+# Verified olventech.com facts whitelist (passed into every LLM prompt so ZERO claims are ever invented!)
+OLVENTECH_VERIFIED_FACTS = """
+- Brand: Olven Technologies / OlvenTech (olventech.com, contact@olventech.com)
+- Official Tagline: "Engineered for What's Next."
+- Verified 6 Core Services:
+  1. Custom solutions: Focused products, platforms, and internal tools shaped around the real business problem.
+  2. Web & mobile: Responsive web platforms and mobile apps that make key workflows clear, fast, and natural.
+  3. Full-stack systems: Polished interfaces connected cleanly to APIs, data, and cloud infrastructure.
+  4. DevOps: Practical cloud, automation, and delivery foundations for calmer releases and reliable uptime.
+  5. Game development: Interactive experiences with responsive systems and memorable mechanics.
+  6. IT services: Hands-on technical support and guidance bringing order to complex operations.
+- Verified Real Flagship Work (NEVER invent fake clients or fake percentage stats!):
+  * Skuvo: Multi-tenant inventory, BOM manufacturing, and B2B order operations in one unified ledger.
+  * Edict: Voice-first Android app with floating liquid-obsidian voice orb, structured tasks, webhooks, and AES-256 Drive sync.
+  * Spatial Web Builds: Aphelion, Caustic, Solstice, The Claremont (real-time GPU & editorial digital platforms).
+- Verified Working Principles:
+  /01 Start with the signal  |  /02 Make the complex usable  |  /03 Build for the next decision
+"""
+
 CRAFT_BOOST_TERMS = {
-    "users", "user", "ux", "design", "onboarding", "trust", "team", "teams", "product",
-    "products", "customer", "customers", "client", "clients", "simple", "simplicity",
-    "complexity", "maintain", "maintainable", "readable", "clarity", "craft", "quality",
-    "friction", "decision", "decisions", "architecture", "workflow", "guardrails",
-    "reliability", "mistake", "mistakes", "lessons", "learned", "shipping", "mvp",
-    "startup", "founders", "founder", "engineering", "software", "debugging", "review",
-    "slower", "faster", "human", "humans", "oversight", "explain", "prove", "audit",
-    "boundaries", "legacy", "rewrite", "migration", "checkout", "latency", "performance",
-    "accessibility", "interface", "prototype", "feedback", "communication",
+    "software", "architecture", "cloud", "devops", "deployment", "database", "workflow",
+    "automation", "erp", "inventory", "dashboard", "monitoring", "api", "integration",
+    "legacy", "modernization", "engineering", "product", "mobile", "platform", "reliability",
+    "infrastructure", "operations", "enterprise", "ai", "agent", "agents", "systems",
+    "performance", "scalability", "security", "postgres", "microservices", "data",
 }
 
-# Strictly reject sensational tabloid, clickbait, gossip, doom, or low-trust noise
 TABLOID_BAN_TERMS = {
     "wedding", "married", "polyamorous", "opera", "celebrity", "gossip", "feud", "drama",
     "elon", "musk", "trump", "biden", "politics", "election", "lawsuit", "sued", "court",
@@ -150,11 +183,11 @@ TABLOID_BAN_TERMS = {
 }
 
 
-def _http_get_text(url: str, timeout: int = 7, max_bytes: int = 220_000) -> str:
+def _http_get_text(url: str, timeout: int = 7, max_bytes: int = 200_000) -> str:
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) OlvenCraftStudio/12.0 (+https://olventech.com)",
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) OlvenStudio/13.0 (+https://olventech.com)",
             "Accept": "application/json, text/html;q=0.9, */*;q=0.8",
         },
     )
@@ -162,34 +195,32 @@ def _http_get_text(url: str, timeout: int = 7, max_bytes: int = 220_000) -> str:
         return resp.read(max_bytes).decode("utf-8", errors="ignore")
 
 
-def _fetch_article_excerpt(url: str, max_chars: int = 2000, timeout: int = 5) -> str:
+def _fetch_article_excerpt(url: str, max_chars: int = 1600, timeout: int = 5) -> str:
     if not url or not url.startswith(("http://", "https://")):
         return ""
     low = url.lower()
     if any(skip in low for skip in (".pdf", ".zip", ".mp4", "youtube.com", "youtu.be", "x.com/", "twitter.com/")):
         return ""
     try:
-        raw = _http_get_text(url, timeout=timeout, max_bytes=160_000)
+        raw = _http_get_text(url, timeout=timeout, max_bytes=150_000)
         cleaned = re.sub(r"<(script|style|noscript|svg|nav|footer|header)[^>]*>[\s\S]*?</\1>", " ", raw, flags=re.I)
         cleaned = re.sub(r"<[^>]+>", " ", cleaned)
         cleaned = html_lib.unescape(cleaned)
         cleaned = re.sub(r"\s+", " ", cleaned).strip()
-        return cleaned[:max_chars] if len(cleaned) >= 240 else ""
+        return cleaned[:max_chars] if len(cleaned) >= 220 else ""
     except Exception:
         return ""
 
 
 def score_human_craft_story(title: str, points: int = 0, source: str = "") -> float:
     low = (title or "").lower()
-    # Hard reject tabloid/gossip/security-panic stories
     for bad in TABLOID_BAN_TERMS:
         if bad in low:
             return -100.0
     words = set(re.findall(r"[a-z0-9-]+", low))
     score = float(len(words & CRAFT_BOOST_TERMS) * 16)
-    # Prefer reflective human/builder essays ("why ...", "how we ...", "what went wrong ...")
-    if re.search(r"\b(why|how|what|when|lessons|mistakes|built|shipping|users|team|design|simple)\b", low):
-        score += 18.0
+    if re.search(r"\b(enterprise|cloud|devops|workflow|erp|automation|legacy|platform|scale|architecture|dashboard)\b", low):
+        score += 20.0
     if source in ("Dev.to Builder", "Dev.to Product"):
         score += 10.0
     score += min(float(points), 400.0) / 25.0
@@ -197,10 +228,6 @@ def score_human_craft_story(title: str, points: int = 0, source: str = "") -> fl
 
 
 def load_pending_founder_story() -> dict | None:
-    """
-    Checks config/founder_stories.json for any unused real story or insight written by
-    the Olven Tech founders/co-founders (status == 'ready'). Always prioritized FIRST!
-    """
     if not FOUNDER_STORIES_FILE.exists():
         return None
     try:
@@ -231,10 +258,7 @@ def mark_founder_story_used(story_id: str) -> None:
 
 
 def gather_human_craft_signals() -> dict:
-    """
-    Gathers thoughtful, real-world software craft, product design, UX, and engineering
-    judgment essays — strictly filtering OUT tabloid AI gossip & panic clickbait.
-    """
+    """Gathers real enterprise IT, cloud, architecture, and software delivery signals (filtering tabloid noise)."""
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     founder_story = load_pending_founder_story()
     signals = {
@@ -246,71 +270,62 @@ def gather_human_craft_signals() -> dict:
         "devto_architecture": [],
         "article_excerpts": [],
     }
-
-    # 1. Dev.to Top Human/Product/Architecture/UX Builder Stories (past 7 days)
     seen_urls = set()
     for tag, src_label in (
         ("architecture", "Dev.to Builder"),
-        ("ux", "Dev.to Product"),
+        ("devops", "Dev.to Builder"),
+        ("cloud", "Dev.to Builder"),
         ("productivity", "Dev.to Product"),
-        ("ai", "Dev.to Builder"),
     ):
         try:
             items = json.loads(_http_get_text(f"https://dev.to/api/articles?tag={tag}&top=7&per_page=8", timeout=6))
             for a in items:
                 title = (a.get("title") or "").strip()
                 url = (a.get("url") or "").strip()
-                if not title or not url or url in seen_urls:
+                pts = int(a.get("positive_reactions_count") or 0)
+                if not title or url in seen_urls:
                     continue
-                sc = score_human_craft_story(title, int(a.get("public_reactions_count") or 0), src_label)
-                if sc > 0:
-                    seen_urls.add(url)
-                    rec = {
-                        "title": title,
-                        "reactions": int(a.get("public_reactions_count") or 0),
-                        "url": url,
-                        "source": src_label,
-                        "craft_score": round(sc, 1),
-                    }
-                    signals["devto_architecture"].append(rec)
-                    signals["craft_essays"].append(rec)
+                sc = score_human_craft_story(title, pts, src_label)
+                if sc < 14.0:
+                    continue
+                seen_urls.add(url)
+                entry = {"title": title, "url": url, "source": src_label, "points": pts, "craft_score": round(sc, 1)}
+                signals["craft_essays"].append(entry)
+                signals["devto_architecture"].append(entry)
         except Exception:
             pass
 
-    # 2. Hacker News Front Page (strictly filtered for thoughtful builder/product/craft posts)
     try:
-        hn_fp = json.loads(_http_get_text("https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=24", timeout=7))
-        for h in hn_fp.get("hits", []):
-            title = (h.get("title") or "").strip()
-            url = (h.get("url") or f"https://news.ycombinator.com/item?id={h.get('objectID')}").strip()
-            if not title or url in seen_urls:
-                continue
-            pts = int(h.get("points") or 0)
-            sc = score_human_craft_story(title, pts, "Hacker News")
-            if sc > 5.0:
+        hn_ids = json.loads(_http_get_text("https://hacker-news.firebaseio.com/v0/topstories.json", timeout=6))[:30]
+        for sid in hn_ids:
+            try:
+                item = json.loads(_http_get_text(f"https://hacker-news.firebaseio.com/v0/item/{sid}.json", timeout=4))
+                if not isinstance(item, dict) or item.get("type") != "story":
+                    continue
+                title = (item.get("title") or "").strip()
+                url = (item.get("url") or f"https://news.ycombinator.com/item?id={sid}").strip()
+                pts = int(item.get("score") or 0)
+                if not title or url in seen_urls:
+                    continue
+                sc = score_human_craft_story(title, pts, "Hacker News")
+                if sc < 16.0:
+                    continue
                 seen_urls.add(url)
-                rec = {
-                    "title": title,
-                    "points": pts,
-                    "comments": int(h.get("num_comments") or 0),
-                    "url": url,
-                    "source": "Hacker News",
-                    "craft_score": round(sc, 1),
-                }
-                signals["hn_frontpage"].append(rec)
-                signals["craft_essays"].append(rec)
+                entry = {"title": title, "url": url, "source": "Hacker News", "points": pts, "craft_score": round(sc, 1)}
+                signals["craft_essays"].append(entry)
+                signals["hn_frontpage"].append(entry)
+            except Exception:
+                continue
     except Exception:
         pass
 
-    signals["craft_essays"].sort(key=lambda x: x.get("craft_score", 0.0), reverse=True)
-    signals["devto_architecture"].sort(key=lambda x: x.get("craft_score", 0.0), reverse=True)
-    signals["hn_frontpage"].sort(key=lambda x: x.get("craft_score", 0.0), reverse=True)
+    signals["craft_essays"].sort(key=lambda x: x["craft_score"], reverse=True)
+    signals["craft_essays"] = signals["craft_essays"][:14]
 
-    # Fetch rich excerpts for top 3 genuinely human-craft essays
-    for item in signals["craft_essays"][:8]:
-        if len(signals["article_excerpts"]) >= 3:
+    for item in signals["craft_essays"][:6]:
+        if len(signals["article_excerpts"]) >= 2:
             break
-        ex = _fetch_article_excerpt(item.get("url", ""), max_chars=1800, timeout=5)
+        ex = _fetch_article_excerpt(item.get("url", ""), max_chars=1500, timeout=5)
         if ex:
             signals["article_excerpts"].append({
                 "title": item["title"],
@@ -318,42 +333,41 @@ def gather_human_craft_signals() -> dict:
                 "source": item.get("source", ""),
                 "excerpt": ex,
             })
-
     return signals
 
 
 def get_craft_pillar_for_seq(seq_index: int) -> str:
-    # Balanced rotation weighted toward real client reality & saveable blueprints
     pattern = [
-        "CLIENT_REALITY",
-        "VISUAL_BLUEPRINT",
-        "HUMAN_LENS",
-        "CLIENT_REALITY",
-        "VISUAL_BLUEPRINT",
-        "STUDIO_PHILOSOPHY",
-        "HUMAN_LENS",
-        "CLIENT_REALITY",
-        "VISUAL_BLUEPRINT",
-        "HUMAN_LENS",
+        "CUSTOM_SOFTWARE",
+        "CLOUD_DEVOPS",
+        "AI_AUTOMATION",
+        "BRAND_SHOWCASE",
+        "FULLSTACK_IT",
+        "CUSTOM_SOFTWARE",
+        "BRAND_SHOWCASE",
+        "AI_AUTOMATION",
     ]
     return pattern[int(seq_index) % len(pattern)]
 
 
 def choose_next_craft_rig(memory: dict, seq_index: int) -> dict:
     """
-    Rotates craft_format (craft_ui_teardown -> visual_mental_model -> founder_field_note),
-    diagram_type (6 conceptual editorial diagrams), and Light <-> Dark warm archival worlds
-    so every wave feels genuinely authored and never repeats.
+    Rotates Olven Tech 13.0 formats:
+      ~75% What-a-Story style 35-40s Enterprise IT/Cloud/Profile Explainers
+      ~25% Motion-The-Agency style 32-35s Extended Mixed-Media Sizzle Reels
+    plus strict Obsidian Dark <-> Warm Alabaster Light poster polarity alternation!
     """
     entries = memory.get("entries", [])
+    idx = int(seq_index or 0)
 
-    recent_fmts = [e.get("craft_format") or e.get("viral_format") for e in entries[-2:] if (e.get("craft_format") or e.get("viral_format")) in CRAFT_FORMATS_12]
-    avail_fmts = [f for f in CRAFT_FORMATS_12 if f not in recent_fmts] or list(CRAFT_FORMATS_12)
-    craft_format = avail_fmts[int(seq_index) % len(avail_fmts)]
-
-    recent_diags = [e.get("diagram_type") for e in entries[-3:] if e.get("diagram_type") in DIAGRAM_ARCHETYPES_12]
-    avail_diags = [d for d in DIAGRAM_ARCHETYPES_12 if d not in recent_diags] or list(DIAGRAM_ARCHETYPES_12)
-    diagram_type = avail_diags[int(seq_index) % len(avail_diags)]
+    video_format = VIDEO_FORMAT_CYCLE_13[idx % len(VIDEO_FORMAT_CYCLE_13)]
+    diag_map = {
+        "enterprise_it_explainer": "pipeline_convergence",
+        "saas_dashboard_explainer": "live_kpi_dashboard",
+        "corporate_profile_explainer": "cloud_layers",
+        "agency_sizzle_extended": "portfolio_showcase",
+    }
+    diagram_type = diag_map[video_format]
 
     last_world = ""
     for e in reversed(entries):
@@ -364,342 +378,354 @@ def choose_next_craft_rig(memory: dict, seq_index: int) -> dict:
     if last_world in WORLDS_12_ROTATION:
         world = WORLDS_12_ROTATION[(WORLDS_12_ROTATION.index(last_world) + 1) % len(WORLDS_12_ROTATION)]
     else:
-        want_light = (last_world in DARK_WORLDS_12) if last_world else True
-        pool = ["archival_linen", "sage_monograph"] if want_light else ["studio_charcoal", "midnight_espresso"]
-        world = pool[int(seq_index) % len(pool)]
+        want_light = (last_world in DARK_WORLDS_12) if last_world else False
+        pool = ["alabaster_emerald", "alabaster_brass"] if want_light else ["obsidian_brass", "obsidian_emerald"]
+        world = pool[idx % len(pool)]
 
     pal = WORLD_PALETTES_12[world]
+    if pal["is_light"]:
+        poster_style = "alabaster_portfolio_triptych" if (idx % 2 == 0) else "alabaster_cinema_split"
+    else:
+        poster_style = "obsidian_cinema_showcase" if (idx % 2 == 0) else "obsidian_architecture_billboard"
+
     return {
-        "craft_format": craft_format,
-        "viral_format": craft_format,
-        "poster_layout": craft_format,
+        "craft_format": video_format,
+        "video_format": video_format,
+        "viral_format": video_format,
+        "poster_layout": poster_style,
+        "poster_style": poster_style,
         "diagram_type": diagram_type,
         "visual_archetype": world,
         "accent_name": pal["accent_name"],
         "accent_hex": pal["accent"],
         "palette": pal,
-        "reel_mode": f"olven_12_0_{craft_format}",
+        "reel_mode": f"olven_13_0_{video_format}",
     }
 
 
 # ==============================================================================
-# CURATED HUMAN-CRAFT EVERGREEN LIBRARY (6 Original High-Trust Software Essays)
-# Used ONLY if live LLM is temporarily unavailable — zero hype, 100% genuine value
+# CURATED ENTERPRISE IT EXPLAINER & EXTENDED SIZZLE LIBRARY (5 Flagship 34-40s Scripts)
+# Strictly verified against olventech.com — ZERO fabricated stats, ZERO em-dashes!
 # ==============================================================================
 CURATED_CRAFT_ESSAYS_12 = [
     {
-        "content_pillar": "CLIENT_REALITY",
-        "topic_slug": "first-screen-trust-before-commitment",
-        "source_signal": "Real product craft observation: why users close good software in 4 seconds",
+        "content_pillar": "CUSTOM_SOFTWARE",
+        "topic_slug": "unify-disconnected-operations-custom-platform",
+        "source_signal": "Enterprise IT Explainer: Turning fragmented spreadsheets and legacy tools into one unified software platform",
         "source_url": "https://olventech.com",
-        "craft_format": "craft_ui_teardown",
-        "diagram_type": "funnel_clarity",
-        "series_tag": "PRODUCT CRAFT · FIRST IMPRESSIONS",
-        "headline": "Why users close a good app in four seconds",
-        "poster_line1": "Users don't leave bad code.",
-        "poster_line2": "They leave early friction.",
-        "poster_accent_word": "early friction.",
-        "takeaway_one_liner": "Let someone feel usefulness before asking for a commitment.",
-        "youtube_title": "Why users close a good app in 4 seconds",
-        "tiktok_caption": "Most products don't lose users because the code is broken. They lose them by asking for six profile fields before showing ten seconds of value. #ProductDesign #SoftwareCraft #UX #OlvenTech",
-        "ui_teardown": {
-            "screen_title": "New Account Setup",
-            "before_badge": "BEFORE · FRICTION FIRST",
-            "before_items": [
-                {"label": "Work Email", "value": "Required before preview", "state": "warn"},
-                {"label": "Phone Verification", "value": "6-digit SMS code", "state": "warn"},
-                {"label": "Company Size & Role", "value": "4 dropdown menus", "state": "warn"},
-                {"label": "Billing Card", "value": "Required to start trial", "state": "bad"},
+        "craft_format": "enterprise_it_explainer",
+        "video_format": "enterprise_it_explainer",
+        "diagram_type": "pipeline_convergence",
+        "series_tag": "CUSTOM SOFTWARE · OPERATIONS",
+        "headline": "Turning disconnected tools into one unified business platform",
+        "poster_line1": "Stop running on",
+        "poster_line2": "disconnected tools.",
+        "poster_accent_word": "disconnected tools.",
+        "poster_badge": "CUSTOM SOFTWARE · SYSTEMS",
+        "takeaway_one_liner": "One unified software platform built around how your team actually operates.",
+        "youtube_title": "How Growing Companies Replace Disconnected Tools With One Platform",
+        "tiktok_caption": "Growing businesses rarely break from lack of effort. They stall when inventory, orders, and billing live across disconnected spreadsheets. At Olven Tech, we engineer unified platforms shaped around your workflow. #SoftwareEngineering #CustomSoftware #Cloud #OlvenTech",
+        "explainer": {
+            "chaos_nodes": ["Spreadsheets", "Manual Sync", "Siloed ERP", "Delayed Ops"],
+            "pipeline_title": "UNIFIED OPERATIONS ARCHITECTURE",
+            "pipeline_steps": ["Ingest", "Core Ledger", "Live Control"],
+            "dashboard_title": "OPERATIONS COMMAND · LIVE",
+            "chart_label": "UNIFIED WORKFLOW THROUGHPUT",
+            "dashboard_kpis": [
+                {"label": "INVENTORY", "value": "Synced"},
+                {"label": "APPROVALS", "value": "Automated"},
+                {"label": "VISIBILITY", "value": "Real-Time"},
             ],
-            "callout_note": "4 of 5 visitors leave right here, before seeing the product once.",
-            "after_badge": "AFTER · VALUE FIRST",
-            "after_heading": "Try it on your own data",
-            "after_sub": "No account needed until you decide to save your work.",
-            "after_cta": "Open Interactive Workspace",
-            "after_metric": "Trust earned before the form appears",
-        },
-        "diagram": {
-            "type": "funnel_clarity",
-            "title": "Where patience quietly runs out",
-            "stages": [
-                {"label": "Curious visitor opens app", "pct": 1.00, "note": "100%"},
-                {"label": "Hits 6-field signup wall", "pct": 0.44, "note": "44%"},
-                {"label": "Asked for phone + card", "pct": 0.19, "note": "19%"},
-                {"label": "Value-first open preview", "pct": 0.72, "note": "72% stay"},
+            "portfolio_feature": "skuvo",
+            "portfolio_title": "Skuvo",
+            "portfolio_sub": "Manufacturing & B2B Ledger.",
+            "outcomes": [
+                {"num": "01", "label": "One Source of Truth"},
+                {"num": "02", "label": "Zero Manual Re-Entry"},
+                {"num": "03", "label": "Built Around Your Team"},
             ],
-        },
-        "field_note": {
-            "quote": "Nobody wakes up hoping to fill out another onboarding form. They just want to know if your tool helps.",
-            "rules": [
-                {"num": "01", "title": "Show the core moment in 10 seconds", "detail": "Let visitors click, preview, or test something real before creating an account."},
-                {"num": "02", "title": "Ask for one detail at a time", "detail": "Only request email or billing right when they want to save or share their result."},
-                {"num": "03", "title": "Write like a calm human", "detail": "Replace form jargon with clear reassurance about what happens on the next click."},
-            ],
-            "reflection": "What is the quickest thing that makes you close a new app?",
+            "climax_words": ["Unify.", "Automate.", "Scale."],
         },
         "reel_script": {
-            "chapter_1_title": "Users don't leave bad code.",
-            "chapter_1_accent": "They leave early friction.",
-            "chapter_2_title": "Asking for trust before giving value.",
-            "chapter_2_sub": "Six fields, a phone code, and a card, before a single useful screen.",
-            "chapter_3_title": "Flip the order.",
-            "chapter_3_sub": "Let them experience one calm win first. Then ask to save it.",
-            "chapter_4_title": "Good software feels generous.",
-            "chapter_4_reflection": "What makes you close a new app within seconds?",
-            "vo_beat1": "Most good software doesn't lose users because the code is broken. It loses them in the first four seconds.",
-            "vo_beat2": "A curious visitor opens your product, and before they see a single useful screen, you hand them six form fields and a credit card prompt.",
-            "vo_beat3": "When you flip the order and let someone experience one genuine win first, creating an account stops feeling like a wall.",
-            "vo_beat4": "Trust always comes before commitment. What is the fastest thing that makes you close a new app?",
+            "shot1_l1": "Growing fast.",
+            "shot1_l2": "Stuck in silos.",
+            "shot2_l1": "Disconnected tools",
+            "shot2_l2": "cost real momentum.",
+            "shot3_l1": "One unified",
+            "shot3_l2": "software core.",
+            "shot4_l1": "Built around",
+            "shot4_l2": "your workflow.",
+            "shot5_l1": "Clarity across",
+            "shot5_l2": "every department.",
+            "vo_beat1": "Every growing business hits the same quiet ceiling. Your team grows, but orders, inventory, and finance still live inside disconnected tools.",
+            "vo_beat2": "Staff copy numbers between spreadsheets, approvals stall in email threads, and leadership waits days for answers that should take seconds.",
+            "vo_beat3": "At Olven Technologies, we replace patchwork workarounds with one cohesive custom platform, connecting your data, APIs, and daily workflows into a single system.",
+            "vo_beat4": "Just like Skuvo, our multi-tenant manufacturing and inventory ledger, every screen is engineered so your team sees live operational truth at a glance.",
+            "vo_beat5": "From initial discovery to cloud deployment, we build software around how your business actually works, eliminating manual friction so you can scale calmly.",
+            "vo_beat6": "Unify your systems. Automate the repetitive work. Scale with confidence.",
         },
         "captions": {
-            "linkedin": "Most software products don't lose people because the engineering is weak. They lose them in the first four seconds.\n\nA curious buyer opens the app hoping to see if it solves their problem. Instead, they hit six profile fields, an SMS check, and a card prompt before touching a single real feature.\n\nWhen we design onboarding at Olven Tech, we flip the sequence: give someone one genuine, useful moment first, and only ask for an account when they want to save their work.\n\nWhat is the fastest thing that makes you close a brand-new app?",
-            "facebook": "Most good apps don't lose visitors because something broke. They lose them by asking for six signup fields and a card before showing ten seconds of usefulness.\n\nFlip the order: let people feel the value first, then invite them to save their work.\n\nWhat makes you close a new app immediately?",
-            "instagram": "Users rarely leave because your code is bad. They leave because you asked for commitment before giving ten seconds of clarity.\n\nLet someone experience one quiet win first. Then ask them to sign up.\n\nWhat makes you close a new app right away?",
-            "threads": "A hard truth about software onboarding: asking for a phone number and credit card before showing the product is like handing someone a bill before they sit down.\n\nLet them feel one useful moment first.",
-            "x": "Most apps don't lose visitors to bugs. They lose them to a 6-field signup wall before 10 seconds of usefulness.\n\nLet people try one real thing first, then ask them to save it.\n\nWhat makes you close a new app fastest?",
+            "linkedin": "Most growing businesses do not slow down because their people stop working hard. They slow down because critical operations live across disconnected spreadsheets, email chains, and patchwork tools.\n\nAt Olven Technologies, we engineer custom web platforms and full-stack systems shaped around how your organization actually works, unifying data, approvals, and reporting into one calm source of truth.\n\nBuilt to last. Engineered for what's next.",
+            "facebook": "When inventory, approvals, and client operations live inside five disconnected tools, growth turns into daily friction.\n\nOlven Technologies designs and engineers unified custom software platforms built around your exact business workflow.",
+            "instagram": "Growth stalls when your team runs on disconnected tools and manual spreadsheets.\n\nAt Olven Technologies, we build unified full-stack platforms shaped around how your business actually operates.",
+            "threads": "A growing company should not spend half its week copying numbers between disconnected tools. Build one unified system shaped around your workflow.",
+            "x": "Disconnected spreadsheets quietly stall growing teams.\n\nOlven Technologies engineers unified custom software and cloud systems built around your exact operations.",
         },
     },
     {
-        "content_pillar": "VISUAL_BLUEPRINT",
-        "topic_slug": "why-ai-speeds-up-solo-slows-teams",
-        "source_signal": "Real engineering observation: why AI coding speeds up solo builders while slowing teams down",
+        "content_pillar": "CLOUD_DEVOPS",
+        "topic_slug": "cloud-devops-modernization-calm-releases",
+        "source_signal": "Enterprise Cloud & DevOps Explainer: Modernizing fragile deployments into automated, observable cloud infrastructure",
         "source_url": "https://olventech.com",
-        "craft_format": "visual_mental_model",
-        "diagram_type": "loop_vs_line",
-        "series_tag": "ENGINEERING JUDGMENT · TEAM FLOW",
-        "headline": "Why AI speeds up solo builders and slows teams down",
-        "poster_line1": "Faster code generation.",
-        "poster_line2": "Slower team shipping.",
-        "poster_accent_word": "Slower team shipping.",
-        "takeaway_one_liner": "Writing code got cheap. Shared understanding did not.",
-        "youtube_title": "Why AI speeds up solo devs and slows down teams",
-        "tiktok_caption": "AI makes a solo developer feel twice as fast, yet many engineering teams are shipping slower. Writing lines got cheap, but shared understanding and code review did not. #SoftwareEngineering #TechLeadership #AI #OlvenTech",
-        "ui_teardown": {
-            "screen_title": "Pull Request Queue · Team Review",
-            "before_badge": "UNBOUNDED AI OUTPUT",
-            "before_items": [
-                {"label": "PR #418 · 1,940 lines", "value": "Generated in 12 mins · 0 context", "state": "bad"},
-                {"label": "PR #419 · 1,120 lines", "value": "Touches 19 shared files", "state": "warn"},
-                {"label": "Review Bottleneck", "value": "3 days waiting · subtle regressions", "state": "bad"},
+        "craft_format": "saas_dashboard_explainer",
+        "video_format": "saas_dashboard_explainer",
+        "diagram_type": "live_kpi_dashboard",
+        "series_tag": "CLOUD & DEVOPS · RELIABILITY",
+        "headline": "Modern cloud architecture built for calm, predictable releases",
+        "poster_line1": "Cloud systems",
+        "poster_line2": "built for uptime.",
+        "poster_accent_word": "built for uptime.",
+        "poster_badge": "CLOUD · DEVOPS · FULL-STACK",
+        "takeaway_one_liner": "Practical cloud, automation, and delivery foundations that make releases calm.",
+        "youtube_title": "How Enterprise Teams Turn Fragile Deployments Into Calm Cloud Systems",
+        "tiktok_caption": "If every software release feels like a Friday night gamble, your infrastructure is slowing down your roadmap. Here is how modern cloud and DevOps foundations turn releases calm and predictable. #CloudComputing #DevOps #SoftwareEngineering #OlvenTech",
+        "explainer": {
+            "chaos_nodes": ["Manual Deploys", "Hidden Outages", "Slow Builds", "Config Drift"],
+            "pipeline_title": "MODERN CLOUD DELIVERY PIPELINE",
+            "pipeline_steps": ["Build & Verify", "Cloud Provision", "Observable Live"],
+            "dashboard_title": "CLOUD HEALTH & DELIVERY · LIVE",
+            "chart_label": "SYSTEM STABILITY & RESPONSE",
+            "dashboard_kpis": [
+                {"label": "RELEASES", "value": "Automated"},
+                {"label": "PIPELINES", "value": "Verified"},
+                {"label": "TELEMETRY", "value": "24/7 Live"},
             ],
-            "callout_note": "Reviewing 2,000 unfamiliar lines takes longer than writing 200 clear ones.",
-            "after_badge": "DISCIPLINED HUMAN SCOPE",
-            "after_heading": "PR #420 · 140 focused lines",
-            "after_sub": "Clear intent note, single module boundary, reviewed in 8 minutes.",
-            "after_cta": "Approved with confidence",
-            "after_metric": "Shared clarity beats raw line count",
-        },
-        "diagram": {
-            "type": "loop_vs_line",
-            "title": "Solo clarity vs. team review bottleneck",
-            "top_label": "SOLO BUILDER · ONE CONTEXT",
-            "top_nodes": ["Idea", "Prompt", "Ship"],
-            "bottom_label": "TEAM · UNFILTERED CODE VOLUME",
-            "bottom_nodes": ["Huge PRs", "Review Backlog", "Lost Context", "Rework"],
-        },
-        "field_note": {
-            "quote": "Typing was never the real bottleneck in team software. Knowing why a decision exists is.",
-            "rules": [
-                {"num": "01", "title": "Cap pull requests by comprehension, not effort", "detail": "If a teammate cannot understand the diff in ten minutes, split it before merging."},
-                {"num": "02", "title": "Write the human 'why' at the top", "detail": "Three sentences of intent save two hours of guessing what the generated code meant."},
-                {"num": "03", "title": "Protect system boundaries first", "detail": "Use AI inside clean, isolated modules, never to tangle core data rules."},
+            "portfolio_feature": "skuvo",
+            "portfolio_title": "Full-Stack Cloud",
+            "portfolio_sub": "Interfaces wired to resilient infrastructure.",
+            "outcomes": [
+                {"num": "01", "label": "Automated Delivery Pipelines"},
+                {"num": "02", "label": "Clear System Observability"},
+                {"num": "03", "label": "Resilient Cloud Architecture"},
             ],
-            "reflection": "Has AI actually sped up your team's releases, or just filled your review queue?",
+            "climax_words": ["Architect.", "Automate.", "Deliver."],
         },
         "reel_script": {
-            "chapter_1_title": "Faster code generation.",
-            "chapter_1_accent": "Slower team shipping.",
-            "chapter_2_title": "Typing was never the bottleneck.",
-            "chapter_2_sub": "When everyone ships 1,500-line pull requests, nobody truly owns the codebase.",
-            "chapter_3_title": "Optimize for shared understanding.",
-            "chapter_3_sub": "Small, clear changes with real human intent move teams twice as fast.",
-            "chapter_4_title": "Clarity scales. Volume doesn't.",
-            "chapter_4_reflection": "Has AI sped up your team, or just crowded code review?",
-            "vo_beat1": "A strange pattern is showing up on software teams right now. AI makes solo builders much faster, yet whole teams often ship slower.",
-            "vo_beat2": "When generating fifteen hundred lines takes ten minutes, review queues clog up and teammates stop understanding how the system actually works.",
-            "vo_beat3": "The teams shipping calmly keep pull requests small, protect clean boundaries, and write the human reason behind every change.",
-            "vo_beat4": "Writing code got cheap. Shared clarity did not. Has AI sped up your team, or just filled your review queue?",
+            "shot1_l1": "Releases shouldn't",
+            "shot1_l2": "feel like risk.",
+            "shot2_l1": "Fragile infrastructure",
+            "shot2_l2": "stalls every team.",
+            "shot3_l1": "Automated cloud",
+            "shot3_l2": "from commit to live.",
+            "shot4_l1": "Full visibility",
+            "shot4_l2": "across every service.",
+            "shot5_l1": "Calmer engineering.",
+            "shot5_l2": "Dependable uptime.",
+            "vo_beat1": "Every software release should move your business forward, never trigger late-night emergencies or stalled customer operations.",
+            "vo_beat2": "When deployments rely on manual server steps and scattered configs, engineering teams spend more time fighting fires than building new capabilities.",
+            "vo_beat3": "Olven Technologies builds practical cloud and DevOps foundations that automate verification, standardize environments, and keep every layer predictable.",
+            "vo_beat4": "Real-time system telemetry gives your technical leaders clear visibility across APIs, databases, and active workloads before small issues impact clients.",
+            "vo_beat5": "Whether modernizing legacy infrastructure or launching a new platform, we connect clean software architecture with dependable cloud delivery.",
+            "vo_beat6": "Architect cleanly. Automate releases. Deliver without stress.",
         },
         "captions": {
-            "linkedin": "A quiet pattern is showing up across software teams: AI makes a solo developer feel twice as fast, yet whole teams often end up shipping slower.\n\nWhen generating 1,500 lines takes ten minutes, pull request queues explode. Teammates spend hours decoding unfamiliar code instead of moving the product forward.\n\nTyping was never the real bottleneck in team engineering. Shared understanding is. Small, clear changes with plain-English intent beat raw code volume every time.\n\nHas AI genuinely sped up your team's releases, or mostly crowded your review queue?",
-            "facebook": "AI makes a solo developer much faster, yet many engineering teams are shipping slower than before.\n\nWriting code got cheap, but reading and trusting 1,500-line pull requests did not. Keep changes small and intent clear.\n\nHas AI sped up your team or slowed down reviews?",
-            "instagram": "AI speeds up solo builders and often slows teams down.\n\nGenerating 1,500 lines takes minutes, but shared understanding still takes human clarity. Keep pull requests small and readable.\n\nHow has your team felt the shift?",
-            "threads": "Writing code got cheap. Shared understanding did not.\n\nThat is why AI makes solo builders faster while drowning teams in 1,500-line pull requests nobody truly trusts.",
-            "x": "AI makes solo devs faster and often slows teams down.\n\nGenerating 1,500 lines takes 10 minutes. Building shared understanding still takes small, clear pull requests.\n\nFaster shipping or heavier reviews on your team?",
+            "linkedin": "When every deployment feels like a gamble, engineering velocity slows to a crawl.\n\nAt Olven Technologies, our DevOps and full-stack engineering practice builds practical cloud, automation, and delivery foundations so releases stay calm and systems stay predictable as demand scales.\n\nEngineered for what's next.",
+            "facebook": "Software releases should feel predictable, not risky.\n\nOlven Technologies builds clean cloud, DevOps, and full-stack foundations that keep your systems calm, observable, and ready to scale.",
+            "instagram": "Calm releases start with disciplined cloud and DevOps foundations.\n\nWe connect polished product interfaces to reliable infrastructure built to scale.",
+            "threads": "If shipping a small update requires holding your breath, the bottleneck is infrastructure, not your team. Build calm, automated cloud delivery.",
+            "x": "Software releases should never feel like a gamble.\n\nOlven Technologies builds practical cloud, DevOps, and full-stack foundations engineered for calm uptime.",
         },
     },
     {
-        "content_pillar": "STUDIO_PHILOSOPHY",
-        "topic_slug": "invisible-craft-iceberg-software",
-        "source_signal": "Studio philosophy: what clients see on screen vs the 90% hidden craft underneath",
+        "content_pillar": "AI_AUTOMATION",
+        "topic_slug": "practical-ai-workflows-built-for-real-teams",
+        "source_signal": "Enterprise AI Workflow Explainer: Integrating voice, structured automation, and clean webhooks into real business apps",
         "source_url": "https://olventech.com",
-        "craft_format": "founder_field_note",
-        "diagram_type": "iceberg_depth",
-        "series_tag": "OLVEN FIELD NOTES · SOFTWARE CRAFT",
-        "headline": "Why calm software is the hardest kind to build",
-        "poster_line1": "Calm software looks simple.",
-        "poster_line2": "Because the hard work hides.",
-        "poster_accent_word": "hard work hides.",
-        "takeaway_one_liner": "Every quiet, effortless screen rests on dozens of thoughtful edge-case decisions.",
-        "youtube_title": "Why the calmest software is the hardest to build",
-        "tiktok_caption": "You only notice software engineering when something breaks. Calm, effortless apps look simple because someone cared about the 90% of edge cases sitting beneath the screen. #SoftwareCraft #Design #Engineering #OlvenTech",
-        "ui_teardown": {
-            "screen_title": "Payment & Checkout Recovery",
-            "before_badge": "HAPPY-PATH ONLY",
-            "before_items": [
-                {"label": "Wi-Fi drops mid-click", "value": "Blank white screen", "state": "bad"},
-                {"label": "User clicks Pay twice", "value": "Charged twice silently", "state": "bad"},
-                {"label": "Card declined", "value": "Error 500: NullReference", "state": "warn"},
+        "craft_format": "enterprise_it_explainer",
+        "video_format": "enterprise_it_explainer",
+        "diagram_type": "pipeline_convergence",
+        "series_tag": "AI WORKFLOWS · MOBILE & WEB",
+        "headline": "Practical AI workflows engineered into real everyday products",
+        "poster_line1": "Practical AI.",
+        "poster_line2": "Built for action.",
+        "poster_accent_word": "Built for action.",
+        "poster_badge": "AI WORKFLOWS · MOBILE · WEB",
+        "takeaway_one_liner": "Turn messy inputs into structured actions inside fast, dependable software.",
+        "youtube_title": "Turning Messy Daily Inputs Into Instant Structured Software Actions",
+        "tiktok_caption": "Most AI demos look impressive once and never touch real daily work. Real software engineering turns messy voice notes and raw inputs into structured, reliable actions in seconds. #AI #SoftwareEngineering #MobileApps #OlvenTech",
+        "explainer": {
+            "chaos_nodes": ["Messy Notes", "Missed Tasks", "Manual Entry", "Slow Follow-Up"],
+            "pipeline_title": "INTELLIGENT ACTION PIPELINE",
+            "pipeline_steps": ["Capture Input", "Structure Cleanly", "Trigger Action"],
+            "dashboard_title": "WORKFLOW AUTOMATION · ACTIVE",
+            "chart_label": "AUTOMATED TASK EXECUTION",
+            "dashboard_kpis": [
+                {"label": "VOICE INPUT", "value": "Under 2s"},
+                {"label": "WEBHOOKS", "value": "Connected"},
+                {"label": "SECURITY", "value": "AES-256"},
             ],
-            "callout_note": "Anyone can build the sunny-day demo. Trust is won on rainy days.",
-            "after_badge": "CALM PRODUCTION CRAFT",
-            "after_heading": "Your order is safe",
-            "after_sub": "Connection paused. We saved your cart and prevented any duplicate charge.",
-            "after_cta": "Retry cleanly in one tap",
-            "after_metric": "Reliability feels like peace of mind",
-        },
-        "diagram": {
-            "type": "iceberg_depth",
-            "title": "What makes software feel effortless",
-            "above_label": "VISIBLE ON SCREEN",
-            "above_items": ["Clean layout", "Fast interactions", "Clear buttons"],
-            "below_label": "HIDDEN CRAFT UNDERNEATH",
-            "below_items": ["Safe retries when Wi-Fi drops", "Calm human error copy", "Zero duplicate payments", "Clean data recovery"],
-        },
-        "field_note": {
-            "quote": "Good software feels like a quiet room. You never admire the wiring; you just finish your work in peace.",
-            "rules": [
-                {"num": "01", "title": "Design the failure state first", "detail": "Ask what the user sees when Wi-Fi drops, a card declines, or a form times out."},
-                {"num": "02", "title": "Protect people from accidental double clicks", "detail": "Never blame a human for clicking twice when a button looked slow."},
-                {"num": "03", "title": "Leave no dead ends", "detail": "Every error message should gently tell the person what happened and what to do next."},
+            "portfolio_feature": "edict",
+            "portfolio_title": "Edict",
+            "portfolio_sub": "Speak messy. Act in under 2s.",
+            "outcomes": [
+                {"num": "01", "label": "Instant Structured Capture"},
+                {"num": "02", "label": "Clean Webhook Automation"},
+                {"num": "03", "label": "Encrypted By Design"},
             ],
-            "reflection": "Which app do you genuinely enjoy opening every day, and why?",
+            "climax_words": ["Capture.", "Structure.", "Act."],
         },
         "reel_script": {
-            "chapter_1_title": "Calm software looks simple.",
-            "chapter_1_accent": "Because the hard work hides.",
-            "chapter_2_title": "Anyone can build the sunny-day demo.",
-            "chapter_2_sub": "Real trust is earned when Wi-Fi drops, a click happens twice, or a payment stalls.",
-            "chapter_3_title": "Three quiet habits of great builders.",
-            "chapter_3_sub": "Design failure states first. Guard every double click. Write calm human guidance.",
-            "chapter_4_title": "Craft is invisible until it's missing.",
-            "chapter_4_reflection": "Which app do you genuinely love using every day?",
-            "vo_beat1": "The calmest software always looks effortless on the surface. That is only because the hardest decisions stay invisible.",
-            "vo_beat2": "Anyone can build a smooth demo on fast office Wi-Fi. Real client trust is decided the moment a connection drops or someone clicks pay twice.",
-            "vo_beat3": "Great engineering teams design the failure states first, guard against accidental double writes, and replace raw error codes with calm guidance.",
-            "vo_beat4": "You rarely praise good software when it works. You just breathe easier. Which app do you genuinely enjoy opening every day?",
+            "shot1_l1": "Great AI feels",
+            "shot1_l2": "effortlessly fast.",
+            "shot2_l1": "Demos don't solve",
+            "shot2_l2": "daily friction.",
+            "shot3_l1": "Messy input to",
+            "shot3_l2": "structured action.",
+            "shot4_l1": "Meet Edict.",
+            "shot4_l2": "Act in under 2s.",
+            "shot5_l1": "Intelligence wired",
+            "shot5_l2": "into real tools.",
+            "vo_beat1": "Most AI demos look exciting on day one, then sit unused because they never fit into how busy teams actually work.",
+            "vo_beat2": "Important notes stay buried in voice memos, follow-ups slip through chat threads, and manual cleanup eats hours every week.",
+            "vo_beat3": "Real product engineering bridges that gap, transforming unstructured voice and raw business data into clean, reliable actions automatically.",
+            "vo_beat4": "Our flagship Android app Edict turns messy speech into structured tasks, encrypted cloud sync, and live webhooks in under two seconds.",
+            "vo_beat5": "At Olven Technologies, we embed practical AI directly into web, mobile, and enterprise workflows with strict security and crisp user design.",
+            "vo_beat6": "Capture faster. Structure cleanly. Act immediately.",
         },
         "captions": {
-            "linkedin": "The calmest software always looks deceptively simple. That is only because the hardest work stays out of sight.\n\nAnyone can build a sunny-day prototype on fast office Wi-Fi. Real trust is decided on rainy days: when someone loses signal mid-checkout, clicks submit twice, or hits an unexpected error.\n\nGood software feels like a quiet room. You don't stop to admire the wiring inside the walls. You just finish your work without stress.\n\nWhich product do you genuinely enjoy opening every single day?",
-            "facebook": "Good software looks effortless only because someone cared about the invisible 90%: what happens when Wi-Fi drops, a user clicks twice, or an error hits.\n\nCraft stays quiet until it is missing.\n\nWhich app do you genuinely enjoy using every day?",
-            "instagram": "Calm software feels like a quiet room. You never notice the wiring inside the walls; you just finish your work in peace.\n\nReal craft lives in the rainy-day edge cases.\n\nWhich app do you love opening every day?",
-            "threads": "Anyone can build a sunny-day demo. Real software craft is what happens when Wi-Fi drops mid-checkout and the app quietly keeps your work safe.\n\nWhich product actually respects your patience?",
-            "x": "Calm software looks simple only because the hard craft hides underneath: safe retries when Wi-Fi drops, zero double charges, human error messages.\n\nWhich app do you genuinely love using every day?",
+            "linkedin": "Impressive AI demos are easy to build. Reliable AI workflows that busy teams actually rely on every morning require serious software engineering.\n\nFrom our voice-first Android product Edict to custom web and webhook integrations, Olven Technologies turns messy real-world inputs into clean, encrypted, structured action.\n\nEngineered for what's next.",
+            "facebook": "The best AI never feels like another complicated tool to manage. It quietly turns messy daily inputs into clean, structured action.\n\nSee how Olven Technologies builds practical AI into real web, mobile, and business platforms.",
+            "instagram": "Real AI craft is not a flashy prompt box. It is turning messy daily work into clean, structured action in seconds.\n\nBuilt by Olven Technologies.",
+            "threads": "Nobody wants another AI chatbot tab to babysit. People want software that turns messy voice and notes into clean action automatically.",
+            "x": "Skip flashy AI demos.\n\nOlven Technologies embeds practical AI, webhooks, and clean mobile/web craft directly into real daily workflows.",
         },
     },
     {
-        "content_pillar": "CLIENT_REALITY",
-        "topic_slug": "when-not-to-build-custom-software",
-        "source_signal": "Honest agency guidance: how to decide between off-the-shelf SaaS and custom software",
+        "content_pillar": "BRAND_SHOWCASE",
+        "topic_slug": "olven-technologies-agency-showreel-engineered",
+        "source_signal": "Extended Mixed-Media Agency Showreel showcasing verified OlvenTech services and flagship portfolio builds",
         "source_url": "https://olventech.com",
-        "craft_format": "visual_mental_model",
-        "diagram_type": "matrix_2x2",
-        "series_tag": "FOUNDER DECISIONS · BUILD VS BUY",
-        "headline": "When you should not build custom software",
-        "poster_line1": "Don't build custom code",
-        "poster_line2": "where boring SaaS wins.",
-        "poster_accent_word": "boring SaaS wins.",
-        "takeaway_one_liner": "Save custom engineering for the exact workflow that makes clients choose you.",
-        "youtube_title": "When you should NOT build custom software",
-        "tiktok_caption": "An honest software partner should sometimes tell you NOT to build. Rent boring tools for standard back-office work, and invest custom engineering only where your edge lives. #StartupFounders #Software #Business #OlvenTech",
-        "ui_teardown": {
-            "screen_title": "Roadmap Budget Check",
-            "before_badge": "BUILDING EVERYTHING",
-            "before_items": [
-                {"label": "Custom Billing Portal", "value": "6 weeks spent rebuilding Stripe", "state": "bad"},
-                {"label": "Custom Internal CRM", "value": "5 weeks spent rebuilding HubSpot", "state": "warn"},
-                {"label": "Core Customer Experience", "value": "Delayed 3 months", "state": "bad"},
+        "craft_format": "agency_sizzle_extended",
+        "video_format": "agency_sizzle_extended",
+        "diagram_type": "portfolio_showcase",
+        "series_tag": "OLVEN TECHNOLOGIES · SHOWREEL",
+        "headline": "Olven Technologies: Custom software, cloud, and digital systems built to last",
+        "poster_line1": "Software",
+        "poster_line2": "built to last.",
+        "poster_accent_word": "built to last.",
+        "poster_badge": "CUSTOM SOFTWARE · CLOUD · AI",
+        "takeaway_one_liner": "From first brief to production system, Olven Technologies builds dependable technology.",
+        "youtube_title": "Olven Technologies | Custom Software, Cloud & Digital Systems",
+        "tiktok_caption": "From multi-tenant manufacturing ledgers to voice-first mobile apps and real-time GPU web experiences, Olven Technologies engineers digital products and cloud systems built to last. #SoftwareStudio #WebDevelopment #Cloud #OlvenTech",
+        "explainer": {
+            "chaos_nodes": ["Custom Apps", "Web & Mobile", "Cloud DevOps", "IT Systems"],
+            "pipeline_title": "HOW OLVEN TECHNOLOGIES BUILDS",
+            "pipeline_steps": ["Start With Signal", "Make Complex Usable", "Build For Scale"],
+            "dashboard_title": "SELECTED WORK · OLVENTECH.COM",
+            "chart_label": "END-TO-END PRODUCT DELIVERY",
+            "dashboard_kpis": [
+                {"label": "SKUVO", "value": "B2B Ledger"},
+                {"label": "EDICT", "value": "Voice AI"},
+                {"label": "WEB GPU", "value": "Spatial"},
             ],
-            "callout_note": "Rebuilding solved back-office tools steals months from your actual edge.",
-            "after_badge": "FOCUSED INVESTMENT",
-            "after_heading": "Custom only where clients feel it",
-            "after_sub": "Standard SaaS underneath, bespoke craft on your signature workflow.",
-            "after_cta": "Ship core advantage in weeks",
-            "after_metric": "Every dollar works on differentiation",
-        },
-        "diagram": {
-            "type": "matrix_2x2",
-            "title": "Where custom engineering actually pays off",
-            "x_axis": "HOW UNIQUE TO YOUR BUSINESS",
-            "y_axis": "HOW MUCH CLIENTS FEEL IT",
-            "quadrants": [
-                {"pos": "tl", "label": "CONFIGURE", "desc": "Checkout & auth"},
-                {"pos": "tr", "label": "BUILD CUSTOM", "desc": "Your core product edge"},
-                {"pos": "bl", "label": "BUY SAAS", "desc": "Payroll, email, accounting"},
-                {"pos": "br", "label": "CONNECT CLEANLY", "desc": "Internal ops & automation"},
+            "portfolio_feature": "skuvo",
+            "portfolio_title": "Skuvo",
+            "portfolio_sub": "Manufacturing & B2B Ledger.",
+            "outcomes": [
+                {"num": "01", "label": "Custom Software & Platforms"},
+                {"num": "02", "label": "Web, Mobile & Cloud Systems"},
+                {"num": "03", "label": "Full-Stack & IT Services"},
             ],
-        },
-        "field_note": {
-            "quote": "A trustworthy software partner protects your runway, even when that means telling you to use a $30 tool instead of hiring them.",
-            "rules": [
-                {"num": "01", "title": "Buy anything customers never differentiate you on", "detail": "Payroll, invoicing, and standard email belong on proven platforms."},
-                {"num": "02", "title": "Connect tools lightly before rebuilding them", "detail": "Clean integrations solve 80% of operational pain at a fraction of the maintenance cost."},
-                {"num": "03", "title": "Pour custom craft into your signature moment", "detail": "Build bespoke software where speed, experience, or IP wins you the customer."},
-            ],
-            "reflection": "Have you ever built something custom that a simple tool could have handled?",
+            "climax_words": ["Design.", "Engineer.", "Ship."],
         },
         "reel_script": {
-            "chapter_1_title": "Don't build custom code",
-            "chapter_1_accent": "where boring SaaS wins.",
-            "chapter_2_title": "Where founders quietly burn months.",
-            "chapter_2_sub": "Rebuilding billing, permissions, and internal admin tools nobody buys you for.",
-            "chapter_3_title": "A simple four-box filter.",
-            "chapter_3_sub": "Rent standard back-office tools. Invest bespoke engineering strictly where your edge lives.",
-            "chapter_4_title": "Good partners protect your runway.",
-            "chapter_4_reflection": "Have you ever built custom when a simple tool was enough?",
-            "vo_beat1": "As a software studio, one of the most honest things we tell founders is when not to build custom software.",
-            "vo_beat2": "Too many growing teams burn three months rebuilding billing portals or internal CRMs, which is work that customers never even notice.",
-            "vo_beat3": "Use a simple filter: rent boring, proven tools for standard back-office jobs, and pour custom engineering strictly into the experience that makes clients choose you.",
-            "vo_beat4": "A real partner protects your runway, not their invoice. Have you ever built something custom that a simple tool could have solved?",
+            "shot1_l1": "Most software",
+            "shot1_l2": "slows you down.",
+            "shot2_l1": "We engineer",
+            "shot2_l2": "what's next.",
+            "shot3_l1": "From first brief",
+            "shot3_l2": "to live production.",
+            "shot4_l1": "One studio.",
+            "shot4_l2": "Every layer.",
+            "shot5_l1": "Built for",
+            "shot5_l2": "real scale.",
+            "vo_beat1": "Most business software slows teams down with clunky screens and fragmented infrastructure. We believe technology should move your work forward.",
+            "vo_beat2": "At Olven Technologies, we bring sharp product thinking and disciplined full-stack engineering together to build systems that actually last.",
+            "vo_beat3": "From Skuvo, our multi-tenant operations ledger, to Edict, our sub-two-second voice-first Android platform, we turn ambitious briefs into working products.",
+            "vo_beat4": "We also craft living interactive web instruments, pairing spatial graphics and editorial precision with fast, dependable cloud foundations.",
+            "vo_beat5": "Whether you need custom software, mobile platforms, DevOps, or hands-on IT services, our team owns every layer cleanly.",
+            "vo_beat6": "Design with clarity. Engineer with discipline. Ship what comes next.",
         },
         "captions": {
-            "linkedin": "As a software studio, one of the most important things we can tell a founder is when not to build custom software.\n\nWe still see sharp teams burn three months building bespoke internal admin panels or custom billing logic, stealing time directly from the product experience customers actually pay for.\n\nA simple filter we share at Olven Tech: buy boring, proven tools for standard back-office work, connect them cleanly, and reserve custom engineering for the exact workflow that sets your business apart.\n\nHave you ever built something from scratch that an off-the-shelf tool could have handled?",
-            "facebook": "An honest software partner should tell you when NOT to build.\n\nBuy boring, proven SaaS for standard back-office work, and save custom engineering for the exact experience that makes customers choose you.\n\nEver built something custom that a simple tool could have handled?",
-            "instagram": "Don't spend three months writing custom code for solved back-office problems.\n\nRent boring SaaS underneath. Invest bespoke craft strictly where your customers feel your difference.\n\nEver overbuilt something a simple tool could have done?",
-            "threads": "Hot take from a software studio: half the time a business asks for custom software, connecting two boring existing tools is the smarter move.\n\nSave custom code for your real edge.",
-            "x": "An honest software studio tells you when NOT to build custom.\n\nBuy boring SaaS for back-office work. Invest bespoke engineering strictly where customers feel your edge.\n\nEver built something a simple tool could have handled?",
+            "linkedin": "We turn ambitious briefs into considered digital products, intelligent infrastructure, and software systems built to last.\n\nFrom custom operational platforms like Skuvo to voice-first mobile apps like Edict and real-time GPU web experiences, Olven Technologies partners with growing teams across custom software, cloud, DevOps, and IT services.\n\nBring the unfinished brief. Let's build what comes next.",
+            "facebook": "From first brief to production system, Olven Technologies builds custom software, web and mobile apps, cloud infrastructure, and dependable IT systems built to last.\n\nExplore our selected work at olventech.com.",
+            "instagram": "Product thinking meets disciplined full-stack engineering.\n\nCustom software, web & mobile platforms, cloud DevOps, and living interactive builds by Olven Technologies.",
+            "threads": "Good engineering starts with the real question on the table. Custom software, mobile apps, and cloud systems engineered for what's next.",
+            "x": "Custom software, web & mobile apps, full-stack cloud, and IT systems engineered to last.\n\nExplore what Olven Technologies builds at olventech.com.",
+        },
+    },
+    {
+        "content_pillar": "FULLSTACK_IT",
+        "topic_slug": "executive-company-profile-how-olven-works",
+        "source_signal": "Corporate Profile Explainer (What a Story dN7ZpFh14vs style): OlvenTech 3-step engineering discipline",
+        "source_url": "https://olventech.com",
+        "craft_format": "corporate_profile_explainer",
+        "video_format": "corporate_profile_explainer",
+        "diagram_type": "cloud_layers",
+        "series_tag": "OLVEN TECHNOLOGIES · PROFILE",
+        "headline": "A thoughtful technology partner for ambitious software work",
+        "poster_line1": "From brief to",
+        "poster_line2": "live product.",
+        "poster_accent_word": "live product.",
+        "poster_badge": "SELECTED WORK · 2026",
+        "takeaway_one_liner": "Start with the signal. Make the complex usable. Build for the next decision.",
+        "youtube_title": "Inside Olven Technologies: How We Build Dependable Business Software",
+        "tiktok_caption": "Good software work starts before a single line of code is written. Here is how Olven Technologies partners with teams to turn complex operational problems into clean, lasting digital systems. #TechPartner #SoftwareDevelopment #ITServices #OlvenTech",
+        "explainer": {
+            "chaos_nodes": ["Unclear Scope", "Legacy Debt", "Fragmented IT", "Slow Delivery"],
+            "pipeline_title": "THE OLVEN DELIVERY METHOD",
+            "pipeline_steps": ["01 Signal", "02 Usability", "03 Longevity"],
+            "dashboard_title": "FULL-STACK DELIVERY · VERIFIED",
+            "chart_label": "LONG-TERM SYSTEM CLARITY",
+            "dashboard_kpis": [
+                {"label": "DISCOVERY", "value": "Focused"},
+                {"label": "INTERFACE", "value": "Intuitive"},
+                {"label": "FOUNDATION", "value": "Scalable"},
+            ],
+            "portfolio_feature": "skuvo",
+            "portfolio_title": "Full-Stack Craft",
+            "portfolio_sub": "Interfaces & infrastructure built as one.",
+            "outcomes": [
+                {"num": "01", "label": "Start With the Signal"},
+                {"num": "02", "label": "Make the Complex Usable"},
+                {"num": "03", "label": "Build for the Next Decision"},
+            ],
+            "climax_words": ["Clarity.", "Craft.", "Reliability."],
+        },
+        "reel_script": {
+            "shot1_l1": "Good work starts",
+            "shot1_l2": "before the code.",
+            "shot2_l1": "Complex tech made",
+            "shot2_l2": "clear and usable.",
+            "shot3_l1": "Three principles.",
+            "shot3_l2": "Zero guesswork.",
+            "shot4_l1": "Polished interfaces.",
+            "shot4_l2": "Solid foundations.",
+            "shot5_l1": "One capable team",
+            "shot5_l2": "beside your work.",
+            "vo_beat1": "Good software work starts long before anyone writes code. It starts by getting close to the real people, constraints, and outcomes that matter.",
+            "vo_beat2": "Too many technology projects add complexity without clarity, leaving teams with brittle systems nobody enjoys running.",
+            "vo_beat3": "At Olven Technologies, every engagement follows three quiet principles: start with the signal, make the complex usable, and build for the next decision.",
+            "vo_beat4": "We design clean web and mobile interfaces wired directly into resilient APIs, databases, and practical cloud infrastructure.",
+            "vo_beat5": "From custom operational platforms to hands-on IT services, we bring calm technical order to ambitious growing organizations.",
+            "vo_beat6": "Clarity in strategy. Craft in code. Reliability in production.",
+        },
+        "captions": {
+            "linkedin": "Good software work starts before a single line of code is written.\n\nAt Olven Technologies, we follow three simple principles on every project:\n01. Start with the signal: understand the real people and constraints first.\n02. Make the complex usable: every screen and API should make the next right action effortless.\n03. Build for the next decision: leave behind clean foundations that grow with your team.\n\nPut the real question on the table at olventech.com.",
+            "facebook": "At Olven Technologies, we bring product thinking and practical engineering together: start with the signal, make the complex usable, and build systems designed to last.",
+            "instagram": "01 Start with the signal.\n02 Make the complex usable.\n03 Build for the next decision.\n\nOlven Technologies. Engineered for what's next.",
+            "threads": "Good software work starts before the code. Understand the real operational tension first, then build the cleanest system that resolves it.",
+            "x": "How Olven Technologies builds software that lasts:\n01 Start with the signal\n02 Make the complex usable\n03 Build for the next decision",
         },
     },
 ]
-
-
-def build_craft_fallback_spec(seq_index: int, day_num: int, slot: str, media_type: str, memory: dict) -> dict:
-    """Returns the next unposted high-trust Olven 12.0 human craft essay."""
-    posted_slugs = {str(e.get("topic_slug", "")).lower() for e in memory.get("entries", [])}
-    chosen = None
-    for idx in range(len(CURATED_CRAFT_ESSAYS_12)):
-        cand = CURATED_CRAFT_ESSAYS_12[(int(seq_index) + idx) % len(CURATED_CRAFT_ESSAYS_12)]
-        if cand["topic_slug"].lower() not in posted_slugs:
-            chosen = copy.deepcopy(cand)
-            break
-    if chosen is None:
-        chosen = copy.deepcopy(CURATED_CRAFT_ESSAYS_12[int(seq_index) % len(CURATED_CRAFT_ESSAYS_12)])
-
-    rig = choose_next_craft_rig(memory, seq_index)
-    chosen["doc_id"] = f"FIELD NOTE #{day_num:02d} ({slot.upper()})"
-    chosen["generation_mode"] = "CURATED_CRAFT_LIBRARY_12"
-    chosen["art_engine"] = "olven-12.0-human-craft-studio"
-    chosen["visual_archetype"] = rig["visual_archetype"]
-    chosen["editorial_mode"] = rig["visual_archetype"]
-    chosen["craft_format"] = rig["craft_format"]
-    chosen["viral_format"] = rig["craft_format"]
-    chosen["poster_layout"] = rig["craft_format"]
-    chosen["diagram_type"] = chosen.get("diagram", {}).get("type") or rig["diagram_type"]
-    chosen["accent_hex"] = rig["accent_hex"]
-    chosen["reel_mode"] = rig["reel_mode"]
-    chosen["poster_headline"] = f"{chosen['poster_line1']}\n{chosen['poster_line2']}"
-    chosen["visual_metaphor"] = f"{chosen['topic_slug']}_{rig['craft_format']}_{rig['visual_archetype']}"
-    chosen["svg_fingerprint"] = f"craft12_{day_num}_{slot.lower()}_{chosen['topic_slug'][:16]}"
-    chosen["media_type"] = media_type
-    chosen["seq_index"] = seq_index
-    return chosen

@@ -117,17 +117,17 @@ def main():
     spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
 
     print(
-        f"[2/6] Rendering Olven 12.0 Human Craft Editorial Posters "
-        f"[format={spec.get('craft_format')}, diagram={spec.get('diagram_type')}, "
+        f"[2/6] Rendering Olven 13.0 Mixed-Media Agency Billboard Posters "
+        f"[format={spec.get('video_format')}, style={spec.get('poster_style')}, "
         f"pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}] via Playwright..."
     )
     run_cmd(["node", str(BASE_DIR / "render_case_study.js"), str(spec_path), str(wave_dir)])
 
-    print(f"[3/6] Writing authentic founder-voice captions for {day_label}...")
+    print(f"[3/6] Writing executive B2B captions for {day_label}...")
     for plat, txt in spec["captions"].items():
         (wave_dir / f"{plat}-caption.txt").write_text(txt.strip() + "\n", encoding="utf-8")
 
-    print(f"[4/6] Running Olven 12.0 Human Authenticity & Visual Uniqueness Gate on {wave_dir}...")
+    print(f"[4/6] Running Olven 13.0 Quality & Visual Uniqueness Gate on {wave_dir}...")
     max_attempts = 6
     for attempt in range(1, max_attempts + 1):
         res = subprocess.run(
@@ -144,8 +144,8 @@ def main():
     else:
         raise RuntimeError(f"3-Layer Quality Gate blocked {day_label} after {max_attempts} self-healing attempts.")
 
-    reel_scope = "all active platforms" if media_type == "video" else "TikTok + YouTube Shorts (while active feed platforms get bespoke Editorial Spread)"
-    print(f"[5/6] Rendering 9:16 (1080x1920) 30fps Olven 12.0 Craft Documentary Reel [{spec.get('craft_format')}] for {reel_scope}...", flush=True)
+    reel_scope = "all active platforms" if media_type == "video" else "TikTok + YouTube Shorts (while active feed platforms get Mixed-Media Billboard Poster)"
+    print(f"[5/6] Rendering 32-40s 9:16 (1080x1920) 30fps Olven 13.0 Video [{spec.get('video_format')}] for {reel_scope}...", flush=True)
     os.environ["OLVEN_SEQ_INDEX"] = str(seq_index)
     subprocess.run(["node", str(BASE_DIR / "render_video.js"), str(spec_path), str(wave_dir)], check=True)
 
@@ -155,7 +155,7 @@ def main():
     for sc_img in wave_dir.glob("scene_*.jpg"):
         sc_img.unlink(missing_ok=True)
 
-    print(f"[6/6] Staging verified {day_label} ({media_type} + Olven 12.0 Craft Reel [{spec.get('craft_format', 'craft_ui_teardown')}]) package into ./live_out/...")
+    print(f"[6/6] Staging verified {day_label} ({media_type} + Olven 13.0 [{spec.get('video_format', 'enterprise_it_explainer')}]) package into ./live_out/...")
     stage_files = [
         "linkedin.png", "facebook.png", "instagram.png", "x.png",
         "linkedin-caption.txt", "facebook-caption.txt", "instagram-caption.txt",
@@ -174,7 +174,7 @@ def main():
     wave_slug = f"day{day_num}_{slot.lower()}"
     wave_cdn_base = f"https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/{wave_slug}"
     wave_raw_base = f"https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/{wave_slug}"
-    hn_top = (signals.get("craft_essays") or signals.get("hn_frontpage") or [{"title": "Olven Tech Human Craft Studio"}])[0].get("title", "")
+    hn_top = (signals.get("craft_essays") or signals.get("hn_frontpage") or [{"title": "Olven Technologies Studio"}])[0].get("title", "")
     video_url = ""
     src_mp4 = wave_dir / "walkthrough-video.mp4"
     if src_mp4.exists():
@@ -194,7 +194,7 @@ def main():
         media_type=media_type,
         spec=spec,
         linkedin_text=linkedin_final,
-        generation_mode=spec.get("generation_mode", "CURATED_CRAFT_LIBRARY_12"),
+        generation_mode=spec.get("generation_mode", "CURATED_ENTERPRISE_13"),
     )
 
     manifest = {
@@ -203,14 +203,15 @@ def main():
         "slot": slot,
         "seq_index": seq_index,
         "media_type": media_type,
-        "craft_format": spec.get("craft_format", "craft_ui_teardown"),
-        "viral_format": spec.get("craft_format", "craft_ui_teardown"),
-        "diagram_type": spec.get("diagram_type", "comparison_split"),
-        "content_pillar": spec.get("content_pillar", "CLIENT_REALITY"),
-        "generation_mode": spec.get("generation_mode", "CURATED_CRAFT_LIBRARY_12"),
-        "art_engine": spec.get("art_engine", "olven-12.0-human-craft-studio"),
+        "video_format": spec.get("video_format", "enterprise_it_explainer"),
+        "craft_format": spec.get("craft_format", "enterprise_it_explainer"),
+        "viral_format": spec.get("video_format", "enterprise_it_explainer"),
+        "diagram_type": spec.get("diagram_type", "pipeline_convergence"),
+        "content_pillar": spec.get("content_pillar", "CUSTOM_SOFTWARE"),
+        "generation_mode": spec.get("generation_mode", "CURATED_ENTERPRISE_13"),
+        "art_engine": spec.get("art_engine", "olven-13.0-enterprise-motion-studio"),
         "source_signal": spec.get("source_signal", hn_top),
-        "source_url": spec.get("source_url", ""),
+        "source_url": spec.get("source_url", "https://olventech.com"),
         "generated_at_utc": now_utc,
         "visual_archetype": spec.get("visual_archetype"),
         "poster_layout": spec.get("poster_layout"),

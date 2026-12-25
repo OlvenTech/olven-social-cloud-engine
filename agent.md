@@ -1,51 +1,46 @@
-# Olven Tech (`olventech.com`) — Human Craft & Visual Storytelling Constitution (`agent.md`)
+# Olven Technologies (`olventech.com`) — Enterprise IT Explainer & Mixed-Media Agency Studio (`agent.md`)
 
-> **Status:** ACTIVE MANDATORY SPECIFICATION FOR ALL AGENTS & RENDERERS (Olven Tech 12.0)
-> **Design Standard:** Stripe Press × Linear × 37signals × Vox Visual Essays
-> **Primary Objective:** Earn genuine human trust, saves, thoughtful replies, and inbound software-client conversations across Facebook, X, Threads, TikTok, YouTube Shorts, Instagram, and LinkedIn (honoring `config/platform_toggles.json`).
-
----
-
-## 1. Olven 12.0 — Human Craft Architecture (`human_craft_studio.py`)
-
-### 1.1 Anti-Tabloid Signal Curator + Founder Story Priority Queue
-- **Real Founder Stories First (`config/founder_stories.json`):** Any wave checks `config/founder_stories.json` for entries with `"status": "ready"`. When a founder or co-founder drops a real studio observation, client lesson, or product story, Olven 12.0 prioritizes it over external feeds and automatically marks it `"used"` after rendering.
-- **Anti-Tabloid Signal Gate:** External feeds (Hacker News, Lobsters, Dev.to, Martin Fowler, Stripe, Linear, Pragmatic Engineer) are scored strictly for **human software craft, UX empathy, product clarity, and architectural durability**. Tabloid AI gossip (`wedding`, `opera`, `polyamorous`, `cyberattack`, `shocking`, `obsolete`, `replaced`, clickbait) is hard-blocked before reaching the writer.
-- **4 Human Trust Pillars:** `CLIENT_REALITY` (real software & operations empathy), `VISUAL_BLUEPRINT` (clear system & UI thinking), `HUMAN_LENS` (calm perspective on AI & builders), `STUDIO_PHILOSOPHY` (honest engineering craft & long-term software standards).
-
-### 1.2 Three Tactile, Story-Bound Editorial Formats (Zero Abstract Neon Shapes / Zero AI-Slop Cartoons)
-1. **`craft_ui_teardown` (Real Software UI Anatomy):**
-   - Renders realistic, authentic **Before → After** product screens (tables, workflows, alerts, approval queues) with terracotta designer margin callouts explaining the exact human friction and how thoughtful product engineering calms it.
-2. **`visual_mental_model` (Stripe Press × Vox Story-Bound Diagrams):**
-   - Rotates 6 conceptual diagrams directly mapped to the essay's mechanism: `comparison_split`, `funnel_clarity`, `loop_vs_line`, `iceberg_depth`, `matrix_2x2`, and `timeline_evolution` — progressively drawn beat-by-beat in Reels and framed like editorial plates on posters.
-3. **`founder_field_note` (Collectible Studio Notebook Spread):**
-   - Archival linen/charcoal editorial field card featuring a hand-drawn ink underline, a candid first-person founder pull-quote, and 3 concrete, saveable practical builder rules (`01`, `02`, `03`).
-
-### 1.3 Four Warm Archival Alternating Light ↔ Dark Worlds
-- `archival_linen` (Light `#F6F2EA` · Terracotta `#C2412D`)
-- `studio_charcoal` (Dark `#141518` · Warm Ochre `#D99138`)
-- `sage_monograph` (Light `#EFECE4` · Botanical Forest `#1F5E4B`)
-- `midnight_espresso` (Dark `#171412` · Editorial Cobalt `#5A8EE6`)
-
-### 1.4 Zero "AI Bot" Chrome & A24/Vox Editorial Subtitles
-- **Strictly Banned UI Tropes:** Stories progress segments, blinking recording dots, fake animated audio waveforms, ALL-CAPS glowing neon subtitle boxes, pulsing `"COMMENT:"` engagement-bait pills, and generic geometric orbs/polygons.
-- **Editorial Subtitles:** Calm sentence-case captions on a soft warm floating card, gently emphasizing the spoken word in the world's accent ink with a refined 3px underline, synced to exact ElevenLabs character/word timestamps.
-
-### 1.5 Warm Acoustic Audio & Snappy 2.30s Signature White Swash Outro
-- **Voiceover (`mix_reel_sfx.py`):** ElevenLabs warm conversational studio voice (`stability: 0.62`, `similarity_boost: 0.80`, `style: 0.10`) with natural `0.24–0.30s` breathing pauses between beats.
-- **Music Beds:** Exclusively warm acoustic felt piano and Rhodes coffee jazz (`nyc_felt_piano_mvt1..3`, `zine_lofi_rhodes_coffee`, `zine_bossa_studio_wink`), gently sidechain-ducked under voice and faded cleanly before the outro.
-- **Signature 2.30s `OV Olventech` White Swash Outro (`OUTRO_DUR = 2.30s`):** Preserves the exact Pure White curved liquid swash wipe → Circle-to-Infinity ribbon morph → breathing 660px `OV Olventech` logo (`assets/logo_black_on_white.png`) → `Built clean.` → Signal Green dot + `olventech.com` + voice-matched `"Olven Tech. Built clean."`.
+> **Status:** ACTIVE MANDATORY SPECIFICATION FOR ALL AGENTS & RENDERERS (Olven Tech 13.0)
+> **Design Standard:** What a Story (Enterprise IT & Cloud Explainers, ~75%) × Motion The Agency (Extended Mixed-Media Sizzle Reels, ~25%)
+> **Operating Cost:** `$0` Forever (vetted commercial-license Mixkit HD footage + live `olventech.com` portfolio builds + existing free-tier Gemini & ElevenLabs).
+> **Distribution:** Autonomous 2×/day across active platforms via `config/platform_toggles.json` (`facebook`, `x`, `threads`, `tiktok`, `youtube` active; `linkedin` & `instagram` toggleable anytime).
 
 ---
 
-## 2. Hard Human Authenticity Gate (`lint_human_quality.py`)
+## 1. Olven Tech 13.0 — 8-Wave Weighted Format Architecture (`human_craft_studio.py`)
 
-- Blocks em-dashes (`—`), LLM clichés (`delve`, `tapestry`, `seamless`, `game-changer`, `elevate`, `unlock`, etc.), tabloid clickbait (`here is how`, `100% secured`, `comment below`, `wedding`, `obsolete`), unverifiable hype claims, outbound URLs, feed hashtag spam (`<= 1`, banning `#Shorts`/`#TechNews`/`#Viral`), `contact@olventech.com` sales spam on trust pillars, repetitive hooks, and >18% 4-gram overlap.
-- Validates every rendered MP4 against the Make.com & Meta Reels broadcast contract (`< 4.5 MiB` target / `< 4.72 MiB` hard ceiling, `1080×1920`, `30/1` CFR, `yuv420p` TV Rec.709, `has_b_frames=0`, `2.0s` closed GOP, `48 kHz` stereo AAC `-14 LUFS`, zero `elst`, `+faststart`).
+### 1.1 Format Mix (~75% 35–40s Enterprise IT Explainers + ~25% 32–35s Extended Mixed-Media Sizzle)
+1. **`enterprise_it_explainer` (40%, 36–40s):**
+   - 6-beat authoritative ElevenLabs commercial VO over vetted Mixkit HD corporate/engineering footage.
+   - Animated fragmented chaos nodes (`chaos_nodes` with pulsing fault vectors) → whip-wipe → 3-stage glowing **Unified Architecture Pipeline** (`01 → 02 → 03` with moving energy pulses) → floating cropped **`Skuvo` / `Edict`** real OlvenTech build + 3-tile qualitative KPI strip → 3 bold `48px` client outcomes → 3-word dual-polarity climax → locked `2.50s` Pure White Swash `OV Olventech` Outro.
+2. **`saas_dashboard_explainer` (25%, 35–38s):**
+   - Same 6-beat executive narrative arc, featuring a full-motion **Animated Dark Enterprise SaaS Telemetry Dashboard** (progressive left-to-right glowing area chart, animated KPI cards, live verification rows, and animated glowing vector cursor click ripple).
+3. **`corporate_profile_explainer` (10%, 36–38s):**
+   - Executive company profile blending boardroom/architecture/team cinema with OlvenTech's 3 verified principles (`/01 Start with the signal`, `/02 Make the complex usable`, `/03 Build for the next decision`) and real `olventech.com` proofs.
+4. **`agency_sizzle_extended` (25%, 32–35s):**
+   - Extended Motion-The-Agency style 12-cut mixed-media agency showreel: twilight tower drone → coding hands → `Skuvo` → `Edict` → engineer macro → 4-build rapid GPU web showreel (`Aphelion` / `Caustic` / `Solstice` / `The Claremont`) → unified capabilities pipeline → studio team + 3 verified service bars → glass skyscrapers → `Design./Engineer./Ship.` climax → locked `2.50s` `OV Olventech` Outro.
+
+### 1.2 Mixed-Media Agency Billboard Posters (`render_case_study.js`)
+Alternates strictly between **Obsidian Dark** (`#070709` / `#090C0E`) and **Warm Alabaster Light** (`#F4EFE6` / `#F6F1E8`) across 4 giant-type styles (`92–118px` 2-line headlines, zero walls of tiny text):
+- `obsidian_cinema_showcase` (Obsidian Dark + Brushed Brass)
+- `alabaster_portfolio_triptych` (Warm Alabaster + Deep Emerald)
+- `obsidian_architecture_billboard` (Obsidian Cloud + Signal Emerald)
+- `alabaster_cinema_split` (Editorial Stone + Warm Bronze)
+
+### 1.3 Verified `olventech.com` Brand Truth & Zero-Fabrication Rule
+- Only reference verified Olven Technologies services (`Custom solutions`, `Web & mobile`, `Full-stack systems`, `DevOps`, `Game development`, `IT services`), verified builds (`Skuvo`, `Edict`, `Aphelion`, `Caustic`, `Solstice`, `The Claremont`), and official tagline (`"Engineered for What's Next."`).
+- **NEVER fabricate percentages, dollar savings, fake client names, or unverified claims.**
+
+---
+
+## 2. Hard Broadcast, Make.com & Quality Gates
+- **Make.com Free Tier & Broadcast MP4 Gate (`render_video.js`):** `< 4.55 MiB` target (`< 4.72 MiB` hard cap via adaptive bitrate ladder), `1080×1920`, `30/1` CFR, `yuv420p` TV Rec.709, `has_b_frames=0`, `2.0s` closed GOP, `48 kHz` stereo AAC `-14 LUFS`, zero `elst`, `+faststart`.
+- **Mandatory Locked Outro (`2.50s`):** Pure White Curved Liquid Swash → Circle-to-Infinity Morph → 660px `OV Olventech` mark → `Engineered for what's next.` → emerald dot `olventech.com`.
+- **Copy & Uniqueness Gate (`lint_human_quality.py`):** Blocks em-dashes, LLM clichés, tabloid clickbait, outbound URLs, feed hashtag clutter, duplicate hooks, and >18% 4-gram overlap.
 
 ---
 
 ## 3. Operational Controls
-
-- **Per-Platform Toggle:** `config/platform_toggles.json` allows instant 1-line pause/resume of any platform without touching workflows or credentials.
-- **Founder Story Override:** Add real studio stories to `config/founder_stories.json` with `"status": "ready"` to have the very next automated wave feature authentic first-hand company craft.
+- **Per-Platform Toggle:** `config/platform_toggles.json` pauses/resumes any platform cleanly without altering workflows or credentials.
+- **Founder Story Override:** Drop real studio stories into `config/founder_stories.json` with `"status": "ready"` to prioritize them in the next wave.
+- **Media Cache:** `~/.cache/olven_cinema` caches all 17 vetted Mixkit HD clips and 6 live `olventech.com` portfolio PNGs across CI runs.

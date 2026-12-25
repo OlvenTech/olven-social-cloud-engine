@@ -1,11 +1,11 @@
-name: Olven Tech 12.0 — Human Craft & Visual Storytelling Studio & 2x/Day Publisher
+name: Olven Tech 13.0 — Enterprise IT Explainer & Mixed-Media Agency Studio (2x/Day)
 
-# Runs autonomously 2x/day on GitHub Actions free minutes (honoring config/platform_toggles.json).
-# Rotates 3 tactile editorial craft formats (craft_ui_teardown, visual_mental_model, founder_field_note)
-# across 4 warm archival worlds, prioritizes real founder stories in config/founder_stories.json,
-# filters out tabloid AI clickbait, uses warm felt-piano/Rhodes audio + A24/Vox editorial subtitles,
-# and closes with the snappy 2.30s OV Olventech White Swash Outro.
-# Also supports manual workflow_dispatch anytime (including publish_only='true' to publish a staged wave).
+# Runs autonomously 2x/day on GitHub Actions free minutes ($0 API forever, honoring config/platform_toggles.json).
+# 8-wave weighted cycle: ~75% What-a-Story style 35-40s Enterprise IT/Cloud/Profile Explainers
+# (enterprise_it_explainer, saas_dashboard_explainer, corporate_profile_explainer)
+# + ~25% Motion-The-Agency style 32-35s Extended Mixed-Media Agency Sizzle Reels (agency_sizzle_extended),
+# compositing vetted HD Mixkit cinema footage + live olventech.com builds + animated architecture pipelines
+# & interactive SaaS dashboards + ElevenLabs commercial VO + locked 2.50s OV Olventech White Swash Outro.
 on:
   schedule:
     - cron: '23 6 * * *'   # 06:23 UTC = 11:23 AM PKT (Morning Wave Primary — off-peak minute)
@@ -77,14 +77,15 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Cache pip & node_modules for fast deterministic CI runs
+      - name: Cache pip, node_modules & $0 cinema media clips for fast deterministic CI runs
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         uses: actions/cache@v4
         with:
           path: |
             ~/.cache/pip
+            ~/.cache/olven_cinema
             node_modules
-          key: olven-ci-deps-${{ runner.os }}-${{ hashFiles('package.json') }}-v3
+          key: olven-ci-deps-${{ runner.os }}-${{ hashFiles('package.json') }}-v4
 
       - name: Install Python deps (Pillow, NumPy, Requests), Node deps & FFmpeg
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
@@ -101,7 +102,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
 
-      - name: Execute Olven 12.0 Human Craft & Visual Storytelling Studio + Calm Documentary VO + Quality Gate
+      - name: Execute Olven 13.0 Enterprise IT Explainer & Mixed-Media Studio + Executive VO + Quality Gate
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}

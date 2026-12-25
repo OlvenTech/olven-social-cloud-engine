@@ -2387,33 +2387,33 @@ def write_research_dossier(day_num, spec, signals, out_dir):
     yt_title = spec.get("youtube_title", "")
     takeaway = spec.get("takeaway_one_liner", "")
 
-    content = f"""# Olven Tech 12.0 — Human Craft & Visual Storytelling Dossier (`Day {day_num}`)
+    content = f"""# Olven Tech 13.0 — Enterprise IT Explainer & Mixed-Media Agency Dossier (`Day {day_num}`)
 
 - **Execution Timestamp (PKT):** `{signals.get('timestamp_pkt')}`
 - **Generation Engine:** `{gen_mode}` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
-- **Editorial Pillar:** `{pillar}`
-- **Visual Craft Format:** `{craft_format}` *(Diagram archetype: `{diagram_type}`)*
-- **Archival Palette:** `{archetype}` *(Warm Light <-> Matte Dark Alternation)*
-- **Selected Essay:** `{spec.get('doc_id', '')}` — *{spec.get('headline', '')}*
-- **Core Human Takeaway:** *{takeaway}*
+- **Content Pillar:** `{pillar}`
+- **Video Format:** `{craft_format}` *(Diagram archetype: `{diagram_type}`)*
+- **Billboard World:** `{archetype}` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*
+- **Episode:** `{spec.get('doc_id', '')}` — *{spec.get('headline', '')}*
+- **Core Executive Takeaway:** *{takeaway}*
 - **YouTube Title:** `{yt_title}`
-- **Inspiration Signal:** *{source_sig}*
+- **Source Signal:** *{source_sig}*
 {founder_note}
 
 ---
 
-## 1. Vetted Human Craft & Builder Signals Scanned (Tabloid Noise Filtered Out)
+## 1. Vetted Enterprise IT & Engineering Signals Scanned (Tabloid Noise Filtered Out)
 {craft_lines}
 
 ---
 
-## 2. Olven Tech 12.0 — Authentic Human Craft Standard
-1. **Story-Bound Visual Craft (`{craft_format}` × `{diagram_type}`):**
-   - Zero decorative neon orbs, zero blinking status pills, zero fake audio waveforms, zero engagement-bait buttons.
-2. **Calm Documentary Audio & Subtitles:**
-   - Warm conversational narration over intimate felt piano / Rhodes acoustics, sentence-case editorial captions with subtle accent underline, and clean `2.30s` `OV Olventech` White Swash Outro.
-3. **Client-Trust Copy:**
-   - Plain-English builder honesty, real actionable value people save and share, zero hype claims or hashtag spam.
+## 2. Olven Tech 13.0 — $0-Forever Commercial Studio Standard
+1. **What-a-Story Explainers (75%) × Motion-The-Agency Sizzle (25%):**
+   - 32–40s broadcast 1080×1920 films blending vetted Mixkit HD corporate/engineering footage, real `olventech.com` portfolio builds (`Skuvo`, `Edict`, `Aphelion`, `Caustic`, `Solstice`, `The Claremont`), and animated architecture pipelines / interactive SaaS telemetry dashboards.
+2. **Authoritative Executive Audio & Locked Outro:**
+   - 6-beat ElevenLabs commercial voiceover with millisecond word-sync subtitles, seamless crossfade-looped agency score, beat-locked Mixkit foley, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.
+3. **Zero-Fabrication B2B Copy:**
+   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated statistics, zero em-dashes, zero clickbait.
 """
     dossier_path = out_dir / "research-dossier.md"
     dossier_path.write_text(content, encoding="utf-8")

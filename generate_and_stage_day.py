@@ -320,7 +320,7 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
     ex_count = len(signals.get("article_excerpts", []))
     has_founder = bool(signals.get("founder_story"))
     print(
-        f"[R&D 12.0] Curated human-craft signals: founder_story={has_founder}, {craft_count} vetted essays "
+        f"[R&D 13.0] Curated enterprise & builder signals: founder_story={has_founder}, {craft_count} vetted essays "
         f"({dev_count} Dev.to, {fp_count} HN, {ex_count} full excerpts — tabloid noise filtered)."
     )
 
@@ -334,47 +334,46 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
     )
     if spec is not None:
         print(
-            f"[R&D 12.0] LIVE authentic craft essay generated via {gen_mode} "
-            f"[format={spec.get('craft_format')}, diagram={spec.get('diagram_type')}, pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}]: {spec.get('headline')}"
+            f"[R&D 13.0] LIVE Enterprise IT / Agency script generated via {gen_mode} "
+            f"[format={spec.get('video_format')}, poster={spec.get('poster_style')}, pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}]: {spec.get('headline')}"
         )
         return spec, signals
 
-    print(f"[R&D 12.0] Live LLM unavailable ({gen_mode}) — selecting next unposted Olven 12.0 Human Craft Essay...")
+    print(f"[R&D 13.0] Live LLM unavailable ({gen_mode}) — selecting next unposted Olven 13.0 Enterprise Explainer...")
     spec = pick_unposted_curated_fallback(CASE_NOTES, lookup_idx, media_type=media_type)
-    spec["doc_id"] = f"FIELD NOTE #{day_num:02d} ({slot.upper()})"
-    spec["art_engine"] = "olven-12.0-human-craft-studio"
+    spec["doc_id"] = f"OLVEN STUDIO #{day_num:02d} ({slot.upper()})"
+    spec["art_engine"] = "olven-13.0-enterprise-motion-studio"
     return spec, signals
 
 
 def auto_remediate_captions(day_dir: Path, spec_path: Path, spec: dict, lint_output: str, attempt: int):
     """
-    Olven Tech 12.0 self-healing remediation engine:
-    - Rotates visual_archetype to opposite-contrast warm editorial world (Light <-> Dark) if Visual Uniqueness blocks.
-    - Strips AI punctuation, banned buzzwords, hashtag clutter, and enforces authentic human caps.
+    Olven Tech 13.0 self-healing remediation engine:
+    - Rotates visual_archetype to opposite-contrast Obsidian Dark <-> Warm Alabaster Light world & poster style if Visual Uniqueness blocks.
+    - Strips AI punctuation, banned buzzwords, hashtag clutter, and enforces clean B2B caps.
     """
     rerender_needed = False
 
     if "VISUAL DUPLICATE BLOCK" in lint_output or "ARCHETYPE REPEAT BLOCK" in lint_output or "LAYOUT REPEAT BLOCK" in lint_output or "ART REPEAT BLOCK" in lint_output:
-        from human_craft_studio import CRAFT_FORMATS_12, LIGHT_WORLDS_12, WORLD_PALETTES_12
-        cur_arch = spec.get("visual_archetype", "archival_linen")
+        from human_craft_studio import LIGHT_WORLDS_12, WORLD_PALETTES_12
+        cur_arch = spec.get("visual_archetype", "obsidian_brass")
         is_light_cur = cur_arch in LIGHT_WORLDS_12 or _is_light_zine(cur_arch)
-        pool = ["studio_charcoal", "midnight_espresso"] if is_light_cur else ["archival_linen", "sage_monograph"]
+        pool = ["obsidian_brass", "obsidian_emerald"] if is_light_cur else ["alabaster_emerald", "alabaster_brass"]
         next_arch = pool[(attempt - 1) % len(pool)]
-        cur_fmt = spec.get("craft_format") or spec.get("poster_layout") or CRAFT_FORMATS_12[0]
-        next_fmt = (
-            CRAFT_FORMATS_12[(CRAFT_FORMATS_12.index(cur_fmt) + attempt) % len(CRAFT_FORMATS_12)]
-            if cur_fmt in CRAFT_FORMATS_12
-            else CRAFT_FORMATS_12[attempt % len(CRAFT_FORMATS_12)]
+        style_pool = (
+            ["obsidian_cinema_showcase", "obsidian_architecture_billboard"]
+            if is_light_cur
+            else ["alabaster_portfolio_triptych", "alabaster_cinema_split"]
         )
-        print(f"  [Self-Heal 12.0] Rotating world '{cur_arch}' -> '{next_arch}', format '{cur_fmt}' -> '{next_fmt}'...")
+        next_style = style_pool[attempt % len(style_pool)]
+        print(f"  [Self-Heal 13.0] Rotating world '{cur_arch}' -> '{next_arch}', poster_style -> '{next_style}'...")
         spec["visual_archetype"] = next_arch
         spec["editorial_mode"] = next_arch
-        spec["craft_format"] = next_fmt
-        spec["viral_format"] = next_fmt
-        spec["poster_layout"] = next_fmt
+        spec["poster_style"] = next_style
+        spec["poster_layout"] = next_style
         spec["accent_hex"] = WORLD_PALETTES_12[next_arch]["accent"]
-        spec["visual_metaphor"] = f"{spec.get('topic_slug', 'craft')}_{next_fmt}_{attempt}"
-        spec["svg_fingerprint"] = f"v12_{next_arch}_{next_fmt}_{attempt}"
+        spec["visual_metaphor"] = f"{spec.get('topic_slug', 'enterprise')}_{next_style}_{attempt}"
+        spec["svg_fingerprint"] = f"v13_{next_arch}_{next_style}_{attempt}"
         with open(spec_path, "w", encoding="utf-8") as f:
             json.dump(spec, f, indent=2)
         rerender_needed = True
