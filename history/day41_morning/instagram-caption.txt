@@ -1,3 +1,0 @@
-$78B AI lab Cognition just launched Devin on iPhone and iPad, letting devs merge PRs without a laptop. One bot even built their Android app.
-At Olven Tech, we watch pocket workflows become normal.
-Would you merge production code from your phone?

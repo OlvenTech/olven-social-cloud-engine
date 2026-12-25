@@ -1,5 +1,0 @@
-Cognition, now valued at $78 billion, just shipped its coding agent Devin to iPhone and iPad. Developers can kick off tasks from a phone, let cloud bots keep coding in the background, and merge pull requests without opening a laptop. One Devin bot even built the company's Android app now in testing.
-
-At Olven Tech, we see mobile agent oversight shifting how small engineering teams ship production software.
-
-Would you trust yourself to review and merge a production PR from a phone screen?

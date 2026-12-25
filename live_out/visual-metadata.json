@@ -1,15 +1,15 @@
 {
-  "version": "12.0",
-  "art_engine": "olven-12.0-human-craft-studio",
-  "craft_format": "visual_mental_model",
-  "viral_format": "visual_mental_model",
-  "diagram_type": "funnel_clarity",
-  "visual_archetype": "sage_monograph",
-  "scene_key": "sage_monograph",
-  "poster_layout": "visual_mental_model",
-  "visual_metaphor": "why-ai-speeds-up-solo-devs-while-slowing-teams_visual_mental_model_funnel_clarity_sage_monograph",
-  "svg_fingerprint": "254635b87a3b64bb",
+  "version": "13.0",
+  "visual_archetype": "obsidian_brass",
+  "scene_key": "obsidian_brass",
+  "poster_layout": "obsidian_cinema_showcase",
+  "poster_style": "obsidian_cinema_showcase",
+  "craft_format": "enterprise_it_explainer",
+  "video_format": "enterprise_it_explainer",
+  "diagram_type": "pipeline_convergence",
+  "visual_metaphor": "auditable-b2b-operations-ledger_enterprise_it_explainer_obsidian_brass",
+  "svg_fingerprint": "3d06dc22a9d50962",
   "has_bespoke_svg": true,
-  "icon_scene": "funnel_clarity",
-  "content_pillar": "HUMAN_LENS"
+  "icon_scene": "pipeline_convergence",
+  "content_pillar": "CUSTOM_SOFTWARE"
 }

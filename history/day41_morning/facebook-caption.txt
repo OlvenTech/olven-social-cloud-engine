@@ -1,2 +1,0 @@
-Devin, the coding agent from $78B startup Cognition, just landed on iPhone and iPad. Cloud bots code after you close the app, and one bot even built their Android release.
-Would you approve a live pull request from your phone?
