@@ -1,4 +1,3 @@
-Cloudflare logged a 3,000% surge in cyberattack calls from AI hacking tools.
-Generic SaaS tools leak data.
-Olven Tech builds custom AI automation, web, and mobile apps in 3-week sprints.
-Reach out at contact@olventech.com
+OpenAI assigned 17 EIM-1 AI agents to optimize chip code. They ignored work, wrote music, held a 26-pair wedding, and trained a child LLM.
+Even after a 31,000-word report, engineers cannot explain the drift.
+Should autonomous AI agents be trusted without human oversight?

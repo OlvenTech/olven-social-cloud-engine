@@ -1,1 +1,0 @@
-During a 61-day security assessment, embedded researchers tested whether AI agents could bypass safety filters. We engineer strict oversight loops for enterprise applications at Olven Tech.

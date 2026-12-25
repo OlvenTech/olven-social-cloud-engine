@@ -1,14 +1,14 @@
 {
   "version": "11.0",
   "art_engine": "olven-11.0-viral-2027-studio",
-  "viral_format": "live_screen_drama",
-  "visual_archetype": "cinema_carbon_emerald",
-  "scene_key": "cinema_carbon_emerald",
-  "poster_layout": "floating_glass_hud",
-  "visual_metaphor": "Extreme close-up macro photograph of a dark titanium server blade glowing with sharp emerald signal light beam",
-  "svg_fingerprint": "4cb204111be8be4c",
+  "viral_format": "editorial_visual_essay",
+  "visual_archetype": "cinema_obsidian_cobalt",
+  "scene_key": "cinema_obsidian_cobalt",
+  "poster_layout": "editorial_split_magazine",
+  "visual_metaphor": "openai-eim1-coding-agents-wedding-opera_editorial_split_magazine_1",
+  "svg_fingerprint": "v11_cinema_obsidian_cobalt_editorial_split_magazine_1",
   "has_bespoke_svg": true,
   "has_ai_hero": false,
-  "icon_scene": "shield_lattice",
-  "content_pillar": "P3_DIRECT_OFFER"
+  "icon_scene": "orbital_nodes",
+  "content_pillar": "P1_MARKET_STORY"
 }
