@@ -109,20 +109,15 @@ def _clean_title(manifest: dict) -> str:
 def _build_youtube_short_meta(manifest: dict) -> tuple[str, str]:
     custom_yt = (manifest.get("youtube_title") or "").strip().replace("\r", "").replace('"', "'")
     if custom_yt:
-        yt_title = custom_yt[:100] if "#shorts" in custom_yt.lower() else f"{custom_yt[:91].rstrip()} #Shorts"
+        # Preserve clean human title without forcing #Shorts spam (9:16 <= 60s + type="short" is auto-Shorts)
+        cleaned = re.sub(r"\s*#shorts\b", "", custom_yt, flags=re.IGNORECASE).strip()
+        yt_title = (cleaned or custom_yt)[:95]
     else:
-        base_title = _clean_title(manifest)
-        if "#shorts" in base_title.lower():
-            yt_title = base_title[:100]
-        else:
-            trimmed = base_title
-            if len(trimmed) > 91:
-                cut = trimmed[:91].rsplit(" ", 1)[0].rstrip(".,;:- ")
-                trimmed = cut if len(cut) >= 35 else trimmed[:91].rstrip()
-            yt_title = f"{trimmed} #Shorts"
+        base_title = re.sub(r"\s*#shorts\b", "", _clean_title(manifest), flags=re.IGNORECASE).strip()
+        yt_title = (base_title or "Olven Tech Studio Note")[:95]
     body = (manifest.get("instagram_caption") or manifest.get("facebook_caption") or manifest.get("x_caption") or "").strip()
-    if "#shorts" not in body.lower():
-        yt_desc = f"{body}\n\nBuilt by Olven Tech (olventech.com)\n#Shorts #AI #TechNews #FutureTech #OlvenTech".strip()
+    if "olventech.com" not in body.lower():
+        yt_desc = f"{body}\n\nStudio notes from Olven Tech (olventech.com)\n#SoftwareCraft #ProductDesign #OlvenTech".strip()
     else:
         yt_desc = body
     return yt_title, yt_desc[:4900]
@@ -133,8 +128,8 @@ def _build_tiktok_caption(manifest: dict) -> str:
     if custom_tk:
         return custom_tk[:2150]
     body = (manifest.get("instagram_caption") or manifest.get("x_caption") or "").strip()
-    if "#olventech" not in body.lower():
-        body = f"{body}\n\n#AI #TechNews #FutureTech #OlvenTech".strip()
+    if "#" not in body:
+        body = f"{body}\n\n#SoftwareCraft #ProductDesign".strip()
     return body[:2150]
 
 
@@ -423,7 +418,7 @@ def upload_youtube_short_direct(
         "snippet": {
             "title": title[:100],
             "description": description[:4900],
-            "tags": ["Shorts", "AI", "SoftwareEngineering", "Automation", "OlvenTech"],
+            "tags": ["SoftwareCraft", "ProductDesign", "SoftwareEngineering", "AI", "OlvenTech"],
             "categoryId": "28",  # Science & Technology
         },
         "status": {

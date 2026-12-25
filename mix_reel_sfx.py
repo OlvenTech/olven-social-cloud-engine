@@ -240,9 +240,9 @@ def synth_elevenlabs_clip_with_words(
         "text": text.strip(),
         "model_id": _ACTIVE_MODEL_ID,
         "voice_settings": {
-            "stability": 0.38,
-            "similarity_boost": 0.82,
-            "style": 0.40,
+            "stability": 0.62,
+            "similarity_boost": 0.80,
+            "style": 0.10,
             "use_speaker_boost": True,
         },
     }
@@ -331,36 +331,40 @@ def _group_words_to_cues(words: list[dict], max_words: int = 3, max_chars: int =
     return cues
 
 
-def _choose_music_bed(viral_format: str) -> Path:
+def _choose_music_bed(craft_format: str, seq_index: int = 0) -> Path:
     candidates_by_fmt = {
-        "cinema_ai_minidoc": [
+        "craft_ui_teardown": [
             MUSIC_DIR / "nyc_felt_piano_mvt1.mp3",
-            SFX_DIR / "bed_deep_urban.mp3",
+            MUSIC_DIR / "nyc_felt_piano_mvt2.mp3",
         ],
-        "live_screen_drama": [
-            MUSIC_DIR / "zine_midnight_groove_neon.mp3",
-            MUSIC_DIR / "zine_tokyo_jazzhop_mint.mp3",
-            SFX_DIR / "bed_deep_urban.mp3",
+        "visual_mental_model": [
+            MUSIC_DIR / "zine_lofi_rhodes_coffee.mp3",
+            MUSIC_DIR / "nyc_felt_piano_mvt3.mp3",
         ],
-        "editorial_visual_essay": [
-            SFX_DIR / "bed_deep_urban.mp3",
-            MUSIC_DIR / "zine_vulf_indie_funk.mp3",
+        "founder_field_note": [
+            MUSIC_DIR / "nyc_felt_piano_mvt2.mp3",
+            MUSIC_DIR / "zine_bossa_studio_wink.mp3",
+            MUSIC_DIR / "nyc_felt_piano_mvt1.mp3",
         ],
     }
-    for p in candidates_by_fmt.get(viral_format, [SFX_DIR / "bed_deep_urban.mp3"]):
-        if p.exists():
-            return p
+    pool = [p for p in candidates_by_fmt.get(craft_format, [MUSIC_DIR / "nyc_felt_piano_mvt1.mp3"]) if p.exists()]
+    if pool:
+        return pool[int(seq_index) % len(pool)]
+    for fallback in (MUSIC_DIR / "nyc_felt_piano_mvt1.mp3", SFX_DIR / "bed_deep_urban.mp3"):
+        if fallback.exists():
+            return fallback
     return SFX_DIR / "bed_deep_urban.mp3"
 
 
 def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
     rs = spec.get("reel_script") or {}
-    viral_format = spec.get("viral_format") or rs.get("viral_format") or "cinema_ai_minidoc"
+    craft_format = spec.get("craft_format") or spec.get("viral_format") or rs.get("craft_format") or "craft_ui_teardown"
+    seq_index = int(spec.get("seq_index", 0) or 0)
 
-    b1 = (rs.get("vo_beat1") or rs.get("vo_act1") or "A regular laptop just ran a ninety-five billion parameter AI offline.").strip()
-    b2 = (rs.get("vo_beat2") or rs.get("vo_act2") or "Six months ago, that required a hundred-thousand-dollar cloud server rack.").strip()
-    b3 = (rs.get("vo_beat3") or rs.get("vo_act3") or "Sparse Rust engines squeeze ninety-five billion weights into twenty-three gigabytes.").strip()
-    b4 = (rs.get("vo_beat4") or "Monthly cloud AI bills are about to drop fast. Would you run yours locally?").strip()
+    b1 = (rs.get("vo_beat1") or rs.get("vo_act1") or "Most good software doesn't lose users because the code is broken. It loses them in the first four seconds.").strip()
+    b2 = (rs.get("vo_beat2") or rs.get("vo_act2") or "A curious visitor opens your product, and before they see one useful screen, they hit six form fields.").strip()
+    b3 = (rs.get("vo_beat3") or rs.get("vo_act3") or "When you flip the order and let someone experience one genuine win first, signing up stops feeling like a wall.").strip()
+    b4 = (rs.get("vo_beat4") or "Trust always comes before commitment. What is the fastest thing that makes you close a new app?").strip()
     t_outro = (rs.get("vo_act4") or "Olven Tech. Built clean.").strip()
 
     beat_texts = [b1, b2, b3, b4]
@@ -370,7 +374,7 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
     vo_words_local: list[list[dict]] = [[], [], [], []]
     outro_clip: np.ndarray | None = None
 
-    with tempfile.TemporaryDirectory(prefix="olven11_vo_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="olven12_vo_") as tmp:
         tmp_dir = Path(tmp)
         if api_key:
             for idx in range(4):
@@ -379,7 +383,7 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
                 p = tmp_dir / f"vo_{idx}.mp3"
                 ok, words = synth_elevenlabs_clip_with_words(api_key, beat_texts[idx], p, prv, nxt, want_timestamps=True)
                 if ok:
-                    clip, trim_lead = load_stereo_with_trim_offset(p, trim_silence=True, thresh=0.02, fade_in=0.008, fade_out=0.035)
+                    clip, trim_lead = load_stereo_with_trim_offset(p, trim_silence=True, thresh=0.02, fade_in=0.012, fade_out=0.045)
                     vo_clips[idx] = clip
                     clip_dur = len(clip) / float(SR)
                     if words:
@@ -396,55 +400,55 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
         voice_outro_cache = SFX_DIR / f"vo_outro_{_ACTIVE_VOICE_ID}.mp3"
         legacy_outro = SFX_DIR / "vo_outro_olventech.mp3"
         if t_outro.lower() == "olven tech. built clean." and voice_outro_cache.exists():
-            outro_clip = load_stereo(voice_outro_cache, trim_silence=True, thresh=0.02, max_dur=1.65, fade_in=0.008, fade_out=0.035)
+            outro_clip = load_stereo(voice_outro_cache, trim_silence=True, thresh=0.02, max_dur=1.65, fade_in=0.010, fade_out=0.040)
         elif api_key:
             p4 = tmp_dir / "vo_outro.mp3"
             if synth_elevenlabs_clip(api_key, t_outro, p4, b4, None):
-                outro_clip = load_stereo(p4, trim_silence=True, thresh=0.02, max_dur=1.65, fade_in=0.008, fade_out=0.035)
+                outro_clip = load_stereo(p4, trim_silence=True, thresh=0.02, max_dur=1.65, fade_in=0.010, fade_out=0.040)
                 if t_outro.lower() == "olven tech. built clean.":
                     try:
                         (SFX_DIR / f"vo_outro_{_ACTIVE_VOICE_ID}.mp3").write_bytes(p4.read_bytes())
                     except Exception:
                         pass
         elif legacy_outro.exists():
-            outro_clip = load_stereo(legacy_outro, trim_silence=True, thresh=0.02, max_dur=1.65, fade_in=0.008, fade_out=0.035)
+            outro_clip = load_stereo(legacy_outro, trim_silence=True, thresh=0.02, max_dur=1.65, fade_in=0.010, fade_out=0.040)
 
     has_vo = any(c is not None for c in vo_clips)
     has_exact_ts = any(bool(w) for w in vo_words_local)
     print(
-        f"  [Olven 11.0 Audio] format={viral_format} | voice={_ACTIVE_VOICE_ID} | model={_ACTIVE_MODEL_ID} | "
+        f"  [Olven 12.0 Audio] format={craft_format} | voice={_ACTIVE_VOICE_ID} | model={_ACTIVE_MODEL_ID} | "
         f"has_vo={has_vo} | exact_word_ts={has_exact_ts}",
         flush=True,
     )
 
-    # Tight, energetic 2027 zero-dead-air beat timeline
-    default_durs = [2.85, 3.30, 3.55, 2.85]
+    # Unhurried, thoughtful human documentary cadence (natural conversational pauses!)
+    default_durs = [3.60, 4.10, 4.30, 3.60]
     durs = []
     for idx in range(4):
         d = (len(vo_clips[idx]) / float(SR)) if vo_clips[idx] is not None else default_durs[idx]
-        durs.append(max(2.10, round(d, 3)))
+        durs.append(max(2.60, round(d, 3)))
         if not vo_words_local[idx]:
             vo_words_local[idx] = _fallback_word_timings(beat_texts[idx], durs[idx])
 
-    beat1_vo_at = 0.08
-    cut_1_2     = round(beat1_vo_at + durs[0] + 0.14, 2)
-    beat1_impact = round(cut_1_2 * 0.52, 2)
+    beat1_vo_at = 0.22
+    cut_1_2     = round(beat1_vo_at + durs[0] + 0.30, 2)
+    beat1_impact = round(cut_1_2 * 0.50, 2)
 
-    beat2_vo_at = round(cut_1_2 + 0.16, 2)
-    cut_2_3     = round(beat2_vo_at + durs[1] + 0.14, 2)
-    lock_stat_at = round(beat2_vo_at + min(1.45, durs[1] * 0.50), 2)
+    beat2_vo_at = round(cut_1_2 + 0.24, 2)
+    cut_2_3     = round(beat2_vo_at + durs[1] + 0.30, 2)
+    lock_stat_at = round(beat2_vo_at + min(1.65, durs[1] * 0.50), 2)
 
-    beat3_vo_at = round(cut_2_3 + 0.16, 2)
-    cut_3_4     = round(beat3_vo_at + durs[2] + 0.14, 2)
+    beat3_vo_at = round(cut_2_3 + 0.24, 2)
+    cut_3_4     = round(beat3_vo_at + durs[2] + 0.30, 2)
 
-    beat4_vo_at = round(cut_3_4 + 0.16, 2)
-    outro_start = round(beat4_vo_at + durs[3] + 0.22, 2)
+    beat4_vo_at = round(cut_3_4 + 0.24, 2)
+    outro_start = round(beat4_vo_at + durs[3] + 0.38, 2)
     outro_vo_at = round(outro_start + 0.52, 2)
 
     total_frames = int(round((outro_start + OUTRO_DUR) * 30))
     total_dur    = round(total_frames / 30.0, 6)
 
-    # Build global word-level subtitle cues across Beats 1..4
+    # Natural phrase-sized documentary subtitles (up to 4 words / 27 chars per crisp line)
     beat_offsets = [beat1_vo_at, beat2_vo_at, beat3_vo_at, beat4_vo_at]
     all_cues: list[dict] = []
     for idx in range(4):
@@ -457,11 +461,12 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
             }
             for w in vo_words_local[idx]
         ]
-        all_cues.extend(_group_words_to_cues(beat_words, max_words=3))
+        all_cues.extend(_group_words_to_cues(beat_words, max_words=4, max_chars=27))
 
     timings = {
-        "version": "11.0",
-        "viral_format": viral_format,
+        "version": "12.0",
+        "craft_format": craft_format,
+        "viral_format": craft_format,
         "duration": total_dur,
         "total_frames": total_frames,
         "outro_dur": OUTRO_DUR,
@@ -477,7 +482,6 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
         "beat4_vo_at": beat4_vo_at,
         "outro_start": outro_start,
         "outro_vo_at": outro_vo_at,
-        # Backwards-compatible aliases
         "act1_vo_at": beat1_vo_at,
         "act1_impact": beat1_impact,
         "shutter_start": cut_1_2,
@@ -493,7 +497,7 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
     sfx_bus = np.zeros((n, 2), dtype=np.float32)
     bed_bus = np.zeros((n, 2), dtype=np.float32)
 
-    # 1. Voiceover clips (Beats 1..4 + snappy outro sign-off)
+    # 1. Warm voiceover clips (Beats 1..4 + snappy outro sign-off)
     for at_s, clip in [
         (beat1_vo_at, vo_clips[0]),
         (beat2_vo_at, vo_clips[1]),
@@ -504,67 +508,51 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
         if clip is not None:
             place(vo_bus, at_s, clip, gain=1.00, pan=0.0)
 
-    # 2. Format-Matched Modern Music Bed (cut cleanly before Swash Outro!)
-    bed_fp = _choose_music_bed(viral_format)
+    # 2. Warm Intimate Acoustic Bed (felt piano / soft Rhodes, gently faded before Swash Outro)
+    bed_fp = _choose_music_bed(craft_format, seq_index)
     if bed_fp.exists():
         bed = load_stereo(
             bed_fp,
             trim_silence=False,
-            max_dur=max(2.0, outro_start - 0.02),
-            fade_in=0.22,
-            fade_out=0.38,
-            af="highpass=f=45,lowpass=f=2400",
+            max_dur=max(2.0, outro_start - 0.04),
+            fade_in=0.55,
+            fade_out=0.60,
+            af="highpass=f=50,lowpass=f=2800",
         )
-        place(bed_bus, 0.0, bed, gain=0.085 if has_vo else 0.16, pan=0.0)
+        place(bed_bus, 0.0, bed, gain=0.095 if has_vo else 0.18, pan=0.0)
 
-    # 3. Crisp Authentic Mixkit Studio Foley aligned to EVERY cut & kinetic UI pop
+    # 3. Whisper-subtle tactile studio foley (NO aggressive hype booms or sci-fi lasers!)
     def sfx(name, **kw):
         p = SFX_DIR / name
         if not p.exists():
             return np.zeros((1, 2), dtype=np.float32)
         return load_stereo(p, **kw)
 
-    # Beat 1 Opening Hook Impact + Notification Pings (for live_screen_drama)
-    place(sfx_bus, 0.02, sfx("msg_pop.mp3", max_dur=0.35), gain=0.45, pan=-0.18)
-    if viral_format == "live_screen_drama":
-        place(sfx_bus, 0.65, sfx("msg_pop.mp3", max_dur=0.32), gain=0.36, pan=0.18)
-        place(sfx_bus, 1.30, sfx("ui_select.mp3", max_dur=0.28), gain=0.34, pan=0.0)
-    place(sfx_bus, beat1_impact, sfx("deep_heartbeat.mp3", max_dur=0.90, fade_in=0.01, fade_out=0.20), gain=0.46, pan=0.0)
+    place(sfx_bus, cut_1_2 - 0.02, sfx("air_swash.mp3", max_dur=0.40, fade_in=0.02, fade_out=0.14), gain=0.20, pan=-0.06)
+    place(sfx_bus, cut_2_3 - 0.02, sfx("air_swash.mp3", max_dur=0.40, fade_in=0.02, fade_out=0.14), gain=0.20, pan=0.06)
+    place(sfx_bus, beat3_vo_at + 0.45, sfx("ui_select.mp3", max_dur=0.22), gain=0.18, pan=0.0)
+    place(sfx_bus, cut_3_4 - 0.02, sfx("air_swash.mp3", max_dur=0.40, fade_in=0.02, fade_out=0.14), gain=0.18, pan=0.0)
 
-    # Cut 1 -> 2
-    place(sfx_bus, cut_1_2 - 0.03, sfx("whoosh_swash.mp3", max_dur=0.42, fade_in=0.01, fade_out=0.10), gain=0.44, pan=-0.10)
-    place(sfx_bus, lock_stat_at, sfx("ui_click.mp3", max_dur=0.20), gain=0.28, pan=0.18)
+    # Signature 2.30s OV Olventech White Swash Outro Audio (clean & refined)
+    place(sfx_bus, outro_start - 0.02, sfx("whoosh_swash.mp3", max_dur=0.45, fade_in=0.01, fade_out=0.12), gain=0.42, pan=0.0)
+    place(sfx_bus, outro_start + 0.36, sfx("logo_reveal.mp3", max_dur=0.90, fade_in=0.02, fade_out=0.25), gain=0.32, pan=0.0)
+    place(sfx_bus, outro_start + 0.44, sfx("crystal_chime.mp3", max_dur=0.90, fade_in=0.02, fade_out=0.30), gain=0.16, pan=0.0)
 
-    # Cut 2 -> 3
-    place(sfx_bus, cut_2_3 - 0.03, sfx("whoosh_morph.mp3", max_dur=0.72, fade_in=0.01, fade_out=0.14), gain=0.42, pan=0.0)
-    place(sfx_bus, beat3_vo_at + 0.60, sfx("booked_chime.mp3", max_dur=0.55, fade_in=0.005, fade_out=0.10), gain=0.36, pan=0.15)
-
-    # Cut 3 -> 4
-    place(sfx_bus, cut_3_4 - 0.03, sfx("air_swash.mp3", max_dur=0.45, fade_in=0.01, fade_out=0.10), gain=0.38, pan=0.0)
-    place(sfx_bus, beat4_vo_at + 0.25, sfx("ui_select.mp3", max_dur=0.24), gain=0.26, pan=0.0)
-
-    # Snappy 2.30s OV Olventech White Swash Outro Audio
-    place(sfx_bus, outro_start - 0.02, sfx("whoosh_swash.mp3", max_dur=0.48, fade_in=0.01, fade_out=0.12), gain=0.56, pan=0.0)
-    place(sfx_bus, outro_start + 0.18, sfx("deep_heartbeat.mp3", max_dur=0.75, fade_in=0.01, fade_out=0.20), gain=0.36, pan=0.0)
-    place(sfx_bus, outro_start + 0.36, sfx("logo_reveal.mp3", max_dur=0.95, fade_in=0.01, fade_out=0.25), gain=0.42, pan=0.0)
-    place(sfx_bus, outro_start + 0.44, sfx("crystal_chime.mp3", max_dur=1.00, fade_in=0.01, fade_out=0.30), gain=0.22, pan=0.0)
-    place(sfx_bus, outro_start + 0.96, sfx("ui_click.mp3", max_dur=0.18), gain=0.22, pan=0.15)
-
-    # 4. Voice-Aware Sidechain Ducking
+    # 4. Gentle Voice-Aware Sidechain Ducking
     vo_env = np.max(np.abs(vo_bus), axis=1)
-    win = int(0.12 * SR)
+    win = int(0.14 * SR)
     smooth_env = np.convolve(vo_env, np.ones(win, dtype=np.float32) / win, mode="same")
     speech_amt = np.clip(smooth_env / 0.085, 0.0, 1.0)
 
-    sfx_duck = 1.0 - 0.44 * speech_amt
-    bed_duck = 1.0 - 0.64 * speech_amt
+    sfx_duck = 1.0 - 0.45 * speech_amt
+    bed_duck = 1.0 - 0.68 * speech_amt
 
     mix = vo_bus * 1.00 + sfx_bus * sfx_duck[:, None] + bed_bus * bed_duck[:, None]
 
-    tail = int(0.28 * SR)
+    tail = int(0.30 * SR)
     if tail < n:
         mix[n - tail:] *= np.linspace(1.0, 0.0, tail, dtype=np.float32)[:, None]
-    mix = np.tanh(mix * 1.04) * 0.92
+    mix = np.tanh(mix * 1.02) * 0.92
     pcm = (np.clip(mix, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
 
     is_wav = out_m4a.suffix.lower() == ".wav"
@@ -582,7 +570,7 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
     out_timings.write_text(json.dumps(timings, indent=2), encoding="utf-8")
     fmt_lbl = "48kHz WAV" if is_wav else "48kHz AAC"
     print(
-        f"[Olven 11.0 Audio Master OK] format={viral_format} | vo={has_vo} | cues={len(all_cues)} | "
+        f"[Olven 12.0 Audio Master OK] format={craft_format} | bed={bed_fp.name} | vo={has_vo} | cues={len(all_cues)} | "
         f"dur={total_dur:.2f}s ({total_frames}f, outro={OUTRO_DUR:.2f}s) | {fmt_lbl} -> {out_m4a}",
         flush=True,
     )

@@ -43,6 +43,11 @@ BANNED_AI_PHRASES = [
     "secret sauce", "supercharge", "skyrocket", "no-brainer", "it's no secret",
     "at the end of the day", "moreover", "furthermore", "beacon", "embark",
     "holistic", "synergy",
+    # Olven 12.0 Anti-Tabloid, Anti-Clickbait & Anti-Hype-Bot bans
+    "here is how", "here's how", "you won't believe", "mind-blowing", "mind blowing",
+    "100% secured", "polyamorous", "comment below", "link in bio", "smash that",
+    "drop a comment", "will blow your mind", "everything changes", "completely obsolete",
+    "about to get crushed", "about to crash",
 ]
 
 BANNED_SYNTAX_PATTERNS = [
@@ -62,7 +67,7 @@ AI_METADATA_MARKERS = [
 ]
 
 CONCRETE_ANCHORS = [
-    # Modern AI, SaaS, software studio & product terms (Olven 7.0)
+    # Human craft, product design, UX & client software partnership terms (Olven 12.0)
     "ai", "llm", "agent", "agents", "saas", "software", "app", "apps", "mobile",
     "web", "custom", "workflow", "workflows", "automation", "automate", "demo",
     "prototype", "mvp", "startup", "startups", "founder", "founders", "team",
@@ -77,37 +82,39 @@ CONCRETE_ANCHORS = [
     "chat", "chats", "whatsapp", "tickets", "ticket", "policy", "guardrail",
     "guardrails", "launch", "traffic", "lead", "leads", "conversion", "conversions",
     "booking", "bookings", "revenue", "onboarding", "callers", "voicemail", "sales",
+    "ux", "design", "interface", "screen", "screens", "friction", "trust", "clarity",
+    "craft", "reliability", "review", "pull request", "pr", "roadmap", "runway",
+    "staff", "system", "systems", "error", "errors", "retry", "retries", "payment",
+    "payments", "checkout", "form", "forms", "signup", "button", "click", "clicks",
+    "customer", "client", "visitor", "visitors", "buyer", "buyers", "decision",
+    "decisions", "simplicity", "complexity", "maintain", "legacy", "boundary", "boundaries",
     # Core backend, infra & fintech engineering anchors
     "postgres", "stripe", "netsuite", "shopify", "hubspot", "salesforce",
     "erp", "crm", "3pl", "wms", "webhook", "idempotency", "sha-256", "sha256",
     "dlq", "outbox", "cursor", "graphql", "lock", "ocr", "sku", "invoice",
     "payout", "cdc", "warehouse", "429", "503", "latency", "queue", "snowflake",
     "bigquery", "rollup", "partition", "watermark", "p95", "p99", "backoff",
-    "retry", "retries", "bulkhead", "slo", "pagerduty", "concurrency", "jitter",
+    "bulkhead", "slo", "pagerduty", "concurrency", "jitter",
     "uptime", "cpu", "outage", "ddos", "rls", "tenant", "redis", "kafka", "sql",
     "api", "ach", "wire", "ledger", "uuid", "pipeline", "schema", "index",
     "cache", "circuit", "quota", "aws", "s3", "alert", "alerts", "burn-rate",
     "edi", "sftp", "cron", "pdf", "pdfs", "token", "quickbooks", "soc-2",
-    "audit", "slack", "alarm", "server", "servers", "bot", "worker", "checkout",
+    "audit", "slack", "alarm", "server", "servers", "bot", "worker",
     "search", "billing", "gpu", "cluster", "staging", "cloud", "replica", "csv",
     "card", "okta", "zendesk", "jira", "tax", "avalara", "avif", "cdn",
     "datadog", "smtp", "inbox", "vendor", "kyb", "scraper", "deploy", "ssl",
     "tls", "cert", "interchange", "fx", "refund", "refunds", "forecast",
     "trial", "pixel", "capi", "roas", "microservice", "sigterm", "license",
-    # 2027 mainstream viral tech, AI, robotics & hardware anchors (Olven 11.0)
-    "laptop", "macbook", "iphone", "ipad", "android", "robot", "robots", "robotics",
-    "humanoid", "nvidia", "apple", "google", "meta", "tesla", "anthropic", "devin",
-    "model", "models", "billion", "million", "chip", "chips", "silicon", "ram", "gb", "gib",
-    "offline", "local", "voice", "video", "reasoning", "autonomous", "brain", "quantum",
-    "browser", "battery", "2027", "future", "rust", "python", "coding", "vibe", "tech",
+    "laptop", "macbook", "iphone", "ipad", "android", "model", "models",
+    "offline", "local", "voice", "reasoning", "browser", "coding", "tech",
 ]
 
 PLATFORM_LIMITS = {
-    "linkedin-caption.txt":  {"max_words": 105, "min_words": 18, "max_chars": 680, "max_lines": 14},
-    "instagram-caption.txt": {"max_words": 58,  "min_words": 10, "max_chars": 330, "max_lines": 5},
-    "facebook-caption.txt":  {"max_words": 58,  "min_words": 10, "max_chars": 330, "max_lines": 5},
-    "threads-caption.txt":   {"max_words": 50,  "min_words": 10, "max_chars": 280, "max_lines": 4},
-    "x-caption.txt":         {"max_words": 45,  "min_words": 10, "max_chars": 255, "max_lines": 4},
+    "linkedin-caption.txt":  {"max_words": 115, "min_words": 20, "max_chars": 720, "max_lines": 14},
+    "instagram-caption.txt": {"max_words": 60,  "min_words": 12, "max_chars": 360, "max_lines": 6},
+    "facebook-caption.txt":  {"max_words": 60,  "min_words": 12, "max_chars": 360, "max_lines": 6},
+    "threads-caption.txt":   {"max_words": 50,  "min_words": 10, "max_chars": 290, "max_lines": 5},
+    "x-caption.txt":         {"max_words": 45,  "min_words": 10, "max_chars": 265, "max_lines": 5},
 }
 
 
@@ -298,27 +305,26 @@ def lint_caption(file_path: Path, folder: Path, content_pillar: str | None = Non
                 f"[ANTI-NEWSPAPER BLOCK] [{file_path.name}] Too many lines ({len(non_empty_lines)} > {lim['max_lines']} max)."
             )
 
-    # 3. Concrete proof & Pillar-Aware CTA checks
-    has_num = bool(re.search(r"\d", text))
+    # 3. Concrete software/product craft specificity & authentic CTA checks
     has_anchor = any(a in lower for a in CONCRETE_ANCHORS)
-    if not has_num:
-        errors.append(f"[{file_path.name}] Missing concrete number/metric for punchy proof.")
     if not has_anchor:
-        errors.append(f"[{file_path.name}] Missing concrete tech/AI/business anchor.")
+        errors.append(f"[{file_path.name}] Missing concrete software/product/user anchor (avoid generic motivational fluff).")
 
     if pillar == "P3_DIRECT_OFFER":
         if "contact@olventech.com" not in lower:
             errors.append(f"[{file_path.name}] Direct Offer (P3) caption missing CTA 'contact@olventech.com'.")
-    elif pillar == "P1_MARKET_STORY":
+    elif pillar in ("P1_MARKET_STORY", "CLIENT_REALITY", "VISUAL_BLUEPRINT", "HUMAN_LENS", "STUDIO_PHILOSOPHY"):
         if "contact@olventech.com" in lower:
             errors.append(
-                f"[{file_path.name}] Market Story (P1 reach post) should NOT spam 'contact@olventech.com' — end with a sharp discussion hook instead."
+                f"[{file_path.name}] Human craft / trust post ({pillar}) should NOT spam 'contact@olventech.com' — earn trust first."
             )
 
-    # 4. Algorithm reach rules (zero outbound URLs, <= 2 hashtags)
+    # 4. Human cleanliness rules (zero outbound URLs, zero spam hashtags on feed copy)
     hashtags = re.findall(r"(?:^|\s)(#[A-Za-z0-9_]+)", text)
-    if len(hashtags) > 2:
-        errors.append(f"[{file_path.name}] Hashtag stuffing ({len(hashtags)} tags). Keep <= 2.")
+    if len(hashtags) > 1:
+        errors.append(f"[{file_path.name}] Hashtag clutter ({len(hashtags)} tags). Write like a human founder (0 hashtags preferred, max 1).")
+    if any(h.lower() in ("#shorts", "#technews", "#viral", "#fyp") for h in hashtags):
+        errors.append(f"[{file_path.name}] Contains spammy discovery hashtag ({hashtags}) on a feed caption.")
 
     urls = re.findall(r"https?://[^\s]+", text)
     if urls:

@@ -314,14 +314,14 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
     )
 
     signals = gather_fresh_industry_signals()
-    news_count = len(signals.get("viral_ai_news", []))
-    red_count = len(signals.get("reddit_viral", []))
+    craft_count = len(signals.get("craft_essays", []))
     fp_count = len(signals.get("hn_frontpage", []))
     dev_count = len(signals.get("devto_architecture", []))
     ex_count = len(signals.get("article_excerpts", []))
+    has_founder = bool(signals.get("founder_story"))
     print(
-        f"[R&D 11.0] Pulled 2027 viral signals: {news_count} Breaking AI/Tech News, {red_count} Reddit AI, "
-        f"{fp_count} HN front-page, {dev_count} Dev.to AI, {ex_count} full excerpts."
+        f"[R&D 12.0] Curated human-craft signals: founder_story={has_founder}, {craft_count} vetted essays "
+        f"({dev_count} Dev.to, {fp_count} HN, {ex_count} full excerpts — tabloid noise filtered)."
     )
 
     lookup_idx = seq_index if seq_index is not None else day_num
@@ -334,46 +334,47 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
     )
     if spec is not None:
         print(
-            f"[R&D 11.0] LIVE 2027 viral post generated via {gen_mode} "
-            f"[format={spec.get('viral_format')}, pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}]: {spec.get('headline')}"
+            f"[R&D 12.0] LIVE authentic craft essay generated via {gen_mode} "
+            f"[format={spec.get('craft_format')}, diagram={spec.get('diagram_type')}, pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}]: {spec.get('headline')}"
         )
         return spec, signals
 
-    print(f"[R&D 11.0] Live LLM unavailable ({gen_mode}) — selecting next unposted 2027 Viral Curated Story...")
+    print(f"[R&D 12.0] Live LLM unavailable ({gen_mode}) — selecting next unposted Olven 12.0 Human Craft Essay...")
     spec = pick_unposted_curated_fallback(CASE_NOTES, lookup_idx, media_type=media_type)
-    spec["doc_id"] = f"DAY {day_num:02d} ({slot.upper()}) · OLVEN 2027 STUDIO"
-    spec.setdefault("content_pillar", get_pillar_for_seq(lookup_idx))
-    spec["art_engine"] = "olven-11.0-viral-2027-studio"
+    spec["doc_id"] = f"FIELD NOTE #{day_num:02d} ({slot.upper()})"
+    spec["art_engine"] = "olven-12.0-human-craft-studio"
     return spec, signals
 
 
 def auto_remediate_captions(day_dir: Path, spec_path: Path, spec: dict, lint_output: str, attempt: int):
     """
-    Olven Tech 10.3 self-healing remediation engine:
-    - Rotates visual_archetype to opposite-contrast Pure Monochrome world (Dark <-> Light) if Visual Uniqueness blocks.
-    - Strips AI punctuation, banned buzzwords, hashtag overflow, and enforces Pillar-Aware CTAs & char caps.
+    Olven Tech 12.0 self-healing remediation engine:
+    - Rotates visual_archetype to opposite-contrast warm editorial world (Light <-> Dark) if Visual Uniqueness blocks.
+    - Strips AI punctuation, banned buzzwords, hashtag clutter, and enforces authentic human caps.
     """
     rerender_needed = False
 
     if "VISUAL DUPLICATE BLOCK" in lint_output or "ARCHETYPE REPEAT BLOCK" in lint_output or "LAYOUT REPEAT BLOCK" in lint_output or "ART REPEAT BLOCK" in lint_output:
-        from viral_studio_2027 import ACCENT_BY_WORLD, DARK_WORLDS_2027, LIGHT_WORLDS_2027, POSTER_LAYOUTS_2027
-        cur_arch = spec.get("visual_archetype", "cinema_obsidian_cobalt")
-        is_light_cur = cur_arch in LIGHT_WORLDS_2027 or _is_light_zine(cur_arch)
-        pool = ["cinema_obsidian_cobalt", "cinema_carbon_emerald"] if is_light_cur else ["editorial_ivory_crimson", "editorial_paper_amber"]
+        from human_craft_studio import CRAFT_FORMATS_12, LIGHT_WORLDS_12, WORLD_PALETTES_12
+        cur_arch = spec.get("visual_archetype", "archival_linen")
+        is_light_cur = cur_arch in LIGHT_WORLDS_12 or _is_light_zine(cur_arch)
+        pool = ["studio_charcoal", "midnight_espresso"] if is_light_cur else ["archival_linen", "sage_monograph"]
         next_arch = pool[(attempt - 1) % len(pool)]
-        cur_layout = spec.get("poster_layout", POSTER_LAYOUTS_2027[0])
-        next_layout = (
-            POSTER_LAYOUTS_2027[(POSTER_LAYOUTS_2027.index(cur_layout) + attempt) % len(POSTER_LAYOUTS_2027)]
-            if cur_layout in POSTER_LAYOUTS_2027
-            else POSTER_LAYOUTS_2027[attempt % len(POSTER_LAYOUTS_2027)]
+        cur_fmt = spec.get("craft_format") or spec.get("poster_layout") or CRAFT_FORMATS_12[0]
+        next_fmt = (
+            CRAFT_FORMATS_12[(CRAFT_FORMATS_12.index(cur_fmt) + attempt) % len(CRAFT_FORMATS_12)]
+            if cur_fmt in CRAFT_FORMATS_12
+            else CRAFT_FORMATS_12[attempt % len(CRAFT_FORMATS_12)]
         )
-        print(f"  [Self-Heal 11.0] Rotating world '{cur_arch}' -> '{next_arch}', layout '{cur_layout}' -> '{next_layout}'...")
+        print(f"  [Self-Heal 12.0] Rotating world '{cur_arch}' -> '{next_arch}', format '{cur_fmt}' -> '{next_fmt}'...")
         spec["visual_archetype"] = next_arch
         spec["editorial_mode"] = next_arch
-        spec["poster_layout"] = next_layout
-        spec["accent_hex"] = ACCENT_BY_WORLD[next_arch]["hex"]
-        spec["visual_metaphor"] = f"{spec.get('topic_slug', '2027')}_{next_layout}_{attempt}"
-        spec["svg_fingerprint"] = f"v11_{next_arch}_{next_layout}_{attempt}"
+        spec["craft_format"] = next_fmt
+        spec["viral_format"] = next_fmt
+        spec["poster_layout"] = next_fmt
+        spec["accent_hex"] = WORLD_PALETTES_12[next_arch]["accent"]
+        spec["visual_metaphor"] = f"{spec.get('topic_slug', 'craft')}_{next_fmt}_{attempt}"
+        spec["svg_fingerprint"] = f"v12_{next_arch}_{next_fmt}_{attempt}"
         with open(spec_path, "w", encoding="utf-8") as f:
             json.dump(spec, f, indent=2)
         rerender_needed = True

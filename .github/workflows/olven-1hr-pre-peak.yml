@@ -1,10 +1,11 @@
-name: Olven Tech 11.0 — 2027 Hyper-Viral AI Studio & 2x/Day Multi-Platform Publisher
+name: Olven Tech 12.0 — Human Craft & Visual Storytelling Studio & 2x/Day Publisher
 
-# Runs autonomously 2x/day on GitHub Actions free unlimited minutes once MAKE_PUBLISH_WEBHOOK_URL
-# is configured (eliminating Make.com Trigger Scenario 8619522 & Google Sheets polling to save ~56% Make ops!).
-# Rotates 3 distinct 2027 viral formats (cinema_ai_minidoc, live_screen_drama, editorial_visual_essay) with Gemini AI cinema visuals,
-# word-synced ElevenLabs captions, and snappy 2.30s OV Olventech White Swash Outro.
-# Also supports manual workflow_dispatch anytime (including publish_only='true' to dispatch an already-staged wave).
+# Runs autonomously 2x/day on GitHub Actions free minutes (honoring config/platform_toggles.json).
+# Rotates 3 tactile editorial craft formats (craft_ui_teardown, visual_mental_model, founder_field_note)
+# across 4 warm archival worlds, prioritizes real founder stories in config/founder_stories.json,
+# filters out tabloid AI clickbait, uses warm felt-piano/Rhodes audio + A24/Vox editorial subtitles,
+# and closes with the snappy 2.30s OV Olventech White Swash Outro.
+# Also supports manual workflow_dispatch anytime (including publish_only='true' to publish a staged wave).
 on:
   schedule:
     - cron: '23 6 * * *'   # 06:23 UTC = 11:23 AM PKT (Morning Wave Primary — off-peak minute)
@@ -100,7 +101,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
 
-      - name: Execute Olven 11.0 2027 Hyper-Viral AI Studio + Gemini Cinema + Word-Synced VO + Quality Gate
+      - name: Execute Olven 12.0 Human Craft & Visual Storytelling Studio + Calm Documentary VO + Quality Gate
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
@@ -119,7 +120,7 @@ jobs:
         run: |
           git config user.name "olven-cloud-engine"
           git config user.email "contact@olventech.com"
-          git add state/ live_out/ history/ assets/sfx/vo_outro_*.mp3 || git add state/ live_out/ history/
+          git add state/ live_out/ history/ config/founder_stories.json assets/sfx/vo_outro_*.mp3 || git add state/ live_out/ history/ config/founder_stories.json
           if git diff --staged --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "No wave changes staged — skipping push."

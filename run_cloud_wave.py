@@ -117,17 +117,17 @@ def main():
     spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
 
     print(
-        f"[2/6] Rendering Olven 11.0 2027 Editorial Cover Posters "
-        f"[format={spec.get('viral_format')}, pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}, "
-        f"layout={spec.get('poster_layout', 'cinema_bleed_cover')}, ai_images={spec.get('ai_images_generated', 0)}] via Playwright..."
+        f"[2/6] Rendering Olven 12.0 Human Craft Editorial Posters "
+        f"[format={spec.get('craft_format')}, diagram={spec.get('diagram_type')}, "
+        f"pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}] via Playwright..."
     )
     run_cmd(["node", str(BASE_DIR / "render_case_study.js"), str(spec_path), str(wave_dir)])
 
-    print(f"[3/6] Writing high-retention platform captions for {day_label}...")
+    print(f"[3/6] Writing authentic founder-voice captions for {day_label}...")
     for plat, txt in spec["captions"].items():
         (wave_dir / f"{plat}-caption.txt").write_text(txt.strip() + "\n", encoding="utf-8")
 
-    print(f"[4/6] Running Olven 10.3 Zero-AI & Visual Uniqueness Blocker on {wave_dir}...")
+    print(f"[4/6] Running Olven 12.0 Human Authenticity & Visual Uniqueness Gate on {wave_dir}...")
     max_attempts = 6
     for attempt in range(1, max_attempts + 1):
         res = subprocess.run(
@@ -144,10 +144,8 @@ def main():
     else:
         raise RuntimeError(f"3-Layer Quality Gate blocked {day_label} after {max_attempts} self-healing attempts.")
 
-    # Always render a bespoke 9:16 Director's Cut Reel on EVERY wave (Morning AND Evening)
-    # so TikTok & YouTube Shorts publish 2x/day alongside FB/IG/LinkedIn/X/Threads!
-    reel_scope = "all active platforms" if media_type == "video" else "TikTok + YouTube Shorts (while FB/IG/LI/X/Threads get bespoke 2027 Cover)"
-    print(f"[5/6] Rendering 9:16 (1080x1920) 30fps Olven 11.0 2027 Viral Reel [{spec.get('viral_format')}] for {reel_scope}...", flush=True)
+    reel_scope = "all active platforms" if media_type == "video" else "TikTok + YouTube Shorts (while active feed platforms get bespoke Editorial Spread)"
+    print(f"[5/6] Rendering 9:16 (1080x1920) 30fps Olven 12.0 Craft Documentary Reel [{spec.get('craft_format')}] for {reel_scope}...", flush=True)
     os.environ["OLVEN_SEQ_INDEX"] = str(seq_index)
     subprocess.run(["node", str(BASE_DIR / "render_video.js"), str(spec_path), str(wave_dir)], check=True)
 
@@ -157,7 +155,7 @@ def main():
     for sc_img in wave_dir.glob("scene_*.jpg"):
         sc_img.unlink(missing_ok=True)
 
-    print(f"[6/6] Staging verified {day_label} ({media_type} + 2027 Viral Reel [{spec.get('viral_format', 'cinema_ai_minidoc')}]) package into ./live_out/...")
+    print(f"[6/6] Staging verified {day_label} ({media_type} + Olven 12.0 Craft Reel [{spec.get('craft_format', 'craft_ui_teardown')}]) package into ./live_out/...")
     stage_files = [
         "linkedin.png", "facebook.png", "instagram.png", "x.png",
         "linkedin-caption.txt", "facebook-caption.txt", "instagram-caption.txt",
@@ -176,8 +174,7 @@ def main():
     wave_slug = f"day{day_num}_{slot.lower()}"
     wave_cdn_base = f"https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/{wave_slug}"
     wave_raw_base = f"https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/{wave_slug}"
-    hn_top = (signals.get("viral_ai_news") or signals.get("hn_frontpage") or [{"title": "Live 2027 AI Signals"}])[0].get("title", "")
-    # Unique per-render filename guarantees EVERY jsDelivr CF/Fastly PoP serves fresh bytes even on wave re-runs!
+    hn_top = (signals.get("craft_essays") or signals.get("hn_frontpage") or [{"title": "Olven Tech Human Craft Studio"}])[0].get("title", "")
     video_url = ""
     src_mp4 = wave_dir / "walkthrough-video.mp4"
     if src_mp4.exists():
@@ -197,7 +194,7 @@ def main():
         media_type=media_type,
         spec=spec,
         linkedin_text=linkedin_final,
-        generation_mode=spec.get("generation_mode", "CURATED_2027_VIRAL_LIBRARY"),
+        generation_mode=spec.get("generation_mode", "CURATED_CRAFT_LIBRARY_12"),
     )
 
     manifest = {
@@ -206,11 +203,12 @@ def main():
         "slot": slot,
         "seq_index": seq_index,
         "media_type": media_type,
-        "viral_format": spec.get("viral_format", "cinema_ai_minidoc"),
-        "content_pillar": spec.get("content_pillar", "P1_MARKET_STORY"),
-        "comic_scene": spec.get("icon_scene", "orbital_nodes"),
-        "generation_mode": spec.get("generation_mode", "CURATED_2027_VIRAL_LIBRARY"),
-        "art_engine": spec.get("art_engine", "olven-11.0-viral-2027-studio"),
+        "craft_format": spec.get("craft_format", "craft_ui_teardown"),
+        "viral_format": spec.get("craft_format", "craft_ui_teardown"),
+        "diagram_type": spec.get("diagram_type", "comparison_split"),
+        "content_pillar": spec.get("content_pillar", "CLIENT_REALITY"),
+        "generation_mode": spec.get("generation_mode", "CURATED_CRAFT_LIBRARY_12"),
+        "art_engine": spec.get("art_engine", "olven-12.0-human-craft-studio"),
         "source_signal": spec.get("source_signal", hn_top),
         "source_url": spec.get("source_url", ""),
         "generated_at_utc": now_utc,

@@ -2366,83 +2366,54 @@ contact@olventech.com""",
 
 
 def write_research_dossier(day_num, spec, signals, out_dir):
-    """Writes a transparent founder R&D report (`research-dossier.md`) for Olven 11.0 2027 Studio."""
-    viral_lines = "\n".join(
-        f"- **[{item.get('source', 'News')}] {item['title']}** (viral_score={item.get('viral_score', 0)}) — {item.get('url', '')}"
-        for item in signals.get("viral_ai_news", [])[:6]
-    ) or "- Live mainstream 2027 AI/tech RSS feeds captured."
+    """Writes a transparent studio editorial dossier (`research-dossier.md`) for Olven 12.0."""
+    craft_lines = "\n".join(
+        f"- **[{item.get('source', 'Builder')}] {item['title']}** (craft_score={item.get('craft_score', 0)}) — {item.get('url', '')}"
+        for item in signals.get("craft_essays", [])[:8]
+    ) or "- Drawn from original Olven Tech craft library."
 
-    reddit_lines = "\n".join(
-        f"- **[{item.get('source', 'Reddit')}] {item['title']}** ({item.get('points', 0)} pts) — {item.get('url', '')}"
-        for item in signals.get("reddit_viral", [])[:5]
-    ) or "- Evaluated Reddit AI/tech communities."
+    founder = signals.get("founder_story")
+    founder_note = (
+        f"- **Founder Seed Used:** `{founder.get('id')}` by {founder.get('author', 'Founder')} — *{founder.get('topic', '')}*"
+        if founder else "- **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions."
+    )
 
-    hn_lines = "\n".join(
-        f"- **{item['title']}** ({item.get('points', 0)} pts, {item.get('comments', 0)} comments) — {item.get('url', '')}"
-        for item in signals.get("hn_frontpage", [])[:6]
-    ) or "- Live feed snapshot captured via Hacker News."
-
-    dev_lines = "\n".join(
-        f"- **{item['title']}** ({item.get('reactions', 0)} reactions) — {item.get('url', '')}"
-        for item in signals.get("devto_architecture", [])[:5]
-    ) or "- Cross-checked Dev.to AI & builder discussions."
-
-    archetype = spec.get("visual_archetype", "cinema_obsidian_cobalt")
-    poster_layout = spec.get("poster_layout", "cinema_bleed_cover")
-    viral_format = spec.get("viral_format", "cinema_ai_minidoc")
-    ai_imgs = int(spec.get("ai_images_generated", 0) or 0)
-    visual_metaphor = spec.get("visual_metaphor") or spec.get("headline", "2027-cinema")
-    reel_mode = spec.get("reel_mode", f"olven_11_0_{viral_format}")
-    pillar = spec.get("content_pillar", "P1_MARKET_STORY")
-    art_engine = spec.get("art_engine", "olven-11.0-viral-2027-studio")
+    archetype = spec.get("visual_archetype", "archival_linen")
+    craft_format = spec.get("craft_format") or spec.get("viral_format", "craft_ui_teardown")
+    diagram_type = (spec.get("diagram") or {}).get("type") or spec.get("diagram_type", "comparison_split")
+    pillar = spec.get("content_pillar", "CLIENT_REALITY")
     gen_mode = spec.get("generation_mode", "LIVE_AUTONOMOUS")
-    source_sig = spec.get("source_signal", "Live T-45m multi-source 2027 viral AI & tech briefing")
+    source_sig = spec.get("source_signal", "Original Olven Tech product craft essay")
     yt_title = spec.get("youtube_title", "")
-    metrics = spec.get("metrics") or [{"label": "IMPACT", "value": spec.get("hero_stat", "2027")}]
-    m0 = metrics[0]
-    m1 = metrics[1] if len(metrics) > 1 else metrics[0]
-    cta_line = "Direct conversion CTA (`contact@olventech.com`)" if pillar == "P3_DIRECT_OFFER" else "Viral debate / comment-trigger hook + brand recall (`olventech.com`)"
+    takeaway = spec.get("takeaway_one_liner", "")
 
-    content = f"""# Olven Tech 11.0 — 2027 Hyper-Viral AI Studio Dossier (`Day {day_num}`)
+    content = f"""# Olven Tech 12.0 — Human Craft & Visual Storytelling Dossier (`Day {day_num}`)
 
-- **R&D Execution Timestamp (PKT):** `{signals.get('timestamp_pkt')}`
-- **Generation Engine Mode:** `{gen_mode}` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
-- **Content Pillar (50/35/15 Mix):** `{pillar}`
-- **2027 Viral Format:** `{viral_format}` *(Rotates `cinema_ai_minidoc` / `live_screen_drama` / `editorial_visual_essay`)*
-- **Live Trigger Signal:** *{source_sig}*
-- **Selected Story:** `{spec.get('doc_id', '')}` — *{spec.get('headline', '')}*
-- **YouTube Shorts Title:** `{yt_title}`
-- **Visual World & Cover Layout:** `{archetype}` × `{poster_layout}` *(Strict Dark <-> Light Alternation + 4-Cover Rotation)*
-- **AI Cinema Visual Engine:** `{art_engine}` (`ai_images_generated={ai_imgs}`, art direction: *{visual_metaphor}*)
-- **Reel Spec:** `{reel_mode}` *(Word-Synced Kinetic Captions + ElevenLabs VO + Snappy 2.30s OV Olventech White Swash Outro)*
-- **CTA Strategy:** {cta_line}
+- **Execution Timestamp (PKT):** `{signals.get('timestamp_pkt')}`
+- **Generation Engine:** `{gen_mode}` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
+- **Editorial Pillar:** `{pillar}`
+- **Visual Craft Format:** `{craft_format}` *(Diagram archetype: `{diagram_type}`)*
+- **Archival Palette:** `{archetype}` *(Warm Light <-> Matte Dark Alternation)*
+- **Selected Essay:** `{spec.get('doc_id', '')}` — *{spec.get('headline', '')}*
+- **Core Human Takeaway:** *{takeaway}*
+- **YouTube Title:** `{yt_title}`
+- **Inspiration Signal:** *{source_sig}*
+{founder_note}
 
 ---
 
-## 1. Live 2027 Viral AI, Robotics & Tech Signals Scanned
-
-### Mainstream Breaking AI & Tech News (Google News / TechCrunch / The Verge)
-{viral_lines}
-
-### Viral Community Signals (Reddit AI / Singularity / LocalLLaMA)
-{reddit_lines}
-
-### Hacker News Front-Page Signals
-{hn_lines}
-
-### Dev.to Top AI & Builder Stories
-{dev_lines}
+## 1. Vetted Human Craft & Builder Signals Scanned (Tabloid Noise Filtered Out)
+{craft_lines}
 
 ---
 
-## 2. Olven Tech 11.0 — 2027 Retention & Visual Strategy
-
-1. **Alternating Dark/Light Cinema Identity (`{archetype}` × `{poster_layout}`):**
-   - Full-bleed Gemini AI cinema photography / 3D studio lighting with `Instrument Serif Italic` + `Plus Jakarta Sans` editorial typography.
-2. **Word-Synced Retention Pacing (`{viral_format}`):**
-   - Sub-1.2s plain-English Fireship × Cleo Abram hook, 4 tight spoken beats, word-level glowing captions, format-matched ducked music, and snappy 2.30s `OV Olventech` White Swash Outro.
-3. **50/35/15 Reach-First Balance (`{pillar}`):**
-   - Concrete takeaway (`{m0.get('label', 'IMPACT')}: {m0.get('value', '2027')}`, `{m1.get('label', 'PROOF')}: {m1.get('value', 'VERIFIED')}`) crafted for shares, debate comments, and inbound client trust.
+## 2. Olven Tech 12.0 — Authentic Human Craft Standard
+1. **Story-Bound Visual Craft (`{craft_format}` × `{diagram_type}`):**
+   - Zero decorative neon orbs, zero blinking status pills, zero fake audio waveforms, zero engagement-bait buttons.
+2. **Calm Documentary Audio & Subtitles:**
+   - Warm conversational narration over intimate felt piano / Rhodes acoustics, sentence-case editorial captions with subtle accent underline, and clean `2.30s` `OV Olventech` White Swash Outro.
+3. **Client-Trust Copy:**
+   - Plain-English builder honesty, real actionable value people save and share, zero hype claims or hashtag spam.
 """
     dossier_path = out_dir / "research-dossier.md"
     dossier_path.write_text(content, encoding="utf-8")

@@ -1,77 +1,127 @@
 #!/usr/bin/env node
 /**
- * Olven Tech 11.0 — 2027 Magazine-Cover & Cinema Poster Engine
+ * Olven Tech 12.0 — Authentic Human Craft Editorial Poster Studio (render_case_study.js)
  *
- * Replaces flat wireframe SVG boxes with 4 rotated 2027 viral editorial cover layouts
- * showcasing bespoke Gemini AI cinema photography (hero_art.png) or a lush 3D-lit
- * procedural architectural studio render when offline:
- *   1. cinema_bleed_cover        — Full-bleed AI keyframe + cinema scrim + mixed Serif/Sans cover typography
- *   2. editorial_split_magazine  — Asymmetric Wired x A24 magazine spread + giant hero stat + rounded cinema frame
- *   3. floating_glass_hud        — Atmospheric studio canvas + floating rounded cinema card + Before->After glass pill
- *   4. high_impact_stat_cover    — Massive 200px impact number monolith + cinema inset + bold editorial hook
- *
- * Renders all 4 platform formats cleanly with zero EXIF/AI metadata:
- *   instagram.png (1080x1350), linkedin.png (1200x1200), facebook.png (1620x1080), x.png (1920x1080)
+ * ZERO glowing neon orbs, ZERO abstract cyber-shapes, ZERO spammy status pills.
+ * Renders warm, tactile, saveable Stripe Press x Linear x 37signals editorial spreads
+ * across 4 warm archival worlds (Light <-> Dark alternating) and 3 story-bound formats:
+ *   1. craft_ui_teardown   — Tactile Before -> After real product interface anatomy
+ *   2. visual_mental_model — 6 story-bound conceptual diagrams (funnel, loop_vs_line, iceberg, matrix_2x2, timeline, split)
+ *   3. founder_field_note  — Collectible studio notebook spread & 3-rule practical playbook
  */
 const fs = require('fs');
 const path = require('path');
-
-let chromium;
-try { ({ chromium } = require('playwright')); } catch {
-  const localCore = path.join(__dirname, 'node_modules/playwright-core');
-  ({ chromium } = require(fs.existsSync(localCore) ? localCore : '/home/antigravity/.npm/_npx/e41f203b7505f1fb/node_modules/playwright-core'));
-}
+const { chromium } = require('playwright');
 
 const ASSETS_DIR = path.join(__dirname, 'assets');
-const b64 = (fp) => fs.readFileSync(fp).toString('base64');
-const F_JAKARTA = b64(path.join(ASSETS_DIR, 'PlusJakartaSans.woff2'));
-const F_MONO = b64(path.join(ASSETS_DIR, 'IBMPlexMono.woff2'));
-const F_SERIF = fs.existsSync(path.join(ASSETS_DIR, 'InstrumentSerif-Regular.woff2')) ? b64(path.join(ASSETS_DIR, 'InstrumentSerif-Regular.woff2')) : F_JAKARTA;
-const F_SERIF_IT = fs.existsSync(path.join(ASSETS_DIR, 'InstrumentSerif-Italic.woff2')) ? b64(path.join(ASSETS_DIR, 'InstrumentSerif-Italic.woff2')) : F_SERIF;
-const LOGO_WHITE = 'data:image/png;base64,' + b64(path.join(ASSETS_DIR, 'logo_white_on_black.png'));
-const LOGO_BLACK = 'data:image/png;base64,' + b64(path.join(ASSETS_DIR, 'logo_black_on_white.png'));
+const b64 = (f) => fs.readFileSync(path.join(ASSETS_DIR, f)).toString('base64');
+
+const F_JAKARTA = b64('PlusJakartaSans.woff2');
+const F_INTER = b64('Inter.woff2');
+const F_MONO = b64('IBMPlexMono.woff2');
+const F_SERIF = b64('InstrumentSerif-Regular.woff2');
+const F_SERIF_IT = b64('InstrumentSerif-Italic.woff2');
+const LOGO_BLACK = `data:image/png;base64,${b64('logo_black_on_white.png')}`;
+const LOGO_WHITE = `data:image/png;base64,${b64('logo_white_on_black.png')}`;
 
 const PLATFORMS = [
+  { name: 'linkedin.png',  width: 1200, height: 1500, isWide: false },
+  { name: 'facebook.png',  width: 1080, height: 1350, isWide: false },
   { name: 'instagram.png', width: 1080, height: 1350, isWide: false },
-  { name: 'linkedin.png',  width: 1200, height: 1200, isWide: false },
-  { name: 'facebook.png',  width: 1620, height: 1080, isWide: true },
-  { name: 'x.png',         width: 1920, height: 1080, isWide: true },
+  { name: 'x.png',         width: 1920, height: 1080, isWide: true  },
 ];
 
 const WORLDS = {
-  cinema_obsidian_cobalt: {
-    isDark: true, bg: '#06080E', bg2: '#0D1220', fg: '#FFFFFF', dim: '#94A3B8',
-    surface: 'rgba(255,255,255,0.06)', border: 'rgba(255,255,255,0.16)',
-    accent: '#0070FF', accentGlow: 'rgba(0,112,255,0.38)', logo: LOGO_WHITE,
+  archival_linen: {
+    isDark: false,
+    bg: '#F6F2EA',
+    bg2: '#EFE9DD',
+    card: '#FCFBF8',
+    cardAlt: '#F2EDE2',
+    ink: '#18181B',
+    muted: '#5E5A54',
+    rule: 'rgba(24,24,27,0.13)',
+    accent: '#C2412D',
+    accentSoft: 'rgba(194,65,45,0.10)',
+    good: '#1F5E4B',
+    goodSoft: 'rgba(31,94,75,0.10)',
+    warn: '#B45309',
+    warnSoft: 'rgba(180,83,9,0.10)',
+    bad: '#B91C1C',
+    badSoft: 'rgba(185,28,28,0.10)',
   },
-  editorial_ivory_crimson: {
-    isDark: false, bg: '#F5F3EC', bg2: '#EAE6DC', fg: '#0B0C10', dim: '#57534E',
-    surface: '#FFFFFF', border: 'rgba(11,12,16,0.14)',
-    accent: '#E62424', accentGlow: 'rgba(230,36,36,0.22)', logo: LOGO_BLACK,
+  studio_charcoal: {
+    isDark: true,
+    bg: '#141518',
+    bg2: '#1A1C20',
+    card: '#1D1F24',
+    cardAlt: '#24272E',
+    ink: '#F4F1EA',
+    muted: '#9E9A90',
+    rule: 'rgba(244,241,234,0.14)',
+    accent: '#D99138',
+    accentSoft: 'rgba(217,145,56,0.14)',
+    good: '#4CA88B',
+    goodSoft: 'rgba(76,168,139,0.14)',
+    warn: '#D99138',
+    warnSoft: 'rgba(217,145,56,0.14)',
+    bad: '#E05D5D',
+    badSoft: 'rgba(224,93,93,0.14)',
   },
-  cinema_carbon_emerald: {
-    isDark: true, bg: '#080B0A', bg2: '#101815', fg: '#FFFFFF', dim: '#9CA3AF',
-    surface: 'rgba(255,255,255,0.06)', border: 'rgba(255,255,255,0.16)',
-    accent: '#00E676', accentGlow: 'rgba(0,230,118,0.34)', logo: LOGO_WHITE,
+  sage_monograph: {
+    isDark: false,
+    bg: '#EFECE4',
+    bg2: '#E6E2D7',
+    card: '#FAF8F3',
+    cardAlt: '#ECE8DF',
+    ink: '#141816',
+    muted: '#565E59',
+    rule: 'rgba(20,24,22,0.13)',
+    accent: '#1F5E4B',
+    accentSoft: 'rgba(31,94,75,0.10)',
+    good: '#1F5E4B',
+    goodSoft: 'rgba(31,94,75,0.10)',
+    warn: '#B45309',
+    warnSoft: 'rgba(180,83,9,0.10)',
+    bad: '#B93829',
+    badSoft: 'rgba(185,56,41,0.10)',
   },
-  editorial_paper_amber: {
-    isDark: false, bg: '#EFECE3', bg2: '#E5E0D3', fg: '#0C0D12', dim: '#52525B',
-    surface: '#FAF8F3', border: 'rgba(12,13,18,0.14)',
-    accent: '#E07000', accentGlow: 'rgba(224,112,0,0.24)', logo: LOGO_BLACK,
+  midnight_espresso: {
+    isDark: true,
+    bg: '#171412',
+    bg2: '#1F1B18',
+    card: '#231F1C',
+    cardAlt: '#2B2622',
+    ink: '#F5F0E6',
+    muted: '#A69D93',
+    rule: 'rgba(245,240,230,0.14)',
+    accent: '#5A8EE6',
+    accentSoft: 'rgba(90,142,230,0.15)',
+    good: '#4CA88B',
+    goodSoft: 'rgba(76,168,139,0.15)',
+    warn: '#D99138',
+    warnSoft: 'rgba(217,145,56,0.14)',
+    bad: '#DF6558',
+    badSoft: 'rgba(223,101,88,0.14)',
   },
-  // Legacy aliases mapped cleanly onto 2027 studio palettes
-  mono_pure_black:    { isDark: true,  bg: '#06080E', bg2: '#0E121B', fg: '#FFFFFF', dim: '#94A3B8', surface: 'rgba(255,255,255,0.06)', border: 'rgba(255,255,255,0.16)', accent: '#0070FF', accentGlow: 'rgba(0,112,255,0.36)', logo: LOGO_WHITE },
-  mono_obsidian_grid: { isDark: true,  bg: '#090B0E', bg2: '#12161E', fg: '#FFFFFF', dim: '#9CA3AF', surface: 'rgba(255,255,255,0.06)', border: 'rgba(255,255,255,0.16)', accent: '#00E676', accentGlow: 'rgba(0,230,118,0.34)', logo: LOGO_WHITE },
-  mono_pure_white:    { isDark: false, bg: '#F5F3EC', bg2: '#EAE6DC', fg: '#0B0C10', dim: '#57534E', surface: '#FFFFFF', border: 'rgba(11,12,16,0.14)', accent: '#E62424', accentGlow: 'rgba(230,36,36,0.22)', logo: LOGO_BLACK },
-  mono_arch_gray:     { isDark: false, bg: '#EFECE3', bg2: '#E4DFD2', fg: '#0C0D12', dim: '#52525B', surface: '#FAF8F3', border: 'rgba(12,13,18,0.14)', accent: '#E07000', accentGlow: 'rgba(224,112,0,0.24)', logo: LOGO_BLACK },
 };
 
-const VALID_LAYOUTS = new Set([
-  'cinema_bleed_cover',
-  'editorial_split_magazine',
-  'floating_glass_hud',
-  'high_impact_stat_cover',
-]);
+// Map any legacy world keys gracefully onto warm archival worlds
+function resolveWorld(key) {
+  if (WORLDS[key]) return { key, pal: WORLDS[key] };
+  const map = {
+    cinema_obsidian_cobalt: 'studio_charcoal',
+    cinema_carbon_emerald: 'midnight_espresso',
+    editorial_ivory_crimson: 'archival_linen',
+    editorial_paper_amber: 'sage_monograph',
+    mono_pure_black: 'studio_charcoal',
+    mono_obsidian_grid: 'midnight_espresso',
+    mono_pure_white: 'archival_linen',
+    mono_arch_gray: 'sage_monograph',
+  };
+  const k = map[key] || 'archival_linen';
+  return { key: k, pal: WORLDS[k] };
+}
 
 function detectChrome() {
   for (const p of ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser']) {
@@ -84,13 +134,7 @@ function esc(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-function fileToDataUri(fp) {
-  if (!fp || !fs.existsSync(fp)) return '';
-  const ext = path.extname(fp).toLowerCase();
-  return `data:${ext === '.png' ? 'image/png' : 'image/jpeg'};base64,${fs.readFileSync(fp).toString('base64')}`;
-}
-
-function highlightAccent(line, accentWord, accentHex) {
+function highlightAccentSerif(line, accentWord, accentHex) {
   const safe = esc(line);
   if (!accentWord) return safe;
   const sw = esc(accentWord);
@@ -98,273 +142,401 @@ function highlightAccent(line, accentWord, accentHex) {
   if (idx === -1) return safe;
   return (
     safe.slice(0, idx) +
-    `<span style="color:${accentHex};font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-weight:400;font-size:1.12em;">${safe.slice(idx, idx + sw.length)}</span>` +
+    `<span style="color:${accentHex};font-style:italic;">${safe.slice(idx, idx + sw.length)}</span>` +
     safe.slice(idx + sw.length)
   );
 }
 
-// 5 rotating bespoke 2027 Apple-Keynote 3D studio sculptures (used when Gemini AI hero_art.png is absent)
-function proceduralCinemaArt(p, heroStat, seedNum) {
-  const a = p.accent;
-  const darkBg = p.isDark ? '#080B12' : '#0E121B';
-  const variant = ((Math.abs(Math.floor(seedNum || 0)) % 5) + 5) % 5;
-  const grid = `<g opacity="0.10" stroke="#FFFFFF" stroke-width="1">
-    ${Array.from({ length: 12 }, (_, i) => `<line x1="${i * 72}" y1="0" x2="${i * 72}" y2="800"/>`).join('')}
-    ${Array.from({ length: 12 }, (_, i) => `<line x1="0" y1="${i * 72}" x2="800" y2="${i * 72}"/>`).join('')}
-  </g>`;
+// ============================================================================
+// VISUAL ENGINE 1: REAL PRODUCT CRAFT UI TEARDOWN (Before -> After Anatomy)
+// ============================================================================
+function renderUITeardownArtifact(spec, p, isWide) {
+  const ui = spec.ui_teardown || {};
+  const screenTitle = esc(ui.screen_title || 'Product Experience');
+  const beforeBadge = esc(ui.before_badge || 'BEFORE · FRICTION');
+  const afterBadge = esc(ui.after_badge || 'AFTER · THOUGHTFUL CRAFT');
+  const items = Array.isArray(ui.before_items) && ui.before_items.length
+    ? ui.before_items.slice(0, 4)
+    : [
+        { label: 'Step 1', value: 'Required before preview', state: 'warn' },
+        { label: 'Step 2', value: 'Extra verification check', state: 'warn' },
+        { label: 'Step 3', value: 'Commitment asked too early', state: 'bad' },
+      ];
+  const callout = esc(ui.callout_note || 'Friction appears before trust is earned.');
+  const afterHeading = esc(ui.after_heading || 'One clear first step');
+  const afterSub = esc(ui.after_sub || 'Let someone feel real value before asking them to commit.');
+  const afterCta = esc(ui.after_cta || 'Continue cleanly');
+  const afterMetric = esc(ui.after_metric || 'Calm, clear, human-first flow');
 
-  let artSvg = '';
-  if (variant === 0) {
-    // 0: 3D Obsidian Silicon Microprocessor Wafer + Illuminated Bus Traces
-    const pins = [-120, -72, -24, 24, 72, 120].map((v, idx) => `
-      <line x1="${400 + v}" y1="240" x2="${400 + v * 1.4}" y2="40" stroke="${idx % 2 === 0 ? a : 'rgba(255,255,255,0.24)'}" stroke-width="${idx === 2 ? 3 : 2}"/>
-      <line x1="${400 + v}" y1="560" x2="${400 + v * 1.4}" y2="760" stroke="${idx % 2 === 1 ? a : 'rgba(255,255,255,0.24)'}" stroke-width="${idx === 3 ? 3 : 2}"/>
-      <line x1="240" y1="${400 + v}" x2="40" y2="${400 + v * 1.4}" stroke="${idx % 2 === 0 ? a : 'rgba(255,255,255,0.22)'}" stroke-width="2"/>
-      <line x1="560" y1="${400 + v}" x2="760" y2="${400 + v * 1.4}" stroke="${idx % 2 === 1 ? a : 'rgba(255,255,255,0.22)'}" stroke-width="2"/>
-      <circle cx="${400 + v * 1.2}" cy="120" r="5" fill="${idx % 2 === 0 ? a : '#FFFFFF'}"/>
-      <circle cx="${400 + v * 1.2}" cy="680" r="5" fill="${idx % 2 === 1 ? a : '#FFFFFF'}"/>
-    `).join('');
-    artSvg = `${pins}
-      <rect x="240" y="240" width="320" height="320" rx="38" fill="rgba(12,16,26,0.92)" stroke="${a}" stroke-opacity="0.72" stroke-width="3.5"/>
-      <rect x="288" y="288" width="224" height="224" rx="24" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.24)" stroke-width="2"/>
-      <circle cx="400" cy="400" r="118" fill="url(#coreG)"/>
-      <rect x="352" y="352" width="96" height="96" rx="16" fill="rgba(255,255,255,0.12)" stroke="#FFFFFF" stroke-opacity="0.55" stroke-width="2"/>`;
-  } else if (variant === 1) {
-    // 1: 3D Optical Glass Prism Splitting Volumetric Light Beams
-    artSvg = `
-      <line x1="0" y1="355" x2="360" y2="395" stroke="#FFFFFF" stroke-width="7" stroke-opacity="0.9"/>
-      <line x1="425" y1="382" x2="800" y2="210" stroke="${a}" stroke-width="14" stroke-opacity="0.72"/>
-      <line x1="430" y1="396" x2="800" y2="355" stroke="#FFFFFF" stroke-width="9" stroke-opacity="0.62"/>
-      <line x1="428" y1="412" x2="800" y2="515" stroke="${a}" stroke-width="12" stroke-opacity="0.55"/>
-      <line x1="422" y1="426" x2="800" y2="665" stroke="#38BDF8" stroke-width="8" stroke-opacity="0.45"/>
-      <polygon points="400,155 615,575 185,575" fill="url(#prismG)" stroke="rgba(255,255,255,0.58)" stroke-width="3"/>
-      <line x1="400" y1="155" x2="425" y2="575" stroke="${a}" stroke-width="2.5" stroke-opacity="0.82"/>
-      <circle cx="400" cy="395" r="125" fill="url(#coreG)" opacity="0.65"/>`;
-  } else if (variant === 2) {
-    // 2: 3D Neural Synapse Constellation Lattice
-    const nodes = [
-      [400, 175], [565, 255], [615, 420], [520, 580], [295, 595],
-      [185, 435], [235, 250], [400, 395], [475, 325], [315, 335], [450, 485], [325, 475],
-    ];
-    let lines = '';
-    for (let i = 0; i < nodes.length; i++) {
-      for (let j = i + 1; j < nodes.length; j++) {
-        const d = Math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1]);
-        if (d < 235) {
-          lines += `<line x1="${nodes[i][0]}" y1="${nodes[i][1]}" x2="${nodes[j][0]}" y2="${nodes[j][1]}" stroke="${(i + j) % 3 === 0 ? a : 'rgba(255,255,255,0.24)'}" stroke-width="${(i + j) % 3 === 0 ? 2.4 : 1.3}"/>`;
-        }
-      }
-    }
-    const dots = nodes.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i === 7 ? 16 : (i % 3 === 0 ? 11 : 7)}" fill="${i % 2 === 0 ? a : '#FFFFFF'}" stroke="rgba(255,255,255,0.45)" stroke-width="2"/>`).join('');
-    artSvg = `<circle cx="400" cy="395" r="220" fill="url(#coreG)" opacity="0.48"/>${lines}${dots}`;
-  } else if (variant === 3) {
-    // 3: 3D Architectural Titanium Monolith Corridor
-    const pillars = [0, 1, 2, 3, 4, 5, 6].map((i) => {
-      const norm = (i - 3) / 3;
-      const cx = 400 + norm * 285;
-      const w = 82 - Math.abs(norm) * 24;
-      const h = 480 - Math.abs(norm) * 145;
-      const barH = 120 + ((i * 73) % 190);
-      return `<rect x="${cx - w / 2}" y="${400 - h / 2}" width="${w}" height="${h}" rx="14" fill="rgba(14,18,28,0.88)" stroke="${Math.abs(i - 3) <= 1 ? a : 'rgba(255,255,255,0.18)'}" stroke-width="2.2"/>
-        <rect x="${cx - 4}" y="${400 + h / 2 - 28 - barH}" width="8" height="${barH}" rx="4" fill="${i === 3 ? '#FFFFFF' : a}"/>`;
-    }).join('');
-    artSvg = `<circle cx="400" cy="400" r="240" fill="url(#coreG)" opacity="0.52"/>${pillars}`;
-  } else {
-    // 4: 3D Quantum Titanium Gyroscope Rings
-    const ringRot = ((seedNum || 1) * 37) % 180;
-    artSvg = `<g transform="translate(400 395) rotate(${ringRot})">
-      <ellipse cx="0" cy="0" rx="285" ry="118" fill="none" stroke="url(#beamG)" stroke-width="3.5"/>
-      <ellipse cx="0" cy="0" rx="235" ry="235" fill="none" stroke="rgba(255,255,255,0.20)" stroke-width="1.6" stroke-dasharray="6 10"/>
-      <ellipse cx="0" cy="0" rx="310" ry="88" transform="rotate(56)" fill="none" stroke="${a}" stroke-opacity="0.62" stroke-width="2.4"/>
-      <ellipse cx="0" cy="0" rx="260" ry="145" transform="rotate(-42)" fill="none" stroke="rgba(255,255,255,0.32)" stroke-width="1.8"/>
-    </g>
-    <circle cx="400" cy="395" r="158" fill="url(#coreG)"/>
-    <circle cx="400" cy="395" r="64" fill="rgba(255,255,255,0.08)" stroke="rgba(255,255,255,0.42)" stroke-width="2"/>`;
-  }
+  const rowsHtml = items.map((it) => {
+    const isBad = it.state === 'bad';
+    const dotCol = isBad ? p.bad : p.warn;
+    const tagBg = isBad ? p.badSoft : p.warnSoft;
+    return `
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 18px;border-radius:12px;background:${p.cardAlt};border:1px solid ${p.rule};">
+        <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+          <span style="width:9px;height:9px;border-radius:50%;background:${dotCol};flex-shrink:0;"></span>
+          <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:${isWide ? 19 : 21}px;color:${p.ink};">${esc(it.label)}</span>
+        </div>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:${isWide ? 14 : 15}px;font-weight:500;color:${dotCol};background:${tagBg};padding:5px 11px;border-radius:7px;white-space:nowrap;">${esc(it.value)}</span>
+      </div>`;
+  }).join('');
 
-  return `<div style="position:relative;width:100%;height:100%;background:radial-gradient(circle at 72% 28%, ${p.accentGlow}, transparent 58%), radial-gradient(circle at 24% 78%, rgba(255,255,255,0.10), transparent 52%), linear-gradient(155deg, ${darkBg} 0%, #05060A 100%);overflow:hidden;">
-    <svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" style="width:100%;height:100%;display:block;">
-      <defs>
-        <radialGradient id="coreG" cx="44%" cy="40%" r="58%">
-          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95"/>
-          <stop offset="32%" stop-color="${a}" stop-opacity="0.85"/>
-          <stop offset="72%" stop-color="${a}" stop-opacity="0.14"/>
-          <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
-        </radialGradient>
-        <linearGradient id="beamG" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52"/>
-          <stop offset="50%" stop-color="${a}" stop-opacity="0.82"/>
-          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.08"/>
-        </linearGradient>
-        <linearGradient id="prismG" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
-          <stop offset="55%" stop-color="${a}" stop-opacity="0.26"/>
-          <stop offset="100%" stop-color="#06080E" stop-opacity="0.92"/>
-        </linearGradient>
-      </defs>
-      ${grid}
-      ${artSvg}
-    </svg>
-  </div>`;
-}
-
-function artBoxHtml(heroUri, p, heroStat, seedNum) {
-  if (heroUri) {
-    return `<img src="${heroUri}" style="width:100%;height:100%;object-fit:cover;display:block;"/>`;
-  }
-  return proceduralCinemaArt(p, heroStat, seedNum);
-}
-
-function buildPosterHtml(spec, plat, heroUri) {
-  const worldKey = WORLDS[spec.visual_archetype] ? spec.visual_archetype : 'cinema_obsidian_cobalt';
-  const p = WORLDS[worldKey];
-  const accent = spec.accent_hex || p.accent;
-  const layout = VALID_LAYOUTS.has(spec.poster_layout) ? spec.poster_layout : 'cinema_bleed_cover';
-  const W = plat.width, H = plat.height, isWide = plat.isWide;
-  const pad = isWide ? 64 : 58;
-
-  const l1 = (spec.poster_line1 || (spec.poster_headline || '').split('\n')[0] || spec.headline || 'AI Just Shifted.').trim();
-  const l2 = (spec.poster_line2 || (spec.poster_headline || '').split('\n')[1] || 'Watch Closely.').trim();
-  const accentWord = (spec.poster_accent_word || '').trim();
-  const h1Html = highlightAccent(l1, accentWord, accent);
-  const h2Html = highlightAccent(l2, accentWord, accent);
-  const figLabel = esc((spec.figure_label || '2027 AI BRIEF').toUpperCase().slice(0, 44));
-  const heroStat = String(spec.hero_stat || ((spec.reel_script && spec.reel_script.proof_rows && spec.reel_script.proof_rows[0] && spec.reel_script.proof_rows[0].val) || '10×')).slice(0, 10);
-  const hookSub = esc((spec.reel_script && spec.reel_script.hook_sub) || (spec.verified_facts && spec.verified_facts[0]) || '');
-  const sd = spec.screen_drama || (spec.reel_script && spec.reel_script.screen_drama) || {};
-  const beforeLbl = esc(sd.before_label || 'OLD WAY');
-  const beforeVal = esc(sd.before_val || 'SLOW');
-  const afterLbl = esc(sd.after_label || '2027 AI');
-  const afterVal = esc(sd.after_val || heroStat);
-  const seedNum = Number(spec.seq_index || 1);
-
-  const headPx = isWide ? 82 : (H >= 1300 ? 88 : 78);
-  const footerDark = layout === 'cinema_bleed_cover' ? true : p.isDark;
-  const footerLogo = footerDark ? LOGO_WHITE : LOGO_BLACK;
-  const footerTextCol = footerDark ? 'rgba(255,255,255,0.72)' : 'rgba(11,12,16,0.62)';
-  const footerRule = footerDark ? 'rgba(255,255,255,0.18)' : 'rgba(11,12,16,0.14)';
-
-  const pillHtml = (darkPill) => `
-    <div style="display:inline-flex;align-items:center;gap:12px;padding:11px 22px;border-radius:999px;background:${darkPill ? 'rgba(255,255,255,0.10)' : 'rgba(11,12,16,0.06)'};border:1.5px solid ${darkPill ? 'rgba(255,255,255,0.22)' : 'rgba(11,12,16,0.15)'};backdrop-filter:blur(12px);">
-      <span style="width:10px;height:10px;border-radius:50%;background:${accent};box-shadow:0 0 12px ${accent};"></span>
-      <span style="font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:700;letter-spacing:0.08em;color:${darkPill ? '#FFFFFF' : '#0B0C10'};">${figLabel}</span>
-    </div>`;
-
-  const footerHtml = `
-    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:22px;border-top:1.5px solid ${footerRule};">
-      <img src="${footerLogo}" style="height:36px;width:auto;display:block;object-fit:contain;mix-blend-mode:${footerDark ? 'lighten' : 'multiply'};"/>
-      <div style="display:flex;align-items:center;gap:10px;">
-        <span style="width:8px;height:8px;border-radius:50%;background:#00E676;"></span>
-        <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;color:${footerTextCol};">olventech.com</span>
+  const beforeCard = `
+    <div style="flex:${isWide ? '1' : '0 0 auto'};display:flex;flex-direction:column;background:${p.card};border:1.5px solid ${p.rule};border-radius:20px;padding:${isWide ? 24 : 26}px;box-shadow:0 14px 36px rgba(0,0,0,${p.isDark ? '0.32' : '0.06'});">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid ${p.rule};">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="width:10px;height:10px;border-radius:50%;background:${p.rule};"></span>
+          <span style="width:10px;height:10px;border-radius:50%;background:${p.rule};"></span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:600;color:${p.muted};margin-left:6px;">${screenTitle}</span>
+        </div>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;letter-spacing:0.06em;color:${p.bad};background:${p.badSoft};padding:5px 11px;border-radius:999px;">${beforeBadge}</span>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px;">${rowsHtml}</div>
+      <div style="margin-top:18px;padding:14px 18px;border-left:3px solid ${p.accent};background:${p.accentSoft};border-radius:0 10px 10px 0;font-family:'Inter',sans-serif;font-size:${isWide ? 17 : 18}px;font-weight:500;line-height:1.4;color:${p.ink};">
+        <span style="font-family:'Instrument Serif',serif;font-style:italic;color:${p.accent};font-size:${isWide ? 22 : 24}px;margin-right:6px;">Note:</span>${callout}
       </div>
     </div>`;
 
-  let bodyHtml = '';
+  const afterCard = `
+    <div style="flex:${isWide ? '0.92' : '0 0 auto'};display:flex;flex-direction:column;justify-content:space-between;background:${p.card};border:1.5px solid ${p.good};border-radius:20px;padding:${isWide ? 28 : 28}px;box-shadow:0 16px 40px rgba(0,0,0,${p.isDark ? '0.35' : '0.07'});">
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;">
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;letter-spacing:0.06em;color:${p.good};background:${p.goodSoft};padding:6px 12px;border-radius:999px;">${afterBadge}</span>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:${p.good};font-weight:700;">✓ CLEAN FLOW</span>
+        </div>
+        <div style="font-family:'Instrument Serif',Georgia,serif;font-size:${isWide ? 44 : 44}px;line-height:1.05;color:${p.ink};margin-bottom:12px;">${afterHeading}</div>
+        <div style="font-family:'Inter',sans-serif;font-size:${isWide ? 20 : 21}px;line-height:1.45;color:${p.muted};margin-bottom:24px;">${afterSub}</div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-top:18px;border-top:1px solid ${p.rule};">
+        <div style="display:inline-flex;align-items:center;gap:10px;background:${p.good};color:#FCFBF8;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:18px;padding:14px 24px;border-radius:12px;">
+          ${afterCta} →
+        </div>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:14px;color:${p.muted};">${afterMetric}</span>
+      </div>
+    </div>`;
 
-  if (layout === 'cinema_bleed_cover') {
-    bodyHtml = `
-      <div style="position:absolute;inset:0;">${artBoxHtml(heroUri, p, heroStat, seedNum)}</div>
-      <div style="position:absolute;inset:0;background:linear-gradient(180deg, rgba(5,7,12,0.72) 0%, rgba(5,7,12,0.18) 38%, rgba(5,7,12,0.76) 72%, rgba(5,7,12,0.95) 100%);"></div>
-      <div style="position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:${pad}px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          ${pillHtml(true)}
-          <div style="padding:10px 24px;border-radius:16px;background:${accent};color:${accent === '#00E676' ? '#06070A' : '#FFFFFF'};font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:30px;letter-spacing:-0.02em;box-shadow:0 12px 30px ${p.accentGlow};">${esc(heroStat)}</div>
-        </div>
-        <div style="display:flex;flex-direction:column;gap:26px;">
-          <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:${headPx + 8}px;line-height:1.02;letter-spacing:-0.035em;color:#FFFFFF;text-shadow:0 8px 34px rgba(0,0,0,0.55);">
-            <div>${h1Html}</div>
-            <div style="margin-top:6px;">${h2Html}</div>
+  return `
+    <div style="display:flex;flex-direction:${isWide ? 'row' : 'column'};gap:${isWide ? 24 : 24}px;align-items:stretch;justify-content:center;width:100%;height:${isWide ? '100%' : 'auto'};">
+      ${beforeCard}
+      ${afterCard}
+    </div>`;
+}
+
+// ============================================================================
+// VISUAL ENGINE 2: 6 STORY-BOUND EDITORIAL CONCEPTUAL DIAGRAMS
+// ============================================================================
+function renderDiagramArtifact(spec, p, isWide) {
+  const d = spec.diagram || {};
+  const dtype = d.type || spec.diagram_type || 'comparison_split';
+  const title = esc(d.title || spec.takeaway_one_liner || 'Visual mental model');
+
+  let inner = '';
+
+  if (dtype === 'funnel_clarity') {
+    const stages = Array.isArray(d.stages) && d.stages.length ? d.stages.slice(0, 4) : [
+      { label: 'First visit', pct: 1.0, note: '100%' },
+      { label: 'Early friction', pct: 0.45, note: '45%' },
+      { label: 'Quiet exit', pct: 0.20, note: '20%' },
+      { label: 'Crafted flow', pct: 0.74, note: '74% stay' },
+    ];
+    inner = `<div style="display:flex;flex-direction:column;gap:20px;width:100%;">
+      ${stages.map((s, idx) => {
+        const isLast = idx === stages.length - 1;
+        const pct = Math.max(12, Math.min(100, Math.round(Number(s.pct || 0.5) * 100)));
+        const col = isLast ? p.good : (idx === 0 ? p.ink : (idx === 2 ? p.bad : p.accent));
+        return `
+          <div style="display:flex;flex-direction:column;gap:8px;${isLast ? `padding-top:16px;border-top:1px dashed ${p.rule};` : ''}">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;">
+              <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:${isLast ? 800 : 600};font-size:${isWide ? 22 : 23}px;color:${isLast ? p.good : p.ink};">${esc(s.label)}</span>
+              <span style="font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:19px;color:${col};">${esc(s.note)}</span>
+            </div>
+            <div style="width:100%;height:${isWide ? 24 : 28}px;border-radius:8px;background:${p.cardAlt};overflow:hidden;border:1px solid ${p.rule};">
+              <div style="width:${pct}%;height:100%;background:${col};border-radius:7px;opacity:${idx === 0 ? '0.26' : '0.92'};"></div>
+            </div>
+          </div>`;
+      }).join('')}
+    </div>`;
+  } else if (dtype === 'loop_vs_line') {
+    const topLabel = esc(d.top_label || 'CLEAR SHARED PATH');
+    const topNodes = (Array.isArray(d.top_nodes) && d.top_nodes.length ? d.top_nodes : ['Idea', 'Focused Scope', 'Calm Release']).slice(0, 3);
+    const botLabel = esc(d.bottom_label || 'UNBOUNDED FRICTION');
+    const botNodes = (Array.isArray(d.bottom_nodes) && d.bottom_nodes.length ? d.bottom_nodes : ['Huge PRs', 'Review Queue', 'Lost Context', 'Rework']).slice(0, 4);
+
+    inner = `
+      <div style="display:flex;flex-direction:column;gap:28px;width:100%;">
+        <div style="padding:24px;border-radius:16px;background:${p.goodSoft};border:1.5px solid ${p.good};">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;letter-spacing:0.08em;color:${p.good};margin-bottom:18px;">${topLabel}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            ${topNodes.map((n, i) => `
+              <div style="flex:1;padding:16px 14px;border-radius:12px;background:${p.card};border:1.5px solid ${p.good};text-align:center;font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:${isWide ? 20 : 21}px;color:${p.ink};">${esc(n)}</div>
+              ${i < topNodes.length - 1 ? `<div style="font-size:26px;font-weight:700;color:${p.good};">→</div>` : ''}
+            `).join('')}
           </div>
-          ${hookSub ? `<div style="font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:500;color:rgba(255,255,255,0.82);max-width:92%;">${hookSub.slice(0, 74)}</div>` : ''}
-          ${footerHtml}
+        </div>
+        <div style="padding:24px;border-radius:16px;background:${p.badSoft};border:1.5px dashed ${p.bad};">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;letter-spacing:0.08em;color:${p.bad};margin-bottom:18px;">${botLabel}</div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:14px;">
+            ${botNodes.map((n, i) => `
+              <div style="padding:14px 16px;border-radius:12px;background:${p.card};border:1px solid ${p.bad};display:flex;align-items:center;justify-content:space-between;font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:${isWide ? 18 : 20}px;color:${p.ink};">
+                <span>${esc(n)}</span>
+                <span style="font-family:'IBM Plex Mono',monospace;color:${p.bad};font-size:16px;">↺ 0${i + 1}</span>
+              </div>
+            `).join('')}
+          </div>
         </div>
       </div>`;
-  } else if (layout === 'editorial_split_magazine') {
-    const dir = isWide ? 'row' : 'column';
-    bodyHtml = `
-      <div style="position:relative;z-index:4;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:${pad}px;background:linear-gradient(155deg, ${p.bg} 0%, ${p.bg2} 100%);">
-        <div style="flex:1;display:flex;flex-direction:${dir};gap:${isWide ? 48 : 34}px;align-items:stretch;min-height:0;">
-          <div style="flex:${isWide ? '1.08' : '0 0 auto'};display:flex;flex-direction:column;justify-content:center;gap:24px;">
-            <div>${pillHtml(p.isDark)}</div>
-            <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:${isWide ? 78 : headPx}px;line-height:1.03;letter-spacing:-0.035em;color:${p.fg};">
-              <div>${h1Html}</div>
-              <div style="margin-top:6px;">${h2Html}</div>
-            </div>
-            <div style="display:inline-flex;align-items:baseline;gap:18px;padding:18px 26px;border-radius:22px;background:${p.surface};border:1.5px solid ${p.border};width:fit-content;">
-              <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:58px;letter-spacing:-0.03em;color:${accent};">${esc(heroStat)}</span>
-              <span style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:${p.dim};">${afterLbl}</span>
-            </div>
-          </div>
-          <div style="flex:1;border-radius:30px;overflow:hidden;border:1.5px solid ${p.border};box-shadow:0 24px 60px rgba(0,0,0,${p.isDark ? '0.55' : '0.16'});min-height:${isWide ? 0 : 480}px;">
-            ${artBoxHtml(heroUri, p, heroStat, seedNum)}
+  } else if (dtype === 'iceberg_depth') {
+    const aboveLbl = esc(d.above_label || 'VISIBLE ON SCREEN');
+    const above = (Array.isArray(d.above_items) && d.above_items.length ? d.above_items : ['Clean layout', 'Fast clicks', 'Simple controls']).slice(0, 3);
+    const belowLbl = esc(d.below_label || 'HIDDEN CRAFT UNDERNEATH');
+    const below = (Array.isArray(d.below_items) && d.below_items.length ? d.below_items : ['Safe retries on weak Wi-Fi', 'Zero duplicate charges', 'Calm human error copy', 'Clean data recovery']).slice(0, 4);
+
+    inner = `
+      <div style="display:flex;flex-direction:column;width:100%;gap:18px;">
+        <div style="padding:22px;border-radius:16px;background:${p.cardAlt};border:1px solid ${p.rule};">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;letter-spacing:0.08em;color:${p.muted};margin-bottom:14px;">▲ ${aboveLbl}</div>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            ${above.map((a) => `<span style="padding:10px 18px;border-radius:999px;background:${p.card};border:1px solid ${p.rule};font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:19px;color:${p.ink};">${esc(a)}</span>`).join('')}
           </div>
         </div>
-        <div style="margin-top:26px;">${footerHtml}</div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="flex:1;height:2px;background:${p.accent};opacity:0.65;"></div>
+          <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:700;letter-spacing:0.10em;color:${p.accent};">SURFACE LINE</span>
+          <div style="flex:1;height:2px;background:${p.accent};opacity:0.65;"></div>
+        </div>
+        <div style="padding:24px;border-radius:16px;background:${p.accentSoft};border:1.5px solid ${p.accent};">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;letter-spacing:0.08em;color:${p.accent};margin-bottom:14px;">▼ ${belowLbl}</div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;">
+            ${below.map((b, i) => `
+              <div style="padding:14px 16px;border-radius:12px;background:${p.card};border:1px solid ${p.rule};font-family:'Plus Jakarta Sans',sans-serif;font-weight:600;font-size:${isWide ? 18 : 19}px;color:${p.ink};display:flex;gap:10px;align-items:flex-start;">
+                <span style="font-family:'IBM Plex Mono',monospace;color:${p.accent};font-weight:700;">0${i + 1}</span>
+                <span>${esc(b)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
       </div>`;
-  } else if (layout === 'floating_glass_hud') {
-    bodyHtml = `
-      <div style="position:relative;z-index:4;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:${pad}px;background:radial-gradient(circle at 80% 18%, ${p.accentGlow}, transparent 52%), linear-gradient(160deg, ${p.bg} 0%, ${p.bg2} 100%);">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          ${pillHtml(p.isDark)}
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:700;color:${accent};">${beforeVal} → ${afterVal}</div>
+  } else if (dtype === 'matrix_2x2') {
+    const xAxis = esc(d.x_axis || 'UNIQUE TO YOUR BUSINESS →');
+    const yAxis = esc(d.y_axis || 'CLIENT IMPACT ↑');
+    const quads = Array.isArray(d.quadrants) && d.quadrants.length === 4 ? d.quadrants : [
+      { pos: 'tl', label: 'CONFIGURE', desc: 'Standard auth & payments' },
+      { pos: 'tr', label: 'BUILD CUSTOM', desc: 'Your signature client edge' },
+      { pos: 'bl', label: 'BUY SAAS', desc: 'Payroll, email, billing' },
+      { pos: 'br', label: 'CONNECT', desc: 'Internal workflow glue' },
+    ];
+    const byPos = {};
+    quads.forEach((q) => { byPos[q.pos] = q; });
+    const order = [byPos.tl || quads[0], byPos.tr || quads[1], byPos.bl || quads[2], byPos.br || quads[3]];
+    inner = `
+      <div style="display:flex;flex-direction:column;gap:14px;width:100%;">
+        <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;letter-spacing:0.08em;color:${p.muted};">↑ ${yAxis}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+          ${order.map((q, idx) => {
+            const isHero = idx === 1;
+            return `
+              <div style="padding:${isWide ? 22 : 26}px;border-radius:16px;background:${isHero ? p.goodSoft : p.cardAlt};border:1.5px solid ${isHero ? p.good : p.rule};display:flex;flex-direction:column;gap:8px;">
+                <span style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;letter-spacing:0.07em;color:${isHero ? p.good : p.accent};">${esc(q.label)}</span>
+                <span style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:700;font-size:${isWide ? 21 : 23}px;line-height:1.25;color:${p.ink};">${esc(q.desc)}</span>
+              </div>`;
+          }).join('')}
         </div>
-        <div style="flex:1;display:flex;flex-direction:${isWide ? 'row' : 'column'};gap:34px;align-items:center;margin:26px 0;min-height:0;">
-          <div style="flex:${isWide ? '1.05' : '1'};width:100%;height:100%;border-radius:32px;overflow:hidden;position:relative;border:1.5px solid ${p.border};box-shadow:0 28px 65px rgba(0,0,0,0.42);">
-            ${artBoxHtml(heroUri, p, heroStat, seedNum)}
-            <div style="position:absolute;left:26px;right:26px;bottom:24px;padding:18px 24px;border-radius:20px;background:rgba(8,10,16,0.82);border:1.5px solid rgba(255,255,255,0.20);backdrop-filter:blur(14px);display:flex;align-items:center;justify-content:space-between;">
-              <div>
-                <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;color:#FF5252;">${beforeLbl}</div>
-                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:32px;font-weight:800;color:rgba(255,255,255,0.75);">${beforeVal}</div>
+        <div style="text-align:right;font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;letter-spacing:0.08em;color:${p.muted};">${xAxis} →</div>
+      </div>`;
+  } else if (dtype === 'timeline_evolution') {
+    const ms = Array.isArray(d.milestones) && d.milestones.length ? d.milestones.slice(0, 4) : [
+      { step: '01', label: 'First Launch', desc: 'Ship fast to learn from real users', tone: 'muted' },
+      { step: '02', label: 'Quiet Friction', desc: 'Hidden edge cases erode daily trust', tone: 'warn' },
+      { step: '03', label: 'Intentional Craft', desc: 'Simplify workflows around human habits', tone: 'good' },
+      { step: '04', label: 'Lasting Adoption', desc: 'Teams stop falling back to spreadsheets', tone: 'good' },
+    ];
+    inner = `
+      <div style="display:flex;flex-direction:column;gap:14px;width:100%;">
+        ${ms.map((m) => {
+          const col = m.tone === 'good' ? p.good : (m.tone === 'warn' ? p.accent : p.muted);
+          return `
+            <div style="display:flex;align-items:center;gap:18px;padding:16px 20px;border-radius:14px;background:${p.cardAlt};border-left:4px solid ${col};">
+              <div style="font-family:'IBM Plex Mono',monospace;font-weight:700;font-size:20px;color:${col};min-width:38px;">${esc(m.step)}</div>
+              <div style="display:flex;flex-direction:column;gap:3px;">
+                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:${isWide ? 20 : 22}px;color:${p.ink};">${esc(m.label)}</div>
+                <div style="font-family:'Inter',sans-serif;font-size:${isWide ? 17 : 18}px;color:${p.muted};">${esc(m.desc)}</div>
               </div>
-              <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:36px;font-weight:800;color:#00E676;">→</div>
-              <div style="text-align:right;">
-                <div style="font-family:'IBM Plex Mono',monospace;font-size:15px;font-weight:700;color:#00E676;">${afterLbl}</div>
-                <div style="font-family:'Plus Jakarta Sans',sans-serif;font-size:34px;font-weight:800;color:#FFFFFF;">${afterVal}</div>
-              </div>
-            </div>
-          </div>
-          <div style="flex:${isWide ? '0.95' : '0 0 auto'};display:flex;flex-direction:column;gap:18px;width:100%;">
-            <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:${isWide ? 74 : headPx - 4}px;line-height:1.04;letter-spacing:-0.035em;color:${p.fg};">
-              <div>${h1Html}</div>
-              <div style="margin-top:4px;">${h2Html}</div>
-            </div>
-            ${hookSub ? `<div style="font-family:'IBM Plex Mono',monospace;font-size:21px;font-weight:600;color:${p.dim};">${hookSub.slice(0, 74)}</div>` : ''}
-          </div>
-        </div>
-        ${footerHtml}
+            </div>`;
+        }).join('')}
       </div>`;
   } else {
-    // high_impact_stat_cover
-    bodyHtml = `
-      <div style="position:relative;z-index:4;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:${pad}px;background:linear-gradient(155deg, ${p.bg} 0%, ${p.bg2} 100%);">
-        <div style="display:flex;align-items:center;justify-content:space-between;">
-          ${pillHtml(p.isDark)}
-          <span style="font-family:'IBM Plex Mono',monospace;font-size:19px;font-weight:700;color:${p.dim};">OLVEN 2027</span>
+    // comparison_split
+    const lTitle = esc(d.left_title || 'THE COMMON TRAP');
+    const rTitle = esc(d.right_title || 'THE THOUGHTFUL WAY');
+    const lPts = (Array.isArray(d.left_points) && d.left_points.length ? d.left_points : ['Built around assumptions', 'Friction asked up front', 'Hidden edge cases ignored']).slice(0, 3);
+    const rPts = (Array.isArray(d.right_points) && d.right_points.length ? d.right_points : ['Built around real habits', 'Value shown immediately', 'Calm recovery when things fail']).slice(0, 3);
+    inner = `
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;">
+        <div style="padding:24px;border-radius:16px;background:${p.badSoft};border:1px solid ${p.bad};display:flex;flex-direction:column;gap:14px;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;letter-spacing:0.08em;color:${p.bad};">✕ ${lTitle}</div>
+          ${lPts.map((pt) => `<div style="font-family:'Inter',sans-serif;font-size:${isWide ? 19 : 21}px;line-height:1.38;color:${p.ink};padding-top:10px;border-top:1px solid ${p.rule};">${esc(pt)}</div>`).join('')}
         </div>
-        <div style="flex:1;display:flex;flex-direction:${isWide ? 'row' : 'column'};gap:${isWide ? 48 : 30}px;align-items:center;margin:24px 0;min-height:0;">
-          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:20px;">
-            <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:${isWide ? 185 : 196}px;line-height:0.92;letter-spacing:-0.05em;color:${accent};">${esc(heroStat)}</div>
-            <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:${isWide ? 68 : 74}px;line-height:1.05;letter-spacing:-0.03em;color:${p.fg};">
-              <div>${h1Html}</div>
-              <div style="margin-top:4px;">${h2Html}</div>
-            </div>
-          </div>
-          <div style="flex:${isWide ? '0.92' : '1'};width:100%;height:${isWide ? '100%' : '460px'};border-radius:30px;overflow:hidden;border:1.5px solid ${p.border};box-shadow:0 24px 55px rgba(0,0,0,${p.isDark ? '0.50' : '0.16'});">
-            ${artBoxHtml(heroUri, p, heroStat, seedNum)}
-          </div>
+        <div style="padding:24px;border-radius:16px;background:${p.goodSoft};border:1.5px solid ${p.good};display:flex;flex-direction:column;gap:14px;">
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:700;letter-spacing:0.08em;color:${p.good};">✓ ${rTitle}</div>
+          ${rPts.map((pt) => `<div style="font-family:'Inter',sans-serif;font-size:${isWide ? 19 : 21}px;font-weight:600;line-height:1.38;color:${p.ink};padding-top:10px;border-top:1px solid ${p.rule};">${esc(pt)}</div>`).join('')}
         </div>
-        ${footerHtml}
+      </div>`;
+  }
+
+  const figNote = esc((spec.reel_script && spec.reel_script.chapter_3_sub) || (spec.field_note && spec.field_note.quote) || '');
+  const figFooterHtml = figNote ? `
+      <div style="padding-top:16px;border-top:1px solid ${p.rule};display:flex;align-items:baseline;gap:12px;">
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;font-weight:700;letter-spacing:0.08em;color:${p.accent};white-space:nowrap;">KEY INSIGHT</span>
+        <span style="font-family:'Inter',sans-serif;font-size:${isWide ? 16 : 18}px;line-height:1.4;color:${p.muted};">${figNote}</span>
+      </div>` : '';
+
+  return `
+    <div style="width:100%;background:${p.card};border:1.5px solid ${p.rule};border-radius:22px;padding:${isWide ? 28 : 34}px;box-shadow:0 16px 40px rgba(0,0,0,${p.isDark ? '0.32' : '0.06'});display:flex;flex-direction:column;gap:${isWide ? 20 : 24}px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:14px;border-bottom:1px solid ${p.rule};">
+        <span style="font-family:'Instrument Serif',Georgia,serif;font-size:${isWide ? 32 : 36}px;color:${p.ink};">${title}</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:${p.muted};text-transform:uppercase;">FIG. 01</span>
+      </div>
+      ${inner}
+      ${figFooterHtml}
+    </div>`;
+}
+
+// ============================================================================
+// VISUAL ENGINE 3: SAVEABLE STUDIO FIELD NOTE & 3-RULE PLAYBOOK
+// ============================================================================
+function renderFieldNoteArtifact(spec, p, isWide) {
+  const fn = spec.field_note || {};
+  const quote = esc(fn.quote || spec.takeaway_one_liner || 'Good software respects human patience.');
+  const rules = Array.isArray(fn.rules) && fn.rules.length ? fn.rules.slice(0, 3) : [
+    { num: '01', title: 'Make the first win effortless', detail: 'Remove unnecessary steps before someone experiences usefulness.' },
+    { num: '02', title: 'Design for rainy days', detail: 'Handle slow connections and human mistakes calmly.' },
+    { num: '03', title: 'Speak plainly everywhere', detail: 'Write microcopy like a thoughtful person sitting beside the user.' },
+  ];
+
+  const rulesHtml = rules.map((r, i) => `
+    <div style="display:flex;gap:18px;align-items:flex-start;padding:${isWide ? '15px 0' : '22px 0'};${i > 0 ? `border-top:1px solid ${p.rule};` : ''}">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:18px;font-weight:700;color:${p.accent};padding-top:3px;min-width:34px;">${esc(r.num || `0${i + 1}`)}</span>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:${isWide ? 22 : 25}px;line-height:1.2;color:${p.ink};">${esc(r.title)}</div>
+        <div style="font-family:'Inter',sans-serif;font-size:${isWide ? 18 : 21}px;line-height:1.42;color:${p.muted};">${esc(r.detail)}</div>
+      </div>
+    </div>`).join('');
+
+  return `
+    <div style="width:100%;display:flex;flex-direction:column;gap:${isWide ? 18 : 24}px;">
+      <div style="padding:${isWide ? '18px 24px' : '26px 30px'};border-left:4px solid ${p.accent};background:${p.card};border-radius:0 16px 16px 0;box-shadow:0 10px 28px rgba(0,0,0,${p.isDark ? '0.26' : '0.05'});">
+        <div style="font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:${isWide ? 31 : 36}px;line-height:1.24;color:${p.ink};">“${quote}”</div>
+      </div>
+      <div style="background:${p.card};border:1.5px solid ${p.rule};border-radius:20px;padding:${isWide ? '10px 28px' : '14px 32px'};box-shadow:0 14px 36px rgba(0,0,0,${p.isDark ? '0.28' : '0.05'});">
+        ${rulesHtml}
+      </div>
+    </div>`;
+}
+
+function buildPosterHtml(spec, plat) {
+  const { key: worldKey, pal: p } = resolveWorld(spec.visual_archetype);
+  const fmt = ['craft_ui_teardown', 'visual_mental_model', 'founder_field_note'].includes(spec.craft_format)
+    ? spec.craft_format
+    : 'visual_mental_model';
+  const W = plat.width, H = plat.height, isWide = plat.isWide;
+  const pad = isWide ? 64 : 58;
+
+  const l1 = (spec.poster_line1 || (spec.poster_headline || '').split('\n')[0] || spec.headline || 'Build software people trust.').trim();
+  const l2 = (spec.poster_line2 || (spec.poster_headline || '').split('\n')[1] || 'One quiet decision at a time.').trim();
+  const accentWord = (spec.poster_accent_word || '').trim();
+  const h1Html = highlightAccentSerif(l1, accentWord, p.accent);
+  const h2Html = highlightAccentSerif(l2, accentWord, p.accent);
+  const seriesTag = esc((spec.series_tag || 'OLVEN FIELD NOTES').toUpperCase().slice(0, 42));
+  const docBadge = esc(spec.doc_id || 'OLVEN STUDIO');
+  const takeaway = esc(spec.takeaway_one_liner || '');
+
+  const footerLogo = p.isDark ? LOGO_WHITE : LOGO_BLACK;
+  const headPx = isWide ? 72 : (H >= 1450 ? 86 : 78);
+
+  let artifactHtml = '';
+  if (fmt === 'craft_ui_teardown') {
+    artifactHtml = renderUITeardownArtifact(spec, p, isWide);
+  } else if (fmt === 'founder_field_note') {
+    artifactHtml = renderFieldNoteArtifact(spec, p, isWide);
+  } else {
+    artifactHtml = renderDiagramArtifact(spec, p, isWide);
+  }
+
+  const headerHtml = `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-bottom:18px;border-bottom:1px solid ${p.rule};">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span style="width:8px;height:8px;border-radius:50%;background:${p.accent};"></span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:600;letter-spacing:0.09em;color:${p.muted};">${seriesTag}</span>
+      </div>
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:16px;font-weight:500;letter-spacing:0.06em;color:${p.muted};">${docBadge}</span>
+    </div>`;
+
+  const footerHtml = `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding-top:18px;border-top:1px solid ${p.rule};">
+      <img src="${footerLogo}" style="height:34px;width:auto;display:block;object-fit:contain;mix-blend-mode:${p.isDark ? 'lighten' : 'multiply'};"/>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-family:'Instrument Serif',Georgia,serif;font-style:italic;font-size:22px;color:${p.muted};">Built clean.</span>
+        <span style="color:${p.rule};">·</span>
+        <span style="font-family:'IBM Plex Mono',monospace;font-size:17px;font-weight:500;color:${p.muted};">olventech.com</span>
+      </div>
+    </div>`;
+
+  let mainSection = '';
+  if (isWide) {
+    // 16:9 Editorial Book Spread (Left: Essay Title + Insight, Right: Story-Specific Artifact)
+    mainSection = `
+      <div style="flex:1;display:flex;flex-direction:row;gap:48px;align-items:center;margin:24px 0;min-height:0;">
+        <div style="flex:0.78;display:flex;flex-direction:column;justify-content:center;gap:22px;">
+          <div style="font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:${headPx}px;line-height:1.02;letter-spacing:-0.015em;color:${p.ink};">
+            <div>${h1Html}</div>
+            <div style="margin-top:4px;">${h2Html}</div>
+          </div>
+          ${takeaway ? `<div style="font-family:'Inter',sans-serif;font-size:23px;line-height:1.45;color:${p.muted};max-width:94%;">${takeaway}</div>` : ''}
+        </div>
+        <div style="flex:1.22;display:flex;align-items:center;">
+          ${artifactHtml}
+        </div>
+      </div>`;
+  } else {
+    // 4:5 Portrait Editorial Monograph (Top: Essay Title, Middle: Story-Specific Artifact)
+    mainSection = `
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:28px;margin:30px 0 24px 0;min-height:0;">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="font-family:'Instrument Serif',Georgia,serif;font-weight:400;font-size:${headPx}px;line-height:1.03;letter-spacing:-0.015em;color:${p.ink};">
+            <div>${h1Html}</div>
+            <div style="margin-top:2px;">${h2Html}</div>
+          </div>
+          ${takeaway ? `<div style="font-family:'Inter',sans-serif;font-size:23px;line-height:1.42;color:${p.muted};max-width:96%;">${takeaway}</div>` : ''}
+        </div>
+        <div style="flex:1;display:flex;align-items:center;">
+          ${artifactHtml}
+        </div>
       </div>`;
   }
 
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><style>
     @font-face { font-family: 'Plus Jakarta Sans'; src: url(data:font/woff2;base64,${F_JAKARTA}) format('woff2'); font-weight: 400 800; }
+    @font-face { font-family: 'Inter'; src: url(data:font/woff2;base64,${F_INTER}) format('woff2'); font-weight: 400 700; }
     @font-face { font-family: 'IBM Plex Mono'; src: url(data:font/woff2;base64,${F_MONO}) format('woff2'); font-weight: 400 700; }
     @font-face { font-family: 'Instrument Serif'; src: url(data:font/woff2;base64,${F_SERIF}) format('woff2'); font-weight: 400; font-style: normal; }
     @font-face { font-family: 'Instrument Serif'; src: url(data:font/woff2;base64,${F_SERIF_IT}) format('woff2'); font-weight: 400; font-style: italic; }
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: ${p.bg}; position: relative; }
-  </style></head><body>${bodyHtml}</body></html>`;
+    html, body {
+      width: ${W}px;
+      height: ${H}px;
+      overflow: hidden;
+      background: radial-gradient(circle at 86% 10%, ${p.accentSoft}, transparent 48%), linear-gradient(165deg, ${p.bg} 0%, ${p.bg2} 100%);
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+  </style></head><body>
+    <div style="height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:${pad}px;">
+      ${headerHtml}
+      ${mainSection}
+      ${footerHtml}
+    </div>
+  </body></html>`;
 }
 
 async function main() {
@@ -377,11 +549,7 @@ async function main() {
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
   fs.mkdirSync(outDir, { recursive: true });
 
-  const heroFile = spec.hero_art_path && fs.existsSync(spec.hero_art_path)
-    ? spec.hero_art_path
-    : (fs.existsSync(path.join(outDir, 'hero_art.png')) ? path.join(outDir, 'hero_art.png') : '');
-  const heroUri = fileToDataUri(heroFile);
-
+  const { key: worldKey } = resolveWorld(spec.visual_archetype);
   const browser = await chromium.launch({
     executablePath: detectChrome(),
     args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage'],
@@ -389,7 +557,7 @@ async function main() {
   try {
     for (const plat of PLATFORMS) {
       const page = await browser.newPage({ viewport: { width: plat.width, height: plat.height }, deviceScaleFactor: 1 });
-      await page.setContent(buildPosterHtml(spec, plat, heroUri), { waitUntil: 'load' });
+      await page.setContent(buildPosterHtml(spec, plat), { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
       await page.screenshot({ path: path.join(outDir, plat.name), type: 'png' });
       await page.close();
@@ -399,23 +567,24 @@ async function main() {
   }
 
   const meta = {
-    version: '11.0',
-    art_engine: spec.art_engine || 'olven-11.0-viral-2027-studio',
-    viral_format: spec.viral_format || 'cinema_ai_minidoc',
-    visual_archetype: spec.visual_archetype || 'cinema_obsidian_cobalt',
-    scene_key: spec.visual_archetype || 'cinema_obsidian_cobalt',
-    poster_layout: spec.poster_layout || 'cinema_bleed_cover',
+    version: '12.0',
+    art_engine: 'olven-12.0-human-craft-studio',
+    craft_format: spec.craft_format || spec.viral_format || 'visual_mental_model',
+    viral_format: spec.craft_format || spec.viral_format || 'visual_mental_model',
+    diagram_type: (spec.diagram && spec.diagram.type) || spec.diagram_type || 'comparison_split',
+    visual_archetype: worldKey,
+    scene_key: worldKey,
+    poster_layout: spec.craft_format || spec.poster_layout || 'visual_mental_model',
     visual_metaphor: spec.visual_metaphor || spec.headline || '',
     svg_fingerprint: spec.svg_fingerprint || '',
     has_bespoke_svg: true,
-    has_ai_hero: Boolean(heroUri),
-    icon_scene: spec.icon_scene || 'orbital_nodes',
-    content_pillar: spec.content_pillar || 'P1_MARKET_STORY',
+    icon_scene: spec.diagram_type || 'editorial_craft',
+    content_pillar: spec.content_pillar || 'CLIENT_REALITY',
   };
   fs.writeFileSync(path.join(outDir, 'visual-metadata.json'), JSON.stringify(meta, null, 2) + '\n', 'utf8');
   console.log(
-    `[Olven 11.0 2027 Posters OK] world=${meta.visual_archetype} | layout=${meta.poster_layout} | ` +
-    `format=${meta.viral_format} | ai_hero=${meta.has_ai_hero} -> ${outDir}`
+    `[Olven 12.0 Craft Posters OK] world=${meta.visual_archetype} | format=${meta.craft_format} | ` +
+    `diagram=${meta.diagram_type} -> ${outDir}`
   );
 }
 

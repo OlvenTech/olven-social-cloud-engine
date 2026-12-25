@@ -1,0 +1,13 @@
+{
+  "_readme": "Drop any real story, client lesson, engineering opinion, or studio win here with status='ready'. Olven 12.0 will prioritize your real human stories FIRST before drawing from live builder signals!",
+  "stories": [
+    {
+      "id": "example-template-do-not-publish",
+      "status": "example",
+      "author": "Co-Founder",
+      "preferred_format": "craft_ui_teardown",
+      "topic": "Example: How simplifying a client's onboarding screen doubled completion",
+      "note": "Write 2-4 honest sentences about what really happened, what surprised you, and the genuine takeaway you want other founders to learn."
+    }
+  ]
+}
