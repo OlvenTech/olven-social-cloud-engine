@@ -586,9 +586,9 @@ Return ONE valid JSON object with EXACTLY these keys:
     "dashboard_title": "UPPERCASE LIVE DASHBOARD HEADER (3-5 words)",
     "chart_label": "UPPERCASE CHART LABEL (3-4 words)",
     "dashboard_kpis": [
-      {{"label": "SHORT KPI 1", "value": "Qualitative/Verified Value"}},
-      {{"label": "SHORT KPI 2", "value": "Qualitative/Verified Value"}},
-      {{"label": "SHORT KPI 3", "value": "Qualitative/Verified Value"}}
+      {{"label": "1-2 WORD LABEL (<=12 chars)", "value": "1-2 Word Status (e.g. Synced, Real-Time)"}},
+      {{"label": "1-2 WORD LABEL (<=12 chars)", "value": "1-2 Word Status (e.g. Automated, Verified)"}},
+      {{"label": "1-2 WORD LABEL (<=12 chars)", "value": "1-2 Word Status (e.g. Live, AES-256)"}}
     ],
     "portfolio_feature": "skuvo or edict",
     "portfolio_title": "Skuvo or Edict (or Verified Service Title)",

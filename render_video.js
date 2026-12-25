@@ -787,10 +787,11 @@ function drawLiveSaasDashboard(c, lt, dur) {
     rrect(c, kx, ky, kw, 186, 20);
     c.fill(); c.stroke();
 
+    const lf = fitFont(c, String(kpis[i].label || '').toUpperCase(), 20, kw - 40, '"IBM Plex Mono", monospace', '700', 'normal', 13);
     c.fillStyle = isHi ? '#6FF7DF' : '#9DA6A8';
-    c.font = '700 20px "IBM Plex Mono", monospace';
+    c.font = lf.font;
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.fillText(String(kpis[i].label || '').toUpperCase().slice(0, 14), kx + 24, ky + 48);
+    c.fillText(String(kpis[i].label || '').toUpperCase(), kx + 24, ky + 48);
 
     const vf = fitFont(c, kpis[i].value, 42, kw - 44, '"Plus Jakarta Sans", sans-serif', '800', 'normal', 26);
     c.font = vf.font;
@@ -1029,10 +1030,11 @@ function drawProductProofShowcase(c, lt, dur, forceProduct = null, showKpiStrip 
       rrect(c, x, ty, tw, 178, 22);
       c.fill(); c.stroke();
 
+      const klf = fitFont(c, String(kpis[i].label || '').toUpperCase(), 20, tw - 32, '"IBM Plex Mono", monospace', '700', 'normal', 13);
       c.fillStyle = accent;
-      c.font = '700 20px "IBM Plex Mono", monospace';
+      c.font = klf.font;
       c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-      c.fillText(String(kpis[i].label || '').toUpperCase().slice(0, 14), x + tw / 2, ty + 54);
+      c.fillText(String(kpis[i].label || '').toUpperCase(), x + tw / 2, ty + 54);
 
       const vf = fitFont(c, kpis[i].value, 40, tw - 36, '"Plus Jakarta Sans", sans-serif', '800', 'normal', 26);
       c.font = vf.font;
