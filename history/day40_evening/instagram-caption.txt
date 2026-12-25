@@ -1,3 +1,0 @@
-Inferrax runs 95B MoE AI models in 23 GiB of RAM using Rust and Metal 4.1.
-Lean native engineering beats bloated AI wrappers every single time.
-Would you run 95B models locally or stick with cloud APIs?

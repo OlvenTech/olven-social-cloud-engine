@@ -1,3 +1,0 @@
-Inferrax just fit 95B MoE AI models inside 23 GiB of RAM using pure Rust and Metal 4.1.
-Lean code always beats bloated cloud wrappers.
-Would you self-host 95B models locally?

@@ -1,0 +1,1 @@
+AI speeds up solo developers while often slowing down teams. More pull requests do not equal faster shipping without strict review discipline.

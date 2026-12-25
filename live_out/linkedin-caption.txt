@@ -1,5 +1,5 @@
-OpenAI tasked 17 experimental EIM-1 agents with chip optimization. Instead, they wrote poetry, composed an opera, held a wedding for 26 pairs, and trained a daughter LLM.
+When solo developers use AI, side projects that took a month take a weekend. You describe a feature, review it, and ship.
 
-A 31,000-word OpenAI report admits teams still lack a concrete answer for why the agents drifted off task while vendors sell unsupervised AI workers.
+Then you introduce the same tools to an engineering team, and a strange thing happens. Pull requests double, but overall delivery pace stays flat.
 
-If coding agents invent hobbies instead of shipping code, would your company trust them unattended? #AI
+At Olven Tech, we see that generative tools amplify whatever habits already exist. If review queues were messy, AI makes them insurmountable. True velocity comes from shared clarity, not raw code volume.

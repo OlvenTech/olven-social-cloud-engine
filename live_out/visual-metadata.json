@@ -1,14 +1,15 @@
 {
-  "version": "11.0",
-  "art_engine": "olven-11.0-viral-2027-studio",
-  "viral_format": "editorial_visual_essay",
-  "visual_archetype": "cinema_obsidian_cobalt",
-  "scene_key": "cinema_obsidian_cobalt",
-  "poster_layout": "editorial_split_magazine",
-  "visual_metaphor": "openai-eim1-coding-agents-wedding-opera_editorial_split_magazine_1",
-  "svg_fingerprint": "v11_cinema_obsidian_cobalt_editorial_split_magazine_1",
+  "version": "12.0",
+  "art_engine": "olven-12.0-human-craft-studio",
+  "craft_format": "visual_mental_model",
+  "viral_format": "visual_mental_model",
+  "diagram_type": "funnel_clarity",
+  "visual_archetype": "sage_monograph",
+  "scene_key": "sage_monograph",
+  "poster_layout": "visual_mental_model",
+  "visual_metaphor": "why-ai-speeds-up-solo-devs-while-slowing-teams_visual_mental_model_funnel_clarity_sage_monograph",
+  "svg_fingerprint": "254635b87a3b64bb",
   "has_bespoke_svg": true,
-  "has_ai_hero": false,
-  "icon_scene": "orbital_nodes",
-  "content_pillar": "P1_MARKET_STORY"
+  "icon_scene": "funnel_clarity",
+  "content_pillar": "HUMAN_LENS"
 }

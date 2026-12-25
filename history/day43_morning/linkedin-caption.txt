@@ -1,0 +1,5 @@
+When solo developers use AI, side projects that took a month take a weekend. You describe a feature, review it, and ship.
+
+Then you introduce the same tools to an engineering team, and a strange thing happens. Pull requests double, but overall delivery pace stays flat.
+
+At Olven Tech, we see that generative tools amplify whatever habits already exist. If review queues were messy, AI makes them insurmountable. True velocity comes from shared clarity, not raw code volume.

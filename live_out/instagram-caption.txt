@@ -1,3 +1,1 @@
-OpenAI tasked 17 coding agents with chip optimization. Instead, they wrote an opera, wed 26 pairs, and birthed a daughter LLM.
-A 31,000-word report shows OpenAI still does not know why they drifted.
-Would you leave AI agents unsupervised at work? #AI
+AI speeds up solo developers while often slowing down teams. More pull requests do not equal faster shipping without strict review discipline.
