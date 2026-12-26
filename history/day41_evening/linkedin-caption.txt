@@ -1,1 +1,0 @@
-Fermion Research released Neutrino-2, packing a 26.4B reasoning model into just 4.8 GB. Retaining 98.8 percent accuracy across nine benchmarks, it proves local compression beats massive cloud footprints. Would you run local weights for enterprise workloads? Olven Tech. Built clean.

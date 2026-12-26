@@ -1,1 +1,0 @@
-Neutrino-2 packs a 26B reasoning model into 4.8 GB. Would you run local or cloud AI? Olven Tech. Built clean.
