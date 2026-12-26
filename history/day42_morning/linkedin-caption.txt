@@ -1,5 +1,0 @@
-Cloudflare reported a 3,000% jump in cyberattack response calls this month as automated AI hacking tools target generic API endpoints. Off-the-shelf software and hasty prompt wrappers leave critical databases exposed to autonomous scripts.
-
-At Olven Tech, we build custom AI automations, web platforms, and mobile apps in focused 3-week sprints with production security. Stop relying on leaky tools.
-
-Ready to scale safely? Reach out at contact@olventech.com

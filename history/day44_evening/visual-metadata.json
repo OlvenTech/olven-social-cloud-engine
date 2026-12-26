@@ -1,0 +1,15 @@
+{
+  "version": "13.0",
+  "visual_archetype": "obsidian_emerald",
+  "scene_key": "obsidian_emerald",
+  "poster_layout": "obsidian_cinema_showcase",
+  "poster_style": "obsidian_cinema_showcase",
+  "craft_format": "enterprise_it_explainer",
+  "video_format": "enterprise_it_explainer",
+  "diagram_type": "pipeline_convergence",
+  "visual_metaphor": "watching-cloud-costs-without-real-telemetry_enterprise_it_explainer_obsidian_emerald",
+  "svg_fingerprint": "27a587cacfa0fe28",
+  "has_bespoke_svg": true,
+  "icon_scene": "pipeline_convergence",
+  "content_pillar": "AI_AUTOMATION"
+}
