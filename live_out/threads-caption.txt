@@ -1,1 +1,1 @@
-Relying on system prompts to sandbox AI agents on AWS leads to outage risks. Guard your infrastructure outside the model with IAM proxies.
+granting autonomous agents cloud access requires external IAM guardrails. system prompts cannot reliably stop bad API calls during complex loops.

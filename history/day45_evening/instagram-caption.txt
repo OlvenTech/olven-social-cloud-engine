@@ -1,1 +1,1 @@
-System prompts cannot stop AI agents from misinterpreting cloud commands. Enforce security deterministically outside the model layer using strict IAM boundaries.
+granting autonomous ai agents raw API keys leads to unexpected live outages. system prompts fail under context shifts. enforcing policy proxies outside the agent ensures reliable cloud execution.
