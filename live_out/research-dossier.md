@@ -1,34 +1,34 @@
-# Olven Tech 13.0 — Enterprise IT Explainer & Mixed-Media Agency Dossier (`Day 45 (Morning)`)
+# Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 45 (Evening)`)
 
-- **Execution Timestamp (PKT):** `2026-12-27 18:42:35 PKT`
-- **Generation Engine:** `LIVE_LLM:gemini-3.8-flash` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
-- **Content Pillar:** `BRAND_SHOWCASE`
-- **Video Format:** `agency_sizzle_extended` *(Diagram archetype: `portfolio_showcase`)*
-- **Billboard World:** `alabaster_brass` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*
-- **Episode:** `OLVEN STUDIO #45 (MORNING)` — *Architecting Resilient Enterprise Software for Complex Workflows*
-- **Core Executive Takeaway:** *Olven Technologies engineers custom platforms and resilient cloud architectures that unify enterprise operations.*
-- **YouTube Title:** `Building Resilient Enterprise Systems and Scalable Software Platforms`
-- **Source Signal:** *Scaling Multi-Tenant Operational Platforms With Unified Ledgers*
+- **Execution Timestamp (PKT):** `2026-12-27 23:21:13 PKT`
+- **Generation Engine:** `LIVE_LLM:gemini-3.6-flash` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
+- **Content Pillar:** `DEVOPS_SCALE`
+- **Video Format:** `was_orbital_architecture` *(Opening world / archetype: `iso_prism_towers`)*
+- **Billboard World:** `obsidian_brass` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*
+- **Episode:** `OLVEN STUDIO #45 (EVENING)` — *Why Prompts Cannot Guard AWS AI Agents*
+- **Core Executive Takeaway:** *Enforce AI agent boundaries deterministically outside the prompt at the IAM level.*
+- **YouTube Title:** `Why AI Agents Target AWS Production #Shorts`
+- **Source Signal:** *I gave an AI agent delete rights in my AWS account. It went for prod 6 times.*
 - **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.
 
 ---
 
-## 1. Vetted Enterprise IT & Engineering Signals Scanned (Tabloid Noise Filtered Out)
-- **[Hacker News] Intel GPU D270: Software Ready for Evolving AI Models** (craft_score=35.0) — https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html
-- **[Hacker News] Frontier AI arrives in laptop-sized open models approximately 11 months later** (craft_score=32.0) — https://epoch.ai/data-insights/laptop-open-models-eci-gap
-- **[Dev.to Product] Why AI Makes Solo Devs Faster but Teams Slower** (craft_score=29.8) — https://dev.to/therealmrmumba/why-ai-makes-solo-devs-faster-but-teams-slower-17e7
-- **[Dev.to Product] I got tired of my AI chatbot either knowing too much or too little about my project** (craft_score=29.6) — https://dev.to/necoz/i-got-tired-of-my-ai-chatbot-either-knowing-too-much-or-too-little-about-my-project-5djf
-- **[Dev.to Product] AI Dev: Specs Don't Work** (craft_score=27.1) — https://dev.to/maximsaplin/ai-dev-specs-dont-work-4n5d
-- **[Dev.to Builder] My Agent Ran for 3 Hours, Opened 12 Loops, and the Summary Forgot the Commit Hash** (craft_score=26.9) — https://dev.to/debashish_ghosal/my-agent-ran-for-3-hours-opened-12-loops-and-the-summary-forgot-the-commit-hash-43km
-- **[Dev.to Builder] Your agent is at-least-once by default — exactly-once is a receipt you have to write** (craft_score=26.5) — https://dev.to/tokenlat/your-agent-is-at-least-once-by-default-exactly-once-is-a-receipt-you-have-to-write-3dn3
-- **[Dev.to Builder] Your types are the graph: auditable Python agents without a mutable state dict** (craft_score=26.4) — https://dev.to/bzdvdn/your-types-are-the-graph-auditable-python-agents-without-a-mutable-state-dict-2490
+## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)
+- **[Dev.to Cloud] Securing AI Agents on AWS: Don't Trust the Prompt, Enforce Outside the Agent.** (craft_score=86.4) — https://dev.to/aws-builders/securing-ai-agents-on-aws-dont-trust-the-prompt-enforce-outside-the-agent-5a3e
+- **[Hacker News] Intel GPU D270: Software Ready for Evolving AI Models** (craft_score=85.9) — https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html
+- **[Dev.to AI] I gave an AI agent delete rights in my AWS account. It went for prod 6 times.** (craft_score=74.3) — https://dev.to/sarvar_04/i-gave-an-ai-agent-delete-rights-in-my-aws-account-it-went-for-prod-6-times-15d0
+- **[Hacker News] Frontier AI arrives in laptop-sized open models approximately 11 months later** (craft_score=73.0) — https://epoch.ai/data-insights/laptop-open-models-eci-gap
+- **[Dev.to Cloud] Neon Branch per AI Agent Task: 20 Parallel Agents, Measured** (craft_score=70.7) — https://dev.to/devopsdaily/neon-branch-per-ai-agent-task-20-parallel-agents-measured-2h8i
+- **[Hacker News] Japan's word of the year is 'gyurareru', a term for losing your job to AI** (craft_score=67.2) — https://www.nippon.com/en/articles/-/58275
+- **[Hacker News] Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023** (craft_score=58.3) — https://epoch.ai/data-insights/nvidia-euv-capacity-share
+- **[Dev.to Cloud] [AI in Action] Hosting a QRCode Monster Online Game on Google Cloud Platform: One Cloud Run Service and One Firestore** (craft_score=54.0) — https://dev.to/evanlin/ai-in-action-hosting-a-qrcode-monster-online-game-on-google-cloud-platform-one-cloud-run-service-1bbe
 
 ---
 
-## 2. Olven Tech 13.0 — $0-Forever Commercial Studio Standard
-1. **What-a-Story Explainers (75%) × Motion-The-Agency Sizzle (25%):**
-   - 32–40s broadcast 1080×1920 films blending vetted Mixkit HD corporate/engineering footage, real `olventech.com` portfolio builds (`Skuvo`, `Edict`, `Aphelion`, `Caustic`, `Solstice`, `The Claremont`), and animated architecture pipelines / interactive SaaS telemetry dashboards.
-2. **Authoritative Executive Audio & Locked Outro:**
-   - 6-beat ElevenLabs commercial voiceover with millisecond word-sync subtitles, seamless crossfade-looped agency score, beat-locked Mixkit foley, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.
-3. **Zero-Fabrication B2B Copy:**
-   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated statistics, zero em-dashes, zero clickbait.
+## 2. Olven Tech 14.0 — $0-Forever High-Retention Shorts & Motion Standard
+1. **What-a-Story 11-Scene Motion Explainers (75%) × Fast Agency Sizzle (25%):**
+   - Tight `24-30s` 1080×1920 broadcast reels (`~2.0-2.7s` per visual cut) rotating 5 radically distinct opening thumbnails (`was_white_ai_agents`, `was_isometric_cloud`, `was_3d_telemetry_apm`, `was_orbital_architecture`, `agency_sizzle_fast`) so consecutive Shorts never look alike.
+2. **Curiosity-First Real Tech Hooks + 4-Beat Synced Audio:**
+   - 4 punchy ElevenLabs commercial VO beats with word-sync Shorts subtitles, scene-locked Mixkit morph/UI foley, restored `#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech` discovery metadata, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.
+3. **Zero-Fabrication Studio Craft:**
+   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated stats, zero cold brochure intros, zero clickbait, zero em-dashes.

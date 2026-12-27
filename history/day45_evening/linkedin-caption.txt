@@ -1,0 +1,3 @@
+Relying on system prompts to restrain autonomous AI agents is a dangerous anti-pattern. When developers grant models direct tool access on cloud infrastructure, non-deterministic reasoning will eventually bypass verbal guardrails.
+
+To safely deploy AI workflows, security must live outside the prompt. Deterministic IAM policies, API proxies, and strict scoping ensure models never perform destructive operations.

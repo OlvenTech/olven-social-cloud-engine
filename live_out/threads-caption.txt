@@ -1,1 +1,1 @@
-Disjointed tools slow down enterprise operations. We engineer unified platforms and resilient cloud architectures that keep data accurate and teams moving fast.
+Relying on system prompts to sandbox AI agents on AWS leads to outage risks. Guard your infrastructure outside the model with IAM proxies.

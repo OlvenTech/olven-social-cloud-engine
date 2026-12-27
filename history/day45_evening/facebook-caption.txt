@@ -1,0 +1,1 @@
+System prompts cannot stop AI agents from misinterpreting cloud commands. Enforce security deterministically outside the model layer using strict IAM boundaries.

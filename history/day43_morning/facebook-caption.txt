@@ -1,1 +1,0 @@
-AI makes solo devs faster, but on teams it often increases review time without boosting overall delivery speed.
