@@ -568,22 +568,26 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
             return np.zeros((1, 2), dtype=np.float32)
         return load_stereo(p, **kw)
 
-    # Crisp kinetic What-a-Story foley locked to all 10 rapid scene cuts!
-    place(sfx_bus, 0.00, sfx("deep_heartbeat.mp3", max_dur=0.40, fade_out=0.12), gain=0.34, pan=0.0)
-    for sc in scenes[1:]:
-        idx_s = sc["index"]
-        if idx_s in (2, 5, 8):
-            place(sfx_bus, sc["start"] - 0.03, sfx("whoosh_morph.mp3", max_dur=0.34, fade_out=0.10), gain=0.38, pan=0.0)
-        else:
-            place(sfx_bus, sc["start"] - 0.02, sfx("air_swash.mp3", max_dur=0.30, fade_out=0.10), gain=0.25, pan=(-0.10 if idx_s % 2 == 0 else 0.10))
-        # Tactile mid-scene micro-click / pop
-        place(sfx_bus, sc["start"] + sc["dur"] * 0.45, sfx("ui_select.mp3" if idx_s % 2 == 0 else "ui_click.mp3", max_dur=0.15), gain=0.20, pan=0.0)
+    # Subtle, warm studio foley (ZERO harsh screechy metallic whooshes/zips!)
+    place(sfx_bus, 0.00, sfx("deep_heartbeat.mp3", max_dur=0.38, fade_out=0.14, af="lowpass=f=1200"), gain=0.26, pan=0.0)
+    soft_air = sfx("air_swash.mp3", max_dur=0.42, fade_in=0.04, fade_out=0.18, af="highpass=f=90,lowpass=f=1600")
+    soft_click = sfx("ui_click.mp3", max_dur=0.12, fade_out=0.04, af="lowpass=f=3200")
+    soft_pop = sfx("msg_pop.mp3", max_dur=0.16, fade_out=0.05, af="lowpass=f=2800")
 
-    # Signature 2.50s OV Olventech Pure White Liquid Swash Outro
-    place(sfx_bus, outro_start - 0.02, sfx("whoosh_swash.mp3", max_dur=0.45, fade_in=0.01, fade_out=0.12), gain=0.50, pan=0.0)
-    place(sfx_bus, outro_start + 0.36, sfx("logo_reveal.mp3", max_dur=0.95, fade_in=0.02, fade_out=0.25), gain=0.38, pan=0.0)
-    place(sfx_bus, outro_start + 0.44, sfx("crystal_chime.mp3", max_dur=1.00, fade_in=0.02, fade_out=0.32), gain=0.22, pan=0.0)
-    place(sfx_bus, outro_start + 0.62, sfx("booked_chime.mp3", max_dur=0.95, fade_in=0.02, fade_out=0.32), gain=0.15, pan=0.0)
+    # Gentle velvety air transitions ONLY on major beat shifts (keeps narration effortless & clean)
+    for b_idx in range(1, len(beats)):
+        place(sfx_bus, beats[b_idx]["start"] - 0.05, soft_air, gain=0.15, pan=(-0.08 if b_idx % 2 == 0 else 0.08))
+
+    # Sparse, subtle tactile micro-pops on interactive scenes (never noisy or repetitive)
+    for sc in scenes:
+        if sc["index"] in (3, 4, 6):
+            clip_ui = soft_pop if sc["index"] == 4 else soft_click
+            place(sfx_bus, sc["start"] + sc["dur"] * 0.55, clip_ui, gain=0.13, pan=0.0)
+
+    # Signature 2.50s OV Olventech Pure White Liquid Swash Outro — velvety low-passed air + warm studio chord
+    outro_air = sfx("air_swash.mp3", max_dur=0.55, fade_in=0.04, fade_out=0.22, af="highpass=f=80,lowpass=f=1400")
+    place(sfx_bus, outro_start - 0.04, outro_air, gain=0.20, pan=0.0)
+    place(sfx_bus, outro_start + 0.34, sfx("logo_reveal.mp3", max_dur=1.15, fade_in=0.02, fade_out=0.34, af="lowpass=f=5500"), gain=0.42, pan=0.0)
 
     vo_env = np.max(np.abs(vo_bus), axis=1)
     win = int(0.12 * SR)
