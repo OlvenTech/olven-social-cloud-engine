@@ -105,8 +105,12 @@ CONCRETE_ANCHORS = [
     "datadog", "smtp", "inbox", "vendor", "kyb", "scraper", "deploy", "ssl",
     "tls", "cert", "interchange", "fx", "refund", "refunds", "forecast",
     "trial", "pixel", "capi", "roas", "microservice", "sigterm", "license",
-    "laptop", "macbook", "iphone", "ipad", "android", "model", "models",
+    "laptop", "macbook", "iphone", "ipad", "android", "ios", "model", "models",
     "offline", "local", "voice", "reasoning", "browser", "coding", "tech",
+    "database", "databases", "inventory", "sync", "script", "scripts", "devops",
+    "telemetry", "monitoring", "docker", "kubernetes", "python", "rust",
+    "typescript", "javascript", "react", "nextjs", "webgl", "shader",
+    "encryption", "encrypted", "ledgers", "multi-tenant", "architecture",
 ]
 
 PLATFORM_LIMITS = {

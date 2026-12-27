@@ -1,20 +1,17 @@
 #!/usr/bin/env python3
 """
-Olven Tech 13.0 — Enterprise IT Explainer & Mixed-Media Agency Studio (human_craft_studio.py)
+Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Studio & Curiosity Tech Engine (human_craft_studio.py)
 
-$0-for-life creative architecture combining:
-  - ~75% What-a-Story style Enterprise IT, Cloud & AI Explainer Films (35-40s):
-      * enterprise_it_explainer     (40%): Real corporate cinema + animated architecture pipelines + executive VO
-      * saas_dashboard_explainer    (25%): Real team/laptop footage + animated interactive SaaS KPI/chart UI + VO
-      * corporate_profile_explainer (10%): Executive agency profile blending cinema + real olventech.com proofs + VO
-  - ~25% Motion-The-Agency style Extended Mixed-Media Sizzle Reels (32-35s):
-      * agency_sizzle_extended      (25%): Fast-cut HD cinema + whip-wipes + real Skuvo/Edict/Aphelion/Caustic/Solstice/Claremont
-
-Verified Olven Technologies brand DNA (from https://olventech.com/):
-  - Dual Obsidian (#070709) & Warm Alabaster (#F4EFE6) worlds + Brushed Brass (#E5B869) + Deep Emerald (#096A66)
-  - Official tagline: "Engineered for What's Next."
-  - 6 verified services: Custom solutions, Web & mobile, Full-stack systems, DevOps, Game development, IT services
-  - Real verified portfolio work: Skuvo, Edict, Aphelion, Caustic, Solstice, The Claremont
+Built from real YouTube Shorts retention analytics + frame-by-frame study of What a Story's IT Explainer playlist:
+  - 75% What-a-Story True Motion-Graphics Explainers (24-30s, 10-11 rapid ~2.2s visual scenes, ZERO static text-card slides!)
+    rotating 4 RADICALLY DISTINCT opening visual worlds so every YouTube Shorts thumbnail looks completely unique:
+      * was_white_ai_agents     — Opens on Bright Architectural White (app-tile hub snap + white sculptural gears + live typing bar + 3D topology)
+      * was_isometric_cloud     — Opens on Deep Emerald 3D Isometric Stacked DB Cylinders (+ glowing alert clouds + white hub snap + 3D dashboard)
+      * was_3d_telemetry_apm    — Opens on CSS 3D Perspective-Tilted Glossy Dark Telemetry Dashboard (+ dark precision gears + fiber topology + Skuvo/Edict 3D sweep)
+      * was_orbital_architecture— Opens on Luminous 3D Indigo Isometric Rising Glass Prism Towers (+ glowing orbital ecosystem + cinema coding + white hub snap)
+  - 25% Motion-The-Agency Fast Mixed-Media Sizzle (`agency_sizzle_fast`, 24-28s — rapid cinema + Skuvo/Edict/Aphelion/Caustic/Solstice/Claremont + 3D sweep)
+  - Curiosity-First Real Tech, AI & Software Engineering Hooks (ZERO dry brochure intros, ZERO silly wedding/tabloid clickbait!)
+  - Strictly grounded in verified https://olventech.com/ facts (zero invented stats/clients, zero em-dashes).
 """
 import datetime
 import html as html_lib
@@ -27,39 +24,42 @@ BASE_DIR = Path(__file__).resolve().parent
 FOUNDER_STORIES_FILE = BASE_DIR / "config" / "founder_stories.json"
 PKT = datetime.timezone(datetime.timedelta(hours=5), name="PKT")
 
-# Weighted 8-wave cycle: 75% Enterprise IT/Cloud/Profile Explainers + 25% Extended Mixed-Media Agency Sizzle
+# Weighted 8-wave cycle: 75% 4-World What-a-Story Motion Explainers + 25% Fast Mixed-Media Agency Sizzle
+# Every consecutive wave opens in a DIFFERENT visual polarity/world so Shorts shelf thumbnails NEVER look alike!
 VIDEO_FORMAT_CYCLE_13 = [
-    "enterprise_it_explainer",      # Wave 0: What a Story IT/Software Pipeline Explainer (36-40s)
-    "saas_dashboard_explainer",     # Wave 1: What a Story Cloud/AIOps Interactive Dashboard Explainer (35-38s)
-    "enterprise_it_explainer",      # Wave 2: What a Story Enterprise AI / Automation Explainer (36-40s)
-    "agency_sizzle_extended",       # Wave 3: Motion The Agency Extended Mixed-Media Sizzle (32-35s)
-    "enterprise_it_explainer",      # Wave 4: What a Story Legacy Modernization / Systems Explainer (36-40s)
-    "saas_dashboard_explainer",     # Wave 5: What a Story Operational Visibility / Ledger Explainer (35-38s)
-    "corporate_profile_explainer",  # Wave 6: What a Story Executive Company Profile Film (36-38s)
-    "agency_sizzle_extended",       # Wave 7: Motion The Agency Extended Mixed-Media Sizzle (32-35s)
+    "was_white_ai_agents",       # Wave 0: Bright Architectural White opener (Hub Snap + Gears + Typing UI + 3D)
+    "was_isometric_cloud",       # Wave 1: Deep Emerald 3D Isometric DB Cylinders opener (+ Alert Clouds + White Hub + 3D Dash)
+    "was_3d_telemetry_apm",      # Wave 2: CSS 3D Perspective Glossy Telemetry Tablet opener (+ Dark Gears + Topology + 3D Sweep)
+    "agency_sizzle_fast",        # Wave 3: Motion-The-Agency Fast 26s Mixed-Media Sizzle (Cinema + Real Builds + 3D Sweep)
+    "was_orbital_architecture",  # Wave 4: Luminous Indigo 3D Isometric Rising Glass Towers opener (+ Orbital Ring + White Gears)
+    "was_white_ai_agents",       # Wave 5: Bright White opener
+    "was_isometric_cloud",       # Wave 6: Emerald 3D Isometric DB opener
+    "agency_sizzle_fast",        # Wave 7: Motion-The-Agency Fast 26s Mixed-Media Sizzle
 ]
+VIDEO_FORMAT_CYCLE_14 = VIDEO_FORMAT_CYCLE_13
 
-# Keep legacy export names so all glue files stay 100% compatible
 CRAFT_FORMATS_12 = [
-    "enterprise_it_explainer",
-    "saas_dashboard_explainer",
-    "corporate_profile_explainer",
-    "agency_sizzle_extended",
+    "was_white_ai_agents",
+    "was_isometric_cloud",
+    "was_3d_telemetry_apm",
+    "was_orbital_architecture",
+    "agency_sizzle_fast",
 ]
 
 DIAGRAM_ARCHETYPES_12 = [
-    "pipeline_convergence",
-    "live_kpi_dashboard",
-    "cloud_layers",
-    "portfolio_showcase",
+    "white_hub_snap",
+    "iso_db_cylinders",
+    "tilted_3d_dashboard",
+    "iso_prism_towers",
+    "portfolio_3d_sweep",
 ]
 
-# Alternating Obsidian Dark <-> Warm Alabaster Light poster & world cadence matching olventech.com
+# Alternating Obsidian Dark <-> Warm Alabaster Light poster polarity matching olventech.com
 WORLDS_12_ROTATION = [
-    "obsidian_brass",      # Dark (#070709) + Brushed Brass (#E5B869) + Emerald (#096A66)
-    "alabaster_emerald",   # Light (#F4EFE6) + Deep Emerald (#096A66) + Obsidian Ink (#0B0B0E)
-    "obsidian_emerald",    # Dark (#090B0E) + Bright Emerald (#14B89A) + Brass (#E5B869)
-    "alabaster_brass",     # Light (#F6F1E8) + Warm Bronze (#B4651E) + Obsidian Ink (#0B0B0E)
+    "obsidian_brass",
+    "alabaster_emerald",
+    "obsidian_emerald",
+    "alabaster_brass",
 ]
 
 LIGHT_WORLDS_12 = {
@@ -93,7 +93,7 @@ WORLD_PALETTES_12 = {
         "muted": "#ABA59B",
         "accent": "#E5B869",
         "accent_name": "brass",
-        "secondary": "#14B89A",
+        "secondary": "#14C8A8",
     },
     "alabaster_emerald": {
         "label": "Warm Alabaster · Botanical Emerald",
@@ -138,14 +138,13 @@ POSTER_STYLES_13 = [
 ]
 
 CRAFT_PILLARS_12 = [
-    "CUSTOM_SOFTWARE",
-    "CLOUD_DEVOPS",
-    "AI_AUTOMATION",
-    "FULLSTACK_IT",
+    "AI_ENGINEERING",
+    "CLOUD_SYSTEMS",
+    "SOFTWARE_ARCHITECTURE",
     "BRAND_SHOWCASE",
+    "DEVOPS_SCALE",
 ]
 
-# Verified olventech.com facts whitelist (passed into every LLM prompt so ZERO claims are ever invented!)
 OLVENTECH_VERIFIED_FACTS = """
 - Brand: Olven Technologies / OlvenTech (olventech.com, contact@olventech.com)
 - Official Tagline: "Engineered for What's Next."
@@ -156,30 +155,29 @@ OLVENTECH_VERIFIED_FACTS = """
   4. DevOps: Practical cloud, automation, and delivery foundations for calmer releases and reliable uptime.
   5. Game development: Interactive experiences with responsive systems and memorable mechanics.
   6. IT services: Hands-on technical support and guidance bringing order to complex operations.
-- Verified Real Flagship Work (NEVER invent fake clients or fake percentage stats!):
+- Verified Real Flagship Work (NEVER invent fake clients or unverified percentages!):
   * Skuvo: Multi-tenant inventory, BOM manufacturing, and B2B order operations in one unified ledger.
-  * Edict: Voice-first Android app with floating liquid-obsidian voice orb, structured tasks, webhooks, and AES-256 Drive sync.
+  * Edict: Voice-first Android app with floating liquid-obsidian voice orb, structured tasks, webhooks, and AES-256 Drive sync (under 2s).
   * Spatial Web Builds: Aphelion, Caustic, Solstice, The Claremont (real-time GPU & editorial digital platforms).
-- Verified Working Principles:
-  /01 Start with the signal  |  /02 Make the complex usable  |  /03 Build for the next decision
 """
 
+# Boost high-curiosity real tech, AI, cloud, systems & performance topics that Shorts viewers ACTUALLY stop for!
 CRAFT_BOOST_TERMS = {
-    "software", "architecture", "cloud", "devops", "deployment", "database", "workflow",
-    "automation", "erp", "inventory", "dashboard", "monitoring", "api", "integration",
-    "legacy", "modernization", "engineering", "product", "mobile", "platform", "reliability",
-    "infrastructure", "operations", "enterprise", "ai", "agent", "agents", "systems",
-    "performance", "scalability", "security", "postgres", "microservices", "data",
+    "ai", "agent", "agents", "llm", "model", "local", "gpu", "ram", "latency", "api",
+    "cloud", "aws", "kubernetes", "docker", "postgres", "redis", "database", "sql",
+    "devops", "deploy", "outage", "scale", "architecture", "software", "code", "coding",
+    "rust", "python", "typescript", "mobile", "iphone", "android", "voice", "webhook",
+    "automation", "workflow", "erp", "inventory", "dashboard", "monitoring", "security",
+    "performance", "cost", "bill", "memory", "caching", "queue", "microservices", "sync",
 }
 
 TABLOID_BAN_TERMS = {
     "wedding", "married", "polyamorous", "opera", "celebrity", "gossip", "feud", "drama",
     "elon", "musk", "trump", "biden", "politics", "election", "lawsuit", "sued", "court",
     "crypto", "memecoin", "nft", "bitcoin", "doomsday", "extinction", "apocalypse",
-    "shocking", "insane", "mind-blowing", "leaked", "banned", "scandal", "hacked",
-    "cyberattack", "ransomware", "gameboy", "baldur", "nintendo", "playstation",
-    "obituary", "book review", "pendant", "smart glasses", "backdoor", "cve",
-    "0-click", "zero-day", "hackintosh", "netbsd", "freebsd", "cobol", "fortran",
+    "shocking", "insane", "mind-blowing", "leaked", "banned", "scandal", "gameboy",
+    "baldur", "nintendo", "playstation", "obituary", "book review", "pendant",
+    "hackintosh", "netbsd", "freebsd", "cobol", "fortran",
 }
 
 
@@ -187,7 +185,7 @@ def _http_get_text(url: str, timeout: int = 7, max_bytes: int = 200_000) -> str:
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) OlvenStudio/13.0 (+https://olventech.com)",
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) OlvenStudio/14.0 (+https://olventech.com)",
             "Accept": "application/json, text/html;q=0.9, */*;q=0.8",
         },
     )
@@ -219,11 +217,13 @@ def score_human_craft_story(title: str, points: int = 0, source: str = "") -> fl
             return -100.0
     words = set(re.findall(r"[a-z0-9-]+", low))
     score = float(len(words & CRAFT_BOOST_TERMS) * 16)
-    if re.search(r"\b(enterprise|cloud|devops|workflow|erp|automation|legacy|platform|scale|architecture|dashboard)\b", low):
-        score += 20.0
-    if source in ("Dev.to Builder", "Dev.to Product"):
+    if re.search(r"\b(ai|agent|llm|cloud|postgres|latency|api|local|gpu|bill|outage|scale|mobile|devops|database)\b", low):
+        score += 22.0
+    if re.search(r"\b\d+(?:\.\d+)?\s*(?:gb|mb|ms|x|%|b|k|m|sec|min)\b", low):
+        score += 18.0  # Real concrete technical numbers hook Shorts viewers!
+    if source == "Hacker News":
         score += 10.0
-    score += min(float(points), 400.0) / 25.0
+    score += min(float(points), 500.0) / 20.0
     return score
 
 
@@ -258,7 +258,7 @@ def mark_founder_story_used(story_id: str) -> None:
 
 
 def gather_human_craft_signals() -> dict:
-    """Gathers real enterprise IT, cloud, architecture, and software delivery signals (filtering tabloid noise)."""
+    """Gathers high-curiosity real AI, cloud, database & software engineering stories from HN + Dev.to."""
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     founder_story = load_pending_founder_story()
     signals = {
@@ -271,32 +271,9 @@ def gather_human_craft_signals() -> dict:
         "article_excerpts": [],
     }
     seen_urls = set()
-    for tag, src_label in (
-        ("architecture", "Dev.to Builder"),
-        ("devops", "Dev.to Builder"),
-        ("cloud", "Dev.to Builder"),
-        ("productivity", "Dev.to Product"),
-    ):
-        try:
-            items = json.loads(_http_get_text(f"https://dev.to/api/articles?tag={tag}&top=7&per_page=8", timeout=6))
-            for a in items:
-                title = (a.get("title") or "").strip()
-                url = (a.get("url") or "").strip()
-                pts = int(a.get("positive_reactions_count") or 0)
-                if not title or url in seen_urls:
-                    continue
-                sc = score_human_craft_story(title, pts, src_label)
-                if sc < 14.0:
-                    continue
-                seen_urls.add(url)
-                entry = {"title": title, "url": url, "source": src_label, "points": pts, "craft_score": round(sc, 1)}
-                signals["craft_essays"].append(entry)
-                signals["devto_architecture"].append(entry)
-        except Exception:
-            pass
 
     try:
-        hn_ids = json.loads(_http_get_text("https://hacker-news.firebaseio.com/v0/topstories.json", timeout=6))[:30]
+        hn_ids = json.loads(_http_get_text("https://hacker-news.firebaseio.com/v0/topstories.json", timeout=6))[:35]
         for sid in hn_ids:
             try:
                 item = json.loads(_http_get_text(f"https://hacker-news.firebaseio.com/v0/item/{sid}.json", timeout=4))
@@ -319,6 +296,30 @@ def gather_human_craft_signals() -> dict:
     except Exception:
         pass
 
+    for tag, src_label in (
+        ("ai", "Dev.to AI"),
+        ("architecture", "Dev.to Builder"),
+        ("devops", "Dev.to Cloud"),
+        ("cloud", "Dev.to Cloud"),
+    ):
+        try:
+            items = json.loads(_http_get_text(f"https://dev.to/api/articles?tag={tag}&top=7&per_page=8", timeout=6))
+            for a in items:
+                title = (a.get("title") or "").strip()
+                url = (a.get("url") or "").strip()
+                pts = int(a.get("positive_reactions_count") or 0)
+                if not title or url in seen_urls:
+                    continue
+                sc = score_human_craft_story(title, pts, src_label)
+                if sc < 14.0:
+                    continue
+                seen_urls.add(url)
+                entry = {"title": title, "url": url, "source": src_label, "points": pts, "craft_score": round(sc, 1)}
+                signals["craft_essays"].append(entry)
+                signals["devto_architecture"].append(entry)
+        except Exception:
+            pass
+
     signals["craft_essays"].sort(key=lambda x: x["craft_score"], reverse=True)
     signals["craft_essays"] = signals["craft_essays"][:14]
 
@@ -338,34 +339,35 @@ def gather_human_craft_signals() -> dict:
 
 def get_craft_pillar_for_seq(seq_index: int) -> str:
     pattern = [
-        "CUSTOM_SOFTWARE",
-        "CLOUD_DEVOPS",
-        "AI_AUTOMATION",
+        "AI_ENGINEERING",
+        "CLOUD_SYSTEMS",
+        "SOFTWARE_ARCHITECTURE",
         "BRAND_SHOWCASE",
-        "FULLSTACK_IT",
-        "CUSTOM_SOFTWARE",
+        "DEVOPS_SCALE",
+        "AI_ENGINEERING",
+        "CLOUD_SYSTEMS",
         "BRAND_SHOWCASE",
-        "AI_AUTOMATION",
     ]
     return pattern[int(seq_index) % len(pattern)]
 
 
 def choose_next_craft_rig(memory: dict, seq_index: int) -> dict:
     """
-    Rotates Olven Tech 13.0 formats:
-      ~75% What-a-Story style 35-40s Enterprise IT/Cloud/Profile Explainers
-      ~25% Motion-The-Agency style 32-35s Extended Mixed-Media Sizzle Reels
+    Rotates Olven Tech 14.0 formats:
+      - 75% 4-World What-a-Story True Motion-Graphics Explainers (24-30s, unique thumbnail polarity every wave!)
+      - 25% Motion-The-Agency Fast Mixed-Media Sizzle (25-28s)
     plus strict Obsidian Dark <-> Warm Alabaster Light poster polarity alternation!
     """
     entries = memory.get("entries", [])
     idx = int(seq_index or 0)
 
-    video_format = VIDEO_FORMAT_CYCLE_13[idx % len(VIDEO_FORMAT_CYCLE_13)]
+    video_format = VIDEO_FORMAT_CYCLE_14[idx % len(VIDEO_FORMAT_CYCLE_14)]
     diag_map = {
-        "enterprise_it_explainer": "pipeline_convergence",
-        "saas_dashboard_explainer": "live_kpi_dashboard",
-        "corporate_profile_explainer": "cloud_layers",
-        "agency_sizzle_extended": "portfolio_showcase",
+        "was_white_ai_agents": "white_hub_snap",
+        "was_isometric_cloud": "iso_db_cylinders",
+        "was_3d_telemetry_apm": "tilted_3d_dashboard",
+        "was_orbital_architecture": "iso_prism_towers",
+        "agency_sizzle_fast": "portfolio_3d_sweep",
     }
     diagram_type = diag_map[video_format]
 
@@ -399,333 +401,293 @@ def choose_next_craft_rig(memory: dict, seq_index: int) -> dict:
         "accent_name": pal["accent_name"],
         "accent_hex": pal["accent"],
         "palette": pal,
-        "reel_mode": f"olven_13_0_{video_format}",
+        "reel_mode": f"olven_14_0_{video_format}",
     }
 
 
 # ==============================================================================
-# CURATED ENTERPRISE IT EXPLAINER & EXTENDED SIZZLE LIBRARY (5 Flagship 34-40s Scripts)
-# Strictly verified against olventech.com — ZERO fabricated stats, ZERO em-dashes!
+# CURATED HIGH-RETENTION 24-30s WHAT-A-STORY MOTION SCRIPTS (5 Flagship Episodes)
+# Curiosity-first real tech/AI hooks (NOT cold brochures!) + verified olventech.com proofs
 # ==============================================================================
 CURATED_CRAFT_ESSAYS_12 = [
     {
-        "content_pillar": "CUSTOM_SOFTWARE",
-        "topic_slug": "unify-disconnected-operations-custom-platform",
-        "source_signal": "Enterprise IT Explainer: Turning fragmented spreadsheets and legacy tools into one unified software platform",
+        "content_pillar": "AI_ENGINEERING",
+        "topic_slug": "why-most-ai-agents-stall-without-clean-apis",
+        "source_signal": "Why AI agents demo cleanly on laptops but break when wired into real business software",
         "source_url": "https://olventech.com",
-        "craft_format": "enterprise_it_explainer",
-        "video_format": "enterprise_it_explainer",
-        "diagram_type": "pipeline_convergence",
-        "series_tag": "CUSTOM SOFTWARE · OPERATIONS",
-        "headline": "Turning disconnected tools into one unified business platform",
-        "poster_line1": "Stop running on",
-        "poster_line2": "disconnected tools.",
-        "poster_accent_word": "disconnected tools.",
-        "poster_badge": "CUSTOM SOFTWARE · SYSTEMS",
-        "takeaway_one_liner": "One unified software platform built around how your team actually operates.",
-        "youtube_title": "How Growing Companies Replace Disconnected Tools With One Platform",
-        "tiktok_caption": "Growing businesses rarely break from lack of effort. They stall when inventory, orders, and billing live across disconnected spreadsheets. At Olven Tech, we engineer unified platforms shaped around your workflow. #SoftwareEngineering #CustomSoftware #Cloud #OlvenTech",
+        "craft_format": "was_white_ai_agents",
+        "video_format": "was_white_ai_agents",
+        "diagram_type": "white_hub_snap",
+        "series_tag": "AI & AUTOMATION",
+        "headline": "Why most AI agents break the moment they touch real workflows",
+        "poster_line1": "AI demos fail",
+        "poster_line2": "without clean APIs.",
+        "poster_accent_word": "without clean APIs.",
+        "poster_badge": "AI WORKFLOWS · SYSTEMS",
+        "takeaway_one_liner": "Smart AI workflows depend on clean webhooks, strict schemas, and fast mobile UX.",
+        "youtube_title": "Why Most AI Agents Break in Production #Shorts",
+        "tiktok_caption": "AI agents look magical in a demo until they hit messy spreadsheets and flaky APIs. Here is how clean webhook pipelines make voice and AI automation actually work. #AI #Tech #SoftwareEngineering #OlvenTech",
         "explainer": {
-            "chaos_nodes": ["Spreadsheets", "Manual Sync", "Siloed ERP", "Delayed Ops"],
-            "pipeline_title": "UNIFIED OPERATIONS ARCHITECTURE",
-            "pipeline_steps": ["Ingest", "Core Ledger", "Live Control"],
-            "dashboard_title": "OPERATIONS COMMAND · LIVE",
-            "chart_label": "UNIFIED WORKFLOW THROUGHPUT",
-            "dashboard_kpis": [
-                {"label": "INVENTORY", "value": "Synced"},
-                {"label": "APPROVALS", "value": "Automated"},
-                {"label": "VISIBILITY", "value": "Real-Time"},
-            ],
-            "portfolio_feature": "skuvo",
-            "portfolio_title": "Skuvo",
-            "portfolio_sub": "Manufacturing & B2B Ledger.",
+            "pipeline_steps": ["Capture Signal", "Validate Schema", "Trigger Webhook"],
             "outcomes": [
-                {"num": "01", "label": "One Source of Truth"},
-                {"num": "02", "label": "Zero Manual Re-Entry"},
-                {"num": "03", "label": "Built Around Your Team"},
-            ],
-            "climax_words": ["Unify.", "Automate.", "Scale."],
-        },
-        "reel_script": {
-            "shot1_l1": "Growing fast.",
-            "shot1_l2": "Stuck in silos.",
-            "shot2_l1": "Disconnected tools",
-            "shot2_l2": "cost real momentum.",
-            "shot3_l1": "One unified",
-            "shot3_l2": "software core.",
-            "shot4_l1": "Built around",
-            "shot4_l2": "your workflow.",
-            "shot5_l1": "Clarity across",
-            "shot5_l2": "every department.",
-            "vo_beat1": "Every growing business hits the same quiet ceiling. Your team grows, but orders, inventory, and finance still live inside disconnected tools.",
-            "vo_beat2": "Staff copy numbers between spreadsheets, approvals stall in email threads, and leadership waits days for answers that should take seconds.",
-            "vo_beat3": "At Olven Technologies, we replace patchwork workarounds with one cohesive custom platform, connecting your data, APIs, and daily workflows into a single system.",
-            "vo_beat4": "Just like Skuvo, our multi-tenant manufacturing and inventory ledger, every screen is engineered so your team sees live operational truth at a glance.",
-            "vo_beat5": "From initial discovery to cloud deployment, we build software around how your business actually works, eliminating manual friction so you can scale calmly.",
-            "vo_beat6": "Unify your systems. Automate the repetitive work. Scale with confidence.",
-        },
-        "captions": {
-            "linkedin": "Most growing businesses do not slow down because their people stop working hard. They slow down because critical operations live across disconnected spreadsheets, email chains, and patchwork tools.\n\nAt Olven Technologies, we engineer custom web platforms and full-stack systems shaped around how your organization actually works, unifying data, approvals, and reporting into one calm source of truth.\n\nBuilt to last. Engineered for what's next.",
-            "facebook": "When inventory, approvals, and client operations live inside five disconnected tools, growth turns into daily friction.\n\nOlven Technologies designs and engineers unified custom software platforms built around your exact business workflow.",
-            "instagram": "Growth stalls when your team runs on disconnected tools and manual spreadsheets.\n\nAt Olven Technologies, we build unified full-stack platforms shaped around how your business actually operates.",
-            "threads": "A growing company should not spend half its week copying numbers between disconnected tools. Build one unified system shaped around your workflow.",
-            "x": "Disconnected spreadsheets quietly stall growing teams.\n\nOlven Technologies engineers unified custom software and cloud systems built around your exact operations.",
-        },
-    },
-    {
-        "content_pillar": "CLOUD_DEVOPS",
-        "topic_slug": "cloud-devops-modernization-calm-releases",
-        "source_signal": "Enterprise Cloud & DevOps Explainer: Modernizing fragile deployments into automated, observable cloud infrastructure",
-        "source_url": "https://olventech.com",
-        "craft_format": "saas_dashboard_explainer",
-        "video_format": "saas_dashboard_explainer",
-        "diagram_type": "live_kpi_dashboard",
-        "series_tag": "CLOUD & DEVOPS · RELIABILITY",
-        "headline": "Modern cloud architecture built for calm, predictable releases",
-        "poster_line1": "Cloud systems",
-        "poster_line2": "built for uptime.",
-        "poster_accent_word": "built for uptime.",
-        "poster_badge": "CLOUD · DEVOPS · FULL-STACK",
-        "takeaway_one_liner": "Practical cloud, automation, and delivery foundations that make releases calm.",
-        "youtube_title": "How Enterprise Teams Turn Fragile Deployments Into Calm Cloud Systems",
-        "tiktok_caption": "If every software release feels like a Friday night gamble, your infrastructure is slowing down your roadmap. Here is how modern cloud and DevOps foundations turn releases calm and predictable. #CloudComputing #DevOps #SoftwareEngineering #OlvenTech",
-        "explainer": {
-            "chaos_nodes": ["Manual Deploys", "Hidden Outages", "Slow Builds", "Config Drift"],
-            "pipeline_title": "MODERN CLOUD DELIVERY PIPELINE",
-            "pipeline_steps": ["Build & Verify", "Cloud Provision", "Observable Live"],
-            "dashboard_title": "CLOUD HEALTH & DELIVERY · LIVE",
-            "chart_label": "SYSTEM STABILITY & RESPONSE",
-            "dashboard_kpis": [
-                {"label": "RELEASES", "value": "Automated"},
-                {"label": "PIPELINES", "value": "Verified"},
-                {"label": "TELEMETRY", "value": "24/7 Live"},
-            ],
-            "portfolio_feature": "skuvo",
-            "portfolio_title": "Full-Stack Cloud",
-            "portfolio_sub": "Interfaces wired to resilient infrastructure.",
-            "outcomes": [
-                {"num": "01", "label": "Automated Delivery Pipelines"},
-                {"num": "02", "label": "Clear System Observability"},
-                {"num": "03", "label": "Resilient Cloud Architecture"},
-            ],
-            "climax_words": ["Architect.", "Automate.", "Deliver."],
-        },
-        "reel_script": {
-            "shot1_l1": "Releases shouldn't",
-            "shot1_l2": "feel like risk.",
-            "shot2_l1": "Fragile infrastructure",
-            "shot2_l2": "stalls every team.",
-            "shot3_l1": "Automated cloud",
-            "shot3_l2": "from commit to live.",
-            "shot4_l1": "Full visibility",
-            "shot4_l2": "across every service.",
-            "shot5_l1": "Calmer engineering.",
-            "shot5_l2": "Dependable uptime.",
-            "vo_beat1": "Every software release should move your business forward, never trigger late-night emergencies or stalled customer operations.",
-            "vo_beat2": "When deployments rely on manual server steps and scattered configs, engineering teams spend more time fighting fires than building new capabilities.",
-            "vo_beat3": "Olven Technologies builds practical cloud and DevOps foundations that automate verification, standardize environments, and keep every layer predictable.",
-            "vo_beat4": "Real-time system telemetry gives your technical leaders clear visibility across APIs, databases, and active workloads before small issues impact clients.",
-            "vo_beat5": "Whether modernizing legacy infrastructure or launching a new platform, we connect clean software architecture with dependable cloud delivery.",
-            "vo_beat6": "Architect cleanly. Automate releases. Deliver without stress.",
-        },
-        "captions": {
-            "linkedin": "When every deployment feels like a gamble, engineering velocity slows to a crawl.\n\nAt Olven Technologies, our DevOps and full-stack engineering practice builds practical cloud, automation, and delivery foundations so releases stay calm and systems stay predictable as demand scales.\n\nEngineered for what's next.",
-            "facebook": "Software releases should feel predictable, not risky.\n\nOlven Technologies builds clean cloud, DevOps, and full-stack foundations that keep your systems calm, observable, and ready to scale.",
-            "instagram": "Calm releases start with disciplined cloud and DevOps foundations.\n\nWe connect polished product interfaces to reliable infrastructure built to scale.",
-            "threads": "If shipping a small update requires holding your breath, the bottleneck is infrastructure, not your team. Build calm, automated cloud delivery.",
-            "x": "Software releases should never feel like a gamble.\n\nOlven Technologies builds practical cloud, DevOps, and full-stack foundations engineered for calm uptime.",
-        },
-    },
-    {
-        "content_pillar": "AI_AUTOMATION",
-        "topic_slug": "practical-ai-workflows-built-for-real-teams",
-        "source_signal": "Enterprise AI Workflow Explainer: Integrating voice, structured automation, and clean webhooks into real business apps",
-        "source_url": "https://olventech.com",
-        "craft_format": "enterprise_it_explainer",
-        "video_format": "enterprise_it_explainer",
-        "diagram_type": "pipeline_convergence",
-        "series_tag": "AI WORKFLOWS · MOBILE & WEB",
-        "headline": "Practical AI workflows engineered into real everyday products",
-        "poster_line1": "Practical AI.",
-        "poster_line2": "Built for action.",
-        "poster_accent_word": "Built for action.",
-        "poster_badge": "AI WORKFLOWS · MOBILE · WEB",
-        "takeaway_one_liner": "Turn messy inputs into structured actions inside fast, dependable software.",
-        "youtube_title": "Turning Messy Daily Inputs Into Instant Structured Software Actions",
-        "tiktok_caption": "Most AI demos look impressive once and never touch real daily work. Real software engineering turns messy voice notes and raw inputs into structured, reliable actions in seconds. #AI #SoftwareEngineering #MobileApps #OlvenTech",
-        "explainer": {
-            "chaos_nodes": ["Messy Notes", "Missed Tasks", "Manual Entry", "Slow Follow-Up"],
-            "pipeline_title": "INTELLIGENT ACTION PIPELINE",
-            "pipeline_steps": ["Capture Input", "Structure Cleanly", "Trigger Action"],
-            "dashboard_title": "WORKFLOW AUTOMATION · ACTIVE",
-            "chart_label": "AUTOMATED TASK EXECUTION",
-            "dashboard_kpis": [
-                {"label": "VOICE INPUT", "value": "Under 2s"},
-                {"label": "WEBHOOKS", "value": "Connected"},
-                {"label": "SECURITY", "value": "AES-256"},
+                {"num": "01", "label": "Structured Under 2 Seconds"},
+                {"num": "02", "label": "Deterministic Webhook Sync"},
+                {"num": "03", "label": "AES-256 Encrypted Storage"},
             ],
             "portfolio_feature": "edict",
-            "portfolio_title": "Edict",
-            "portfolio_sub": "Speak messy. Act in under 2s.",
-            "outcomes": [
-                {"num": "01", "label": "Instant Structured Capture"},
-                {"num": "02", "label": "Clean Webhook Automation"},
-                {"num": "03", "label": "Encrypted By Design"},
-            ],
-            "climax_words": ["Capture.", "Structure.", "Act."],
+        },
+        "motion_scenes": {
+            "hook_l1": "Why AI agents",
+            "hook_l2": "break in prod.",
+            "problem_caption": "Messy tool sprawl.",
+            "silo_caption": "Unverified outputs.",
+            "hub_caption": "One clean AI hub.",
+            "hub_tiles": ["VOICE", "API", "DB", "MAIL", "CRM", "DOCS", "HOOK", "SYNC"],
+            "gears_caption": "Deterministic sync.",
+            "typed_prompt": "Turn messy voice into structured tasks",
+            "prompt_chips": ["Voice Capture", "Live Webhooks", "AES-256 Sync"],
+            "dashboard_title": "AI Action Pipeline Telemetry",
+            "topology_nodes": ["VOICE INPUT", "PARSER", "CORE API", "WEBHOOKS", "DRIVE SYNC", "MOBILE UI"],
+            "orbital_labels": ["VOICE", "AI", "API", "CLOUD", "MOBILE", "SYNC"],
+            "payoff_caption": "Built like Edict.",
+            "portfolio_feature": "edict",
         },
         "reel_script": {
-            "shot1_l1": "Great AI feels",
-            "shot1_l2": "effortlessly fast.",
-            "shot2_l1": "Demos don't solve",
-            "shot2_l2": "daily friction.",
-            "shot3_l1": "Messy input to",
-            "shot3_l2": "structured action.",
-            "shot4_l1": "Meet Edict.",
-            "shot4_l2": "Act in under 2s.",
-            "shot5_l1": "Intelligence wired",
-            "shot5_l2": "into real tools.",
-            "vo_beat1": "Most AI demos look exciting on day one, then sit unused because they never fit into how busy teams actually work.",
-            "vo_beat2": "Important notes stay buried in voice memos, follow-ups slip through chat threads, and manual cleanup eats hours every week.",
-            "vo_beat3": "Real product engineering bridges that gap, transforming unstructured voice and raw business data into clean, reliable actions automatically.",
-            "vo_beat4": "Our flagship Android app Edict turns messy speech into structured tasks, encrypted cloud sync, and live webhooks in under two seconds.",
-            "vo_beat5": "At Olven Technologies, we embed practical AI directly into web, mobile, and enterprise workflows with strict security and crisp user design.",
-            "vo_beat6": "Capture faster. Structure cleanly. Act immediately.",
+            "vo_beat1": "Ever notice how AI agents look brilliant in a demo, then break the second they touch real business tools?",
+            "vo_beat2": "Without clean APIs and strict validation, prompts drift, webhooks fire twice, and teams go right back to manual cleanup.",
+            "vo_beat3": "The fix is not a bigger model. It is wiring messy inputs into one deterministic hub with clean schemas and real telemetry.",
+            "vo_beat4": "That is how we engineered Edict to turn messy speech into structured tasks and live webhooks in under two seconds.",
         },
         "captions": {
-            "linkedin": "Impressive AI demos are easy to build. Reliable AI workflows that busy teams actually rely on every morning require serious software engineering.\n\nFrom our voice-first Android product Edict to custom web and webhook integrations, Olven Technologies turns messy real-world inputs into clean, encrypted, structured action.\n\nEngineered for what's next.",
-            "facebook": "The best AI never feels like another complicated tool to manage. It quietly turns messy daily inputs into clean, structured action.\n\nSee how Olven Technologies builds practical AI into real web, mobile, and business platforms.",
-            "instagram": "Real AI craft is not a flashy prompt box. It is turning messy daily work into clean, structured action in seconds.\n\nBuilt by Olven Technologies.",
-            "threads": "Nobody wants another AI chatbot tab to babysit. People want software that turns messy voice and notes into clean action automatically.",
-            "x": "Skip flashy AI demos.\n\nOlven Technologies embeds practical AI, webhooks, and clean mobile/web craft directly into real daily workflows.",
+            "linkedin": "Most AI agent demos look impressive on a laptop and fall apart the moment they hit real business software.\n\nThe failure is rarely the AI model itself. It is missing schema validation, flaky webhook retries, and disconnected tools underneath.\n\nWhen we built Edict at Olven Technologies, we focused on deterministic plumbing first so messy voice turns into clean actions and encrypted sync in under two seconds.",
+            "facebook": "Why do so many AI agents break in real production workflows?\n\nUsually it is not the model. It is missing API validation and clean webhook architecture underneath.",
+            "instagram": "AI agents rarely fail because of the model.\n\nThey fail when messy inputs hit fragile APIs without deterministic software architecture underneath.",
+            "threads": "Most AI agent demos collapse in production because nobody built clean schema checks or webhook plumbing underneath.",
+            "x": "AI agents rarely fail because of the model.\n\nThey break when messy inputs hit disconnected APIs without deterministic validation underneath.",
+        },
+    },
+    {
+        "content_pillar": "CLOUD_SYSTEMS",
+        "topic_slug": "why-polling-crons-silently-corrupt-inventory",
+        "source_signal": "Why batch polling crons silently create ghost inventory and slow down multi-tenant databases",
+        "source_url": "https://olventech.com",
+        "craft_format": "was_isometric_cloud",
+        "video_format": "was_isometric_cloud",
+        "diagram_type": "iso_db_cylinders",
+        "series_tag": "DATABASES & CLOUD",
+        "headline": "Why 15-minute sync crons silently break live inventory",
+        "poster_line1": "Polling crons",
+        "poster_line2": "break live data.",
+        "poster_accent_word": "break live data.",
+        "poster_badge": "DATABASES · CLOUD · LEDGERS",
+        "takeaway_one_liner": "Replace blind batch syncs with one event-driven ledger for real-time truth.",
+        "youtube_title": "Why 15-Minute Sync Crons Break Live Apps #Shorts",
+        "tiktok_caption": "Still syncing databases with 15-minute batch crons? Watch how silent drift happens under load, and how one unified event ledger keeps every order accurate in real time. #Tech #Coding #Cloud #SoftwareEngineering #OlvenTech",
+        "explainer": {
+            "pipeline_steps": ["Delta Events", "Unified Ledger", "Real-Time Sync"],
+            "outcomes": [
+                {"num": "01", "label": "Single Source of Truth"},
+                {"num": "02", "label": "Event-Driven Updates"},
+                {"num": "03", "label": "Multi-Tenant Reliability"},
+            ],
+            "portfolio_feature": "skuvo",
+        },
+        "motion_scenes": {
+            "hook_l1": "15-min crons",
+            "hook_l2": "break live data.",
+            "problem_caption": "Silent sync spikes.",
+            "silo_caption": "Stale database rows.",
+            "hub_caption": "One live ledger.",
+            "hub_tiles": ["SKU", "BOM", "ORDERS", "CLOUD", "API", "LOGS", "AUTH", "ERP"],
+            "gears_caption": "Event-driven flow.",
+            "typed_prompt": "Sync inventory & orders in real time",
+            "prompt_chips": ["Event Ledger", "Zero Drift", "Cloud Scale"],
+            "dashboard_title": "Live Database & Sync Health",
+            "topology_nodes": ["STOREFRONT", "INVENTORY", "BOM CORE", "LEDGER DB", "FULFILLMENT", "ANALYTICS"],
+            "orbital_labels": ["LEDGER", "API", "CLOUD", "DATA", "MOBILE", "OPS"],
+            "payoff_caption": "Built like Skuvo.",
+            "portfolio_feature": "skuvo",
+        },
+        "reel_script": {
+            "vo_beat1": "Here is why 15-minute sync crons quietly break apps the moment real order volume hits.",
+            "vo_beat2": "While one batch script is still uploading old rows, two customers buy the same last unit across disconnected databases.",
+            "vo_beat3": "Switching to an event-driven unified ledger updates only what changed and keeps every connected screen in real-time sync.",
+            "vo_beat4": "That exact architecture powers Skuvo, our multi-tenant manufacturing and inventory platform engineered to stay calm at scale.",
+        },
+        "captions": {
+            "linkedin": "Batch sync crons look harmless when traffic is low, then silently create duplicate orders and stale stock the moment real volume arrives.\n\nInstead of re-uploading entire catalogs every fifteen minutes, event-driven delta pipelines write directly to one unified ledger.\n\nThat is the foundation behind Skuvo at Olven Technologies: multi-tenant inventory, manufacturing BOM, and B2B operations kept accurate in real time.",
+            "facebook": "15-minute sync crons look simple until real traffic hits and two systems disagree on what is in stock.\n\nEvent-driven ledgers fix the drift at the root.",
+            "instagram": "Polling crons quietly create stale data under load.\n\nOne unified event-driven ledger keeps inventory, orders, and cloud apps synchronized in real time.",
+            "threads": "Nothing creates phantom inventory faster than five databases trying to stay in sync over 15-minute batch scripts.",
+            "x": "Why 15-minute sync crons silently break live apps:\nBatch uploads lag behind real orders. Event-driven unified ledgers keep every screen accurate.",
+        },
+    },
+    {
+        "content_pillar": "DEVOPS_SCALE",
+        "topic_slug": "why-cloud-bills-spike-before-anyone-notices",
+        "source_signal": "Why runaway retries and unindexed queries silently double cloud infrastructure bills",
+        "source_url": "https://olventech.com",
+        "craft_format": "was_3d_telemetry_apm",
+        "video_format": "was_3d_telemetry_apm",
+        "diagram_type": "tilted_3d_dashboard",
+        "series_tag": "CLOUD & DEVOPS",
+        "headline": "Why cloud bills double overnight before anyone notices",
+        "poster_line1": "Spot cloud leaks",
+        "poster_line2": "in real time.",
+        "poster_accent_word": "in real time.",
+        "poster_badge": "CLOUD · DEVOPS · TELEMETRY",
+        "takeaway_one_liner": "Live telemetry and disciplined DevOps catch runaway retries before invoices land.",
+        "youtube_title": "Why Cloud Bills Double Overnight (And the Fix) #Shorts",
+        "tiktok_caption": "Ever opened a monthly cloud invoice and wondered what happened? Runaway retry loops and blind deployments drain budgets silently until live telemetry catches them. #Cloud #DevOps #Tech #Programming #OlvenTech",
+        "explainer": {
+            "pipeline_steps": ["Trace Requests", "Catch Retries", "Automate Releases"],
+            "outcomes": [
+                {"num": "01", "label": "Full Stack Visibility"},
+                {"num": "02", "label": "Automated Safe Deploys"},
+                {"num": "03", "label": "Predictable Cloud Costs"},
+            ],
+            "portfolio_feature": "skuvo",
+        },
+        "motion_scenes": {
+            "hook_l1": "Cloud bills",
+            "hook_l2": "spike silently.",
+            "problem_caption": "Runaway retry storms.",
+            "silo_caption": "Blind server nodes.",
+            "hub_caption": "Unified telemetry.",
+            "hub_tiles": ["LOGS", "APM", "CPU", "DB", "CLOUD", "CI/CD", "ALERT", "API"],
+            "gears_caption": "Automated guardrails.",
+            "typed_prompt": "Alert on retry storms & slow queries",
+            "prompt_chips": ["Live Traces", "Safe Deploys", "Clean Uptime"],
+            "dashboard_title": "Cloud Cost & Latency Monitor",
+            "topology_nodes": ["EDGE CDN", "API GATEWAY", "WORKERS", "SQL POOL", "CACHE", "ALERTS"],
+            "orbital_labels": ["CLOUD", "DEVOPS", "LOGS", "API", "DB", "SCALE"],
+            "payoff_caption": "Calm cloud delivery.",
+            "portfolio_feature": "skuvo",
+        },
+        "reel_script": {
+            "vo_beat1": "Most shocking cloud bills do not come from viral traffic. They come from one silent retry loop running all weekend.",
+            "vo_beat2": "A single slow database query triggers cascading API timeouts, spinning up extra cloud workers while nobody sees a single alert.",
+            "vo_beat3": "Wiring clean telemetry across your APIs, queries, and deployment pipelines surfaces bottlenecks in seconds instead of on the invoice.",
+            "vo_beat4": "At Olven Technologies, we build calm DevOps and full-stack cloud systems engineered for predictable uptime.",
+        },
+        "captions": {
+            "linkedin": "Most surprise cloud bills do not come from sudden user growth. They come from one silent retry storm or unindexed query looping all weekend.\n\nWhen teams connect clean telemetry across APIs, databases, and automated delivery pipelines, bottlenecks show up immediately instead of thirty days later on an invoice.\n\nCalm cloud engineering is a core pillar at Olven Technologies.",
+            "facebook": "Surprise cloud bills rarely come from viral traffic. They usually come from one silent retry loop nobody had visibility into.\n\nLive telemetry fixes that.",
+            "instagram": "One silent retry loop can spin up cloud compute all weekend.\n\nDisciplined DevOps and live telemetry catch bottlenecks in seconds.",
+            "threads": "Surprise cloud bills are almost never viral traffic. It is usually one unindexed query triggering a silent retry storm.",
+            "x": "Surprise cloud bills rarely come from viral traffic.\n\nOne slow query + blind retries spins up compute all weekend. Live telemetry catches it in seconds.",
         },
     },
     {
         "content_pillar": "BRAND_SHOWCASE",
-        "topic_slug": "olven-technologies-agency-showreel-engineered",
-        "source_signal": "Extended Mixed-Media Agency Showreel showcasing verified OlvenTech services and flagship portfolio builds",
+        "topic_slug": "inside-olven-technologies-what-we-engineer",
+        "source_signal": "Fast 26s Mixed-Media Agency Sizzle showcasing verified Olven Technologies builds & craft",
         "source_url": "https://olventech.com",
-        "craft_format": "agency_sizzle_extended",
-        "video_format": "agency_sizzle_extended",
-        "diagram_type": "portfolio_showcase",
-        "series_tag": "OLVEN TECHNOLOGIES · SHOWREEL",
-        "headline": "Olven Technologies: Custom software, cloud, and digital systems built to last",
+        "craft_format": "agency_sizzle_fast",
+        "video_format": "agency_sizzle_fast",
+        "diagram_type": "portfolio_3d_sweep",
+        "series_tag": "OLVEN TECHNOLOGIES",
+        "headline": "What happens when product design meets full-stack engineering",
         "poster_line1": "Software",
         "poster_line2": "built to last.",
         "poster_accent_word": "built to last.",
         "poster_badge": "CUSTOM SOFTWARE · CLOUD · AI",
-        "takeaway_one_liner": "From first brief to production system, Olven Technologies builds dependable technology.",
-        "youtube_title": "Olven Technologies | Custom Software, Cloud & Digital Systems",
-        "tiktok_caption": "From multi-tenant manufacturing ledgers to voice-first mobile apps and real-time GPU web experiences, Olven Technologies engineers digital products and cloud systems built to last. #SoftwareStudio #WebDevelopment #Cloud #OlvenTech",
+        "takeaway_one_liner": "From voice-first mobile apps to multi-tenant platforms and spatial GPU web.",
+        "youtube_title": "How We Engineer Custom Apps, AI & GPU Web #Shorts",
+        "tiktok_caption": "From multi-tenant manufacturing ledgers to sub-2s voice AI apps and real-time GPU web engines, here is a fast look inside what we engineer at Olven Technologies. #SoftwareEngineering #WebDesign #AI #Tech #OlvenTech",
         "explainer": {
-            "chaos_nodes": ["Custom Apps", "Web & Mobile", "Cloud DevOps", "IT Systems"],
-            "pipeline_title": "HOW OLVEN TECHNOLOGIES BUILDS",
             "pipeline_steps": ["Start With Signal", "Make Complex Usable", "Build For Scale"],
-            "dashboard_title": "SELECTED WORK · OLVENTECH.COM",
-            "chart_label": "END-TO-END PRODUCT DELIVERY",
-            "dashboard_kpis": [
-                {"label": "SKUVO", "value": "B2B Ledger"},
-                {"label": "EDICT", "value": "Voice AI"},
-                {"label": "WEB GPU", "value": "Spatial"},
-            ],
-            "portfolio_feature": "skuvo",
-            "portfolio_title": "Skuvo",
-            "portfolio_sub": "Manufacturing & B2B Ledger.",
             "outcomes": [
                 {"num": "01", "label": "Custom Software & Platforms"},
-                {"num": "02", "label": "Web, Mobile & Cloud Systems"},
-                {"num": "03", "label": "Full-Stack & IT Services"},
+                {"num": "02", "label": "Web, Mobile & AI Workflows"},
+                {"num": "03", "label": "Full-Stack Cloud & DevOps"},
             ],
-            "climax_words": ["Design.", "Engineer.", "Ship."],
+            "portfolio_feature": "skuvo",
+        },
+        "motion_scenes": {
+            "hook_l1": "Most software",
+            "hook_l2": "slows you down.",
+            "problem_caption": "We build different.",
+            "silo_caption": "Every layer unified.",
+            "hub_caption": "One engineering studio.",
+            "hub_tiles": ["WEB", "MOBILE", "AI", "CLOUD", "DEVOPS", "ERP", "GPU", "IT"],
+            "gears_caption": "Design meets code.",
+            "typed_prompt": "Design, engineer & ship what's next",
+            "prompt_chips": ["Custom Apps", "Cloud & DevOps", "Spatial Web"],
+            "dashboard_title": "Olven Technologies · Live Stack",
+            "topology_nodes": ["SKUVO ERP", "EDICT AI", "APHELION", "SOLSTICE", "CLOUD OPS", "CUSTOM API"],
+            "orbital_labels": ["WEB", "MOBILE", "CLOUD", "AI", "DEVOPS", "GAMES"],
+            "payoff_caption": "Engineered to last.",
+            "portfolio_feature": "skuvo",
         },
         "reel_script": {
-            "shot1_l1": "Most software",
-            "shot1_l2": "slows you down.",
-            "shot2_l1": "We engineer",
-            "shot2_l2": "what's next.",
-            "shot3_l1": "From first brief",
-            "shot3_l2": "to live production.",
-            "shot4_l1": "One studio.",
-            "shot4_l2": "Every layer.",
-            "shot5_l1": "Built for",
-            "shot5_l2": "real scale.",
-            "vo_beat1": "Most business software slows teams down with clunky screens and fragmented infrastructure. We believe technology should move your work forward.",
-            "vo_beat2": "At Olven Technologies, we bring sharp product thinking and disciplined full-stack engineering together to build systems that actually last.",
-            "vo_beat3": "From Skuvo, our multi-tenant operations ledger, to Edict, our sub-two-second voice-first Android platform, we turn ambitious briefs into working products.",
-            "vo_beat4": "We also craft living interactive web instruments, pairing spatial graphics and editorial precision with fast, dependable cloud foundations.",
-            "vo_beat5": "Whether you need custom software, mobile platforms, DevOps, or hands-on IT services, our team owns every layer cleanly.",
-            "vo_beat6": "Design with clarity. Engineer with discipline. Ship what comes next.",
+            "vo_beat1": "Most business software slows teams down with clunky screens and fragile backends. We build the exact opposite.",
+            "vo_beat2": "From Skuvo, our multi-tenant manufacturing ledger, to Edict, a voice-first Android app that turns speech into action in under two seconds.",
+            "vo_beat3": "We also craft real-time GPU web experiences and dependable cloud foundations so every layer feels effortless.",
+            "vo_beat4": "Custom software, mobile apps, AI workflows, and DevOps engineered for what comes next.",
         },
         "captions": {
-            "linkedin": "We turn ambitious briefs into considered digital products, intelligent infrastructure, and software systems built to last.\n\nFrom custom operational platforms like Skuvo to voice-first mobile apps like Edict and real-time GPU web experiences, Olven Technologies partners with growing teams across custom software, cloud, DevOps, and IT services.\n\nBring the unfinished brief. Let's build what comes next.",
-            "facebook": "From first brief to production system, Olven Technologies builds custom software, web and mobile apps, cloud infrastructure, and dependable IT systems built to last.\n\nExplore our selected work at olventech.com.",
-            "instagram": "Product thinking meets disciplined full-stack engineering.\n\nCustom software, web & mobile platforms, cloud DevOps, and living interactive builds by Olven Technologies.",
-            "threads": "Good engineering starts with the real question on the table. Custom software, mobile apps, and cloud systems engineered for what's next.",
-            "x": "Custom software, web & mobile apps, full-stack cloud, and IT systems engineered to last.\n\nExplore what Olven Technologies builds at olventech.com.",
+            "linkedin": "Most business software slows teams down with clunky screens and fragile infrastructure.\n\nAt Olven Technologies, we pair sharp product thinking with full-stack engineering across custom platforms like Skuvo, sub-two-second voice AI apps like Edict, real-time GPU web experiences, and resilient cloud DevOps.\n\nEngineered for what's next.",
+            "facebook": "Custom web platforms, sub-2s voice AI mobile apps, real-time GPU web experiences, and resilient cloud systems built by Olven Technologies.",
+            "instagram": "From multi-tenant operations ledgers to voice-first mobile AI and real-time GPU web.\n\nOlven Technologies. Engineered for what's next.",
+            "threads": "Clunky software slows ambitious teams down. Clean product thinking paired with full-stack engineering turns complex work effortless.",
+            "x": "Custom platforms, sub-2s voice AI mobile apps, real-time GPU web, and resilient cloud DevOps.\n\nEngineered for what's next at olventech.com.",
         },
     },
     {
-        "content_pillar": "FULLSTACK_IT",
-        "topic_slug": "executive-company-profile-how-olven-works",
-        "source_signal": "Corporate Profile Explainer (What a Story dN7ZpFh14vs style): OlvenTech 3-step engineering discipline",
+        "content_pillar": "SOFTWARE_ARCHITECTURE",
+        "topic_slug": "why-one-clean-platform-beats-seven-saas-tools",
+        "source_signal": "Why stitching seven SaaS tools with brittle glue code costs more than one focused custom platform",
         "source_url": "https://olventech.com",
-        "craft_format": "corporate_profile_explainer",
-        "video_format": "corporate_profile_explainer",
-        "diagram_type": "cloud_layers",
-        "series_tag": "OLVEN TECHNOLOGIES · PROFILE",
-        "headline": "A thoughtful technology partner for ambitious software work",
-        "poster_line1": "From brief to",
-        "poster_line2": "live product.",
-        "poster_accent_word": "live product.",
-        "poster_badge": "SELECTED WORK · 2026",
-        "takeaway_one_liner": "Start with the signal. Make the complex usable. Build for the next decision.",
-        "youtube_title": "Inside Olven Technologies: How We Build Dependable Business Software",
-        "tiktok_caption": "Good software work starts before a single line of code is written. Here is how Olven Technologies partners with teams to turn complex operational problems into clean, lasting digital systems. #TechPartner #SoftwareDevelopment #ITServices #OlvenTech",
+        "craft_format": "was_orbital_architecture",
+        "video_format": "was_orbital_architecture",
+        "diagram_type": "iso_prism_towers",
+        "series_tag": "SYSTEMS ARCHITECTURE",
+        "headline": "Why stitching seven SaaS apps together quietly breaks scaling",
+        "poster_line1": "Stop gluing",
+        "poster_line2": "seven fragile apps.",
+        "poster_accent_word": "seven fragile apps.",
+        "poster_badge": "FULL-STACK · CUSTOM SYSTEMS",
+        "takeaway_one_liner": "One focused custom system eliminates brittle glue code and unlocks clean scale.",
+        "youtube_title": "Why Gluing 7 SaaS Tools Together Breaks Scale #Shorts",
+        "tiktok_caption": "Stitching 7 SaaS subscriptions together with brittle glue scripts feels fast in month one, then breaks every week by month six. Watch how one unified architecture cleans it up. #SoftwareEngineering #Tech #SaaS #Cloud #OlvenTech",
         "explainer": {
-            "chaos_nodes": ["Unclear Scope", "Legacy Debt", "Fragmented IT", "Slow Delivery"],
-            "pipeline_title": "THE OLVEN DELIVERY METHOD",
-            "pipeline_steps": ["01 Signal", "02 Usability", "03 Longevity"],
-            "dashboard_title": "FULL-STACK DELIVERY · VERIFIED",
-            "chart_label": "LONG-TERM SYSTEM CLARITY",
-            "dashboard_kpis": [
-                {"label": "DISCOVERY", "value": "Focused"},
-                {"label": "INTERFACE", "value": "Intuitive"},
-                {"label": "FOUNDATION", "value": "Scalable"},
+            "pipeline_steps": ["Audit Bottlenecks", "Unify Core Data", "Scale Cleanly"],
+            "outcomes": [
+                {"num": "01", "label": "Zero Brittle Glue Scripts"},
+                {"num": "02", "label": "Unified Data & Permissions"},
+                {"num": "03", "label": "Owned Long-Term Platform"},
             ],
             "portfolio_feature": "skuvo",
-            "portfolio_title": "Full-Stack Craft",
-            "portfolio_sub": "Interfaces & infrastructure built as one.",
-            "outcomes": [
-                {"num": "01", "label": "Start With the Signal"},
-                {"num": "02", "label": "Make the Complex Usable"},
-                {"num": "03", "label": "Build for the Next Decision"},
-            ],
-            "climax_words": ["Clarity.", "Craft.", "Reliability."],
+        },
+        "motion_scenes": {
+            "hook_l1": "7 glued apps",
+            "hook_l2": "stall real scale.",
+            "problem_caption": "Fragile webhook glue.",
+            "silo_caption": "Scattered permissions.",
+            "hub_caption": "One focused core.",
+            "hub_tiles": ["CRM", "ERP", "BILLING", "DOCS", "SLACK", "EMAIL", "AUTH", "DATA"],
+            "gears_caption": "Clean unified stack.",
+            "typed_prompt": "Consolidate 7 tools into one core",
+            "prompt_chips": ["Unified DB", "Clean UI", "Own Your Stack"],
+            "dashboard_title": "Unified Platform Architecture",
+            "topology_nodes": ["WEB PORTAL", "MOBILE APP", "CORE API", "UNIFIED DB", "AUTOMATION", "CLOUD OPS"],
+            "orbital_labels": ["CUSTOM", "WEB", "MOBILE", "CLOUD", "API", "DATA"],
+            "payoff_caption": "Built to scale.",
+            "portfolio_feature": "skuvo",
         },
         "reel_script": {
-            "shot1_l1": "Good work starts",
-            "shot1_l2": "before the code.",
-            "shot2_l1": "Complex tech made",
-            "shot2_l2": "clear and usable.",
-            "shot3_l1": "Three principles.",
-            "shot3_l2": "Zero guesswork.",
-            "shot4_l1": "Polished interfaces.",
-            "shot4_l2": "Solid foundations.",
-            "shot5_l1": "One capable team",
-            "shot5_l2": "beside your work.",
-            "vo_beat1": "Good software work starts long before anyone writes code. It starts by getting close to the real people, constraints, and outcomes that matter.",
-            "vo_beat2": "Too many technology projects add complexity without clarity, leaving teams with brittle systems nobody enjoys running.",
-            "vo_beat3": "At Olven Technologies, every engagement follows three quiet principles: start with the signal, make the complex usable, and build for the next decision.",
-            "vo_beat4": "We design clean web and mobile interfaces wired directly into resilient APIs, databases, and practical cloud infrastructure.",
-            "vo_beat5": "From custom operational platforms to hands-on IT services, we bring calm technical order to ambitious growing organizations.",
-            "vo_beat6": "Clarity in strategy. Craft in code. Reliability in production.",
+            "vo_beat1": "Stitching seven SaaS apps together with automation scripts feels fast on day one, until one silent API change breaks everything.",
+            "vo_beat2": "Data splits across five logins, permissions drift out of sync, and teams spend hours reconciling numbers by hand.",
+            "vo_beat3": "Consolidating your core workflow into one clean full-stack platform gives every department one fast interface and one reliable database.",
+            "vo_beat4": "At Olven Technologies, we build focused software around how your team actually works, ready to scale cleanly.",
         },
         "captions": {
-            "linkedin": "Good software work starts before a single line of code is written.\n\nAt Olven Technologies, we follow three simple principles on every project:\n01. Start with the signal: understand the real people and constraints first.\n02. Make the complex usable: every screen and API should make the next right action effortless.\n03. Build for the next decision: leave behind clean foundations that grow with your team.\n\nPut the real question on the table at olventech.com.",
-            "facebook": "At Olven Technologies, we bring product thinking and practical engineering together: start with the signal, make the complex usable, and build systems designed to last.",
-            "instagram": "01 Start with the signal.\n02 Make the complex usable.\n03 Build for the next decision.\n\nOlven Technologies. Engineered for what's next.",
-            "threads": "Good software work starts before the code. Understand the real operational tension first, then build the cleanest system that resolves it.",
-            "x": "How Olven Technologies builds software that lasts:\n01 Start with the signal\n02 Make the complex usable\n03 Build for the next decision",
+            "linkedin": "Gluing seven SaaS subscriptions together with fragile automation scripts feels clever in month one.\n\nBy month six, data is split across five logins, one quiet webhook change breaks reporting, and staff spend hours copying rows by hand.\n\nReplacing brittle glue with one focused custom platform restores speed, clarity, and real ownership.",
+            "facebook": "Gluing seven SaaS apps together feels fast on day one, until one quiet API update breaks your whole workflow.\n\nOne focused custom platform changes everything.",
+            "instagram": "Brittle glue scripts connecting seven SaaS apps always break under real growth.\n\nBuild one clean platform shaped around your actual workflow.",
+            "threads": "Every growing team eventually learns that gluing seven SaaS tools together with fragile scripts costs way more than one clean custom system.",
+            "x": "Gluing 7 SaaS apps together with brittle scripts feels fast in month 1, then breaks every week by month 6.\n\nOne focused custom platform fixes it permanently.",
         },
     },
 ]

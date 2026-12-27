@@ -117,7 +117,7 @@ def main():
     spec_path.write_text(json.dumps(spec, indent=2), encoding="utf-8")
 
     print(
-        f"[2/6] Rendering Olven 13.0 Mixed-Media Agency Billboard Posters "
+        f"[2/6] Rendering Olven 14.0 Mixed-Media Agency Billboard Posters "
         f"[format={spec.get('video_format')}, style={spec.get('poster_style')}, "
         f"pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}] via Playwright..."
     )
@@ -127,7 +127,7 @@ def main():
     for plat, txt in spec["captions"].items():
         (wave_dir / f"{plat}-caption.txt").write_text(txt.strip() + "\n", encoding="utf-8")
 
-    print(f"[4/6] Running Olven 13.0 Quality & Visual Uniqueness Gate on {wave_dir}...")
+    print(f"[4/6] Running Olven 14.0 Quality & Visual Uniqueness Gate on {wave_dir}...")
     max_attempts = 6
     for attempt in range(1, max_attempts + 1):
         res = subprocess.run(
@@ -145,7 +145,7 @@ def main():
         raise RuntimeError(f"3-Layer Quality Gate blocked {day_label} after {max_attempts} self-healing attempts.")
 
     reel_scope = "all active platforms" if media_type == "video" else "TikTok + YouTube Shorts (while active feed platforms get Mixed-Media Billboard Poster)"
-    print(f"[5/6] Rendering 32-40s 9:16 (1080x1920) 30fps Olven 13.0 Video [{spec.get('video_format')}] for {reel_scope}...", flush=True)
+    print(f"[5/6] Rendering 24-30s 9:16 (1080x1920) 30fps Olven 14.0 What-a-Story Motion Video [{spec.get('video_format')}] for {reel_scope}...", flush=True)
     os.environ["OLVEN_SEQ_INDEX"] = str(seq_index)
     subprocess.run(["node", str(BASE_DIR / "render_video.js"), str(spec_path), str(wave_dir)], check=True)
 
@@ -155,7 +155,7 @@ def main():
     for sc_img in wave_dir.glob("scene_*.jpg"):
         sc_img.unlink(missing_ok=True)
 
-    print(f"[6/6] Staging verified {day_label} ({media_type} + Olven 13.0 [{spec.get('video_format', 'enterprise_it_explainer')}]) package into ./live_out/...")
+    print(f"[6/6] Staging verified {day_label} ({media_type} + Olven 14.0 [{spec.get('video_format', 'was_white_ai_agents')}]) package into ./live_out/...")
     stage_files = [
         "linkedin.png", "facebook.png", "instagram.png", "x.png",
         "linkedin-caption.txt", "facebook-caption.txt", "instagram-caption.txt",
@@ -194,7 +194,7 @@ def main():
         media_type=media_type,
         spec=spec,
         linkedin_text=linkedin_final,
-        generation_mode=spec.get("generation_mode", "CURATED_ENTERPRISE_13"),
+        generation_mode=spec.get("generation_mode", "CURATED_WAS_14"),
     )
 
     manifest = {
@@ -203,13 +203,13 @@ def main():
         "slot": slot,
         "seq_index": seq_index,
         "media_type": media_type,
-        "video_format": spec.get("video_format", "enterprise_it_explainer"),
-        "craft_format": spec.get("craft_format", "enterprise_it_explainer"),
-        "viral_format": spec.get("video_format", "enterprise_it_explainer"),
-        "diagram_type": spec.get("diagram_type", "pipeline_convergence"),
-        "content_pillar": spec.get("content_pillar", "CUSTOM_SOFTWARE"),
-        "generation_mode": spec.get("generation_mode", "CURATED_ENTERPRISE_13"),
-        "art_engine": spec.get("art_engine", "olven-13.0-enterprise-motion-studio"),
+        "video_format": spec.get("video_format", "was_white_ai_agents"),
+        "craft_format": spec.get("craft_format", "was_white_ai_agents"),
+        "viral_format": spec.get("video_format", "was_white_ai_agents"),
+        "diagram_type": spec.get("diagram_type", "white_hub_snap"),
+        "content_pillar": spec.get("content_pillar", "AI_ENGINEERING"),
+        "generation_mode": spec.get("generation_mode", "CURATED_WAS_14"),
+        "art_engine": spec.get("art_engine", "olven-14.0-what-a-story-motion-studio"),
         "source_signal": spec.get("source_signal", hn_top),
         "source_url": spec.get("source_url", "https://olventech.com"),
         "generated_at_utc": now_utc,

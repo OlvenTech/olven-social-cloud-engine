@@ -2387,12 +2387,12 @@ def write_research_dossier(day_num, spec, signals, out_dir):
     yt_title = spec.get("youtube_title", "")
     takeaway = spec.get("takeaway_one_liner", "")
 
-    content = f"""# Olven Tech 13.0 — Enterprise IT Explainer & Mixed-Media Agency Dossier (`Day {day_num}`)
+    content = f"""# Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day {day_num}`)
 
 - **Execution Timestamp (PKT):** `{signals.get('timestamp_pkt')}`
 - **Generation Engine:** `{gen_mode}` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
 - **Content Pillar:** `{pillar}`
-- **Video Format:** `{craft_format}` *(Diagram archetype: `{diagram_type}`)*
+- **Video Format:** `{craft_format}` *(Opening world / archetype: `{diagram_type}`)*
 - **Billboard World:** `{archetype}` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*
 - **Episode:** `{spec.get('doc_id', '')}` — *{spec.get('headline', '')}*
 - **Core Executive Takeaway:** *{takeaway}*
@@ -2402,18 +2402,18 @@ def write_research_dossier(day_num, spec, signals, out_dir):
 
 ---
 
-## 1. Vetted Enterprise IT & Engineering Signals Scanned (Tabloid Noise Filtered Out)
+## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)
 {craft_lines}
 
 ---
 
-## 2. Olven Tech 13.0 — $0-Forever Commercial Studio Standard
-1. **What-a-Story Explainers (75%) × Motion-The-Agency Sizzle (25%):**
-   - 32–40s broadcast 1080×1920 films blending vetted Mixkit HD corporate/engineering footage, real `olventech.com` portfolio builds (`Skuvo`, `Edict`, `Aphelion`, `Caustic`, `Solstice`, `The Claremont`), and animated architecture pipelines / interactive SaaS telemetry dashboards.
-2. **Authoritative Executive Audio & Locked Outro:**
-   - 6-beat ElevenLabs commercial voiceover with millisecond word-sync subtitles, seamless crossfade-looped agency score, beat-locked Mixkit foley, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.
-3. **Zero-Fabrication B2B Copy:**
-   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated statistics, zero em-dashes, zero clickbait.
+## 2. Olven Tech 14.0 — $0-Forever High-Retention Shorts & Motion Standard
+1. **What-a-Story 11-Scene Motion Explainers (75%) × Fast Agency Sizzle (25%):**
+   - Tight `24-30s` 1080×1920 broadcast reels (`~2.0-2.7s` per visual cut) rotating 5 radically distinct opening thumbnails (`was_white_ai_agents`, `was_isometric_cloud`, `was_3d_telemetry_apm`, `was_orbital_architecture`, `agency_sizzle_fast`) so consecutive Shorts never look alike.
+2. **Curiosity-First Real Tech Hooks + 4-Beat Synced Audio:**
+   - 4 punchy ElevenLabs commercial VO beats with word-sync Shorts subtitles, scene-locked Mixkit morph/UI foley, restored `#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech` discovery metadata, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.
+3. **Zero-Fabrication Studio Craft:**
+   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated stats, zero cold brochure intros, zero clickbait, zero em-dashes.
 """
     dossier_path = out_dir / "research-dossier.md"
     dossier_path.write_text(content, encoding="utf-8")

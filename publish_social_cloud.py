@@ -108,19 +108,20 @@ def _clean_title(manifest: dict) -> str:
 
 def _build_youtube_short_meta(manifest: dict) -> tuple[str, str]:
     custom_yt = (manifest.get("youtube_title") or "").strip().replace("\r", "").replace('"', "'")
-    if custom_yt:
-        # Preserve clean human title without forcing #Shorts spam (9:16 <= 60s + type="short" is auto-Shorts)
-        cleaned = re.sub(r"\s*#shorts\b", "", custom_yt, flags=re.IGNORECASE).strip()
-        yt_title = (cleaned or custom_yt)[:95]
-    else:
-        base_title = re.sub(r"\s*#shorts\b", "", _clean_title(manifest), flags=re.IGNORECASE).strip()
-        yt_title = (base_title or "Olven Tech Studio Note")[:95]
+    raw_title = custom_yt if custom_yt else _clean_title(manifest)
+    cleaned = re.sub(r"\s*#shorts\b", "", raw_title, flags=re.IGNORECASE).strip()
+    if len(cleaned) > 64:
+        cut = cleaned[:64].rsplit(" ", 1)[0].rstrip(".,;:- ")
+        cleaned = cut if len(cut) >= 32 else cleaned[:64].rstrip()
+    yt_title = f"{cleaned or 'How Modern Software Scales'} #Shorts"
+
     body = (manifest.get("instagram_caption") or manifest.get("facebook_caption") or manifest.get("x_caption") or "").strip()
-    if "olventech.com" not in body.lower():
-        yt_desc = f"{body}\n\nStudio notes from Olven Tech (olventech.com)\n#SoftwareCraft #ProductDesign #OlvenTech".strip()
+    tag_line = "#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech"
+    if "#shorts" not in body.lower():
+        yt_desc = f"{body}\n\nBuilt by Olven Technologies (olventech.com)\n{tag_line}".strip()
     else:
         yt_desc = body
-    return yt_title, yt_desc[:4900]
+    return yt_title[:100], yt_desc[:4900]
 
 
 def _build_tiktok_caption(manifest: dict) -> str:
@@ -129,7 +130,7 @@ def _build_tiktok_caption(manifest: dict) -> str:
         return custom_tk[:2150]
     body = (manifest.get("instagram_caption") or manifest.get("x_caption") or "").strip()
     if "#" not in body:
-        body = f"{body}\n\n#SoftwareCraft #ProductDesign".strip()
+        body = f"{body}\n\n#AI #Tech #SoftwareEngineering #Programming #OlvenTech".strip()
     return body[:2150]
 
 
@@ -418,7 +419,7 @@ def upload_youtube_short_direct(
         "snippet": {
             "title": title[:100],
             "description": description[:4900],
-            "tags": ["SoftwareCraft", "ProductDesign", "SoftwareEngineering", "AI", "OlvenTech"],
+            "tags": ["Shorts", "AI", "Tech", "SoftwareEngineering", "Cloud", "Programming", "OlvenTech"],
             "categoryId": "28",  # Science & Technology
         },
         "status": {

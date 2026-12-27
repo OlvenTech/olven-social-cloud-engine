@@ -1,31 +1,31 @@
-# Olven Technologies (`olventech.com`) — Enterprise IT Explainer & Mixed-Media Agency Studio (`agent.md`)
+# Olven Technologies (`olventech.com`) — High-Retention 24-30s What-a-Story Motion Studio (`agent.md`)
 
-> **Status:** ACTIVE MANDATORY SPECIFICATION FOR ALL AGENTS & RENDERERS (Olven Tech 13.0)
-> **Design Standard:** What a Story (Enterprise IT & Cloud Explainers, ~75%) × Motion The Agency (Extended Mixed-Media Sizzle Reels, ~25%)
-> **Operating Cost:** `$0` Forever (vetted commercial-license Mixkit HD footage + live `olventech.com` portfolio builds + existing free-tier Gemini & ElevenLabs).
+> **Status:** ACTIVE MANDATORY SPECIFICATION FOR ALL AGENTS & RENDERERS (Olven Tech 14.0)
+> **Design Standard:** True *What a Story* 11-Scene Motion-Graphics Explainers (~75%, 24–30s) × Fast *Motion The Agency* Mixed-Media Sizzle (~25%, 25–28s)
+> **Operating Cost:** `$0` Forever (single-pass Canvas + CSS 3D Perspective engine, vetted Mixkit HD footage, live `olventech.com` portfolio builds, free-tier Gemini & ElevenLabs).
 > **Distribution:** Autonomous 2×/day across active platforms via `config/platform_toggles.json` (`facebook`, `x`, `threads`, `tiktok`, `youtube` active; `linkedin` & `instagram` toggleable anytime).
 
 ---
 
-## 1. Olven Tech 13.0 — 8-Wave Weighted Format Architecture (`human_craft_studio.py`)
+## 1. Olven Tech 14.0 — High-Retention Shorts Architecture (`human_craft_studio.py`)
 
-### 1.1 Format Mix (~75% 35–40s Enterprise IT Explainers + ~25% 32–35s Extended Mixed-Media Sizzle)
-1. **`enterprise_it_explainer` (40%, 36–40s):**
-   - 6-beat authoritative ElevenLabs commercial VO over vetted Mixkit HD corporate/engineering footage.
-   - Animated fragmented chaos nodes (`chaos_nodes` with pulsing fault vectors) → whip-wipe → 3-stage glowing **Unified Architecture Pipeline** (`01 → 02 → 03` with moving energy pulses) → floating cropped **`Skuvo` / `Edict`** real OlvenTech build + 3-tile qualitative KPI strip → 3 bold `48px` client outcomes → 3-word dual-polarity climax → locked `2.50s` Pure White Swash `OV Olventech` Outro.
-2. **`saas_dashboard_explainer` (25%, 35–38s):**
-   - Same 6-beat executive narrative arc, featuring a full-motion **Animated Dark Enterprise SaaS Telemetry Dashboard** (progressive left-to-right glowing area chart, animated KPI cards, live verification rows, and animated glowing vector cursor click ripple).
-3. **`corporate_profile_explainer` (10%, 36–38s):**
-   - Executive company profile blending boardroom/architecture/team cinema with OlvenTech's 3 verified principles (`/01 Start with the signal`, `/02 Make the complex usable`, `/03 Build for the next decision`) and real `olventech.com` proofs.
-4. **`agency_sizzle_extended` (25%, 32–35s):**
-   - Extended Motion-The-Agency style 12-cut mixed-media agency showreel: twilight tower drone → coding hands → `Skuvo` → `Edict` → engineer macro → 4-build rapid GPU web showreel (`Aphelion` / `Caustic` / `Solstice` / `The Claremont`) → unified capabilities pipeline → studio team + 3 verified service bars → glass skyscrapers → `Design./Engineer./Ship.` climax → locked `2.50s` `OV Olventech` Outro.
+### 1.1 Five Radically Distinct Opening Visual Worlds (Unique Shorts Thumbnail Every Upload)
+Every consecutive upload switches opening color polarity and 3D visual world so the YouTube Shorts shelf never shows look-alike dark text cards:
+1. **`was_white_ai_agents` (Bright Architectural White Opener, 25–29s):**
+   - Bright pure-white app-tile hub convergence → sculptural white interlocking gears → live typing prompt bar with vector cursor click → CSS 3D perspective-tilted dark telemetry tablet → glowing orbital ecosystem → 3D tilted fiber topology → `Skuvo`/`Edict` 3D sweep → locked `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.
+2. **`was_isometric_cloud` (Deep Emerald 3D Isometric DB Opener, 25–29s):**
+   - Glowing 3D isometric stacked database cylinders → flashing dashed alert clouds → bright architectural white app-tile hub snap → live typing bar → CSS 3D telemetry tablet → glowing orbital ring → 3D prism towers → dark precision gears → locked `2.50s` Outro.
+3. **`was_3d_telemetry_apm` (CSS 3D Perspective Glossy Telemetry Tablet Opener, 25–29s):**
+   - CSS 3D perspective-tilted live glossy telemetry dashboard → glowing radial fiber topology → dark interlocking gears → bright white hub snap → live typing prompt UI → 3D isometric DB cylinders → `Skuvo`/`Edict` 3D sweep → locked `2.50s` Outro.
+4. **`was_orbital_architecture` (Luminous Indigo 3D Rising Glass Prism Towers Opener, 25–29s):**
+   - 3D isometric translucent indigo prism towers → glowing orbital capability ring → coding cinema → bright white gears → live typing bar → CSS 3D telemetry tablet → `Skuvo`/`Edict` 3D sweep → locked `2.50s` Outro.
+5. **`agency_sizzle_fast` (Fast Mixed-Media Agency Showreel, 25–28s, 25% of waves):**
+   - Rapid cinema + real `olventech.com` builds (`Skuvo`, `Edict`, `Aphelion`, `Caustic`, `Solstice`, `The Claremont`) + 3D perspective sweep + 3-word climax + locked `2.50s` Outro.
 
-### 1.2 Mixed-Media Agency Billboard Posters (`render_case_study.js`)
-Alternates strictly between **Obsidian Dark** (`#070709` / `#090C0E`) and **Warm Alabaster Light** (`#F4EFE6` / `#F6F1E8`) across 4 giant-type styles (`92–118px` 2-line headlines, zero walls of tiny text):
-- `obsidian_cinema_showcase` (Obsidian Dark + Brushed Brass)
-- `alabaster_portfolio_triptych` (Warm Alabaster + Deep Emerald)
-- `obsidian_architecture_billboard` (Obsidian Cloud + Signal Emerald)
-- `alabaster_cinema_split` (Editorial Stone + Warm Bronze)
+### 1.2 Curiosity-First Real Tech Hooks & Discovery Metadata
+- **4-Beat Voiceover (46–60 words, `24.5–29.5s` total):** Beat 1 hooks with an authentic AI, cloud, or software engineering question or concrete architectural reality (never cold brochure jargon, never mentions "Olven" in Beat 1, never silly tabloid clickbait).
+- **Discovery Metadata (`publish_social_cloud.py`):** Non-truncating `<= 58`-char YouTube title + `#Shorts`, description tags `#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech`, and matching YouTube/TikTok discovery tags.
+- **Mixed-Media Agency Billboard Posters (`render_case_study.js`):** Strict Obsidian Dark ↔ Warm Alabaster Light alternation across 4 giant-type styles.
 
 ### 1.3 Verified `olventech.com` Brand Truth & Zero-Fabrication Rule
 - Only reference verified Olven Technologies services (`Custom solutions`, `Web & mobile`, `Full-stack systems`, `DevOps`, `Game development`, `IT services`), verified builds (`Skuvo`, `Edict`, `Aphelion`, `Caustic`, `Solstice`, `The Claremont`), and official tagline (`"Engineered for What's Next."`).

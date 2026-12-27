@@ -1,26 +1,23 @@
 #!/usr/bin/env node
 /**
- * Olven Tech 13.0 — $0-Forever Enterprise IT Explainer & Mixed-Media Agency Video Engine (render_video.js)
+ * Olven Tech 14.0 — True What-a-Story 11-Scene Motion-Graphics & Agency Sizzle Engine (render_video.js)
  *
- * Style Benchmark:
- *   - ~75% What a Story (Enterprise IT, Cloud, AI & Corporate Profile Explainers, 35-40s):
- *       * enterprise_it_explainer     — Real corporate cinema + animated chaos->unified pipeline + Skuvo/Edict proof + outcomes
- *       * saas_dashboard_explainer    — Real team/tech cinema + animated interactive dark SaaS telemetry dashboard + outcomes
- *       * corporate_profile_explainer — Executive company profile blending cinema + 3 OlvenTech principles + real builds
- *   - ~25% Motion The Agency (Extended Mixed-Media Agency Sizzle Reels, 32-35s):
- *       * agency_sizzle_extended      — Fast-cut HD cinema + whip-wipes + Skuvo + Edict + 4-build GPU web showreel + services
+ * Replaces static 01/02/03 slide cards with high-retention 24-30s broadcast motion graphics (~2.2s per scene!)
+ * modeled directly on What a Story's Enterprise IT & Consulting playlist (PLvr0s6WLGo2aVmvpZi9SGijnof6LlmLxy):
  *
- * Two-Stage Broadcast Pipeline ($0 API forever):
- *   Stage 1 (FFmpeg, ~8s): Color-grades & concatenates real vetted Mixkit HD clips + live olventech.com builds
- *                          into an exact frame-locked 1080x1920@30fps cinema base track.
- *   Stage 2 (Playwright RGBA Alpha Compositor -> FFmpeg Overlay, ~45s):
- *                          Composites razor-sharp 1080x1920 animated architecture pipelines, interactive SaaS dashboards,
- *                          giant phone-legible kinetic headlines (96-156px), live voiceover subtitles, transparent
- *                          luma-alpha OV Olventech watermark, and the locked 2.50s Pure White Liquid Swash Outro.
+ *   5 Radically Distinct Opening Worlds (guaranteeing 100% unique YouTube Shorts thumbnails every upload!):
+ *     1. was_white_ai_agents      — Opens Bright Architectural White (App-Tile Hub Snap + Sculptural White Gears + Live Typing Bar + 3D Dash)
+ *     2. was_isometric_cloud      — Opens Deep Emerald 3D Isometric Stacked DB Cylinders (+ Alert Clouds + White Hub + 3D Topology & Dash)
+ *     3. was_3d_telemetry_apm     — Opens CSS 3D Perspective Glossy Dark Telemetry Tablet (+ Alert Clouds + Dark Gears + White Hub + 3D Sweep)
+ *     4. was_orbital_architecture — Opens Luminous Indigo 3D Isometric Rising Glass Prism Towers (+ Orbital Ring + White Hub + Typing UI)
+ *     5. agency_sizzle_fast       — Fast 25-28s Motion-The-Agency Mixed-Media Sizzle (Cinema + Skuvo/Edict 3D Sweep + 4-Build Spatial Flash)
  *
- * Hard Broadcast & Make.com Gate:
- *   < 4.55 MiB (Make.com Free 5 MB cap), 1080x1920, 30/1 CFR, yuv420p TV bt709, has_b_frames=0,
- *   2.0s closed GOP, 48 kHz stereo AAC -14 LUFS, zero elst, +faststart.
+ * Technical Architecture ($0 API forever):
+ *   - Ultra-fast single-pass Playwright Canvas + CSS 3D Perspective -> MJPEG pipe -> FFmpeg H.264 High@4.1
+ *     (~75-95s total render time on GitHub Actions, 2.5-3.8 MiB MP4 well under Make.com's 5 MB cap!).
+ *   - Pre-extracts ONLY the short real-cinema clips needed (~1.5s FFmpeg) for seamless iris/morph transitions.
+ *   - Millisecond word-synced ElevenLabs voiceover subtitles + locked 2.50s OV Olventech White Swash Outro.
+ *   - Strict Meta Reels / YouTube Shorts / Make.com broadcast QA gate (`validateMetaReelsMp4`).
  */
 const fs = require('fs');
 const http = require('http');
@@ -52,211 +49,69 @@ function detectChrome() {
 function ensureMediaBundle(spec) {
   const existing = spec.media_bundle || {};
   const clips = existing.clips || {};
-  const portfolio = existing.portfolio || {};
-  const clipsOk = ['hook', 'coding', 'macro', 'team', 'scale', 'skyline'].every(
-    (k) => clips[k] && fs.existsSync(clips[k])
-  );
-  const portOk = ['skuvo', 'edict', 'aphelion', 'caustic', 'solstice', 'claremont'].every(
-    (k) => portfolio[k] && fs.existsSync(portfolio[k])
+  const port = existing.portfolio || {};
+  const clipsOk = ['hook', 'coding', 'macro', 'team', 'scale', 'skyline'].every((k) => clips[k] && fs.existsSync(clips[k]));
+  const portOk = ['skuvo_clean', 'edict_clean', 'logo_white_alpha', 'aphelion', 'caustic', 'solstice', 'claremont'].every(
+    (k) => port[k] && fs.existsSync(port[k])
   );
   if (clipsOk && portOk) return existing;
 
   const seqIdx = String(spec.seq_index || 0);
-  const vfmt = spec.video_format || spec.craft_format || 'enterprise_it_explainer';
-  const raw = execFileSync('python3', [path.join(__dirname, 'free_cinema_media.py'), seqIdx, vfmt], {
-    encoding: 'utf8',
-  });
+  const vfmt = spec.video_format || spec.craft_format || 'was_white_ai_agents';
+  const raw = execFileSync('python3', [path.join(__dirname, 'free_cinema_media.py'), seqIdx, vfmt], { encoding: 'utf8' });
   const parsed = JSON.parse(raw);
   spec.media_bundle = parsed;
   return parsed;
 }
 
-// ============================================================================
-// STAGE 1: BUILD EXACT FRAME-LOCKED 1080x1920 COLOR-GRADED CINEMA BASE TRACK
-// ============================================================================
-function buildCinemaBaseTrack(baseMp4, segDir, bundle, timings, videoFormat) {
-  fs.mkdirSync(segDir, { recursive: true });
+// Extract short graded JPEG sequences ONLY for the 2 real cinema clips used in this wave (~1.5s total!)
+function extractCinemaSequences(framesDir, bundle) {
+  fs.mkdirSync(framesDir, { recursive: true });
   const clips = bundle.clips || {};
-  const port = bundle.portfolio || {};
-
-  const pickClip = (...keys) => {
-    for (const k of keys) {
-      if (clips[k] && fs.existsSync(clips[k])) return clips[k];
-    }
-    const any = Object.values(clips).find((p) => p && fs.existsSync(p));
-    if (!any) throw new Error('No vetted cinema clips available in media_bundle!');
-    return any;
+  const pick = (...keys) => {
+    for (const k of keys) if (clips[k] && fs.existsSync(clips[k])) return clips[k];
+    return Object.values(clips).find((p) => p && fs.existsSync(p));
   };
-
-  const totalFrames = timings.total_frames;
-  const beats = timings.beats || [];
-  if (beats.length < 6) {
-    throw new Error(`Expected 6 beats in timings.json, got ${beats.length}`);
-  }
-
-  // Compute exact integer frame boundaries that sum to totalFrames with ZERO drift!
-  const bStarts = beats.map((b) => Math.round(b.start * FPS));
-  const outroStartF = Math.round(timings.outro_start * FPS);
-  const bFrames = [];
-  for (let i = 0; i < 6; i++) {
-    const nextF = i < 5 ? bStarts[i + 1] : outroStartF;
-    bFrames.push(Math.max(15, nextF - bStarts[i]));
-  }
-  const outroFrames = Math.max(15, totalFrames - outroStartF);
-
-  const makeVideoSeg = (inFile, outFile, startSec, frames, extraGrade = '') => {
-    const dur = (frames / FPS).toFixed(4);
-    const vf = [
-      `scale=${W}:${H}:force_original_aspect_ratio=increase`,
-      `crop=${W}:${H}`,
-      `fps=${FPS}`,
-      extraGrade || 'eq=contrast=1.14:saturation=0.84:brightness=-0.06',
-      'format=yuv420p,setsar=1',
-    ].join(',');
+  const c1 = pick('coding', 'macro', 'hook');
+  const c2 = pick('skyline', 'scale', 'team', 'hook');
+  const extract = (src, sub, ss, count) => {
+    const dir = path.join(framesDir, sub);
+    fs.mkdirSync(dir, { recursive: true });
+    if (!src) return;
     execFileSync('ffmpeg', [
       '-y', '-v', 'error',
-      '-ss', String(startSec), '-stream_loop', '-1', '-i', inFile,
-      '-t', dur, '-frames:v', String(frames),
-      '-vf', vf, '-an',
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
-      outFile,
+      '-ss', String(ss), '-stream_loop', '-1', '-i', src,
+      '-frames:v', String(count),
+      '-vf', `scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},fps=${FPS},eq=contrast=1.16:saturation=0.88:brightness=-0.07`,
+      '-q:v', '4',
+      path.join(dir, 'f_%04d.jpg'),
     ]);
   };
-
-  const makeImageZoomSeg = (inImg, outFile, frames, zoomStart = 1.0, zoomEnd = 1.12, cropXExpr = '(in_w-out_w)/2') => {
-    if (!inImg || !fs.existsSync(inImg)) {
-      makeVideoSeg(pickClip('skyline', 'hook'), outFile, 1.0, frames, 'eq=contrast=1.15:saturation=0.80:brightness=-0.10');
-      return;
-    }
-    const zStep = ((zoomEnd - zoomStart) / Math.max(1, frames)).toFixed(6);
-    const vf = [
-      'scale=2160:3840:force_original_aspect_ratio=increase',
-      `crop=2160:3840:${cropXExpr}:(in_h-out_h)/2`,
-      `zoompan=z='min(${zoomEnd},${zoomStart}+on*${zStep})':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d=${frames}:s=${W}x${H}:fps=${FPS}`,
-      'eq=contrast=1.08:saturation=1.04:brightness=-0.03',
-      'format=yuv420p,setsar=1',
-    ].join(',');
-    execFileSync('ffmpeg', [
-      '-y', '-v', 'error',
-      '-loop', '1', '-i', inImg,
-      '-frames:v', String(frames),
-      '-vf', vf, '-an',
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p',
-      outFile,
-    ]);
-  };
-
-  const segs = [];
-  const add = (name) => {
-    const p = path.join(segDir, name);
-    segs.push(p);
-    return p;
-  };
-
-  if (videoFormat === 'agency_sizzle_extended') {
-    // Extended Motion-The-Agency 12-cut mixed-media showreel (32-35s)!
-    const b0a = Math.floor(bFrames[0] * 0.52);
-    const b0b = bFrames[0] - b0a;
-    makeVideoSeg(pickClip('skyline', 'hook'), add('s00a.mp4'), 0.8, b0a, 'eq=contrast=1.16:saturation=0.90:brightness=-0.06');
-    makeVideoSeg(pickClip('coding', 'hook'), add('s00b.mp4'), 1.0, b0b, 'eq=contrast=1.14:saturation=0.82:brightness=-0.08');
-
-    // Beat 1: Skuvo floating showcase (first 50%) -> Edict floating showcase (second 50%)
-    const b1a = Math.floor(bFrames[1] * 0.50);
-    const b1b = bFrames[1] - b1a;
-    makeVideoSeg(pickClip('macro', 'coding'), add('s01a.mp4'), 0.5, b1a, 'gblur=sigma=8,eq=contrast=1.15:saturation=0.45:brightness=-0.34');
-    makeVideoSeg(pickClip('skyline', 'scale'), add('s01b.mp4'), 4.0, b1b, 'gblur=sigma=10,eq=contrast=1.12:saturation=0.48:brightness=-0.36');
-
-    // Beat 2: Engineer macro eyes (38%) -> 4-Build Rapid-Fire Spatial Web Showreel (62%)!
-    const b2a = Math.floor(bFrames[2] * 0.38);
-    const rem2 = bFrames[2] - b2a;
-    const q1 = Math.floor(rem2 / 4);
-    const q2 = Math.floor(rem2 / 4);
-    const q3 = Math.floor(rem2 / 4);
-    const q4 = rem2 - q1 - q2 - q3;
-    makeVideoSeg(pickClip('macro', 'coding'), add('s02a.mp4'), 0.8, b2a, 'eq=contrast=1.18:saturation=0.86:brightness=-0.08');
-    makeImageZoomSeg(port.aphelion, add('s02b.mp4'), q1, 1.00, 1.12, 'in_w-out_w');
-    makeImageZoomSeg(port.caustic, add('s02c.mp4'), q2, 1.04, 1.16);
-    makeImageZoomSeg(port.solstice, add('s02d.mp4'), q3, 1.00, 1.12);
-    makeImageZoomSeg(port.claremont, add('s02e.mp4'), q4, 1.02, 1.14);
-
-    // Beat 3: Moody boardroom / architectural backdrop behind OlvenTech capabilities pipeline
-    makeVideoSeg(pickClip('hook', 'scale'), add('s03.mp4'), 0.5, bFrames[3], 'gblur=sigma=8,eq=contrast=1.14:saturation=0.46:brightness=-0.34');
-
-    // Beat 4: Studio team collaborating (60%) -> Upward glass skyscrapers (40%)
-    const b4a = Math.floor(bFrames[4] * 0.60);
-    const b4b = bFrames[4] - b4a;
-    makeVideoSeg(pickClip('team', 'hook'), add('s04a.mp4'), 0.4, b4a, 'eq=contrast=1.14:saturation=0.72:brightness=-0.16');
-    makeVideoSeg(pickClip('scale', 'skyline'), add('s04b.mp4'), 0.8, b4b, 'eq=contrast=1.16:saturation=0.84:brightness=-0.10');
-
-    // Beat 5 + Outro: Dark macro code texture beneath Climax + Pure White Swash Outro
-    makeVideoSeg(pickClip('macro', 'coding'), add('s05.mp4'), 2.0, bFrames[5] + outroFrames, 'eq=contrast=1.20:saturation=0.40:brightness=-0.38');
-  } else {
-    // What-a-Story Style Enterprise IT / SaaS Dashboard / Corporate Profile Explainer (35-40s)!
-    // Beat 0 (Executive Cinema Hook): 2 brisk shots (Boardroom/Skyline -> Coding Craft)
-    const b0a = Math.floor(bFrames[0] * 0.54);
-    const b0b = bFrames[0] - b0a;
-    makeVideoSeg(pickClip('hook', 'skyline'), add('s00a.mp4'), 0.6, b0a, 'eq=contrast=1.15:saturation=0.86:brightness=-0.06');
-    makeVideoSeg(pickClip('coding', 'team'), add('s00b.mp4'), 0.8, b0b, 'eq=contrast=1.14:saturation=0.82:brightness=-0.08');
-
-    // Beat 1 (Problem / Fragmented Chaos Diagram): Moody blurred code/tech canvas so floating Chaos Nodes pop!
-    makeVideoSeg(pickClip('macro', 'coding'), add('s01.mp4'), 0.5, bFrames[1], 'gblur=sigma=9,eq=contrast=1.14:saturation=0.42:brightness=-0.36');
-
-    // Beat 2 (Unified Architecture Pipeline): Deep obsidian blurred skyscraper motion behind 3-stage glowing pipeline!
-    makeVideoSeg(pickClip('skyline', 'scale'), add('s02.mp4'), 1.2, bFrames[2], 'gblur=sigma=10,eq=contrast=1.12:saturation=0.46:brightness=-0.38');
-
-    // Beat 3 (Live Proof — Interactive SaaS Dashboard OR Floating Skuvo/Edict Showcase):
-    if (videoFormat === 'saas_dashboard_explainer') {
-      makeVideoSeg(pickClip('coding', 'macro'), add('s03.mp4'), 1.5, bFrames[3], 'gblur=sigma=11,eq=contrast=1.12:saturation=0.40:brightness=-0.40');
-    } else {
-      const b3a = Math.floor(bFrames[3] * 0.72);
-      const b3b = bFrames[3] - b3a;
-      makeVideoSeg(pickClip('scale', 'skyline'), add('s03a.mp4'), 1.0, b3a, 'gblur=sigma=9,eq=contrast=1.12:saturation=0.45:brightness=-0.36');
-      makeVideoSeg(pickClip('coding', 'hook'), add('s03b.mp4'), 1.4, b3b, 'eq=contrast=1.15:saturation=0.84:brightness=-0.10');
-    }
-
-    // Beat 4 (Partnership & 3 Bold Client Outcomes): Studio team collaboration + architectural scale
-    const b4a = Math.floor(bFrames[4] * 0.65);
-    const b4b = bFrames[4] - b4a;
-    makeVideoSeg(pickClip('team', 'hook'), add('s04a.mp4'), 0.5, b4a, 'eq=contrast=1.14:saturation=0.72:brightness=-0.18');
-    makeVideoSeg(pickClip('scale', 'skyline'), add('s04b.mp4'), 1.2, b4b, 'eq=contrast=1.15:saturation=0.80:brightness=-0.14');
-
-    // Beat 5 + Outro: Sleek darkened macro texture behind 3-Word Climax + Pure White Swash Outro
-    makeVideoSeg(pickClip('macro', 'coding'), add('s05.mp4'), 2.2, bFrames[5] + outroFrames, 'eq=contrast=1.20:saturation=0.40:brightness=-0.38');
-  }
-
-  const concatTxt = path.join(segDir, 'list.txt');
-  fs.writeFileSync(concatTxt, segs.map((s) => `file '${s}'`).join('\n') + '\n');
-  execFileSync('ffmpeg', [
-    '-y', '-v', 'error',
-    '-f', 'concat', '-safe', '0', '-i', concatTxt,
-    '-c', 'copy',
-    baseMp4,
-  ]);
+  extract(c1, 'c1', 0.8, 95);
+  extract(c2, 'c2', 1.0, 95);
 }
 
-// ============================================================================
-// STAGE 2: PLAYWRIGHT CRISP RGBA ALPHA EXPLAINER & MOTION-GRAPHICS OVERLAY
-// ============================================================================
-function startAssetServer(bundle, overlayHtml) {
+function startAssetServer(framesDir, bundle, htmlContent) {
   const port = bundle.portfolio || {};
   return new Promise((resolve) => {
     const srv = http.createServer((req, res) => {
-      const cleanUrl = (req.url || '/').split('?')[0];
-      let filePath = null;
-      if (cleanUrl === '/overlay.html') {
+      const u = (req.url || '/').split('?')[0];
+      let fp = null;
+      if (u === '/stage.html') {
         res.writeHead(200, { 'Content-Type': MIME['.html'] });
-        res.end(overlayHtml);
+        res.end(htmlContent);
         return;
-      } else if (cleanUrl.startsWith('/assets/')) {
-        filePath = path.join(ASSETS_DIR, cleanUrl.slice('/assets/'.length));
-      } else if (cleanUrl.startsWith('/olven/')) {
-        const key = cleanUrl.slice('/olven/'.length).replace(/\.png$/i, '');
-        if (port[key]) filePath = port[key];
+      } else if (u.startsWith('/assets/')) {
+        fp = path.join(ASSETS_DIR, u.slice('/assets/'.length));
+      } else if (u.startsWith('/olven/')) {
+        const key = u.slice('/olven/'.length).replace(/\.png$/i, '');
+        if (port[key]) fp = port[key];
+      } else if (u.startsWith('/frames/')) {
+        fp = path.join(framesDir, u.slice('/frames/'.length));
       }
-      if (filePath && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
-        const ext = path.extname(filePath).toLowerCase();
-        res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
-        fs.createReadStream(filePath).pipe(res);
+      if (fp && fs.existsSync(fp) && fs.statSync(fp).isFile()) {
+        res.writeHead(200, { 'Content-Type': MIME[path.extname(fp).toLowerCase()] || 'application/octet-stream' });
+        fs.createReadStream(fp).pipe(res);
       } else {
         res.writeHead(404);
         res.end('Not found');
@@ -266,111 +121,147 @@ function startAssetServer(bundle, overlayHtml) {
   });
 }
 
+// 5 Radically Distinct 10-Scene Playlists — EVERY consecutive upload opens in a DIFFERENT visual polarity & world!
+const SCENE_PLAYLISTS = {
+  was_white_ai_agents: [
+    'white_hub_snap', 'alert_clouds', 'white_gears', 'live_prompt_ui', 'iso_databases',
+    'tilted_3d_dashboard', 'tilted_3d_topology', 'cinema_c1', 'orbital_ecosystem', 'product_3d_sweep',
+  ],
+  was_isometric_cloud: [
+    'iso_databases', 'alert_clouds', 'cinema_c1', 'white_hub_snap', 'live_prompt_ui',
+    'tilted_3d_topology', 'tilted_3d_dashboard', 'dark_gears', 'iso_glass_towers', 'product_3d_sweep',
+  ],
+  was_3d_telemetry_apm: [
+    'tilted_3d_dashboard', 'alert_clouds', 'dark_gears', 'iso_databases', 'white_hub_snap',
+    'white_gears', 'tilted_3d_topology', 'cinema_c1', 'iso_glass_towers', 'product_3d_sweep',
+  ],
+  was_orbital_architecture: [
+    'iso_glass_towers', 'orbital_ecosystem', 'alert_clouds', 'white_hub_snap', 'live_prompt_ui',
+    'white_gears', 'tilted_3d_dashboard', 'tilted_3d_topology', 'cinema_c2', 'product_3d_sweep',
+  ],
+  agency_sizzle_fast: [
+    'cinema_c2', 'cinema_c1', 'product_3d_skuvo', 'product_3d_edict', 'spatial_web_flash',
+    'white_hub_snap', 'orbital_ecosystem', 'iso_glass_towers', 'tilted_3d_dashboard', 'climax_3word',
+  ],
+};
+
 function buildConfig(spec, timings, outroOnly = false) {
-  const rs = spec.reel_script || {};
+  const ms = spec.motion_scenes || {};
   const ex = spec.explainer || {};
-  const videoFormat = spec.video_format || spec.craft_format || timings.video_format || 'enterprise_it_explainer';
-
-  const chaos = Array.isArray(ex.chaos_nodes) && ex.chaos_nodes.length >= 4
-    ? ex.chaos_nodes.slice(0, 4)
-    : ['Spreadsheets', 'Manual Sync', 'Siloed Tools', 'Delayed Ops'];
-  const pipeSteps = Array.isArray(ex.pipeline_steps) && ex.pipeline_steps.length === 3
-    ? ex.pipeline_steps
-    : ['Ingest & Signal', 'Unified Core', 'Live Control'];
-  const kpis = Array.isArray(ex.dashboard_kpis) && ex.dashboard_kpis.length === 3
-    ? ex.dashboard_kpis
-    : [
-        { label: 'SYSTEMS', value: 'Unified' },
-        { label: 'WORKFLOWS', value: 'Automated' },
-        { label: 'TELEMETRY', value: 'Real-Time' },
-      ];
-  const outcomes = Array.isArray(ex.outcomes) && ex.outcomes.length === 3
-    ? ex.outcomes
-    : [
-        { num: '01', label: 'Custom Software & Platforms' },
-        { num: '02', label: 'Web, Mobile & Cloud Systems' },
-        { num: '03', label: 'Full-Stack & IT Services' },
-      ];
-  const climax = Array.isArray(ex.climax_words) && ex.climax_words.length === 3
-    ? ex.climax_words
-    : ['Design.', 'Engineer.', 'Ship.'];
-
+  let vfmt = spec.video_format || spec.craft_format || timings.video_format || 'was_white_ai_agents';
+  if (!SCENE_PLAYLISTS[vfmt]) {
+    // Graceful compatibility if an older v13 spec format name is passed
+    const compat = {
+      enterprise_it_explainer: 'was_white_ai_agents',
+      saas_dashboard_explainer: 'was_3d_telemetry_apm',
+      corporate_profile_explainer: 'was_orbital_architecture',
+      agency_sizzle_extended: 'agency_sizzle_fast',
+    };
+    vfmt = compat[vfmt] || 'was_white_ai_agents';
+  }
+  const prod = ((ms.portfolio_feature || ex.portfolio_feature || 'skuvo') + '').toLowerCase() === 'edict' ? 'edict' : 'skuvo';
   return {
     outro_only: outroOnly,
-    video_format: videoFormat,
-    series_tag: (spec.series_tag || 'OLVEN TECHNOLOGIES').toUpperCase().slice(0, 32),
-    accent: (spec.accent_hex && spec.accent_hex.startsWith('#')) ? spec.accent_hex : '#E5B869',
-    shot1_l1: rs.shot1_l1 || spec.poster_line1 || 'Most software',
-    shot1_l2: rs.shot1_l2 || spec.poster_line2 || 'slows you down.',
-    shot2_l1: rs.shot2_l1 || 'Disconnected tools',
-    shot2_l2: rs.shot2_l2 || 'cost real momentum.',
-    shot3_l1: rs.shot3_l1 || 'One unified',
-    shot3_l2: rs.shot3_l2 || 'software core.',
-    shot4_l1: rs.shot4_l1 || 'Built around',
-    shot4_l2: rs.shot4_l2 || 'your workflow.',
-    shot5_l1: rs.shot5_l1 || 'Clarity across',
-    shot5_l2: rs.shot5_l2 || 'every layer.',
-    explainer: {
-      chaos_nodes: chaos,
-      pipeline_title: (ex.pipeline_title || 'UNIFIED ARCHITECTURE').toUpperCase().slice(0, 34),
-      pipeline_steps: pipeSteps,
-      dashboard_title: (ex.dashboard_title || 'SYSTEM COMMAND · LIVE').toUpperCase().slice(0, 34),
-      chart_label: (ex.chart_label || 'LIVE OPERATIONAL THROUGHPUT').toUpperCase().slice(0, 34),
-      dashboard_kpis: kpis,
-      portfolio_feature: (ex.portfolio_feature || 'skuvo').toLowerCase() === 'edict' ? 'edict' : 'skuvo',
-      portfolio_title: ex.portfolio_title || 'Skuvo',
-      portfolio_sub: ex.portfolio_sub || 'Manufacturing & B2B Ledger.',
-      outcomes,
-      climax_words: climax,
+    video_format: vfmt,
+    playlist: SCENE_PLAYLISTS[vfmt],
+    ms: {
+      hook_l1: ms.hook_l1 || spec.poster_line1 || 'Complex systems',
+      hook_l2: ms.hook_l2 || spec.poster_line2 || 'fail silently.',
+      problem_caption: ms.problem_caption || 'Hidden bottlenecks.',
+      silo_caption: ms.silo_caption || 'Fragmented data silos.',
+      hub_caption: ms.hub_caption || 'One unified hub.',
+      hub_tiles: Array.isArray(ms.hub_tiles) && ms.hub_tiles.length >= 8
+        ? ms.hub_tiles.slice(0, 8)
+        : ['ERP', 'CLOUD', 'API', 'MAIL', 'CRM', 'DOCS', 'OPS', 'DEV'],
+      gears_caption: ms.gears_caption || 'Engineered in sync.',
+      typed_prompt: (ms.typed_prompt || 'Automate ERP, cloud & webhooks').slice(0, 36),
+      prompt_chips: Array.isArray(ms.prompt_chips) && ms.prompt_chips.length >= 3
+        ? ms.prompt_chips.slice(0, 3)
+        : ['Custom Platform', 'Cloud DevOps', 'Live APIs'],
+      dashboard_title: (ms.dashboard_title || 'Unified Operations Telemetry').slice(0, 32),
+      topology_nodes: Array.isArray(ms.topology_nodes) && ms.topology_nodes.length >= 6
+        ? ms.topology_nodes.slice(0, 6)
+        : ['WEB APP', 'MOBILE', 'CORE DB', 'WEBHOOKS', 'CLOUD OPS', 'AI ENGINE'],
+      orbital_labels: Array.isArray(ms.orbital_labels) && ms.orbital_labels.length >= 6
+        ? ms.orbital_labels.slice(0, 6)
+        : ['WEB', 'MOBILE', 'CLOUD', 'AI', 'DEVOPS', 'IT'],
+      payoff_caption: ms.payoff_caption || 'Built to scale.',
+      portfolio_feature: prod,
     },
     timings,
   };
 }
 
-function buildOverlayHtml(cfg) {
+function buildStageHtml(cfg) {
   const cfgJson = JSON.stringify(cfg).replace(/<\/script>/gi, '<\\/script>');
   return `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8" />
 <style>
-  @font-face { font-family: 'Instrument Serif'; src: url('/assets/InstrumentSerif-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; }
   @font-face { font-family: 'Instrument Serif'; src: url('/assets/InstrumentSerif-Italic.woff2') format('woff2'); font-weight: 400; font-style: italic; }
   @font-face { font-family: 'Plus Jakarta Sans'; src: url('/assets/PlusJakartaSans.woff2') format('woff2'); font-weight: 400 800; }
   @font-face { font-family: 'IBM Plex Mono'; src: url('/assets/IBMPlexMono.woff2') format('woff2'); font-weight: 400 700; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: transparent !important; }
-  #c { position: fixed; inset: 0; width: ${W}px; height: ${H}px; display: block; background: transparent; }
+  html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: #06080D; position: relative; }
+  #c { position: fixed; inset: 0; width: ${W}px; height: ${H}px; display: block; z-index: 1; }
+  #stage3d {
+    position: fixed; inset: 0; width: ${W}px; height: ${H}px; z-index: 2;
+    pointer-events: none; perspective: 1350px; display: none;
+    align-items: center; justify-content: center; overflow: hidden; padding-bottom: 130px;
+  }
+  #hud { position: fixed; inset: 0; width: ${W}px; height: ${H}px; display: block; z-index: 3; pointer-events: none; }
+  .tilted-tablet {
+    width: 1120px; height: 780px; border-radius: 34px;
+    background: linear-gradient(155deg, #131922 0%, #0A0E14 100%);
+    border: 3px solid rgba(56, 232, 198, 0.36);
+    box-shadow: 0 55px 120px rgba(0,0,0,0.85), 0 0 80px rgba(20,184,154,0.18), inset 0 1px 0 rgba(255,255,255,0.16);
+    transform-style: preserve-3d; overflow: hidden; position: relative;
+    font-family: 'Plus Jakarta Sans', sans-serif; color: #F5F7FA;
+  }
+  .gloss-sheen {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(125deg, rgba(255,255,255,0.11) 0%, rgba(255,255,255,0.02) 34%, transparent 56%);
+  }
 </style>
 </head>
 <body>
 <canvas id="c" width="${W}" height="${H}"></canvas>
+<div id="stage3d"></div>
+<canvas id="hud" width="${W}" height="${H}"></canvas>
 <script>
 const W = ${W}, H = ${H}, FPS = ${FPS};
 const CFG = ${cfgJson};
 const TIM = CFG.timings;
-const BEATS = TIM.beats || [];
+const SCENES = TIM.scenes || [];
 const OUTRO_START = TIM.outro_start || 0;
 const CUES = TIM.word_cues || [];
 const HAS_VO = Boolean(TIM.has_vo);
-const FMT = CFG.video_format;
-const EX = CFG.explainer;
-const BRASS = '#E5B869';
-const EMERALD = '#14B89A';
-const DEEP_EMERALD = '#096A66';
-const IVORY = '#F7F3EC';
-const ALABASTER = '#F4EFE6';
-const CRIMSON = '#EF5A5A';
+const MS = CFG.ms;
+const PLAYLIST = CFG.playlist || [];
 
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
+const hudCanvas = document.getElementById('hud');
+const hctx = hudCanvas.getContext('2d');
+const stage3d = document.getElementById('stage3d');
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeOutCubic = (x) => 1 - Math.pow(1 - clamp(x), 3);
 const easeOutExpo = (x) => { const t = clamp(x); return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); };
 const easeInOutQuart = (x) => { const t = clamp(x); return t < 0.5 ? 8*t*t*t*t : 1 - Math.pow(-2*t+2, 4)/2; };
-const easeOutBack = (x) => { const t = clamp(x), c1 = 1.28, c3 = c1 + 1; return 1 + c3*Math.pow(t-1,3) + c1*Math.pow(t-1,2); };
+const easeOutBack = (x) => { const t = clamp(x), c1 = 1.42, c3 = c1 + 1; return 1 + c3*Math.pow(t-1,3) + c1*Math.pow(t-1,2); };
+
+const EMERALD = '#14C8A8';
+const CYAN = '#38E8C6';
+const DEEP_TEAL = '#096A66';
+const BRASS = '#E5B869';
+const INDIGO = '#5D7BFF';
+const VIOLET = '#8A63F8';
+const CRIMSON = '#FF4D5E';
+const IVORY = '#F7F4EE';
+const ALABASTER = '#F4EFE6';
 
 function loadImg(src) {
   return new Promise((res) => {
@@ -381,32 +272,26 @@ function loadImg(src) {
   });
 }
 
-function makeLumaAlphaLogo(img) {
-  if (!img || !img.naturalWidth) return img;
-  const oc = document.createElement('canvas');
-  oc.width = img.naturalWidth;
-  oc.height = img.naturalHeight;
-  const octx = oc.getContext('2d');
-  octx.drawImage(img, 0, 0);
-  const id = octx.getImageData(0, 0, oc.width, oc.height);
-  const d = id.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const lum = Math.max(d[i], d[i + 1], d[i + 2]);
-    d[i] = 255; d[i + 1] = 255; d[i + 2] = 255;
-    d[i + 3] = lum < 24 ? 0 : Math.min(255, Math.round((lum - 24) * 1.15));
-  }
-  octx.putImageData(id, 0, 0);
-  return oc;
-}
+let IMG_LOGO_B, IMG_LOGO_W;
+const C1_FRAMES = [], C2_FRAMES = [];
 
-let IMG_LOGO_B, IMG_LOGO_W, IMG_SKUVO, IMG_EDICT;
-Promise.all([
-  document.fonts.ready,
-  loadImg('/assets/logo_black_on_white.png').then((im) => (IMG_LOGO_B = im)),
-  loadImg('/assets/logo_white_on_black.png').then((im) => (IMG_LOGO_W = makeLumaAlphaLogo(im))),
-  loadImg('/olven/skuvo.png').then((im) => (IMG_SKUVO = im)),
-  loadImg('/olven/edict.png').then((im) => (IMG_EDICT = im)),
-]).then(() => { window.__OVERLAY_READY__ = true; });
+async function initAssets() {
+  const jobs = [
+    document.fonts.ready,
+    loadImg('/assets/logo_black_on_white.png').then((im) => (IMG_LOGO_B = im)),
+    loadImg('/olven/logo_white_alpha.png').then((im) => (IMG_LOGO_W = im)),
+  ];
+  if (!CFG.outro_only) {
+    for (let i = 1; i <= 92; i++) {
+      const pad = String(i).padStart(4, '0');
+      jobs.push(loadImg('/frames/c1/f_' + pad + '.jpg').then((im) => { C1_FRAMES[i - 1] = im; }));
+      jobs.push(loadImg('/frames/c2/f_' + pad + '.jpg').then((im) => { C2_FRAMES[i - 1] = im; }));
+    }
+  }
+  await Promise.all(jobs);
+  window.__STAGE_READY__ = true;
+}
+initAssets();
 
 function rrect(c, x, y, w, h, r) {
   const rr = Math.min(r, w / 2, h / 2);
@@ -419,7 +304,7 @@ function rrect(c, x, y, w, h, r) {
   c.closePath();
 }
 
-function fitFont(c, text, maxPx, maxW, family, weight = '800', style = 'normal', minPx = 36) {
+function fitFont(c, text, maxPx, maxW, family, weight = '800', style = 'normal', minPx = 30) {
   let sz = maxPx;
   while (sz > minPx) {
     c.font = style + ' ' + weight + ' ' + sz + 'px ' + family;
@@ -429,723 +314,340 @@ function fitFont(c, text, maxPx, maxW, family, weight = '800', style = 'normal',
   return { sz, font: style + ' ' + weight + ' ' + sz + 'px ' + family };
 }
 
-function drawScrim(c, topA, midA, botA) {
-  const g = c.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0.0, 'rgba(7,7,9,' + topA + ')');
-  g.addColorStop(0.46, 'rgba(7,7,9,' + midA + ')');
-  g.addColorStop(1.0, 'rgba(7,7,9,' + botA + ')');
-  c.fillStyle = g;
+function drawStudioDarkBg(c, glowX, glowY, glowCol, baseTop = '#060A10', baseBot = '#0A1219') {
+  const bg = c.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, baseTop);
+  bg.addColorStop(1, baseBot);
+  c.fillStyle = bg;
   c.fillRect(0, 0, W, H);
-}
-
-function drawMaskedLine(c, text, x, y, font, color, prog, align = 'center', shadow = false) {
-  const p = easeOutExpo(prog);
-  if (p <= 0.005) return;
-  c.save();
-  c.font = font;
-  const sz = parseInt((font.match(/(\\d+)px/) || [0, 100])[1], 10);
-  c.beginPath();
-  c.rect(0, y - sz * 1.18, W, sz * 1.58);
-  c.clip();
-  c.globalAlpha = clamp(p * 1.35);
-  c.fillStyle = color;
-  c.textAlign = align;
-  c.textBaseline = 'alphabetic';
-  if (shadow) {
-    c.shadowColor = 'rgba(0,0,0,0.72)';
-    c.shadowBlur = 28;
-    c.shadowOffsetY = 8;
+  const rg = c.createRadialGradient(glowX, glowY, 40, glowX, glowY, 720);
+  rg.addColorStop(0, glowCol);
+  rg.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = rg;
+  c.fillRect(0, 0, W, H);
+  c.fillStyle = 'rgba(255,255,255,0.030)';
+  for (let y = 80; y < H; y += 64) {
+    for (let x = 60; x < W; x += 64) c.fillRect(x, y, 2, 2);
   }
-  c.fillText(String(text || ''), x, y + lerp(sz * 0.88, 0, p));
-  c.restore();
 }
 
-function drawDualHeadline(c, l1, l2, y1, y2, prog, accentCol = BRASS, maxPx1 = 98, maxPx2 = 114) {
-  const f1 = fitFont(c, l1, maxPx1, W - 128, '"Plus Jakarta Sans", sans-serif', '800', 'normal', 54);
-  const f2 = fitFont(c, l2, maxPx2, W - 128, '"Instrument Serif", Georgia, serif', '400', 'italic', 60);
-  drawMaskedLine(c, l1, W / 2, y1, f1.font, IVORY, prog, 'center', true);
-  drawMaskedLine(c, l2, W / 2, y2, f2.font, accentCol, prog - 0.14, 'center', true);
+function drawStudioWhiteBg(c) {
+  const bg = c.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, '#FAFBFC');
+  bg.addColorStop(1, '#EEF2F6');
+  c.fillStyle = bg;
+  c.fillRect(0, 0, W, H);
+  c.strokeStyle = 'rgba(15,23,42,0.042)';
+  c.lineWidth = 1;
+  for (let x = 0; x <= W; x += 72) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, H); c.stroke(); }
+  for (let y = 0; y <= H; y += 72) { c.beginPath(); c.moveTo(0, y); c.lineTo(W, y); c.stroke(); }
 }
 
-function drawPill(c, text, cx, y, bg, fg, prog, fontSize = 26) {
-  const p = easeOutBack(prog);
+function drawSceneCaption(c, text, y, col, prog, italic = false, maxPx = 60) {
+  const p = easeOutExpo(prog);
   if (p <= 0.01) return;
   c.save();
-  c.globalAlpha = clamp(p);
-  c.font = '700 ' + fontSize + 'px "IBM Plex Mono", monospace';
-  const tw = c.measureText(String(text || '')).width;
-  const pw = Math.min(W - 100, tw + 56), ph = fontSize + 30;
-  c.translate(cx, y);
-  c.scale(lerp(0.86, 1.0, clamp(p)), lerp(0.86, 1.0, clamp(p)));
-  c.fillStyle = bg;
-  rrect(c, -pw / 2, -ph / 2, pw, ph, ph / 2);
-  c.fill();
-  c.strokeStyle = 'rgba(255,255,255,0.20)';
-  c.lineWidth = 2;
-  c.stroke();
-  c.fillStyle = fg;
+  const fam = italic ? '"Instrument Serif", Georgia, serif' : '"Plus Jakarta Sans", sans-serif';
+  const f = fitFont(c, text, maxPx, W - 120, fam, italic ? '400' : '800', italic ? 'italic' : 'normal', 36);
+  c.font = f.font;
+  c.globalAlpha = clamp(p * 1.4);
+  c.fillStyle = col;
   c.textAlign = 'center';
-  c.textBaseline = 'middle';
-  c.fillText(String(text || ''), 0, 2);
+  c.textBaseline = 'alphabetic';
+  c.fillText(String(text || ''), W / 2, y + lerp(32, 0, p));
   c.restore();
 }
 
-function drawWhipWipe(c, lt, dur, color) {
-  const p = clamp(lt / dur);
-  if (p <= 0 || p >= 1) return;
-  const xStart = p < 0.5 ? lerp(-W, 0, easeOutExpo(p * 2)) : lerp(0, W, easeInOutQuart((p - 0.5) * 2));
+function drawHookTitle(c, l1, l2, isLight, prog) {
+  const p = easeOutExpo(prog);
+  if (p <= 0.01) return;
+  const f1 = fitFont(c, l1, 86, W - 120, '"Plus Jakarta Sans", sans-serif', '800', 'normal', 50);
+  const f2 = fitFont(c, l2, 102, W - 120, '"Instrument Serif", Georgia, serif', '400', 'italic', 56);
   c.save();
-  c.fillStyle = color;
-  c.fillRect(xStart, 0, W, H);
+  c.globalAlpha = clamp(p * 1.35);
+  c.textAlign = 'center';
+  c.textBaseline = 'alphabetic';
+  if (!isLight) { c.shadowColor = 'rgba(0,0,0,0.68)'; c.shadowBlur = 24; c.shadowOffsetY = 6; }
+  c.font = f1.font;
+  c.fillStyle = isLight ? '#0B0B0E' : IVORY;
+  c.fillText(l1, W / 2, 265 + lerp(28, 0, p));
+  c.font = f2.font;
+  c.fillStyle = isLight ? DEEP_TEAL : BRASS;
+  c.fillText(l2, W / 2, 372 + lerp(32, 0, p));
   c.restore();
 }
 
-// ============================================================================
-// MOTION GRAPHIC 1: ANIMATED FRAGMENTED CHAOS NODES (WHAT-A-STORY PAIN BEAT!)
-// ============================================================================
-function drawChaosNodesDiagram(c, lt, dur) {
-  drawScrim(c, 0.56, 0.58, 0.78);
-  drawPill(c, 'THE BOTTLENECK', W / 2, 206, 'rgba(239,90,90,0.22)', '#FF8A8A', lt / 0.28, 24);
-  drawDualHeadline(c, CFG.shot2_l1, CFG.shot2_l2, 326, 434, lt / 0.34, BRASS, 90, 104);
-
-  const cx = W / 2, cy = 985;
-  const nodes = EX.chaos_nodes || ['Spreadsheets', 'Manual Sync', 'Siloed ERP', 'Delayed Ops'];
-  const subTags = ['MANUAL ENTRY', 'BROKEN SYNC', 'DATA SILO', 'STALLED OPS'];
-  const coords = [
-    { x: 280, y: 695 },
-    { x: 800, y: 745 },
-    { x: 280, y: 1275 },
-    { x: 800, y: 1225 },
-  ];
-
-  // Animated crimson fault lines radiating from central bottleneck core to each silo card
+function drawVectorCloudMini(c, x, y, sc, fillCol, strokeCol) {
   c.save();
-  for (let i = 0; i < 4; i++) {
-    const p = easeOutCubic(clamp((lt - 0.16 - i * 0.16) / 0.45));
-    if (p <= 0.01) continue;
-    const tx = coords[i].x, ty = coords[i].y;
-    const mx = lerp(cx, tx, p), my = lerp(cy, ty, p);
-    c.strokeStyle = 'rgba(239,90,90,0.62)';
-    c.lineWidth = 3.5;
-    c.setLineDash([14, 12]);
-    c.lineDashOffset = -lt * 95;
-    c.beginPath();
-    c.moveTo(cx, cy);
-    c.lineTo(mx, my);
-    c.stroke();
-    c.setLineDash([]);
-
-    // Pulsing warning packet sliding along fault wire
-    const pkt = (lt * 0.85 + i * 0.27) % 1;
-    const px = lerp(tx, cx, pkt), py = lerp(ty, cy, pkt);
-    c.fillStyle = CRIMSON;
-    c.beginPath(); c.arc(px, py, 8, 0, Math.PI * 2); c.fill();
-  }
+  c.translate(x, y); c.scale(sc, sc);
+  c.beginPath();
+  c.moveTo(-22, 10); c.bezierCurveTo(-34, 10, -34, -6, -20, -9);
+  c.bezierCurveTo(-20, -24, 0, -28, 10, -14); c.bezierCurveTo(28, -16, 34, 10, 18, 10);
+  c.closePath();
+  if (fillCol) { c.fillStyle = fillCol; c.fill(); }
+  if (strokeCol) { c.strokeStyle = strokeCol; c.lineWidth = 3.2; c.stroke(); }
   c.restore();
+}
 
-  // Central Bottleneck Core Ring (smooth pulsing sonar rings!)
-  const coreP = easeOutBack(clamp((lt - 0.10) / 0.40));
+function drawGear(c, cx, cy, outerR, innerR, teeth, angle, fillStyle, strokeStyle, shadowCol, iconFn = null) {
   c.save();
   c.translate(cx, cy);
-  c.scale(coreP, coreP);
-  for (let k = 1; k <= 3; k++) {
-    const pulse = (lt * 0.9 + k * 0.33) % 1;
-    c.strokeStyle = 'rgba(239,90,90,' + ((1 - pulse) * 0.45).toFixed(3) + ')';
-    c.lineWidth = 2.5;
-    c.beginPath(); c.arc(0, 0, 74 + pulse * 95, 0, Math.PI * 2); c.stroke();
+  c.rotate(angle);
+  if (shadowCol) { c.shadowColor = shadowCol; c.shadowBlur = 42; c.shadowOffsetY = 16; }
+  c.beginPath();
+  const step = (Math.PI * 2) / teeth;
+  const rIn = outerR * 0.84;
+  for (let i = 0; i < teeth; i++) {
+    const a0 = i * step;
+    if (i === 0) c.moveTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn);
+    else c.lineTo(Math.cos(a0) * rIn, Math.sin(a0) * rIn);
+    c.lineTo(Math.cos(a0 + step * 0.22) * rIn, Math.sin(a0 + step * 0.22) * rIn);
+    c.lineTo(Math.cos(a0 + step * 0.34) * outerR, Math.sin(a0 + step * 0.34) * outerR);
+    c.lineTo(Math.cos(a0 + step * 0.66) * outerR, Math.sin(a0 + step * 0.66) * outerR);
+    c.lineTo(Math.cos(a0 + step * 0.78) * rIn, Math.sin(a0 + step * 0.78) * rIn);
   }
-  c.fillStyle = 'rgba(24,14,16,0.92)';
-  c.strokeStyle = CRIMSON;
-  c.lineWidth = 3.5;
-  c.beginPath(); c.arc(0, 0, 82, 0, Math.PI * 2); c.fill(); c.stroke();
-  c.fillStyle = '#FF9C9C';
-  c.font = '700 22px "IBM Plex Mono", monospace';
-  c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText('FRICTION', 0, -12);
-  c.fillStyle = IVORY;
-  c.font = '800 28px "Plus Jakarta Sans", sans-serif';
-  c.fillText('SILOS', 0, 20);
-  c.restore();
-
-  // 4 Floating Silo Pain Cards (crisp vector icon + auto-fitted 40px bold label!)
-  for (let i = 0; i < 4; i++) {
-    const np = easeOutBack(clamp((lt - 0.20 - i * 0.22) / 0.42));
-    if (np <= 0.01) continue;
-    const bob = Math.sin(lt * 2.6 + i * 1.5) * 9;
-    const cw = 420, ch = 186;
-    const bx = coords[i].x - cw / 2;
-    const by = coords[i].y - ch / 2 + bob;
-
-    c.save();
-    c.globalAlpha = clamp(np);
-    c.shadowColor = 'rgba(0,0,0,0.68)';
-    c.shadowBlur = 34; c.shadowOffsetY = 14;
-    c.fillStyle = 'rgba(16,17,22,0.92)';
-    rrect(c, bx, by, cw, ch, 24);
-    c.fill();
-    c.shadowBlur = 0; c.shadowOffsetY = 0;
-    c.strokeStyle = 'rgba(239,90,90,0.52)';
-    c.lineWidth = 2.5;
-    c.stroke();
-
-    // Red left accent strip
-    c.fillStyle = CRIMSON;
-    rrect(c, bx, by + 26, 7, ch - 52, 4);
-    c.fill();
-
-    // Crisp status tag + warning dot
-    c.fillStyle = '#FF8C8C';
-    c.font = '700 21px "IBM Plex Mono", monospace';
-    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.fillText('✕  ' + subTags[i], bx + 32, by + 54);
-
-    // Big phone-legible node title
-    const nf = fitFont(c, nodes[i], 42, cw - 60, '"Plus Jakarta Sans", sans-serif', '800', 'normal', 28);
-    c.font = nf.font;
-    c.fillStyle = IVORY;
-    c.fillText(String(nodes[i]), bx + 32, by + 128);
-    c.restore();
-  }
-}
-
-// ============================================================================
-// MOTION GRAPHIC 2: ANIMATED 3-STAGE UNIFIED ARCHITECTURE PIPELINE (WHAT-A-STORY!)
-// ============================================================================
-function drawUnifiedPipelineDiagram(c, lt, dur, badgeText, l1, l2) {
-  drawScrim(c, 0.56, 0.56, 0.78);
-  drawPill(c, badgeText || EX.pipeline_title, W / 2, 206, 'rgba(20,184,154,0.20)', '#5CEFD3', lt / 0.28, 23);
-  drawDualHeadline(c, l1 || CFG.shot3_l1, l2 || CFG.shot3_l2, 322, 428, lt / 0.34, EMERALD, 92, 106);
-
-  const steps = EX.pipeline_steps || ['Ingest', 'Core Ledger', 'Live Control'];
-  const badges = ['STEP 01 · CONNECTED', 'STEP 02 · UNIFIED', 'STEP 03 · LIVE'];
-  const stageY = [635, 930, 1225];
-  const cardX = 86, cardW = W - 172, cardH = 212;
-
-  // Top converging energy streams showing fragmented inputs merging smoothly into Stage 01!
-  c.save();
-  const inXs = [190, 420, 660, 890];
-  for (let k = 0; k < 4; k++) {
-    const sp = easeOutCubic(clamp((lt - 0.12 - k * 0.08) / 0.45));
-    if (sp <= 0.01) continue;
-    c.strokeStyle = 'rgba(229,184,105,0.50)';
-    c.lineWidth = 3;
-    c.beginPath();
-    c.moveTo(inXs[k], 515);
-    c.bezierCurveTo(inXs[k], 575, W / 2, 565, W / 2, stageY[0]);
-    c.stroke();
-
-    // Glowing gold data dot flowing into Stage 01
-    const pt = (lt * 0.95 + k * 0.25) % 1;
-    const ix = lerp(inXs[k], W / 2, easeInOutQuart(pt));
-    const iy = lerp(515, stageY[0], pt);
-    c.fillStyle = BRASS;
-    c.beginPath(); c.arc(ix, iy, 7, 0, Math.PI * 2); c.fill();
-  }
-  c.restore();
-
-  // Connecting vertical glowing conduits between Stage 01 -> 02 -> 03
-  for (let i = 0; i < 2; i++) {
-    const lp = easeOutCubic(clamp((lt - 0.65 - i * 0.95) / 0.45));
-    if (lp <= 0.01) continue;
-    const yTop = stageY[i] + cardH;
-    const yBot = stageY[i + 1];
-    c.save();
-    c.strokeStyle = EMERALD;
-    c.lineWidth = 5;
-    c.beginPath();
-    c.moveTo(W / 2, yTop);
-    c.lineTo(W / 2, lerp(yTop, yBot, lp));
-    c.stroke();
-    // Moving energy pulse bead
-    const pt = (lt * 1.4 + i * 0.5) % 1;
-    c.fillStyle = '#A3FFF0';
-    c.shadowColor = EMERALD; c.shadowBlur = 18;
-    c.beginPath(); c.arc(W / 2, lerp(yTop, yBot, pt), 9, 0, Math.PI * 2); c.fill();
-    c.restore();
-  }
-
-  // 3 Stacked Glassmorphic Architecture Modules
-  for (let i = 0; i < 3; i++) {
-    const appearAt = 0.22 + i * 0.95;
-    const p = easeOutBack(clamp((lt - appearAt) / 0.44));
-    if (p <= 0.01) continue;
-    const barP = easeOutCubic(clamp((lt - appearAt - 0.22) / 0.75));
-    const y = stageY[i] + lerp(42, 0, clamp(p));
-    const isFinal = i === 2;
-
-    c.save();
-    c.globalAlpha = clamp(p);
-    c.shadowColor = 'rgba(0,0,0,0.70)';
-    c.shadowBlur = 40; c.shadowOffsetY = 16;
-    c.fillStyle = isFinal ? 'rgba(9,44,44,0.92)' : 'rgba(16,18,24,0.92)';
-    rrect(c, cardX, y, cardW, cardH, 26);
-    c.fill();
-    c.shadowBlur = 0; c.shadowOffsetY = 0;
-    c.strokeStyle = isFinal ? EMERALD : (i === 1 ? BRASS : 'rgba(247,243,236,0.28)');
-    c.lineWidth = isFinal ? 3.5 : 2.4;
-    c.stroke();
-
-    // Left circular geometric vector icon medallion
-    const mx = cardX + 94, my = y + cardH / 2;
-    c.fillStyle = isFinal ? 'rgba(20,184,154,0.22)' : 'rgba(229,184,105,0.16)';
-    c.beginPath(); c.arc(mx, my, 52, 0, Math.PI * 2); c.fill();
-    c.strokeStyle = isFinal ? EMERALD : BRASS;
-    c.lineWidth = 3;
-    c.stroke();
-    c.fillStyle = isFinal ? '#6FF7DF' : BRASS;
-    c.font = '700 36px "IBM Plex Mono", monospace';
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('0' + (i + 1), mx, my + 2);
-
-    // Stage badge + big phone-legible title
-    c.fillStyle = isFinal ? '#6FF7DF' : BRASS;
-    c.font = '700 22px "IBM Plex Mono", monospace';
-    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.fillText(badges[i], cardX + 180, y + 66);
-
-    const sf = fitFont(c, steps[i], 50, cardW - 240, '"Plus Jakarta Sans", sans-serif', '800', 'normal', 32);
-    c.font = sf.font;
-    c.fillStyle = IVORY;
-    c.fillText(String(steps[i]), cardX + 180, y + 128);
-
-    // Animated live activation bar inside module
-    const bx = cardX + 180, bw = cardW - 230, by = y + 162;
-    c.fillStyle = 'rgba(255,255,255,0.12)';
-    rrect(c, bx, by, bw, 10, 5); c.fill();
-    c.fillStyle = isFinal ? EMERALD : BRASS;
-    rrect(c, bx, by, bw * barP, 10, 5); c.fill();
-    c.restore();
-  }
-}
-
-// ============================================================================
-// MOTION GRAPHIC 3: ANIMATED INTERACTIVE DARK SAAS TELEMETRY DASHBOARD!
-// ============================================================================
-function drawLiveSaasDashboard(c, lt, dur) {
-  drawScrim(c, 0.56, 0.62, 0.80);
-  drawDualHeadline(c, CFG.shot4_l1, CFG.shot4_l2, 278, 384, lt / 0.34, EMERALD, 90, 104);
-
-  const wp = easeOutExpo(clamp((lt - 0.08) / 0.48));
-  const dx = 56, dy = lerp(640, 456, wp), dw = W - 112, dh = 1040;
-
-  c.save();
-  c.globalAlpha = clamp(wp);
-  c.shadowColor = 'rgba(0,0,0,0.80)';
-  c.shadowBlur = 65; c.shadowOffsetY = 26;
-  c.fillStyle = 'rgba(12,14,19,0.96)';
-  rrect(c, dx, dy, dw, dh, 30);
+  c.closePath();
+  c.fillStyle = fillStyle;
   c.fill();
   c.shadowBlur = 0; c.shadowOffsetY = 0;
-  c.strokeStyle = 'rgba(20,184,154,0.48)';
-  c.lineWidth = 3;
-  c.stroke();
-
-  // Top App Chrome Bar
-  c.fillStyle = 'rgba(255,255,255,0.05)';
-  rrect(c, dx + 2, dy + 2, dw - 4, 82, 28);
+  if (strokeStyle) { c.strokeStyle = strokeStyle; c.lineWidth = 3; c.stroke(); }
+  c.beginPath(); c.arc(0, 0, innerR, 0, Math.PI * 2);
+  c.fillStyle = strokeStyle ? 'rgba(6,10,16,0.55)' : 'rgba(9,106,102,0.08)';
   c.fill();
-  ['#EF5A5A', '#E5B869', '#14B89A'].forEach((col, i) => {
-    c.fillStyle = col;
-    c.beginPath(); c.arc(dx + 44 + i * 28, dy + 44, 8, 0, Math.PI * 2); c.fill();
-  });
-  c.fillStyle = '#D7D5CE';
-  c.font = '700 22px "IBM Plex Mono", monospace';
-  c.textAlign = 'left'; c.textBaseline = 'middle';
-  c.fillText(EX.dashboard_title || 'CLOUD HEALTH · LIVE', dx + 148, dy + 44);
-
-  // Pulsing Emerald LIVE badge right
-  const livePulse = 0.72 + 0.28 * Math.sin(lt * 5.2);
-  c.fillStyle = 'rgba(20,184,154,0.18)';
-  rrect(c, dx + dw - 210, dy + 22, 178, 44, 22); c.fill();
-  c.fillStyle = 'rgba(20,184,154,' + livePulse.toFixed(2) + ')';
-  c.beginPath(); c.arc(dx + dw - 182, dy + 44, 7, 0, Math.PI * 2); c.fill();
-  c.fillStyle = '#6FF7DF';
-  c.font = '700 20px "IBM Plex Mono", monospace';
-  c.fillText('HEALTHY', dx + dw - 160, dy + 45);
-
-  // Row 1: 3 Animated KPI Tiles
-  const kpis = EX.dashboard_kpis || [
-    { label: 'RELEASES', value: 'Automated' },
-    { label: 'PIPELINES', value: 'Verified' },
-    { label: 'TELEMETRY', value: 'Real-Time' },
-  ];
-  const kw = (dw - 96) / 3;
-  const ky = dy + 114;
-  const cursorClickT = 2.05;
-  const clicked = lt >= cursorClickT;
-
-  for (let i = 0; i < 3; i++) {
-    const kp = easeOutBack(clamp((lt - 0.26 - i * 0.20) / 0.40));
-    if (kp <= 0.01) continue;
-    const kx = dx + 32 + i * (kw + 16);
-    const isHi = (i === 1 && clicked);
-    c.save();
-    c.globalAlpha = clamp(kp);
-    c.fillStyle = isHi ? 'rgba(20,184,154,0.18)' : 'rgba(255,255,255,0.045)';
-    c.strokeStyle = isHi ? EMERALD : 'rgba(255,255,255,0.14)';
-    c.lineWidth = isHi ? 3 : 2;
-    rrect(c, kx, ky, kw, 186, 20);
-    c.fill(); c.stroke();
-
-    const lf = fitFont(c, String(kpis[i].label || '').toUpperCase(), 20, kw - 40, '"IBM Plex Mono", monospace', '700', 'normal', 13);
-    c.fillStyle = isHi ? '#6FF7DF' : '#9DA6A8';
-    c.font = lf.font;
-    c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-    c.fillText(String(kpis[i].label || '').toUpperCase(), kx + 24, ky + 48);
-
-    const vf = fitFont(c, kpis[i].value, 42, kw - 44, '"Plus Jakarta Sans", sans-serif', '800', 'normal', 26);
-    c.font = vf.font;
-    c.fillStyle = isHi ? '#FFFFFF' : (i === 0 ? BRASS : IVORY);
-    c.fillText(String(kpis[i].value || ''), kx + 24, ky + 118);
-
-    // Subtle accent bar
-    c.fillStyle = isHi ? EMERALD : (i === 0 ? BRASS : 'rgba(20,184,154,0.65)');
-    rrect(c, kx + 24, ky + 148, (kw - 48) * easeOutCubic(clamp((lt - 0.4 - i * 0.2) / 0.7)), 8, 4);
-    c.fill();
-    c.restore();
-  }
-
-  // Row 2: Live Left-to-Right Drawing Area Telemetry Chart!
-  const cx0 = dx + 32, cy0 = dy + 334, cw = dw - 64, ch = 415;
-  c.fillStyle = 'rgba(255,255,255,0.03)';
-  c.strokeStyle = 'rgba(255,255,255,0.11)';
-  c.lineWidth = 2;
-  rrect(c, cx0, cy0, cw, ch, 22);
-  c.fill(); c.stroke();
-
-  c.fillStyle = BRASS;
-  c.font = '700 21px "IBM Plex Mono", monospace';
-  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
-  c.fillText(EX.chart_label || 'LIVE SYSTEM PERFORMANCE', cx0 + 28, cy0 + 46);
-
-  // Subtle horizontal gridlines
-  for (let g = 1; g <= 4; g++) {
-    const gy = cy0 + 75 + g * 72;
-    c.strokeStyle = 'rgba(255,255,255,0.07)';
-    c.lineWidth = 1.5;
-    c.beginPath(); c.moveTo(cx0 + 26, gy); c.lineTo(cx0 + cw - 26, gy); c.stroke();
-  }
-
-  // Smooth ascending Bezier-like telemetry waveform drawn progressively left-to-right!
-  const chartProg = easeOutCubic(clamp((lt - 0.45) / 2.20));
-  const plotL = cx0 + 34, plotR = cx0 + cw - 34, plotTop = cy0 + 95, plotBot = cy0 + ch - 34;
-  const ptsN = 48;
-  const curvePt = (u) => {
-    const x = lerp(plotL, plotR, u);
-    const wave = 0.24 + 0.56 * Math.pow(u, 0.85) + 0.08 * Math.sin(u * 10.5) + 0.04 * Math.cos(u * 18.0);
-    const y = lerp(plotBot, plotTop, clamp(wave, 0.08, 0.94));
-    return [x, y];
-  };
-
-  if (chartProg > 0.01) {
-    const maxI = Math.max(1, Math.floor(ptsN * chartProg));
-    // Area gradient fill
-    const ag = c.createLinearGradient(0, plotTop, 0, plotBot);
-    ag.addColorStop(0, 'rgba(20,184,154,0.40)');
-    ag.addColorStop(1, 'rgba(20,184,154,0.02)');
-    c.beginPath();
-    const [sx, sy] = curvePt(0);
-    c.moveTo(sx, plotBot);
-    c.lineTo(sx, sy);
-    let lastX = sx, lastY = sy;
-    for (let i = 1; i <= maxI; i++) {
-      const [px, py] = curvePt(i / ptsN);
-      c.lineTo(px, py);
-      lastX = px; lastY = py;
-    }
-    c.lineTo(lastX, plotBot);
-    c.closePath();
-    c.fillStyle = ag;
-    c.fill();
-
-    // Glowing emerald stroke curve
-    c.beginPath();
-    c.moveTo(sx, sy);
-    for (let i = 1; i <= maxI; i++) {
-      const [px, py] = curvePt(i / ptsN);
-      c.lineTo(px, py);
-    }
-    c.strokeStyle = '#3AF2CE';
-    c.lineWidth = 5;
-    c.lineCap = 'round';
-    c.stroke();
-
-    // Glowing live head beacon
-    c.fillStyle = '#FFFFFF';
-    c.shadowColor = EMERALD; c.shadowBlur = 22;
-    c.beginPath(); c.arc(lastX, lastY, 10, 0, Math.PI * 2); c.fill();
-    c.shadowBlur = 0;
-  }
-
-  // Row 3: Two Crisp Live Pipeline Verification Rows
-  const rows = [
-    { label: 'Core API & Cloud Layer', status: 'VERIFIED', at: 1.15 },
-    { label: 'Automated Delivery Sync', status: 'ACTIVE', at: 1.75 },
-  ];
-  rows.forEach((r, idx) => {
-    const rp = easeOutCubic(clamp((lt - r.at) / 0.42));
-    if (rp <= 0.01) return;
-    const ry = dy + 782 + idx * 110;
-    c.save();
-    c.globalAlpha = rp;
-    c.fillStyle = 'rgba(255,255,255,0.045)';
-    c.strokeStyle = 'rgba(255,255,255,0.12)';
-    c.lineWidth = 2;
-    rrect(c, cx0, ry, cw, 88, 18);
-    c.fill(); c.stroke();
-
-    c.fillStyle = EMERALD;
-    c.beginPath(); c.arc(cx0 + 44, ry + 44, 15, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#071413';
-    c.font = '800 20px "Plus Jakarta Sans", sans-serif';
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('✓', cx0 + 44, ry + 45);
-
-    c.fillStyle = IVORY;
-    c.font = '700 32px "Plus Jakarta Sans", sans-serif';
-    c.textAlign = 'left';
-    c.fillText(r.label, cx0 + 84, ry + 45);
-
-    c.fillStyle = '#6FF7DF';
-    c.font = '700 22px "IBM Plex Mono", monospace';
-    c.textAlign = 'right';
-    c.fillText(r.status, cx0 + cw - 30, ry + 45);
-    c.restore();
-  });
-
-  // Animated Glowing Vector Cursor gliding onto KPI #2 and clicking!
-  const curMove = easeInOutQuart(clamp((lt - 1.10) / 0.90));
-  if (lt >= 1.10 && lt <= dur - 0.25) {
-    const curX = lerp(dx + dw - 140, dx + 32 + kw + 16 + kw * 0.55, curMove);
-    const curY = lerp(dy + 680, ky + 115, curMove);
-    // Click ripple
-    if (clicked && lt < cursorClickT + 0.65) {
-      const rp = clamp((lt - cursorClickT) / 0.65);
-      c.strokeStyle = 'rgba(111,247,223,' + ((1 - rp) * 0.85).toFixed(3) + ')';
-      c.lineWidth = 4;
-      c.beginPath(); c.arc(curX, curY, 12 + rp * 64, 0, Math.PI * 2); c.stroke();
-    }
-    // Crisp white vector pointer
-    c.save();
-    c.translate(curX, curY);
-    c.shadowColor = 'rgba(0,0,0,0.65)'; c.shadowBlur = 14;
-    c.fillStyle = '#FFFFFF';
-    c.strokeStyle = '#070709';
-    c.lineWidth = 3;
-    c.beginPath();
-    c.moveTo(0, 0);
-    c.lineTo(0, 44);
-    c.lineTo(13, 33);
-    c.lineTo(24, 52);
-    c.lineTo(32, 47);
-    c.lineTo(21, 29);
-    c.lineTo(36, 28);
-    c.closePath();
-    c.fill(); c.stroke();
-    c.restore();
-  }
+  if (strokeStyle) { c.strokeStyle = strokeStyle; c.lineWidth = 2.5; c.stroke(); }
+  if (iconFn) { c.rotate(-angle); iconFn(c); }
   c.restore();
 }
 
-// ============================================================================
-// MOTION GRAPHIC 4: REAL OLVENTECH FLAGSHIP PRODUCT SHOWCASE (SKUVO / EDICT)
-// ============================================================================
-function drawProductProofShowcase(c, lt, dur, forceProduct = null, showKpiStrip = true) {
-  const prod = forceProduct || EX.portfolio_feature || 'skuvo';
-  const isEdict = prod === 'edict';
-  const img = isEdict ? IMG_EDICT : IMG_SKUVO;
-  const accent = isEdict ? '#4EE1C5' : BRASS;
-
-  drawScrim(c, 0.56, 0.50, 0.72);
-  if (showKpiStrip) {
-    drawDualHeadline(c, CFG.shot4_l1, CFG.shot4_l2, 278, 382, lt / 0.34, accent, 90, 104);
-  } else {
-    drawPill(c, isEdict ? 'FLAGSHIP BUILD · 02' : 'FLAGSHIP BUILD · 01', W / 2, 224,
-      isEdict ? 'rgba(20,184,154,0.22)' : 'rgba(229,184,105,0.22)', accent, lt / 0.28, 25);
-    drawMaskedLine(c, isEdict ? 'Edict' : 'Skuvo', W / 2, 375, '800 116px "Plus Jakarta Sans", sans-serif', IVORY, (lt - 0.08) / 0.30, 'center', true);
-    drawMaskedLine(c, isEdict ? 'Speak messy. Act in under 2s.' : 'Manufacturing & B2B Ledger.', W / 2, 456,
-      'italic 400 58px "Instrument Serif", Georgia, serif', '#D7CFC2', (lt - 0.16) / 0.34, 'center', true);
-  }
-
-  if (img && img.naturalWidth > 0) {
-    const cardP = easeOutExpo(clamp((lt - 0.08) / 0.52));
-    const cw = 960, ch = showKpiStrip ? 690 : 760;
-    const cx = (W - cw) / 2;
-    const cy = lerp(960, showKpiStrip ? 462 : 550, cardP);
-
-    c.save();
-    c.globalAlpha = cardP;
-    c.shadowColor = 'rgba(0,0,0,0.75)';
-    c.shadowBlur = 60; c.shadowOffsetY = 24;
-    rrect(c, cx, cy, cw, ch, 28);
-    c.fillStyle = '#090A0D';
-    c.fill();
-    c.clip();
-
-    const sw = img.naturalWidth, sh = img.naturalHeight;
-    const z = lerp(1.00, 1.11, clamp(lt / Math.max(1, dur)));
-    if (isEdict) {
-      // Strictly crop right 48% (ONLY the two sleek dark Android phones + glowing voice orb!)
-      const srcW = (sw * 0.48) / z;
-      const srcH = (sh * 0.94) / z;
-      const srcX = sw * 0.51 + lerp(0, sw * 0.02, clamp(lt / Math.max(1, dur)));
-      const srcY = sh * 0.03;
-      c.drawImage(img, srcX, srcY, srcW, srcH, cx, cy, cw, ch);
-    } else {
-      // Strictly crop the 3 sleek dark Skuvo dashboard screens (skipping outer banner!)
-      const srcW = (sw * 0.72) / z;
-      const srcH = (sh * 0.62) / z;
-      const srcX = (sw - srcW) / 2 + lerp(-22, 22, clamp(lt / Math.max(1, dur)));
-      const srcY = sh * 0.275;
-      c.drawImage(img, srcX, srcY, srcW, srcH, cx, cy, cw, ch);
-    }
-    c.restore();
-
-    c.save();
-    c.globalAlpha = cardP;
-    c.strokeStyle = isEdict ? 'rgba(78,225,197,0.55)' : 'rgba(229,184,105,0.55)';
-    c.lineWidth = 3;
-    rrect(c, cx, cy, cw, ch, 28);
-    c.stroke();
-    c.restore();
-  }
-
-  if (showKpiStrip) {
-    // 3 Crisp Qualitative KPI Strip Tiles beneath the real product showcase
-    const kpis = EX.dashboard_kpis || [
-      { label: 'INVENTORY', value: 'Synced' },
-      { label: 'APPROVALS', value: 'Automated' },
-      { label: 'VISIBILITY', value: 'Real-Time' },
-    ];
-    const tw = 304, gap = 24, x0 = (W - (tw * 3 + gap * 2)) / 2, ty = 1210;
-    for (let i = 0; i < 3; i++) {
-      const tp = easeOutBack(clamp((lt - 0.55 - i * 0.25) / 0.40));
-      if (tp <= 0.01) continue;
-      const x = x0 + i * (tw + gap);
-      c.save();
-      c.globalAlpha = clamp(tp);
-      c.fillStyle = 'rgba(14,15,21,0.90)';
-      c.strokeStyle = i === 2 ? accent : 'rgba(247,243,236,0.22)';
-      c.lineWidth = 2.5;
-      rrect(c, x, ty, tw, 178, 22);
-      c.fill(); c.stroke();
-
-      const klf = fitFont(c, String(kpis[i].label || '').toUpperCase(), 20, tw - 32, '"IBM Plex Mono", monospace', '700', 'normal', 13);
-      c.fillStyle = accent;
-      c.font = klf.font;
-      c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-      c.fillText(String(kpis[i].label || '').toUpperCase(), x + tw / 2, ty + 54);
-
-      const vf = fitFont(c, kpis[i].value, 40, tw - 36, '"Plus Jakarta Sans", sans-serif', '800', 'normal', 26);
-      c.font = vf.font;
-      c.fillStyle = IVORY;
-      c.fillText(String(kpis[i].value || ''), x + tw / 2, ty + 124);
-      c.restore();
-    }
-  } else {
-    drawPill(c, isEdict ? 'MOBILE APPS & AI WORKFLOWS' : 'CUSTOM WEB PLATFORMS', W / 2, 1435, 'rgba(17,18,22,0.90)', IVORY, (lt - 0.38) / 0.34, 24);
-  }
-}
-
-// ============================================================================
-// MOTION GRAPHIC 5: 3 SPRING-POPPING EXECUTIVE OUTCOME / SERVICE CARDS!
-// ============================================================================
-function drawOutcomesCards(c, lt, dur, l1, l2, items) {
-  drawScrim(c, 0.56, 0.54, 0.82);
-  drawDualHeadline(c, l1, l2, 326, 442, lt / 0.34, BRASS, 94, 110);
-
-  const list = (items && items.length ? items : EX.outcomes).slice(0, 3);
-  list.forEach((s, i) => {
-    const sp = easeOutBack(clamp((lt - 0.25 - i * 0.65) / 0.42));
-    if (sp <= 0.01) return;
-    const y = 665 + i * 230 + lerp(48, 0, clamp(sp));
-    c.save();
-    c.globalAlpha = clamp(sp);
-    c.fillStyle = 'rgba(14,15,20,0.86)';
-    c.strokeStyle = i === 2 ? BRASS : 'rgba(247,243,236,0.28)';
-    c.lineWidth = i === 2 ? 3.2 : 2.5;
-    rrect(c, 74, y, W - 148, 178, 26);
-    c.fill(); c.stroke();
-
-    c.fillStyle = BRASS;
-    c.font = '700 44px "IBM Plex Mono", monospace';
-    c.textAlign = 'left'; c.textBaseline = 'middle';
-    c.fillText(String(s.num || ('0' + (i + 1))), 120, y + 90);
-
-    const lf = fitFont(c, s.label, 48, W - 340, '"Plus Jakarta Sans", sans-serif', '800', 'normal', 32);
-    c.font = lf.font;
-    c.fillStyle = IVORY;
-    c.fillText(String(s.label || ''), 224, y + 90);
-    c.restore();
-  });
-}
-
-// ============================================================================
-// MOTION GRAPHIC 6: 3-WORD RHYTHMIC DUAL-POLARITY CLIMAX!
-// ============================================================================
-function drawClimaxFlash(c, lt, dur) {
-  const w3 = EX.climax_words || ['Design.', 'Engineer.', 'Ship.'];
-  const seg = Math.max(0.5, dur / 3);
-  if (lt < seg) {
-    c.fillStyle = 'rgba(7,7,9,0.72)';
-    c.fillRect(0, 0, W, H);
-    const f = fitFont(c, w3[0], 150, W - 120, '"Plus Jakarta Sans", sans-serif', '800', 'normal', 88);
-    drawMaskedLine(c, w3[0], W / 2, H * 0.52, f.font, IVORY, lt / 0.24, 'center', false);
-  } else if (lt < seg * 2) {
-    c.fillStyle = ALABASTER;
-    c.fillRect(0, 0, W, H);
-    const f = fitFont(c, w3[1], 158, W - 120, '"Instrument Serif", Georgia, serif', '400', 'italic', 92);
-    drawMaskedLine(c, w3[1], W / 2, H * 0.52, f.font, '#0B0B0E', (lt - seg) / 0.24, 'center', false);
-  } else {
-    c.fillStyle = DEEP_EMERALD;
-    c.fillRect(0, 0, W, H);
-    const f = fitFont(c, w3[2], 162, W - 120, '"Plus Jakarta Sans", sans-serif', '800', 'normal', 92);
-    drawMaskedLine(c, w3[2], W / 2, H * 0.52, f.font, IVORY, (lt - seg * 2) / 0.24, 'center', false);
-  }
-}
-
-// ============================================================================
-// CLEAN BOTTOM CINEMA VOICEOVER SUBTITLES (SHOWN ONLY WHEN REAL VO IS ACTIVE!)
-// ============================================================================
-function drawExecutiveSubtitles(c, t, isLightBg) {
-  if (!HAS_VO || t >= OUTRO_START - 0.12) return;
-  let active = null;
-  for (let i = 0; i < CUES.length; i++) {
-    if (t >= CUES[i].start && t <= CUES[i].end) { active = CUES[i]; break; }
-  }
-  if (!active || !active.words || !active.words.length) return;
-
-  const font = '700 44px "Plus Jakarta Sans", sans-serif';
+function drawAlertCloud(c, cx, cy, sc, alertPulse) {
   c.save();
-  c.font = font;
-  const spaceW = c.measureText(' ').width;
-  const widths = active.words.map((w) => c.measureText(w.word).width);
-  const totalW = widths.reduce((a, b) => a + b, 0) + spaceW * Math.max(0, active.words.length - 1);
-  const pillW = Math.min(W - 96, totalW + 76);
-  const pillH = 88;
-  const py = 1656;
-
-  c.fillStyle = isLightBg ? 'rgba(11,11,14,0.88)' : 'rgba(9,10,14,0.82)';
-  rrect(c, (W - pillW) / 2, py - pillH / 2, pillW, pillH, 22);
-  c.fill();
-  c.strokeStyle = 'rgba(229,184,105,0.34)';
-  c.lineWidth = 2;
-  c.stroke();
-
-  let curX = (W - totalW) / 2;
-  c.textAlign = 'left';
-  c.textBaseline = 'middle';
-  active.words.forEach((w, idx) => {
-    const spoken = t >= w.start && t <= w.end + 0.08;
-    c.fillStyle = spoken ? BRASS : IVORY;
-    c.fillText(w.word, curX, py + 2);
-    curX += widths[idx] + spaceW;
-  });
+  c.translate(cx, cy); c.scale(sc, sc);
+  c.beginPath();
+  c.moveTo(-78, 32); c.bezierCurveTo(-110, 32, -116, -12, -82, -22);
+  c.bezierCurveTo(-84, -62, -32, -82, 4, -56); c.bezierCurveTo(28, -82, 82, -62, 78, -22);
+  c.bezierCurveTo(114, -14, 112, 32, 78, 32); c.closePath();
+  const cg = c.createRadialGradient(0, -10, 10, 0, 0, 120);
+  cg.addColorStop(0, 'rgba(255,77,94,' + (0.20 + 0.14 * alertPulse).toFixed(3) + ')');
+  cg.addColorStop(1, 'rgba(20,200,168,0.06)');
+  c.fillStyle = cg; c.fill();
+  c.strokeStyle = 'rgba(56,232,198,0.62)'; c.lineWidth = 3.2; c.setLineDash([7, 7]); c.stroke(); c.setLineDash([]);
+  c.shadowColor = CRIMSON; c.shadowBlur = 18 + 14 * alertPulse;
+  c.strokeStyle = CRIMSON; c.fillStyle = 'rgba(255,77,94,' + (0.16 + 0.16 * alertPulse).toFixed(3) + ')';
+  c.lineWidth = 3.5; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(0, -30); c.lineTo(28, 18); c.lineTo(-28, 18); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle = '#FFE4E8'; c.fillRect(-2.5, -14, 5, 16);
+  c.beginPath(); c.arc(0, 10, 3.2, 0, Math.PI * 2); c.fill();
   c.restore();
 }
 
+function drawIsoCylinderStack(c, cx, cy, rx, ry, discH, layers, pulse, isError = false) {
+  c.save();
+  const sg = c.createRadialGradient(cx, cy + 44, 6, cx, cy + 44, rx * 1.45);
+  sg.addColorStop(0, isError ? 'rgba(255,77,94,0.34)' : 'rgba(20,200,168,0.34)');
+  sg.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = sg;
+  c.beginPath(); c.ellipse(cx, cy + 44, rx * 1.45, ry * 1.45, 0, 0, Math.PI * 2); c.fill();
+  for (let i = 0; i < layers; i++) {
+    const ly = cy - i * (discH + 10);
+    const sideG = c.createLinearGradient(cx - rx, ly, cx + rx, ly);
+    if (isError && i === layers - 1) {
+      sideG.addColorStop(0, '#5A1622'); sideG.addColorStop(0.45, '#B82C42'); sideG.addColorStop(1, '#360B14');
+    } else {
+      sideG.addColorStop(0, '#0B3E3B'); sideG.addColorStop(0.42, '#1AA892'); sideG.addColorStop(1, '#072726');
+    }
+    c.beginPath();
+    c.ellipse(cx, ly + discH, rx, ry, 0, 0, Math.PI);
+    c.lineTo(cx - rx, ly);
+    c.ellipse(cx, ly, rx, ry, 0, Math.PI, 0, true);
+    c.closePath(); c.fillStyle = sideG; c.fill();
+    const topG = c.createLinearGradient(cx - rx, ly - ry, cx + rx, ly + ry);
+    if (isError && i === layers - 1) { topG.addColorStop(0, '#FF7A88'); topG.addColorStop(1, '#D6324A'); }
+    else { topG.addColorStop(0, '#6AF7DE'); topG.addColorStop(1, '#128E7D'); }
+    c.beginPath(); c.ellipse(cx, ly, rx, ry, 0, 0, Math.PI * 2); c.fillStyle = topG; c.fill();
+    c.strokeStyle = 'rgba(255,255,255,0.45)'; c.lineWidth = 2; c.stroke();
+    if (i === layers - 1) {
+      c.strokeStyle = 'rgba(255,255,255,' + (0.35 + 0.40 * pulse).toFixed(3) + ')';
+      c.lineWidth = 2.5;
+      c.beginPath(); c.ellipse(cx, ly, rx * 0.58, ry * 0.58, 0, 0, Math.PI * 2); c.stroke();
+    }
+  }
+  c.restore();
+}
+
+function drawIsoPrism(c, cx, baseY, halfW, halfD, height, topCol, leftCol, rightCol) {
+  if (height <= 2) return;
+  const topY = baseY - height;
+  c.save();
+  c.shadowColor = topCol; c.shadowBlur = 26;
+  c.beginPath(); c.moveTo(cx, baseY + halfD); c.lineTo(cx - halfW, baseY); c.lineTo(cx - halfW, topY); c.lineTo(cx, topY + halfD); c.closePath();
+  c.fillStyle = leftCol; c.fill();
+  c.beginPath(); c.moveTo(cx, baseY + halfD); c.lineTo(cx + halfW, baseY); c.lineTo(cx + halfW, topY); c.lineTo(cx, topY + halfD); c.closePath();
+  c.fillStyle = rightCol; c.fill();
+  c.beginPath(); c.moveTo(cx, topY - halfD); c.lineTo(cx + halfW, topY); c.lineTo(cx, topY + halfD); c.lineTo(cx - halfW, topY); c.closePath();
+  c.fillStyle = topCol; c.fill();
+  c.strokeStyle = 'rgba(255,255,255,0.52)'; c.lineWidth = 2; c.stroke();
+  c.restore();
+}
+
+function drawGlassOrb(c, x, y, r, col1, col2) {
+  c.save();
+  c.shadowColor = col1; c.shadowBlur = 28;
+  const g = c.createRadialGradient(x - r * 0.32, y - r * 0.34, r * 0.08, x, y, r);
+  g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.28, col1); g.addColorStop(1, col2);
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+
+function drawPointer(c, x, y, clickRip = 0) {
+  c.save();
+  if (clickRip > 0 && clickRip < 1) {
+    c.strokeStyle = 'rgba(20,200,168,' + ((1 - clickRip) * 0.9).toFixed(3) + ')';
+    c.lineWidth = 4; c.beginPath(); c.arc(x, y, 10 + clickRip * 58, 0, Math.PI * 2); c.stroke();
+  }
+  c.translate(x, y);
+  c.shadowColor = 'rgba(0,0,0,0.42)'; c.shadowBlur = 12;
+  c.fillStyle = '#FFFFFF'; c.strokeStyle = '#0A0D12'; c.lineWidth = 3;
+  c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 42); c.lineTo(12, 31); c.lineTo(22, 49);
+  c.lineTo(30, 45); c.lineTo(20, 27); c.lineTo(34, 26); c.closePath(); c.fill(); c.stroke();
+  c.restore();
+}
+
+function escHtml(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
 // ============================================================================
-// MANDATORY LOCKED 2.50s PURE WHITE CURVED LIQUID SWASH OV OLVENTECH OUTRO!
+// CSS 3D PERSPECTIVE-TILTED GLOSSY UI SCENES (DASHBOARD / TOPOLOGY / PRODUCTS!)
+// ============================================================================
+let last3d = '';
+function update3dStage(mode, lt, dur, isOpener = false) {
+  if (!mode) {
+    if (last3d !== '') { stage3d.style.display = 'none'; stage3d.innerHTML = ''; last3d = ''; }
+    return;
+  }
+  stage3d.style.display = 'flex';
+  const p = clamp(lt / Math.max(0.5, dur));
+
+  if (mode === 'tilted_3d_dashboard') {
+    const rx = lerp(19, 10, easeOutCubic(p));
+    const ry = lerp(-20, -6, easeInOutQuart(p));
+    const rz = lerp(5, 1.2, easeOutCubic(p));
+    const sc = lerp(0.76, 0.90, easeOutCubic(p));
+    const tx = lerp(24, -18, easeInOutQuart(p));
+    const ty = (isOpener ? 115 : 15) + lerp(18, -14, easeOutCubic(p));
+    const d1 = Math.round(lerp(18, 78, easeOutCubic(clamp((lt - 0.12) / 1.3))));
+    const d2 = Math.round(lerp(12, 94, easeOutCubic(clamp((lt - 0.28) / 1.3))));
+    const drawOff = Math.round(620 * (1 - easeOutCubic(clamp((lt - 0.15) / 1.5))));
+    const activeTab = lt > dur * 0.45 ? 1 : 0;
+    const curX = lerp(245, 130, easeInOutQuart(clamp((lt - 0.3) / 0.75)));
+    const curY = lerp(490, 236, easeInOutQuart(clamp((lt - 0.3) / 0.75)));
+
+    stage3d.innerHTML =
+      '<div class="tilted-tablet" style="transform:translate3d(' + tx + 'px,' + ty + 'px,0) scale(' + sc + ') rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) rotateZ(' + rz + 'deg);">' +
+        '<div style="display:flex;height:100%;">' +
+          '<div style="width:220px;background:rgba(255,255,255,0.03);border-right:1px solid rgba(255,255,255,0.08);padding:26px 18px;display:flex;flex-direction:column;gap:12px;">' +
+            '<div style="display:flex;align-items:center;gap:10px;margin-bottom:18px;"><div style="width:14px;height:14px;border-radius:50%;background:#14C8A8;box-shadow:0 0 14px #14C8A8;"></div><span style="font-family:IBM Plex Mono,monospace;font-size:16px;font-weight:700;color:#E5B869;">OLVEN CORE</span></div>' +
+            ['Overview','Live Traces','API Mesh','Cloud Sync','Audit Log'].map((lbl, idx) =>
+              '<div style="padding:13px 15px;border-radius:14px;font-size:17px;font-weight:700;background:' + (idx===activeTab?'rgba(20,200,168,0.18)':'transparent') + ';border:1px solid ' + (idx===activeTab?'#14C8A8':'transparent') + ';color:' + (idx===activeTab?'#6FF7DF':'#8B98A6') + ';">' + lbl + '</div>'
+            ).join('') +
+          '</div>' +
+          '<div style="flex:1;padding:26px 30px;display:flex;flex-direction:column;gap:20px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;">' +
+              '<div style="font-size:25px;font-weight:800;">' + escHtml(MS.dashboard_title) + '</div>' +
+              '<div style="padding:7px 16px;border-radius:99px;background:rgba(20,200,168,0.16);color:#5CF3D8;font-family:IBM Plex Mono,monospace;font-size:14px;font-weight:700;">● LIVE HEALTHY</div>' +
+            '</div>' +
+            '<div style="display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:16px;height:224px;">' +
+              '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">' +
+                '<svg width="128" height="128" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14"/><circle cx="60" cy="60" r="46" fill="none" stroke="#14C8A8" stroke-width="14" stroke-dasharray="' + (d1*2.89) + ' 290" stroke-linecap="round" transform="rotate(-90 60 60)"/><circle cx="60" cy="60" r="46" fill="none" stroke="#E5B869" stroke-width="14" stroke-dasharray="48 290" stroke-dashoffset="-' + (d1*2.89+6) + '" stroke-linecap="round" transform="rotate(-90 60 60)"/></svg>' +
+                '<span style="font-family:IBM Plex Mono,monospace;font-size:13px;color:#9BA8B4;">SYNC INTEGRITY</span>' +
+              '</div>' +
+              '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;">' +
+                '<svg width="128" height="128" viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="14"/><circle cx="60" cy="60" r="46" fill="none" stroke="#5D7BFF" stroke-width="14" stroke-dasharray="' + (d2*2.89) + ' 290" stroke-linecap="round" transform="rotate(-90 60 60)"/></svg>' +
+                '<span style="font-family:IBM Plex Mono,monospace;font-size:13px;color:#9BA8B4;">CLOUD STABILITY</span>' +
+              '</div>' +
+              '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.09);border-radius:20px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;">' +
+                '<span style="font-family:IBM Plex Mono,monospace;font-size:13px;color:#E5B869;">LIVE THROUGHPUT</span>' +
+                '<div style="display:flex;align-items:flex-end;gap:9px;height:130px;">' +
+                  [44,68,52,86,74,95,88,98].map((h,i) => {
+                    const hh = Math.round(h * easeOutCubic(clamp((lt - i*0.07)/0.65)));
+                    return '<div style="flex:1;height:' + hh + '%;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,' + (i>5?'#E5B869':'#38E8C6') + ',rgba(20,200,168,0.22));"></div>';
+                  }).join('') +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="flex:1;background:rgba(255,255,255,0.035);border:1px solid rgba(255,255,255,0.09);border-radius:22px;padding:20px;">' +
+              '<div style="font-family:IBM Plex Mono,monospace;font-size:13px;color:#5CF3D8;margin-bottom:8px;">REAL-TIME STREAM · ACTIVE</div>' +
+              '<svg width="800" height="250" viewBox="0 0 840 270"><defs><linearGradient id="ag1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#14C8A8" stop-opacity="0.42"/><stop offset="100%" stop-color="#14C8A8" stop-opacity="0"/></linearGradient></defs>' +
+              '<path d="M 10 220 C 120 205, 190 150, 290 162 C 390 174, 460 88, 570 98 C 680 108, 740 42, 825 32 L 825 255 L 10 255 Z" fill="url(#ag1)" opacity="' + easeOutCubic(clamp(lt/1.0)) + '"/>' +
+              '<path d="M 10 220 C 120 205, 190 150, 290 162 C 390 174, 460 88, 570 98 C 680 108, 740 42, 825 32" fill="none" stroke="#38E8C6" stroke-width="5" stroke-linecap="round" stroke-dasharray="620" stroke-dashoffset="' + drawOff + '"/>' +
+              '<path d="M 10 238 C 140 225, 250 205, 360 190 C 480 172, 620 142, 825 110" fill="none" stroke="#E5B869" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="620" stroke-dashoffset="' + drawOff + '" opacity="0.82"/></svg>' +
+            '</div>' +
+          '</div>' +
+          '<svg width="38" height="50" viewBox="0 0 40 52" style="position:absolute;left:' + curX + 'px;top:' + curY + 'px;filter:drop-shadow(0 6px 12px rgba(0,0,0,0.65));"><path d="M2 2 L2 40 L12 30 L21 47 L28 43 L19 26 L33 25 Z" fill="#FFF" stroke="#080B10" stroke-width="2.5"/></svg>' +
+        '</div><div class="gloss-sheen"></div></div>';
+  } else if (mode === 'tilted_3d_topology') {
+    const rx = lerp(17, 9, easeOutCubic(p));
+    const ry = lerp(16, 4, easeInOutQuart(p));
+    const sc = lerp(0.78, 0.91, easeOutCubic(p));
+    const nodes = MS.topology_nodes || ['WEB', 'MOBILE', 'CORE DB', 'WEBHOOKS', 'CLOUD', 'AI'];
+    const coords = [
+      { x: 160, y: 560 }, { x: 340, y: 635 }, { x: 540, y: 660 },
+      { x: 750, y: 620 }, { x: 930, y: 525 }, { x: 950, y: 300 },
+    ];
+    const svgEdges = coords.map((ep, i) => {
+      const epP = easeOutCubic(clamp((lt - 0.08 - i * 0.11) / 0.55));
+      const cx1 = 440, cy1 = 220;
+      const pathD = 'M ' + cx1 + ' ' + cy1 + ' C ' + cx1 + ' ' + ((cy1+ep.y)/2) + ', ' + ep.x + ' ' + ((cy1+ep.y)/2) + ', ' + ep.x + ' ' + ep.y;
+      const dotT = (lt * 0.9 + i * 0.17) % 1;
+      const dx = lerp(cx1, ep.x, dotT), dy = lerp(cy1, ep.y, dotT);
+      return '<path d="' + pathD + '" fill="none" stroke="rgba(56,232,198,0.58)" stroke-width="3" stroke-dasharray="750" stroke-dashoffset="' + Math.round(750*(1-epP)) + '"/>' +
+        '<circle cx="' + dx + '" cy="' + dy + '" r="6" fill="#E5B869" opacity="' + epP + '"/>' +
+        '<g opacity="' + epP + '"><circle cx="' + ep.x + '" cy="' + ep.y + '" r="14" fill="#0B1419" stroke="#38E8C6" stroke-width="3"/><circle cx="' + ep.x + '" cy="' + ep.y + '" r="5" fill="#6FF7DF"/>' +
+        '<text x="' + ep.x + '" y="' + (ep.y + 38) + '" fill="#D6E4E2" font-family="IBM Plex Mono" font-size="16" font-weight="700" text-anchor="middle">' + escHtml(String(nodes[i] || '').toUpperCase().slice(0, 16)) + '</text></g>';
+    }).join('');
+    stage3d.innerHTML =
+      '<div class="tilted-tablet" style="transform:scale(' + sc + ') rotateX(' + rx + 'deg) rotateY(' + ry + 'deg);">' +
+        '<svg width="1120" height="780" viewBox="0 0 1120 780">' + svgEdges +
+        '<circle cx="440" cy="220" r="62" fill="rgba(20,200,168,0.16)" stroke="#38E8C6" stroke-width="3"/><circle cx="440" cy="220" r="36" fill="#14C8A8"/>' +
+        '<text x="440" y="227" fill="#061210" font-family="Plus Jakarta Sans" font-size="22" font-weight="800" text-anchor="middle">OV</text>' +
+        '<text x="440" y="132" fill="#E5B869" font-family="IBM Plex Mono" font-size="18" font-weight="700" text-anchor="middle">UNIFIED ARCHITECTURE MESH</text>' +
+        '</svg><div class="gloss-sheen"></div></div>';
+  } else if (mode === 'product_3d_sweep' || mode === 'product_3d_skuvo' || mode === 'product_3d_edict') {
+    const rx = lerp(14, 5, easeOutCubic(p));
+    const ry = lerp(-15, 11, easeInOutQuart(p));
+    const sc = lerp(0.84, 0.96, easeOutCubic(p));
+    const isEdict = mode === 'product_3d_edict' || (mode === 'product_3d_sweep' && MS.portfolio_feature === 'edict');
+    const src = isEdict ? '/olven/edict_clean.png' : '/olven/skuvo_clean.png';
+    const badge = isEdict ? 'EDICT · VOICE AI IN UNDER 2S' : 'SKUVO · MULTI-TENANT B2B LEDGER';
+    const bCol = isEdict ? '#38E8C6' : '#E5B869';
+    stage3d.innerHTML =
+      '<div class="tilted-tablet" style="width:980px;height:740px;transform:scale(' + sc + ') rotateX(' + rx + 'deg) rotateY(' + ry + 'deg);border-color:' + bCol + ';">' +
+        '<img src="' + src + '" style="width:100%;height:100%;object-fit:cover;object-position:center;" />' +
+        '<div style="position:absolute;bottom:22px;left:26px;padding:11px 22px;border-radius:99px;background:rgba(8,10,14,0.88);border:1.5px solid ' + bCol + ';font-family:IBM Plex Mono,monospace;font-size:17px;font-weight:700;color:' + bCol + ';">' + badge + '</div>' +
+        '<div class="gloss-sheen"></div></div>';
+  } else if (mode === 'spatial_web_flash') {
+    const builds = [
+      { img: '/olven/aphelion_clean.png', lbl: 'APHELION · REAL-TIME GPU WEB', col: '#E5B869' },
+      { img: '/olven/caustic.png',        lbl: 'CAUSTIC · SPATIAL OPTICS',      col: '#38E8C6' },
+      { img: '/olven/solstice_clean.png', lbl: 'SOLSTICE · 4-PASS LIGHT ENGINE',col: '#E5B869' },
+      { img: '/olven/claremont.png',      lbl: 'THE CLAREMONT · EDITORIAL WEB', col: '#F7F4EE' },
+    ];
+    const idx = Math.min(3, Math.floor(p * 4));
+    const subP = (p * 4) - idx;
+    const b = builds[idx];
+    const sc = lerp(0.92, 1.04, easeOutCubic(subP));
+    const ry = idx % 2 === 0 ? lerp(-10, 6, subP) : lerp(10, -6, subP);
+    stage3d.innerHTML =
+      '<div class="tilted-tablet" style="width:980px;height:760px;transform:scale(' + sc + ') rotateX(8deg) rotateY(' + ry + 'deg);border-color:' + b.col + ';">' +
+        '<img src="' + b.img + '" style="width:100%;height:100%;object-fit:cover;object-position:center;" />' +
+        '<div style="position:absolute;bottom:22px;left:26px;padding:11px 22px;border-radius:99px;background:rgba(8,10,14,0.88);border:1.5px solid ' + b.col + ';font-family:IBM Plex Mono,monospace;font-size:17px;font-weight:700;color:' + b.col + ';">' + b.lbl + '</div>' +
+        '<div class="gloss-sheen"></div></div>';
+  }
+  last3d = mode;
+}
+
+// ============================================================================
+// SIGNATURE LOCKED 2.50s OV OLVENTECH PURE WHITE LIQUID SWASH OUTRO!
 // ============================================================================
 const CIRCLE_PTS = Array.from({ length: 128 }, (_, i) => {
   const a = (i / 128) * Math.PI * 2;
@@ -1157,12 +659,11 @@ const INF_PTS = Array.from({ length: 128 }, (_, i) => {
   return [(240 * Math.cos(a)) / d, ((150 * Math.sin(a) * Math.cos(a)) / d) * 1.9];
 });
 
-function drawSignatureOutro(c, t) {
+function drawOutro(c, t) {
   const ot = t - OUTRO_START;
   if (ot < 0) return;
   const swP = easeInOutQuart(clamp(ot / 0.42));
   const frontY = lerp(H + 340, -340, swP);
-
   c.save();
   c.beginPath();
   c.moveTo(0, H + 40);
@@ -1172,20 +673,11 @@ function drawSignatureOutro(c, t) {
   c.closePath();
   c.fillStyle = '#FFFFFF';
   c.fill();
-  if (swP > 0.01 && swP < 0.99) {
-    c.beginPath();
-    c.moveTo(0, frontY + 140);
-    c.bezierCurveTo(W * 0.32, frontY - 190, W * 0.68, frontY + 230, W, frontY - 120);
-    c.strokeStyle = '#D4D4D4';
-    c.lineWidth = 6;
-    c.stroke();
-  }
   c.restore();
 
   const lt = ot - 0.04;
   if (lt <= 0) return;
   const cx = W / 2, cy = H * 0.44;
-
   if (lt >= 0.20) {
     c.save();
     for (let k = 1; k <= 3; k++) {
@@ -1198,18 +690,13 @@ function drawSignatureOutro(c, t) {
     }
     c.restore();
   }
-
   const loopFade = 1 - clamp((lt - 0.50) / 0.26);
   if (loopFade > 0.01 && swP > 0.45) {
     const mp = easeOutCubic(clamp(lt / 0.55));
     c.save();
     c.translate(cx, cy);
-    const sc = 1.05 * (1 + 0.022 * Math.sin(t * 2.8));
-    c.scale(sc, sc);
     c.globalAlpha = loopFade * clamp((swP - 0.45) / 0.35);
-    c.strokeStyle = '#000000';
-    c.lineWidth = 18;
-    c.lineCap = 'round';
+    c.strokeStyle = '#000000'; c.lineWidth = 18; c.lineCap = 'round';
     c.beginPath();
     for (let i = 0; i < CIRCLE_PTS.length; i++) {
       const px = lerp(CIRCLE_PTS[i][0], INF_PTS[i][0], mp);
@@ -1219,36 +706,25 @@ function drawSignatureOutro(c, t) {
     c.closePath(); c.stroke();
     c.restore();
   }
-
   if (lt >= 0.48 && IMG_LOGO_B && IMG_LOGO_B.naturalWidth > 0) {
     const logoIn = easeOutCubic(clamp((lt - 0.48) / 0.36));
     const tw = 660, th = tw * (IMG_LOGO_B.naturalHeight / IMG_LOGO_B.naturalWidth);
     const sc = lerp(0.92, 1.0, logoIn) * (1 + 0.02 * Math.sin(t * 2.6));
-    c.save();
-    c.globalAlpha = logoIn;
-    c.translate(cx, cy);
-    c.scale(sc, sc);
-    c.drawImage(IMG_LOGO_B, -tw / 2, -th / 2, tw, th);
-    c.restore();
+    c.save(); c.globalAlpha = logoIn; c.translate(cx, cy); c.scale(sc, sc);
+    c.drawImage(IMG_LOGO_B, -tw / 2, -th / 2, tw, th); c.restore();
   }
-
   if (lt >= 0.76) {
-    drawMaskedLine(c, "Engineered for what's next.", cx, 1320, '800 58px "Plus Jakarta Sans", sans-serif', '#0B0B0E', (lt - 0.76) / 0.34, 'center', false);
+    drawSceneCaption(c, "Engineered for what's next.", 1320, '#0B0B0E', (lt - 0.76) / 0.34, false, 58);
   }
-
   if (lt >= 1.04) {
     const ctaIn = easeOutCubic(clamp((lt - 1.04) / 0.32));
-    const dy = 1445;
-    c.save();
-    c.globalAlpha = ctaIn;
-    const dotX = cx - 156;
-    const haloR = 16 * (1 + 0.32 * Math.abs(Math.sin(t * 3.8)));
+    const dy = 1445, dotX = cx - 156;
+    c.save(); c.globalAlpha = ctaIn;
     c.fillStyle = 'rgba(9,106,102,0.22)';
-    c.beginPath(); c.arc(dotX, dy - 10, haloR, 0, Math.PI * 2); c.fill();
-    c.fillStyle = DEEP_EMERALD;
+    c.beginPath(); c.arc(dotX, dy - 10, 16 * (1 + 0.3 * Math.abs(Math.sin(t * 3.8))), 0, Math.PI * 2); c.fill();
+    c.fillStyle = DEEP_TEAL;
     c.beginPath(); c.arc(dotX, dy - 10, 8, 0, Math.PI * 2); c.fill();
-    c.fillStyle = '#2B2B30';
-    c.font = '600 36px "IBM Plex Mono", monospace';
+    c.fillStyle = '#2B2B30'; c.font = '600 36px "IBM Plex Mono", monospace';
     c.textAlign = 'left'; c.textBaseline = 'alphabetic';
     c.fillText('olventech.com', dotX + 30, dy);
     c.restore();
@@ -1256,165 +732,358 @@ function drawSignatureOutro(c, t) {
 }
 
 // ============================================================================
-// MAIN FRAME DISPATCHER (ALL 4 OLVEN 13.0 FORMATS!)
+// WORD-SYNCED SHORTS SUBTITLES (ON TOP HUD CANVAS SO NEVER OBSCURED BY 3D!)
 // ============================================================================
-window.renderOverlay = function(frameIdx) {
+function drawHudSubtitles(c, t, isLight) {
+  if (!HAS_VO || t >= OUTRO_START - 0.10) return;
+  let active = null;
+  for (let i = 0; i < CUES.length; i++) {
+    if (t >= CUES[i].start && t <= CUES[i].end) { active = CUES[i]; break; }
+  }
+  if (!active || !active.words || !active.words.length) return;
+  const font = '800 44px "Plus Jakarta Sans", sans-serif';
+  c.save();
+  c.font = font;
+  const spW = c.measureText(' ').width;
+  const ws = active.words.map((w) => c.measureText(w.word).width);
+  const totW = ws.reduce((a, b) => a + b, 0) + spW * Math.max(0, active.words.length - 1);
+  const pw = Math.min(W - 96, totW + 76), ph = 86, py = 1670;
+  c.fillStyle = isLight ? 'rgba(11,13,18,0.92)' : 'rgba(9,11,16,0.86)';
+  rrect(c, (W - pw) / 2, py - ph / 2, pw, ph, 22); c.fill();
+  c.strokeStyle = isLight ? 'rgba(20,200,168,0.45)' : 'rgba(229,184,105,0.38)';
+  c.lineWidth = 2; c.stroke();
+  let cx = (W - totW) / 2;
+  c.textAlign = 'left'; c.textBaseline = 'middle';
+  active.words.forEach((w, idx) => {
+    const spoken = t >= w.start && t <= w.end + 0.08;
+    c.fillStyle = spoken ? (isLight ? '#4EE8CE' : BRASS) : IVORY;
+    c.fillText(w.word, cx, py + 2);
+    cx += ws[idx] + spW;
+  });
+  c.restore();
+}
+
+// ============================================================================
+// MAIN FRAME DISPATCHER (10 DYNAMIC WHAT-A-STORY SCENES + LOCKED 2.50s OUTRO!)
+// ============================================================================
+window.renderFrame = function(frameIdx) {
   const t = frameIdx / FPS;
-  ctx.clearRect(0, 0, W, H);
+  hctx.clearRect(0, 0, W, H);
 
   if (CFG.outro_only) {
-    ctx.fillStyle = '#070709';
-    ctx.fillRect(0, 0, W, H);
-    drawSignatureOutro(ctx, t);
+    update3dStage('', 0, 1);
+    drawStudioDarkBg(ctx, W / 2, H * 0.48, 'rgba(229,184,105,0.14)', '#06080D', '#0B1018');
+    drawOutro(ctx, t);
     return;
   }
 
-  let bIdx = 5;
-  for (let i = 0; i < BEATS.length; i++) {
-    if (t < BEATS[i].end) { bIdx = i; break; }
-  }
-  const b = BEATS[bIdx] || { start: 0, end: 5, dur: 5 };
-  const lt = Math.max(0, t - b.start);
-  const dur = Math.max(0.5, b.dur);
-  let isLightFlash = false;
-  let hideWm = (bIdx === 5) || t >= OUTRO_START;
-
-  if (FMT === 'agency_sizzle_extended') {
-    if (bIdx === 0) {
-      const split = dur * 0.52;
-      if (lt < split) {
-        drawScrim(ctx, 0.36, 0.24, 0.78);
-        drawDualHeadline(ctx, CFG.shot1_l1, CFG.shot1_l2, 1210, 1340, (lt - 0.05) / 0.36, BRASS, 106, 124);
-      } else {
-        const st = lt - split;
-        drawScrim(ctx, 0.45, 0.28, 0.80);
-        drawDualHeadline(ctx, CFG.shot2_l1, CFG.shot2_l2, 390, 515, st / 0.34, BRASS, 102, 122);
-        drawPill(ctx, '●  CUSTOM SYSTEMS · CLOUD · AI', W / 2, 1465, 'rgba(9,106,102,0.92)', IVORY, (st - 0.35) / 0.34, 26);
-      }
-    } else if (bIdx === 1) {
-      // Skuvo (first 50%) -> Edict (second 50%)!
-      const half = dur * 0.50;
-      if (lt < half) {
-        drawProductProofShowcase(ctx, lt, half, 'skuvo', false);
-      } else {
-        drawProductProofShowcase(ctx, lt - half, dur - half, 'edict', false);
-      }
-    } else if (bIdx === 2) {
-      // Engineer macro eyes (38%) -> 4-Build Rapid-Fire Spatial Web Showreel (62%)!
-      const split = dur * 0.38;
-      if (lt < split) {
-        drawScrim(ctx, 0.42, 0.32, 0.74);
-        ctx.fillStyle = '#070709';
-        ctx.fillRect(0, 0, W, 124);
-        ctx.fillRect(0, H - 124, W, 124);
-        drawDualHeadline(ctx, CFG.shot3_l1, CFG.shot3_l2, 1245, 1375, lt / 0.34, BRASS, 98, 118);
-      } else {
-        const st = lt - split;
-        const span = Math.max(0.8, dur - split);
-        const q = span / 4;
-        const items = [
-          { name: 'APHELION', tag: 'REAL-TIME GPU WEB', light: false },
-          { name: 'CAUSTIC', tag: 'SPATIAL OPTICS', light: true },
-          { name: 'SOLSTICE', tag: '4-PASS LIGHT ENGINE', light: false },
-          { name: 'CLAREMONT', tag: 'EDITORIAL ARCHITECTURE', light: false },
-        ];
-        const idx4 = Math.min(3, Math.floor(st / q));
-        const it = items[idx4];
-        const subT = st - idx4 * q;
-        isLightFlash = it.light;
-        if (it.light) hideWm = true;
-        if (!it.light) {
-          drawScrim(ctx, 0.25, 0.12, 0.80);
-        } else {
-          const g = ctx.createLinearGradient(0, H * 0.62, 0, H);
-          g.addColorStop(0, 'rgba(244,239,230,0)');
-          g.addColorStop(1, 'rgba(244,239,230,0.88)');
-          ctx.fillStyle = g;
-          ctx.fillRect(0, H * 0.62, W, H * 0.38);
-        }
-        const ink = it.light ? '#0B0B0E' : IVORY;
-        const pillBg = it.light ? '#0B0B0E' : 'rgba(229,184,105,0.92)';
-        const pillFg = it.light ? IVORY : '#0B0B0E';
-        drawPill(ctx, it.tag, W / 2, 1295, pillBg, pillFg, subT / 0.18, 25);
-        drawMaskedLine(ctx, it.name, W / 2, 1465, '800 124px "Plus Jakarta Sans", sans-serif', ink, subT / 0.20, 'center', !it.light);
-      }
-    } else if (bIdx === 3) {
-      drawUnifiedPipelineDiagram(ctx, lt, dur, EX.pipeline_title, CFG.shot4_l1, CFG.shot4_l2);
-    } else if (bIdx === 4) {
-      const split = dur * 0.60;
-      if (lt < split) {
-        drawOutcomesCards(ctx, lt, split, 'One studio.', 'Every layer.', EX.outcomes);
-      } else {
-        const st = lt - split;
-        drawScrim(ctx, 0.36, 0.30, 0.78);
-        drawDualHeadline(ctx, CFG.shot5_l1, CFG.shot5_l2, 1220, 1355, st / 0.32, BRASS, 106, 126);
-      }
-    } else if (t < OUTRO_START + 0.45) {
-      const seg = Math.max(0.5, dur / 3);
-      isLightFlash = (lt >= seg && lt < seg * 2);
-      drawClimaxFlash(ctx, lt, dur);
-    }
-  } else {
-    // What-a-Story Style Enterprise IT / SaaS Dashboard / Corporate Profile Explainer (35-40s)!
-    if (bIdx === 0) {
-      drawScrim(ctx, 0.44, 0.28, 0.82);
-      drawPill(ctx, CFG.series_tag, W / 2, 224, 'rgba(11,12,16,0.78)', BRASS, (lt - 0.10) / 0.30, 23);
-      drawDualHeadline(ctx, CFG.shot1_l1, CFG.shot1_l2, 1205, 1335, (lt - 0.08) / 0.38, BRASS, 100, 118);
-    } else if (bIdx === 1) {
-      drawChaosNodesDiagram(ctx, lt, dur);
-    } else if (bIdx === 2) {
-      drawUnifiedPipelineDiagram(ctx, lt, dur, EX.pipeline_title, CFG.shot3_l1, CFG.shot3_l2);
-    } else if (bIdx === 3) {
-      if (FMT === 'saas_dashboard_explainer') {
-        drawLiveSaasDashboard(ctx, lt, dur);
-      } else {
-        drawProductProofShowcase(ctx, lt, dur, EX.portfolio_feature, true);
-      }
-    } else if (bIdx === 4) {
-      drawOutcomesCards(ctx, lt, dur, CFG.shot5_l1, CFG.shot5_l2, EX.outcomes);
-    } else if (t < OUTRO_START + 0.45) {
-      const seg = Math.max(0.5, dur / 3);
-      isLightFlash = (lt >= seg && lt < seg * 2);
-      drawClimaxFlash(ctx, lt, dur);
-    }
-  }
-
-  // Crisp Motion-The-Agency horizontal whip-wipes at Beat 2 (Solution Reveal) & Beat 4 (Outcomes)!
-  if (BEATS[2] && Math.abs(t - BEATS[2].start) <= 0.14) {
-    drawWhipWipe(ctx, t - (BEATS[2].start - 0.14), 0.28, ALABASTER);
-  }
-  if (BEATS[4] && Math.abs(t - BEATS[4].start) <= 0.13) {
-    drawWhipWipe(ctx, t - (BEATS[4].start - 0.13), 0.26, BRASS);
-  }
-
-  // Transparent top-left OV Olventech watermark (zero black box!)
-  if (!hideWm && IMG_LOGO_W && IMG_LOGO_W.width > 0) {
-    const lh = 38, lw = lh * (IMG_LOGO_W.width / IMG_LOGO_W.height);
-    ctx.save();
-    ctx.globalAlpha = 0.88;
-    ctx.shadowColor = 'rgba(0,0,0,0.60)';
-    ctx.shadowBlur = 14;
-    ctx.drawImage(IMG_LOGO_W, 64, 72, lw, lh);
-    ctx.restore();
-  }
-
-  // Clean bottom executive voiceover subtitles (only when real ElevenLabs VO is present!)
-  drawExecutiveSubtitles(ctx, t, isLightFlash);
-
-  // Sleek 4px progress bar
-  if (t < OUTRO_START) {
-    ctx.save();
-    ctx.fillStyle = isLightFlash ? 'rgba(11,11,14,0.16)' : 'rgba(247,243,236,0.18)';
-    ctx.fillRect(64, H - 56, W - 128, 4);
-    ctx.fillStyle = isLightFlash ? '#0B0B0E' : BRASS;
-    ctx.fillRect(64, H - 56, (W - 128) * clamp(t / Math.max(1, OUTRO_START)), 4);
-    ctx.restore();
-  }
-
-  // Mandatory Locked 2.50s Pure White Curved Liquid Swash OV Olventech Outro!
   if (t >= OUTRO_START) {
-    drawSignatureOutro(ctx, t);
+    update3dStage('', 0, 1);
+    drawStudioDarkBg(ctx, W / 2, H * 0.48, 'rgba(229,184,105,0.14)', '#06080D', '#0B1018');
+    drawOutro(ctx, t);
+    return;
   }
+
+  let sIdx = SCENES.length - 1;
+  for (let i = 0; i < SCENES.length; i++) {
+    if (t < SCENES[i].end) { sIdx = i; break; }
+  }
+  const sc = SCENES[sIdx] || { start: 0, end: 2.5, dur: 2.5 };
+  const lt = Math.max(0, t - sc.start);
+  const dur = Math.max(0.5, sc.dur);
+  const kind = PLAYLIST[sIdx] || 'white_hub_snap';
+  const isOpener = sIdx === 0;
+  let isLight = false;
+  let mode3d = '';
+  const capY = HAS_VO ? 1515 : 1560;
+
+  if (kind === 'white_hub_snap') {
+    isLight = true;
+    drawStudioWhiteBg(ctx);
+    const cx = W / 2, cy = isOpener ? 960 : 880;
+    const converge = easeInOutQuart(clamp((lt - 0.55) / Math.max(0.6, dur * 0.48)));
+    const tileLbls = MS.hub_tiles || ['ERP','CLOUD','API','MAIL','CRM','DOCS','OPS','DEV'];
+    const palette = ['#10B981','#3B82F6','#F59E0B','#EC4899','#8B5CF6','#EF4444','#06B6D4','#096A66'];
+    const syms = ['⊞','CLOUD','⚡','✉','◈','▤','◉','⌘'];
+    for (let i = 0; i < 8; i++) {
+      const ang = -2.6 + i * (Math.PI * 2 / 8) + lt * 0.28;
+      const dist = lerp(395, 178, converge);
+      const tx = cx + Math.cos(ang) * dist;
+      const ty = cy + Math.sin(ang) * dist * 1.04;
+      ctx.strokeStyle = 'rgba(9,106,102,' + (0.14 + 0.34 * converge).toFixed(3) + ')';
+      ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tx, ty); ctx.stroke();
+      const pop = easeOutBack(clamp((lt - i * 0.05) / 0.32));
+      ctx.save(); ctx.translate(tx, ty); ctx.scale(pop, pop);
+      ctx.shadowColor = 'rgba(15,23,42,0.13)'; ctx.shadowBlur = 26; ctx.shadowOffsetY = 12;
+      ctx.fillStyle = '#FFFFFF'; rrect(ctx, -56, -56, 112, 112, 24); ctx.fill();
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      if (syms[i] === 'CLOUD') {
+        drawVectorCloudMini(ctx, 0, -6, 0.82, palette[i], null);
+      } else {
+        ctx.fillStyle = palette[i]; ctx.font = '800 40px "Plus Jakarta Sans", sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(syms[i], 0, -10);
+      }
+      ctx.fillStyle = '#475569'; ctx.font = '700 16px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(String(tileLbls[i] || '').toUpperCase().slice(0, 6), 0, 32);
+      ctx.restore();
+    }
+    const hubSc = easeOutBack(clamp(lt / 0.38)) * (1 + 0.07 * Math.sin(converge * Math.PI));
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(hubSc, hubSc);
+    ctx.shadowColor = 'rgba(9,106,102,0.34)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 16;
+    const hg = ctx.createLinearGradient(-90, -90, 90, 90);
+    hg.addColorStop(0, '#0E8F89'); hg.addColorStop(1, '#074C49');
+    ctx.fillStyle = hg; rrect(ctx, -92, -92, 184, 184, 40); ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '800 68px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('OV', 0, 4);
+    ctx.restore();
+    if (isOpener) drawHookTitle(ctx, MS.hook_l1, MS.hook_l2, true, lt / 0.34);
+    else drawSceneCaption(ctx, MS.hub_caption, capY, '#0B0B0E', (lt - 0.25) / 0.36, false, 58);
+    if (!isOpener && lt < 0.28) {
+      const r = lerp(24, 1450, easeOutExpo(lt / 0.28));
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(cx, cy, r, 0, Math.PI * 2, true);
+      ctx.fillStyle = '#071118'; ctx.fill(); ctx.restore();
+    }
+  } else if (kind === 'white_gears') {
+    isLight = true;
+    drawStudioWhiteBg(ctx);
+    const enter = easeOutBack(clamp(lt / 0.40));
+    const spin = lt * 1.25;
+    ctx.save(); ctx.translate(W/2, 900); ctx.scale(lerp(0.86, 1.0, enter), lerp(0.86, 1.0, enter)); ctx.translate(-W/2, -900);
+    drawGear(ctx, 610, 840, 232, 102, 14, spin, '#FFFFFF', null, 'rgba(15,23,42,0.14)', (c) => {
+      c.fillStyle = DEEP_TEAL; rrect(c, -62, -62, 124, 124, 28); c.fill();
+      c.fillStyle = '#FFFFFF'; c.font = '800 50px "Plus Jakarta Sans", sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('OV', 0, 3);
+    });
+    drawGear(ctx, 325, 1045, 158, 70, 10, -spin * 1.4 + 0.28, '#FFFFFF', null, 'rgba(15,23,42,0.13)', (c) => {
+      c.fillStyle = '#E5B869'; c.beginPath(); c.arc(0, 0, 42, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#0B0B0E'; c.font = '800 36px "Plus Jakarta Sans", sans-serif';
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('⚡', 0, 3);
+    });
+    drawGear(ctx, 790, 1155, 128, 56, 8, -spin * 1.75 + 0.15, '#FFFFFF', null, 'rgba(15,23,42,0.12)', (c) => {
+      c.fillStyle = '#0B0B0E'; c.beginPath(); c.arc(0, 0, 34, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#FFFFFF'; c.font = '700 28px "IBM Plex Mono", monospace';
+      c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('{}', 0, 2);
+    });
+    ctx.restore();
+    drawSceneCaption(ctx, MS.gears_caption, capY, '#0B0B0E', (lt - 0.22) / 0.36, false, 58);
+  } else if (kind === 'live_prompt_ui') {
+    isLight = true;
+    drawStudioWhiteBg(ctx);
+    const pop = easeOutExpo(clamp(lt / 0.34));
+    const cy = 860;
+    ctx.save(); ctx.globalAlpha = pop;
+    ctx.shadowColor = 'rgba(15,23,42,0.13)'; ctx.shadowBlur = 44; ctx.shadowOffsetY = 18;
+    ctx.fillStyle = '#FFFFFF'; rrect(ctx, 68, cy - 80, W - 136, 160, 30); ctx.fill();
+    ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+    ctx.strokeStyle = 'rgba(9,106,102,0.24)'; ctx.lineWidth = 2.5; ctx.stroke();
+
+    const fullStr = MS.typed_prompt || 'Automate ERP, cloud & webhooks';
+    const typedN = Math.floor(clamp((lt - 0.10) / Math.max(0.6, dur * 0.46)) * fullStr.length);
+    const typed = fullStr.slice(0, typedN);
+    const tf = fitFont(ctx, fullStr, 30, W - 465, '"Plus Jakarta Sans", sans-serif', '600', 'normal', 20);
+    ctx.fillStyle = '#0F172A'; ctx.font = tf.font; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(typed + (Math.floor(lt * 4) % 2 === 0 && typedN < fullStr.length ? '|' : ''), 108, cy);
+
+    const clickAt = dur * 0.62;
+    const clicked = lt >= clickAt;
+    const btnSc = clicked && lt < clickAt + 0.16 ? 0.94 : 1.0;
+    ctx.save(); ctx.translate(W - 190, cy); ctx.scale(btnSc, btnSc);
+    ctx.fillStyle = clicked ? EMERALD : DEEP_TEAL; rrect(ctx, -104, -42, 208, 84, 22); ctx.fill();
+    ctx.fillStyle = '#FFFFFF'; ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(clicked ? '✓ Live' : 'Deploy', 0, 2);
+    ctx.restore();
+
+    const chipLbls = MS.prompt_chips || ['Custom Platform', 'Cloud DevOps', 'Live APIs'];
+    const chipCols = [DEEP_TEAL, '#2563EB', '#B4651E'];
+    const chipXs = [222, 540, 858];
+    for (let i = 0; i < 3; i++) {
+      const cp = easeOutBack(clamp((lt - (clicked ? clickAt + 0.04 : 99) - i * 0.07) / 0.28));
+      if (cp <= 0.01) continue;
+      ctx.save(); ctx.translate(chipXs[i], cy + 165); ctx.scale(cp, cp);
+      ctx.shadowColor = 'rgba(15,23,42,0.11)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10;
+      ctx.fillStyle = '#FFFFFF'; rrect(ctx, -142, -36, 284, 72, 36); ctx.fill();
+      ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+      const cf = fitFont(ctx, '● ' + chipLbls[i], 23, 250, '"Plus Jakarta Sans", sans-serif', '700', 'normal', 16);
+      ctx.fillStyle = chipCols[i]; ctx.font = cf.font;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('● ' + String(chipLbls[i] || ''), 0, 2);
+      ctx.restore();
+    }
+    const mv = easeInOutQuart(clamp((lt - dur * 0.28) / Math.max(0.4, dur * 0.32)));
+    drawPointer(ctx, lerp(420, W - 175, mv), lerp(1180, cy + 10, mv), clicked ? clamp((lt - clickAt) / 0.45) : 0);
+    ctx.restore();
+  } else if (kind === 'alert_clouds') {
+    drawStudioDarkBg(ctx, W / 2, H * 0.46, 'rgba(255,77,94,0.17)', '#060A10', '#091018');
+    const clouds = [
+      { x: 280, y: 600, s: 1.05, ph: 0.0 }, { x: 800, y: 550, s: 0.96, ph: 1.1 },
+      { x: 540, y: 900, s: 1.38, ph: 2.2 }, { x: 270, y: 1200, s: 1.00, ph: 3.3 },
+      { x: 810, y: 1165, s: 1.08, ph: 4.4 },
+    ];
+    ctx.save(); ctx.strokeStyle = 'rgba(255,77,94,0.30)'; ctx.lineWidth = 2.5; ctx.setLineDash([10, 12]);
+    ctx.lineDashOffset = -lt * 75;
+    clouds.forEach((cl, i) => { if (i !== 2) { ctx.beginPath(); ctx.moveTo(cl.x, cl.y); ctx.lineTo(540, 900); ctx.stroke(); } });
+    ctx.restore();
+    clouds.forEach((cl, i) => {
+      const pop = easeOutBack(clamp((lt - i * 0.10) / 0.36));
+      drawAlertCloud(ctx, cl.x, cl.y + Math.sin(lt * 3.0 + cl.ph) * 14, cl.s * pop, 0.5 + 0.5 * Math.sin(lt * 8.0 + cl.ph));
+    });
+    drawSceneCaption(ctx, MS.problem_caption, capY, '#FF8C97', (lt - 0.25) / 0.36, false, 58);
+  } else if (kind === 'iso_databases') {
+    drawStudioDarkBg(ctx, W / 2, H * 0.46, 'rgba(20,200,168,0.20)', '#050911', '#08151C');
+    ctx.save(); ctx.strokeStyle = 'rgba(56,232,198,0.08)'; ctx.lineWidth = 1.5;
+    for (let i = -6; i <= 6; i++) {
+      ctx.beginPath(); ctx.moveTo(W/2 + i*110 - 600, 1140 + i*55 - 300); ctx.lineTo(W/2 + i*110 + 600, 1140 + i*55 + 300); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(W/2 + i*110 + 600, 1140 - i*55 - 300); ctx.lineTo(W/2 + i*110 - 600, 1140 - i*55 + 300); ctx.stroke();
+    }
+    ctx.restore();
+    const yOff = isOpener ? 40 : 0;
+    const stacks = [
+      { x: 540, y: 670 + yOff, n: 3, err: false }, { x: 270, y: 840 + yOff, n: 2, err: true  },
+      { x: 810, y: 840 + yOff, n: 3, err: false }, { x: 270, y: 1130 + yOff, n: 3, err: false },
+      { x: 810, y: 1130 + yOff, n: 2, err: true  }, { x: 540, y: 1270 + yOff, n: 3, err: false },
+    ];
+    stacks.forEach((st, i) => {
+      const p = easeOutBack(clamp((lt - i * 0.09) / 0.40));
+      drawIsoCylinderStack(ctx, st.x, st.y + Math.sin(lt * 2.5 + i) * 10 + lerp(80, 0, clamp(p)), 94 * clamp(p), 37 * clamp(p), 27, st.n, 0.5 + 0.5 * Math.sin(lt * 5.2 + i), st.err);
+    });
+    if (isOpener) drawHookTitle(ctx, MS.hook_l1, MS.hook_l2, false, lt / 0.34);
+    else drawSceneCaption(ctx, MS.silo_caption, capY, IVORY, (lt - 0.25) / 0.36, false, 58);
+  } else if (kind === 'tilted_3d_dashboard') {
+    drawStudioDarkBg(ctx, W / 2, H * 0.46, 'rgba(20,200,168,0.22)', '#05080E', '#08121B');
+    mode3d = 'tilted_3d_dashboard';
+    if (isOpener) drawHookTitle(hctx, MS.hook_l1, MS.hook_l2, false, lt / 0.34);
+    else drawSceneCaption(hctx, 'Complete live visibility.', capY, IVORY, (lt - 0.16) / 0.34, false, 56);
+  } else if (kind === 'tilted_3d_topology') {
+    drawStudioDarkBg(ctx, W / 2, H * 0.46, 'rgba(93,123,255,0.20)', '#05080F', '#09101E');
+    mode3d = 'tilted_3d_topology';
+    drawSceneCaption(hctx, 'Every layer connected.', capY, CYAN, (lt - 0.18) / 0.34, false, 56);
+  } else if (kind === 'orbital_ecosystem') {
+    drawStudioDarkBg(ctx, W / 2, H * 0.46, 'rgba(93,123,255,0.26)', '#07091C', '#0A1026');
+    const cx = W / 2, cy = 875;
+    const enter = easeOutCubic(clamp(lt / 0.45));
+    const R = 330 * enter;
+    ctx.save();
+    for (let k = 1; k <= 3; k++) {
+      ctx.strokeStyle = 'rgba(255,255,255,' + (0.06 + k * 0.03) + ')'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, R * (0.45 + k * 0.25), 0, Math.PI * 2); ctx.stroke();
+    }
+    [EMERALD, BRASS, INDIGO, VIOLET].forEach((col, i) => {
+      ctx.strokeStyle = col; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      ctx.shadowColor = col; ctx.shadowBlur = 18;
+      const a0 = lt * (1.9 + i * 0.25) + i * 1.4;
+      ctx.beginPath(); ctx.arc(cx, cy, 86 + i * 24, a0, a0 + 1.9); ctx.stroke();
+    });
+    ctx.shadowBlur = 0;
+    const oLbls = MS.orbital_labels || ['WEB','MOBILE','CLOUD','AI','DEVOPS','IT'];
+    const cols = [
+      ['#5CF3D8','#096A66'],['#F7D08A','#9E6B1E'],['#8AA4FF','#283F9C'],
+      ['#C49BFF','#4E2A9E'],['#5CF3D8','#0F766E'],['#F7D08A','#9A5B14'],
+    ];
+    const pts = oLbls.map((lbl, i) => {
+      const a = (i / 6) * Math.PI * 2 + lt * 0.45 - Math.PI / 2;
+      return { x: cx + Math.cos(a) * R, y: cy + Math.sin(a) * R, c1: cols[i][0], c2: cols[i][1], lbl };
+    });
+    ctx.strokeStyle = 'rgba(138,164,255,0.34)'; ctx.lineWidth = 2;
+    ctx.beginPath(); pts.forEach((pt, i) => { if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y); }); ctx.closePath(); ctx.stroke();
+    pts.forEach((pt) => {
+      drawGlassOrb(ctx, pt.x, pt.y, 42 * enter, pt.c1, pt.c2);
+      ctx.fillStyle = IVORY; ctx.font = '700 20px "IBM Plex Mono", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+      ctx.fillText(String(pt.lbl || '').toUpperCase().slice(0, 8), pt.x, pt.y + 72);
+    });
+    ctx.restore();
+    drawSceneCaption(ctx, 'Full-stack ecosystem.', capY, IVORY, (lt - 0.25) / 0.36, false, 58);
+  } else if (kind === 'iso_glass_towers') {
+    drawStudioDarkBg(ctx, W / 2, H * 0.48, 'rgba(93,123,255,0.28)', '#0A0D28', '#151946');
+    const cx = W / 2, cy = isOpener ? 1150 : 1090;
+    const padP = easeOutCubic(clamp(lt / 0.36));
+    const pw = 385 * padP, pd = 210 * padP;
+    ctx.save(); ctx.shadowColor = '#38E8C6'; ctx.shadowBlur = 42;
+    ctx.beginPath(); ctx.moveTo(cx, cy - pd); ctx.lineTo(cx + pw, cy); ctx.lineTo(cx, cy + pd); ctx.lineTo(cx - pw, cy); ctx.closePath();
+    const pg = ctx.createLinearGradient(cx - pw, cy - pd, cx + pw, cy + pd);
+    pg.addColorStop(0, 'rgba(56,232,198,0.45)'); pg.addColorStop(1, 'rgba(93,123,255,0.45)');
+    ctx.fillStyle = pg; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,0.65)'; ctx.lineWidth = 3; ctx.stroke(); ctx.restore();
+    const h1 = 185 * easeOutBack(clamp((lt - 0.14) / 0.55));
+    const h2 = 330 * easeOutBack(clamp((lt - 0.28) / 0.55));
+    const h3 = 250 * easeOutBack(clamp((lt - 0.40) / 0.55));
+    const h4 = 445 * easeOutBack(clamp((lt - 0.52) / 0.58));
+    drawIsoPrism(ctx, cx, cy - 72, 90, 49, h4, '#6FF7DF', '#169682', '#0E6E64');
+    drawIsoPrism(ctx, cx - 122, cy + 4, 84, 46, h2, '#9EB4FF', '#4762D9', '#3145A6');
+    drawIsoPrism(ctx, cx + 122, cy + 4, 84, 46, h3, '#F5D086', '#C89238', '#8F6421');
+    drawIsoPrism(ctx, cx, cy + 76, 82, 45, h1, '#C9A8FF', '#794CE0', '#542FAD');
+    if (lt > 0.60) drawGlassOrb(ctx, cx, cy - 72 - h4 - 70 + Math.sin(lt * 4.6) * 14, 21, '#FFFFFF', CYAN);
+    if (isOpener) drawHookTitle(ctx, MS.hook_l1, MS.hook_l2, false, lt / 0.34);
+    else drawSceneCaption(ctx, MS.payoff_caption, capY, IVORY, (lt - 0.28) / 0.36, false, 62);
+  } else if (kind === 'dark_gears') {
+    drawStudioDarkBg(ctx, W / 2, H * 0.46, 'rgba(20,200,168,0.20)', '#05080C', '#0A1014');
+    const spin = lt * 1.25;
+    const enter = easeOutBack(clamp(lt / 0.40));
+    ctx.save(); ctx.translate(W/2, 900); ctx.scale(lerp(0.85, 1.0, enter), lerp(0.85, 1.0, enter)); ctx.translate(-W/2, -900);
+    drawGear(ctx, 540, 900, 206, 90, 12, spin, 'rgba(20,200,168,0.22)', CYAN, 'rgba(20,200,168,0.35)', (c) => {
+      c.strokeStyle = '#9BFDF0'; c.lineWidth = 4; c.beginPath(); c.arc(0, 0, 32, 0, Math.PI * 2); c.stroke();
+      c.fillStyle = '#9BFDF0'; c.font = '700 28px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('AI', 0, 2);
+    });
+    drawGear(ctx, 810, 690, 148, 66, 9, -spin * 1.33 + 0.35, 'rgba(229,184,105,0.22)', BRASS, 'rgba(229,184,105,0.30)', (c) => {
+      drawVectorCloudMini(c, 0, 2, 1.0, 'rgba(229,184,105,0.25)', BRASS);
+    });
+    drawGear(ctx, 275, 1100, 142, 62, 9, -spin * 1.33 + 0.20, 'rgba(138,164,255,0.22)', INDIGO, 'rgba(93,123,255,0.30)', (c) => {
+      c.fillStyle = '#B8C9FF'; c.font = '700 28px "IBM Plex Mono", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('</>', 0, 2);
+    });
+    ctx.restore();
+    drawSceneCaption(ctx, MS.gears_caption, capY, BRASS, (lt - 0.24) / 0.36, false, 58);
+  } else if (kind === 'product_3d_sweep' || kind === 'product_3d_skuvo' || kind === 'product_3d_edict' || kind === 'spatial_web_flash') {
+    drawStudioDarkBg(ctx, W / 2, H * 0.46, 'rgba(229,184,105,0.18)', '#06080D', '#0B1018');
+    mode3d = kind;
+    const prodCap = kind === 'spatial_web_flash'
+      ? 'Interactive GPU web.'
+      : (kind === 'product_3d_skuvo'
+          ? 'Multi-tenant ERP · Skuvo.'
+          : (kind === 'product_3d_edict' ? 'Voice-first AI · Edict.' : MS.payoff_caption));
+    drawSceneCaption(hctx, prodCap, capY, IVORY, (lt - 0.18) / 0.34, false, 58);
+  } else if (kind === 'cinema_c1' || kind === 'cinema_c2') {
+    const arr = kind === 'cinema_c1' ? C1_FRAMES : C2_FRAMES;
+    const fi = Math.min(Math.max(0, arr.length - 1), Math.floor(lt * FPS));
+    if (arr[fi]) ctx.drawImage(arr[fi], 0, 0, W, H);
+    else drawStudioDarkBg(ctx, W / 2, H * 0.46, 'rgba(20,200,168,0.16)');
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, 'rgba(6,10,16,0.40)'); g.addColorStop(0.55, 'rgba(6,10,16,0.18)'); g.addColorStop(1, 'rgba(6,10,16,0.86)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (isOpener) drawHookTitle(ctx, MS.hook_l1, MS.hook_l2, false, lt / 0.34);
+    else drawSceneCaption(ctx, 'Disciplined engineering.', capY, IVORY, (lt - 0.16) / 0.36, false, 64);
+  } else if (kind === 'climax_3word') {
+    const seg = Math.max(0.4, dur / 3);
+    if (lt < seg) {
+      drawStudioDarkBg(ctx, W/2, H/2, 'rgba(229,184,105,0.15)', '#070709', '#0B0D12');
+      drawSceneCaption(ctx, 'Design.', H * 0.52, IVORY, lt / 0.22, false, 148);
+    } else if (lt < seg * 2) {
+      isLight = true; ctx.fillStyle = ALABASTER; ctx.fillRect(0, 0, W, H);
+      drawSceneCaption(ctx, 'Engineer.', H * 0.52, '#0B0B0E', (lt - seg) / 0.22, true, 158);
+    } else {
+      ctx.fillStyle = DEEP_TEAL; ctx.fillRect(0, 0, W, H);
+      drawSceneCaption(ctx, 'Ship.', H * 0.52, IVORY, (lt - seg * 2) / 0.22, false, 162);
+    }
+  }
+
+  update3dStage(mode3d, lt, dur, isOpener);
+
+  // Top HUD: Transparent OV Olventech Watermark + Word-Synced Voiceover Subtitles + Thin Progress Bar
+  const wm = isLight ? IMG_LOGO_B : IMG_LOGO_W;
+  if (wm && wm.naturalWidth > 0 && kind !== 'climax_3word') {
+    const lh = 36, lw = lh * (wm.naturalWidth / wm.naturalHeight);
+    hctx.save();
+    hctx.globalAlpha = 0.88;
+    if (isLight) hctx.globalCompositeOperation = 'multiply';
+    hctx.drawImage(wm, 62, 68, lw, lh);
+    hctx.restore();
+  }
+  drawHudSubtitles(hctx, t, isLight);
+  hctx.fillStyle = isLight ? 'rgba(11,11,14,0.12)' : 'rgba(247,243,236,0.14)';
+  hctx.fillRect(62, H - 54, W - 124, 4);
+  hctx.fillStyle = isLight ? DEEP_TEAL : BRASS;
+  hctx.fillRect(62, H - 54, (W - 124) * clamp(t / Math.max(1, OUTRO_START)), 4);
 };
 </script>
 </body>
@@ -1473,17 +1142,16 @@ function validateMetaReelsMp4(mp4Path) {
   return { mb: fileBytes / 1048576, dur: parseFloat(probe.format.duration || 0) };
 }
 
-async function compositeOverlayToMp4(baseMp4, overlayHtml, bundle, totalFrames, audioPath, outMp4) {
-  const exactDur = (totalFrames / FPS).toFixed(6);
+async function renderStageToMp4(framesDir, bundle, stageHtml, totalFrames, audioPath, outMp4) {
   const durSec = totalFrames / FPS;
+  const exactDur = durSec.toFixed(6);
   const gop = FPS * 2;
-  // Adaptive Make.com < 4.55 MiB bitrate calculator (keeps 32-40s HD video crisp & well inside 5 MB free cap!)
-  const audioKbps = durSec > 28 ? 96 : 128;
-  const targetVideoKbps = Math.max(540, Math.min(1380, Math.floor((3.92 * 8192) / durSec) - (audioKbps + 16)));
+  const audioKbps = 96;
+  const targetVideoKbps = Math.max(680, Math.min(1380, Math.floor((3.85 * 8192) / durSec) - (audioKbps + 16)));
   const maxRateKbps = Math.round(targetVideoKbps * 1.28);
   const bufSizeKbps = Math.round(targetVideoKbps * 2.2);
 
-  const { server, port } = await startAssetServer(bundle, overlayHtml);
+  const { server, port } = await startAssetServer(framesDir, bundle, stageHtml);
   const browser = await chromium.launch({
     headless: true,
     executablePath: detectChrome(),
@@ -1492,31 +1160,17 @@ async function compositeOverlayToMp4(baseMp4, overlayHtml, bundle, totalFrames, 
 
   try {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-    page.on('pageerror', (e) => console.error('[OVERLAY PAGEERROR]', e.message));
-    await page.goto(`http://127.0.0.1:${port}/overlay.html`, { waitUntil: 'networkidle' });
-    await page.waitForFunction(() => window.__OVERLAY_READY__ === true, { timeout: 20000 });
+    page.on('pageerror', (e) => console.error('[STAGE PAGEERROR]', e.message));
+    await page.goto(`http://127.0.0.1:${port}/stage.html`, { waitUntil: 'networkidle' });
+    await page.waitForFunction(() => window.__STAGE_READY__ === true, { timeout: 25000 });
 
     const cdp = await page.context().newCDPSession(page);
-    await cdp.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
-
-    const inputArgs = baseMp4
-      ? [
-          '-i', baseMp4,
-          '-f', 'image2pipe', '-vcodec', 'png', '-framerate', String(FPS), '-i', 'pipe:0',
-          '-i', audioPath,
-          '-filter_complex', '[0:v][1:v]overlay=0:0:shortest=1,scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1[vout]',
-          '-map', '[vout]', '-map', '2:a:0',
-        ]
-      : [
-          '-f', 'image2pipe', '-vcodec', 'png', '-framerate', String(FPS), '-i', 'pipe:0',
-          '-i', audioPath,
-          '-map', '0:v:0', '-map', '1:a:0',
-          '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1',
-        ];
-
-    const ffArgs = [
+    const ff = spawn('ffmpeg', [
       '-y', '-loglevel', 'error',
-      ...inputArgs,
+      '-f', 'image2pipe', '-vcodec', 'mjpeg', '-framerate', String(FPS), '-i', 'pipe:0',
+      '-i', audioPath,
+      '-map', '0:v:0', '-map', '1:a:0',
+      '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1',
       '-c:v', 'libx264', '-preset', 'medium', '-profile:v', 'high', '-level', '4.1',
       '-b:v', `${targetVideoKbps}k`, '-maxrate', `${maxRateKbps}k`, '-bufsize', `${bufSizeKbps}k`,
       '-bf', '0', '-g', String(gop), '-keyint_min', String(gop), '-sc_threshold', '0', '-flags', '+cgop',
@@ -1528,21 +1182,20 @@ async function compositeOverlayToMp4(baseMp4, overlayHtml, bundle, totalFrames, 
       '-t', exactDur,
       '-map_metadata', '-1', '-use_editlist', '0', '-movflags', '+faststart',
       outMp4,
-    ];
+    ], { stdio: ['pipe', 'inherit', 'pipe'] });
 
-    const ff = spawn('ffmpeg', ffArgs, { stdio: ['pipe', 'inherit', 'pipe'] });
     let errText = '';
     ff.stderr.on('data', (d) => { errText += d.toString(); });
     const done = new Promise((res, rej) => ff.on('close', (code) => (code === 0 ? res() : rej(new Error(errText || `ffmpeg exited ${code}`)))));
 
     const t0 = Date.now();
     for (let f = 0; f < totalFrames; f++) {
-      await page.evaluate((idx) => window.renderOverlay(idx), f);
-      const { data } = await cdp.send('Page.captureScreenshot', { format: 'png' });
+      await page.evaluate((idx) => window.renderFrame(idx), f);
+      const { data } = await cdp.send('Page.captureScreenshot', { format: 'jpeg', quality: 92 });
       const buf = Buffer.from(data, 'base64');
       if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
       if ((f + 1) % 240 === 0 || f === totalFrames - 1) {
-        console.log(`  [Olven 13.0 Compositor] ${f + 1}/${totalFrames}f (${((Date.now() - t0) / 1000).toFixed(1)}s)...`);
+        console.log(`  [Olven 14.0 Motion Renderer] ${f + 1}/${totalFrames}f (${((Date.now() - t0) / 1000).toFixed(1)}s)...`);
       }
     }
     ff.stdin.end();
@@ -1553,15 +1206,12 @@ async function compositeOverlayToMp4(baseMp4, overlayHtml, bundle, totalFrames, 
     server.close();
   }
 
-  // Automatic Make.com < 4.55 MiB adaptive safety cap re-encode loop
   let curKbps = targetVideoKbps;
   for (let pass = 0; pass < 3 && fs.statSync(outMp4).size > 4_750_000; pass++) {
-    curKbps = Math.max(460, Math.floor(curKbps * 0.82));
-    console.log(`  [Make.com Cap Guard] Output ${(fs.statSync(outMp4).size / 1048576).toFixed(2)} MiB > 4.53 MiB -> tightening video bitrate to ${curKbps}k...`);
+    curKbps = Math.max(480, Math.floor(curKbps * 0.82));
     const tmpMp4 = `${outMp4}.cap.mp4`;
     execFileSync('ffmpeg', [
-      '-y', '-loglevel', 'error',
-      '-i', outMp4,
+      '-y', '-loglevel', 'error', '-i', outMp4,
       '-map', '0:v:0', '-map', '0:a:0',
       '-vf', 'scale=in_range=tv:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1',
       '-c:v', 'libx264', '-preset', 'medium', '-profile:v', 'high', '-level', '4.1',
@@ -1572,8 +1222,7 @@ async function compositeOverlayToMp4(baseMp4, overlayHtml, bundle, totalFrames, 
       '-fps_mode', 'cfr', '-r', String(FPS), '-video_track_timescale', '15360',
       '-c:a', 'aac', '-profile:a', 'aac_low', '-b:a', '96k', '-ar', '48000', '-ac', '2',
       '-af', `apad,atrim=0:${exactDur},asetpts=(N+1024)/SR/TB`,
-      '-t', exactDur,
-      '-map_metadata', '-1', '-use_editlist', '0', '-movflags', '+faststart',
+      '-t', exactDur, '-map_metadata', '-1', '-use_editlist', '0', '-movflags', '+faststart',
       tmpMp4,
     ], { stdio: 'inherit' });
     fs.renameSync(tmpMp4, outMp4);
@@ -1621,10 +1270,10 @@ subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(SR), "-
   "-c:a", "pcm_s16le", ${JSON.stringify(audioPath)}], input=pcm, check=True)
 `], { cwd: __dirname, stdio: 'inherit' });
     try {
-      const timings = { duration: exactDur, total_frames: totalFrames, outro_start: 0.0, outro_dur: OUTRO_DUR, beats: [], word_cues: [], has_vo: false };
+      const timings = { duration: exactDur, total_frames: totalFrames, outro_start: 0.0, outro_dur: OUTRO_DUR, beats: [], scenes: [], word_cues: [], has_vo: false };
       const cfg = buildConfig({}, timings, true);
-      const stats = await compositeOverlayToMp4(null, buildOverlayHtml(cfg), { portfolio: {} }, totalFrames, audioPath, outMp4);
-      console.log(`[Olven 13.0 Locked 2.50s Outro OK] ${outMp4} (${stats.dur.toFixed(2)}s · ${stats.mb.toFixed(2)} MiB)`);
+      const stats = await renderStageToMp4(path.dirname(outMp4), { portfolio: {} }, buildStageHtml(cfg), totalFrames, audioPath, outMp4);
+      console.log(`[Olven 14.0 Locked 2.50s Outro OK] ${outMp4} (${stats.dur.toFixed(2)}s · ${stats.mb.toFixed(2)} MiB)`);
     } finally {
       fs.rmSync(audioPath, { force: true });
     }
@@ -1640,32 +1289,28 @@ subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "s16le", "-ar", str(SR), "-
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
   fs.mkdirSync(outDir, { recursive: true });
   const outMp4 = path.join(outDir, 'walkthrough-video.mp4');
-  const audioPath = path.join(outDir, '_olven13_audio.wav');
-  const timingsPath = path.join(outDir, '_olven13_timings.json');
-  const baseMp4 = path.join(outDir, '_olven13_cinema_base.mp4');
-  const segDir = path.join(outDir, '_olven13_segs');
+  const audioPath = path.join(outDir, '_olven14_audio.wav');
+  const timingsPath = path.join(outDir, '_olven14_timings.json');
+  const framesDir = path.join(outDir, '_olven14_cinema');
 
   try {
     const bundle = ensureMediaBundle(spec);
+    extractCinemaSequences(framesDir, bundle);
     execFileSync('python3', [path.join(__dirname, 'mix_reel_sfx.py'), specPath, audioPath, timingsPath], { stdio: 'inherit' });
     const timings = JSON.parse(fs.readFileSync(timingsPath, 'utf8'));
     const totalFrames = timings.total_frames || Math.round(timings.duration * FPS);
     const cfg = buildConfig(spec, timings, false);
 
-    console.log(`[Olven 13.0 Stage 1] Building frame-locked ${timings.duration.toFixed(2)}s cinema base (${cfg.video_format})...`);
-    buildCinemaBaseTrack(baseMp4, segDir, bundle, timings, cfg.video_format);
-
-    console.log(`[Olven 13.0 Stage 2] Compositing RGBA Explainer & Motion-Graphics over real HD cinema (${totalFrames}f)...`);
-    const stats = await compositeOverlayToMp4(baseMp4, buildOverlayHtml(cfg), bundle, totalFrames, audioPath, outMp4);
+    console.log(`[Olven 14.0 Motion Studio] Rendering ${timings.duration.toFixed(2)}s 11-scene ${cfg.video_format} (${totalFrames}f)...`);
+    const stats = await renderStageToMp4(framesDir, bundle, buildStageHtml(cfg), totalFrames, audioPath, outMp4);
     console.log(
-      `[Olven 13.0 Enterprise Video OK] ${outMp4} (${stats.dur.toFixed(2)}s · ${stats.mb.toFixed(2)} MiB · ` +
-      `format=${cfg.video_format} · cues=${(timings.word_cues || []).length} · vo=${timings.has_vo} · $0 API)`
+      `[Olven 14.0 What-a-Story Video OK] ${outMp4} (${stats.dur.toFixed(2)}s · ${stats.mb.toFixed(2)} MiB · ` +
+      `format=${cfg.video_format} · scenes=${(timings.scenes || []).length + 1} · cues=${(timings.word_cues || []).length} · vo=${timings.has_vo} · $0 API)`
     );
   } finally {
     fs.rmSync(audioPath, { force: true });
     fs.rmSync(timingsPath, { force: true });
-    fs.rmSync(baseMp4, { force: true });
-    fs.rmSync(segDir, { recursive: true, force: true });
+    fs.rmSync(framesDir, { recursive: true, force: true });
   }
 }
 

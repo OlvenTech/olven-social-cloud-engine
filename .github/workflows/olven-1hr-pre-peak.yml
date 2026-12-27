@@ -1,11 +1,11 @@
-name: Olven Tech 13.0 — Enterprise IT Explainer & Mixed-Media Agency Studio (2x/Day)
+name: Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Studio (2x/Day)
 
 # Runs autonomously 2x/day on GitHub Actions free minutes ($0 API forever, honoring config/platform_toggles.json).
-# 8-wave weighted cycle: ~75% What-a-Story style 35-40s Enterprise IT/Cloud/Profile Explainers
-# (enterprise_it_explainer, saas_dashboard_explainer, corporate_profile_explainer)
-# + ~25% Motion-The-Agency style 32-35s Extended Mixed-Media Agency Sizzle Reels (agency_sizzle_extended),
-# compositing vetted HD Mixkit cinema footage + live olventech.com builds + animated architecture pipelines
-# & interactive SaaS dashboards + ElevenLabs commercial VO + locked 2.50s OV Olventech White Swash Outro.
+# 8-wave weighted cycle: ~75% True 11-Scene What-a-Story Motion-Graphics Explainers (24-30s, ~2.2s/cut,
+# rotating 4 radically distinct opening visual worlds: was_white_ai_agents, was_isometric_cloud,
+# was_3d_telemetry_apm, was_orbital_architecture) + ~25% Fast 25-28s Mixed-Media Agency Sizzle (agency_sizzle_fast),
+# curiosity-first real tech/AI hooks, restored #Shorts/#AI discovery tags, ElevenLabs 4-beat VO + word-sync
+# subtitles, vetted Mixkit HD footage + live olventech.com builds, and locked 2.50s OV Olventech White Swash Outro.
 on:
   schedule:
     - cron: '23 6 * * *'   # 06:23 UTC = 11:23 AM PKT (Morning Wave Primary — off-peak minute)
@@ -102,7 +102,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
 
-      - name: Execute Olven 13.0 Enterprise IT Explainer & Mixed-Media Studio + Executive VO + Quality Gate
+      - name: Execute Olven 14.0 What-a-Story Motion Studio + 4-Beat VO + Quality Gate
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}

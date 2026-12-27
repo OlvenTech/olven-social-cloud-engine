@@ -320,7 +320,7 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
     ex_count = len(signals.get("article_excerpts", []))
     has_founder = bool(signals.get("founder_story"))
     print(
-        f"[R&D 13.0] Curated enterprise & builder signals: founder_story={has_founder}, {craft_count} vetted essays "
+        f"[R&D 14.0] High-curiosity AI/cloud/engineering signals: founder_story={has_founder}, {craft_count} vetted essays "
         f"({dev_count} Dev.to, {fp_count} HN, {ex_count} full excerpts — tabloid noise filtered)."
     )
 
@@ -334,21 +334,21 @@ def build_spec_for_day(day_num, seq_index=None, slot="Evening", media_type="imag
     )
     if spec is not None:
         print(
-            f"[R&D 13.0] LIVE Enterprise IT / Agency script generated via {gen_mode} "
+            f"[R&D 14.0] LIVE What-a-Story / Agency script generated via {gen_mode} "
             f"[format={spec.get('video_format')}, poster={spec.get('poster_style')}, pillar={spec.get('content_pillar')}, world={spec.get('visual_archetype')}]: {spec.get('headline')}"
         )
         return spec, signals
 
-    print(f"[R&D 13.0] Live LLM unavailable ({gen_mode}) — selecting next unposted Olven 13.0 Enterprise Explainer...")
+    print(f"[R&D 14.0] Live LLM unavailable ({gen_mode}) — selecting next unposted Olven 14.0 What-a-Story Motion Episode...")
     spec = pick_unposted_curated_fallback(CASE_NOTES, lookup_idx, media_type=media_type)
     spec["doc_id"] = f"OLVEN STUDIO #{day_num:02d} ({slot.upper()})"
-    spec["art_engine"] = "olven-13.0-enterprise-motion-studio"
+    spec["art_engine"] = "olven-14.0-what-a-story-motion-studio"
     return spec, signals
 
 
 def auto_remediate_captions(day_dir: Path, spec_path: Path, spec: dict, lint_output: str, attempt: int):
     """
-    Olven Tech 13.0 self-healing remediation engine:
+    Olven Tech 14.0 self-healing remediation engine:
     - Rotates visual_archetype to opposite-contrast Obsidian Dark <-> Warm Alabaster Light world & poster style if Visual Uniqueness blocks.
     - Strips AI punctuation, banned buzzwords, hashtag clutter, and enforces clean B2B caps.
     """
@@ -366,14 +366,14 @@ def auto_remediate_captions(day_dir: Path, spec_path: Path, spec: dict, lint_out
             else ["alabaster_portfolio_triptych", "alabaster_cinema_split"]
         )
         next_style = style_pool[attempt % len(style_pool)]
-        print(f"  [Self-Heal 13.0] Rotating world '{cur_arch}' -> '{next_arch}', poster_style -> '{next_style}'...")
+        print(f"  [Self-Heal 14.0] Rotating world '{cur_arch}' -> '{next_arch}', poster_style -> '{next_style}'...")
         spec["visual_archetype"] = next_arch
         spec["editorial_mode"] = next_arch
         spec["poster_style"] = next_style
         spec["poster_layout"] = next_style
         spec["accent_hex"] = WORLD_PALETTES_12[next_arch]["accent"]
         spec["visual_metaphor"] = f"{spec.get('topic_slug', 'enterprise')}_{next_style}_{attempt}"
-        spec["svg_fingerprint"] = f"v13_{next_arch}_{next_style}_{attempt}"
+        spec["svg_fingerprint"] = f"v14_{next_arch}_{next_style}_{attempt}"
         with open(spec_path, "w", encoding="utf-8") as f:
             json.dump(spec, f, indent=2)
         rerender_needed = True
