@@ -135,6 +135,25 @@
       "tiktok_url": "https://tiktok.com/@olven.tech/video/7724285563620166930",
       "youtube_title": "Speak in 20 Languages -> Instant AI Tasks on Android #Shorts",
       "make_dispatched": true
+    },
+    {
+      "campaign_key": "custom_09::09_edict_reveal_trailer",
+      "video_num": 9,
+      "slug": "09_edict_reveal_trailer",
+      "label": "EDICT Official Reveal Trailer (5 Platforms)",
+      "target_date_utc": "manual",
+      "published_at_utc": "2026-12-28T09:38:03Z",
+      "paused_platforms": [
+        "linkedin",
+        "instagram"
+      ],
+      "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/custom_campaign/09_edict_reveal_trailer.mp4",
+      "linkedin_url": "PAUSED",
+      "x_url": "https://twitter.com/olventech/status/2137482700109873399",
+      "threads_url": "https://www.threads.com/@olven_tech/post/DhfMeHmI2Q9",
+      "tiktok_url": "https://tiktok.com/@olven.tech/video/7724286390866889985",
+      "youtube_title": "EDICT: Stop Typing. Just Speak. (Official Reveal Trailer)",
+      "make_dispatched": true
     }
   ]
 }
