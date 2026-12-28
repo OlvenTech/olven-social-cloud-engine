@@ -59,6 +59,25 @@
       "tiktok_url": "https://tiktok.com/@olven.tech/video/7721856983724264722",
       "youtube_title": "The Claremont: Luxury NYC Sky-Residence Web Design #Shorts",
       "make_dispatched": true
+    },
+    {
+      "campaign_key": "custom_05::05_skuvo_launch_film",
+      "video_num": 5,
+      "slug": "05_skuvo_launch_film",
+      "label": "SKUVO Launch Film (5 Platforms)",
+      "target_date_utc": "manual",
+      "published_at_utc": "2026-12-28T09:00:59Z",
+      "paused_platforms": [
+        "linkedin",
+        "instagram"
+      ],
+      "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/custom_campaign/05_skuvo_launch_film.mp4",
+      "linkedin_url": "PAUSED",
+      "x_url": "https://twitter.com/olventech/status/2137473361982673015",
+      "threads_url": "https://www.threads.com/@olven_tech/post/DhfIOSrtisQ",
+      "tiktok_url": "https://tiktok.com/@olven.tech/video/7724276784044330260",
+      "youtube_title": "We Built SKUVO: Inventory, Production & Orders in One App #Shorts",
+      "make_dispatched": true
     }
   ]
 }
