@@ -78,6 +78,25 @@
       "tiktok_url": "https://tiktok.com/@olven.tech/video/7724276784044330260",
       "youtube_title": "We Built SKUVO: Inventory, Production & Orders in One App #Shorts",
       "make_dispatched": true
+    },
+    {
+      "campaign_key": "custom_06::06_introducing_skuvo",
+      "video_num": 6,
+      "slug": "06_introducing_skuvo",
+      "label": "Introducing SKUVO: From Sheet to Shipment (5 Platforms)",
+      "target_date_utc": "manual",
+      "published_at_utc": "2026-12-28T09:04:57Z",
+      "paused_platforms": [
+        "linkedin",
+        "instagram"
+      ],
+      "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/custom_campaign/06_introducing_skuvo.mp4",
+      "linkedin_url": "PAUSED",
+      "x_url": "https://twitter.com/olventech/status/2137474364043837577",
+      "threads_url": "https://www.threads.com/@olven_tech/post/DhfI0dDqZzm",
+      "tiktok_url": "https://tiktok.com/@olven.tech/video/7724277832125320500",
+      "youtube_title": "Introducing SKUVO: From Sheet to Shipment #Shorts",
+      "make_dispatched": true
     }
   ]
 }
