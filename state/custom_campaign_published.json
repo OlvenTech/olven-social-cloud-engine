@@ -116,6 +116,25 @@
       "tiktok_url": "https://tiktok.com/@olven.tech/video/7724284856611458322",
       "youtube_title": "EDICT: Voice-First AI Bubble Over Every Android App #Shorts",
       "make_dispatched": true
+    },
+    {
+      "campaign_key": "custom_08::08_edict_multilingual_demo",
+      "video_num": 8,
+      "slug": "08_edict_multilingual_demo",
+      "label": "EDICT 20-Language Live Demo (5 Platforms)",
+      "target_date_utc": "manual",
+      "published_at_utc": "2026-12-28T09:34:57Z",
+      "paused_platforms": [
+        "linkedin",
+        "instagram"
+      ],
+      "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/custom_campaign/08_edict_multilingual_demo.mp4",
+      "linkedin_url": "PAUSED",
+      "x_url": "https://twitter.com/olventech/status/2137481920501932291",
+      "threads_url": "https://www.threads.com/@olven_tech/post/DhfMHTdhLbX",
+      "tiktok_url": "https://tiktok.com/@olven.tech/video/7724285563620166930",
+      "youtube_title": "Speak in 20 Languages -> Instant AI Tasks on Android #Shorts",
+      "make_dispatched": true
     }
   ]
 }
