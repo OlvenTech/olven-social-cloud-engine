@@ -97,6 +97,25 @@
       "tiktok_url": "https://tiktok.com/@olven.tech/video/7724277832125320500",
       "youtube_title": "Introducing SKUVO: From Sheet to Shipment #Shorts",
       "make_dispatched": true
+    },
+    {
+      "campaign_key": "custom_07::07_edict_monochrome_vertical",
+      "video_num": 7,
+      "slug": "07_edict_monochrome_vertical",
+      "label": "EDICT Monochrome Showcase (5 Platforms)",
+      "target_date_utc": "manual",
+      "published_at_utc": "2026-12-28T09:31:40Z",
+      "paused_platforms": [
+        "linkedin",
+        "instagram"
+      ],
+      "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/custom_campaign/07_edict_monochrome_vertical.mp4",
+      "linkedin_url": "PAUSED",
+      "x_url": "https://twitter.com/olventech/status/2137481236238999594",
+      "threads_url": "https://www.threads.com/@olven_tech/post/DhfL0CUhnVL",
+      "tiktok_url": "https://tiktok.com/@olven.tech/video/7724284856611458322",
+      "youtube_title": "EDICT: Voice-First AI Bubble Over Every Android App #Shorts",
+      "make_dispatched": true
     }
   ]
 }
