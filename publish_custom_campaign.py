@@ -160,6 +160,10 @@ def main():
     tiktok_channel_id = os.environ.get("BUFFER_TIKTOK_CHANNEL_ID", "").strip()
 
     toggles = load_platform_toggles()
+    for sp in (entry.get("skip_platforms") or []):
+        sp_k = str(sp).strip().lower()
+        if sp_k in toggles:
+            toggles[sp_k] = False
     en_li = toggles["linkedin"]
     en_ig = toggles["instagram"]
     en_fb = toggles["facebook"]

@@ -51,7 +51,8 @@ jobs:
 
       - name: Purge jsDelivr CDN cache for custom campaign MP4s
         run: |
-          for f in 01_aphelion.mp4 02_caustic.mp4 03_solstice.mp4 04_the_claremont.mp4; do
+          for p in custom_campaign/*.mp4; do
+            f="$(basename "$p")"
             curl -fsSL "https://purge.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/custom_campaign/${f}" || true
           done
 
