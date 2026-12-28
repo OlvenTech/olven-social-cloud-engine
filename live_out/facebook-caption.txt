@@ -1,1 +1,3 @@
-granting autonomous ai agents raw API keys leads to unexpected live outages. system prompts fail under context shifts. enforcing policy proxies outside the agent ensures reliable cloud execution.
+Your AI agent will retry failed tool calls and trigger duplicate actions unless you write an explicit idempotency receipt first.
+
+At Olven Technologies, we build Skuvo and resilient full-stack systems designed for clean, predictable execution.

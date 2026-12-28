@@ -1,1 +1,1 @@
-granting autonomous agents cloud access requires external IAM guardrails. system prompts cannot reliably stop bad API calls during complex loops.
+AI agents default to at-least-once execution. Skip the idempotency receipt and one network timeout turns a clean workflow into duplicate database writes.

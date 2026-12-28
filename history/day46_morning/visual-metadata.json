@@ -1,0 +1,15 @@
+{
+  "version": "13.0",
+  "visual_archetype": "obsidian_emerald",
+  "scene_key": "obsidian_emerald",
+  "poster_layout": "obsidian_architecture_billboard",
+  "poster_style": "obsidian_architecture_billboard",
+  "craft_format": "was_white_ai_agents",
+  "video_format": "was_white_ai_agents",
+  "diagram_type": "white_hub_snap",
+  "visual_metaphor": "ai-agent-idempotency-receipts_was_white_ai_agents_obsidian_emerald",
+  "svg_fingerprint": "910f7d36a47b92ef",
+  "has_bespoke_svg": true,
+  "icon_scene": "white_hub_snap",
+  "content_pillar": "AI_ENGINEERING"
+}

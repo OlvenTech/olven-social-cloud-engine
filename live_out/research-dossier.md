@@ -1,27 +1,27 @@
-# Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 45 (Evening)`)
+# Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 46 (Morning)`)
 
-- **Execution Timestamp (PKT):** `2026-12-27 23:41:05 PKT`
-- **Generation Engine:** `LIVE_LLM:gemini-3.6-flash` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
-- **Content Pillar:** `DEVOPS_SCALE`
-- **Video Format:** `was_orbital_architecture` *(Opening world / archetype: `iso_prism_towers`)*
-- **Billboard World:** `alabaster_emerald` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*
-- **Episode:** `OLVEN STUDIO #45 (EVENING)` — *Why Prompt Boundaries Fail to Secure Autonomous AI Agents*
-- **Core Executive Takeaway:** *Enforce agent permissions outside prompt context to prevent live infrastructure failures.*
-- **YouTube Title:** `Why Prompt Rules Cannot Stop AI Cloud Deletions #Shorts`
-- **Source Signal:** *Securing AI Agents on AWS: Don't Trust the Prompt, Enforce Outside the Agent.*
+- **Execution Timestamp (PKT):** `2026-12-28 22:00:18 PKT`
+- **Generation Engine:** `LIVE_LLM:gemini-4-hydrogen` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
+- **Content Pillar:** `AI_ENGINEERING`
+- **Video Format:** `was_white_ai_agents` *(Opening world / archetype: `white_hub_snap`)*
+- **Billboard World:** `obsidian_emerald` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*
+- **Episode:** `OLVEN STUDIO #46 (MORNING)` — *Why AI Agents Fire Duplicate Actions On Timeout*
+- **Core Executive Takeaway:** *Enforce atomic idempotency receipts so agent retries never trigger duplicate state mutations.*
+- **YouTube Title:** `Why AI Agents Trigger Duplicate Actions #Shorts`
+- **Source Signal:** *Your agent is at-least-once by default, exactly-once is a receipt you have to write*
 - **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.
 
 ---
 
 ## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)
-- **[Dev.to Cloud] Securing AI Agents on AWS: Don't Trust the Prompt, Enforce Outside the Agent.** (craft_score=86.4) — https://dev.to/aws-builders/securing-ai-agents-on-aws-dont-trust-the-prompt-enforce-outside-the-agent-5a3e
-- **[Hacker News] Intel GPU D270: Software Ready for Evolving AI Models** (craft_score=86.0) — https://www.intel.com/content/www/us/en/newsroom/news/artificial-intelligence/gpu-d270-frontier-ai-models.html
-- **[Dev.to AI] I gave an AI agent delete rights in my AWS account. It went for prod 6 times.** (craft_score=74.3) — https://dev.to/sarvar_04/i-gave-an-ai-agent-delete-rights-in-my-aws-account-it-went-for-prod-6-times-15d0
-- **[Hacker News] Frontier AI arrives in laptop-sized open models approximately 11 months later** (craft_score=73.0) — https://epoch.ai/data-insights/laptop-open-models-eci-gap
-- **[Dev.to Cloud] Neon Branch per AI Agent Task: 20 Parallel Agents, Measured** (craft_score=70.7) — https://dev.to/devopsdaily/neon-branch-per-ai-agent-task-20-parallel-agents-measured-2h8i
-- **[Hacker News] Japan's word of the year is 'gyurareru', a term for losing your job to AI** (craft_score=67.8) — https://www.nippon.com/en/articles/-/58275
-- **[Hacker News] Nvidia's AI chips use 6–9% of world EUV capacity, up from 1% in 2023** (craft_score=59.0) — https://epoch.ai/data-insights/nvidia-euv-capacity-share
-- **[Dev.to Cloud] [AI in Action] Hosting a QRCode Monster Online Game on Google Cloud Platform: One Cloud Run Service and One Firestore** (craft_score=54.0) — https://dev.to/evanlin/ai-in-action-hosting-a-qrcode-monster-online-game-on-google-cloud-platform-one-cloud-run-service-1bbe
+- **[Dev.to AI] I gave an AI agent delete rights in my AWS account. It went for prod 6 times.** (craft_score=74.5) — https://dev.to/sarvar_04/i-gave-an-ai-agent-delete-rights-in-my-aws-account-it-went-for-prod-6-times-15d0
+- **[Hacker News] SomebodyGPT – Humans Replace AI** (craft_score=63.1) — https://somebodygpt.com/
+- **[Dev.to AI] Trying to Get Hired While AI Writes the Code?** (craft_score=54.5) — https://dev.to/codenewbie/trying-to-get-hired-while-ai-writes-the-code-2ad7
+- **[Hacker News] Doomerism is more exhausting than AI** (craft_score=49.5) — https://news.ycombinator.com/item?id=51089986
+- **[Dev.to AI] Why AI Makes Solo Devs Faster but Teams Slower** (craft_score=42.8) — https://dev.to/therealmrmumba/why-ai-makes-solo-devs-faster-but-teams-slower-17e7
+- **[Dev.to AI] Three Years of Trust in an Imperfect Human–AI Working Relationship** (craft_score=41.8) — https://dev.to/thethirdcup/three-years-of-trust-in-an-imperfect-human-ai-working-relationship-4o0m
+- **[Dev.to AI] Over 400 comments fixed my AI audit record** (craft_score=40.9) — https://dev.to/startupcafe/over-400-comments-fixed-my-ai-audit-record-2en7
+- **[Hacker News] Scientists found the missing nutrients bees need, boosting colonies up to 15x** (craft_score=40.6) — https://www.sciencedaily.com/releases/2026/12/261220203223.htm
 
 ---
 
