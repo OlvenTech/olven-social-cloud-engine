@@ -1,0 +1,1 @@
+Giving AI agents unconstrained cloud access leads straight to production risks. Enforce strict permissions and safe boundaries for reliable deployments.

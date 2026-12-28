@@ -1,15 +1,15 @@
 {
   "version": "13.0",
-  "visual_archetype": "obsidian_emerald",
-  "scene_key": "obsidian_emerald",
-  "poster_layout": "obsidian_architecture_billboard",
-  "poster_style": "obsidian_architecture_billboard",
-  "craft_format": "was_white_ai_agents",
-  "video_format": "was_white_ai_agents",
-  "diagram_type": "white_hub_snap",
-  "visual_metaphor": "ai-agent-idempotency-receipts_was_white_ai_agents_obsidian_emerald",
-  "svg_fingerprint": "910f7d36a47b92ef",
+  "visual_archetype": "alabaster_brass",
+  "scene_key": "alabaster_brass",
+  "poster_layout": "alabaster_portfolio_triptych",
+  "poster_style": "alabaster_portfolio_triptych",
+  "craft_format": "was_isometric_cloud",
+  "video_format": "was_isometric_cloud",
+  "diagram_type": "iso_db_cylinders",
+  "visual_metaphor": "ai-agent-delete-rights-aws-prod_was_isometric_cloud_alabaster_brass",
+  "svg_fingerprint": "f5810f210ee70ca9",
   "has_bespoke_svg": true,
-  "icon_scene": "white_hub_snap",
-  "content_pillar": "AI_ENGINEERING"
+  "icon_scene": "iso_db_cylinders",
+  "content_pillar": "CLOUD_SYSTEMS"
 }

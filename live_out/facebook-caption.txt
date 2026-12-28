@@ -1,3 +1,1 @@
-Your AI agent will retry failed tool calls and trigger duplicate actions unless you write an explicit idempotency receipt first.
-
-At Olven Technologies, we build Skuvo and resilient full-stack systems designed for clean, predictable execution.
+Giving AI agents unconstrained cloud access leads straight to production risks. Enforce strict permissions and safe boundaries for reliable deployments.
