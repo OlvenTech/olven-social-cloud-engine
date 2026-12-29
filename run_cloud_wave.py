@@ -172,7 +172,7 @@ def main():
         raise RuntimeError(f"3-Layer Quality Gate blocked {day_label} after {max_attempts} self-healing attempts.")
 
     reel_scope = "all active platforms" if media_type == "video" else "TikTok + YouTube Shorts (while active feed platforms get Mixed-Media Billboard Poster)"
-    print(f"[5/6] Rendering 18-22s 9:16 (1080x1920) 30fps Olven 16.0 Real-Time GLSL Optical Cinema [{spec.get('video_format')}] for {reel_scope}...", flush=True)
+    print(f"[5/6] Rendering 24-30s 9:16 (1080x1920) 30fps Olven 14.0 What-a-Story Motion Video [{spec.get('video_format')}] for {reel_scope}...", flush=True)
     os.environ["OLVEN_SEQ_INDEX"] = str(seq_index)
     subprocess.run(["node", str(BASE_DIR / "render_video.js"), str(spec_path), str(wave_dir)], check=True)
 
@@ -182,7 +182,7 @@ def main():
     for sc_img in wave_dir.glob("scene_*.jpg"):
         sc_img.unlink(missing_ok=True)
 
-    print(f"[6/6] Staging verified {day_label} ({media_type} + Olven 16.0 GLSL Cinema [{spec.get('video_format', 'was_white_ai_agents')}]) package into ./live_out/...")
+    print(f"[6/6] Staging verified {day_label} ({media_type} + Olven 14.0 [{spec.get('video_format', 'was_white_ai_agents')}]) package into ./live_out/...")
     stage_files = [
         "linkedin.png", "facebook.png", "instagram.png", "x.png",
         "linkedin-caption.txt", "facebook-caption.txt", "instagram-caption.txt",
@@ -236,7 +236,7 @@ def main():
         "diagram_type": spec.get("diagram_type", "white_hub_snap"),
         "content_pillar": spec.get("content_pillar", "AI_ENGINEERING"),
         "generation_mode": spec.get("generation_mode", "CURATED_WAS_14"),
-        "art_engine": "olven-16.0-glsl-optical-cinema",
+        "art_engine": spec.get("art_engine", "olven-14.0-what-a-story-motion-studio"),
         "source_signal": spec.get("source_signal", hn_top),
         "source_url": spec.get("source_url", "https://olventech.com"),
         "generated_at_utc": now_utc,
