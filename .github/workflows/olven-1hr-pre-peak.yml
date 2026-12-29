@@ -1,8 +1,8 @@
-name: Olven Tech 14.1 — High-Retention 19-25s Motion Studio (1x/Day Peak)
+name: Olven Tech 16.0 — Real-Time GLSL Optical Cinema Studio (1x/Day Peak)
 
 # Runs autonomously 1x/day at peak global slot on GitHub Actions ($0 API forever, honoring config/platform_toggles.json).
-# 1x/day cadence prevents YouTube Shorts burst throttling (0-view suppression), enforces strict source_url & theme cooldown,
-# concrete tool/number Frame-0 hooks, unique 50% midpoint auto-thumbnails, and locked 2.50s OV Olventech White Swash Outro.
+# Renders live WebGL/GLSL raymarched 3D worlds (Caustic RGB refraction, Aphelion black hole, Solstice volumetric sea,
+# Ferrofluid chrome, Obsidian Cathedral) + VisionOS glass HUD + safe-zone 64px subtitles + locked 2.00s OV Swash Outro.
 on:
   schedule:
     - cron: '23 13 * * *'  # 13:23 UTC = 06:23 PM PKT / 08:23 AM EST (Daily Peak Primary)
@@ -97,7 +97,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
 
-      - name: Execute Olven 14.0 What-a-Story Motion Studio + 4-Beat VO + Quality Gate
+      - name: Execute Olven 16.0 Real-Time GLSL Optical Cinema Studio + VO + Quality Gate
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
