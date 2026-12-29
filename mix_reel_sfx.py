@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
 """
-Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Audio Master (mix_reel_sfx.py)
+Olven Tech 17.0 — 3D Isometric Cinema Audio Master & Procedural Foley Engine (mix_reel_sfx.py)
 
-Engineered specifically for high YouTube Shorts & TikTok completion rate (75-95% APV):
-  - Tight 4-Beat Spoken Tech Narration (`vo_beat1`..`vo_beat4`, zero dead air -> 24-30s total!)
-    via ElevenLabs `/with-timestamps` (auto-falling back cleanly to premade Jessica cgSgspJ2msm6clMCkdW9
-    on `eleven_flash_v2_5` with millisecond word alignment).
-  - Emits 10 exact scene transition timestamps (`scenes[0..9]`, ~2.0-2.7s per visual scene) plus
-    locked `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro (`outro_start`).
-  - Seamless crossfade-looped energetic modern tech score sidechain-ducked (-60%) under voiceover
-    and faded to pure air cleanly before the Swash Outro.
-  - Scene-locked Mixkit foley (sub-bass opening hit, morph whooshes, air swashes, tactile UI clicks)
-    mastered to 48 kHz stereo -14 LUFS / -1.0 dBTP.
+Key Guarantees:
+  - 9-Track Non-Repeating Studio Music Pool: rotates across all 9 distinct background scores
+    and persists `recent_music_tracks` in `state/topic_memory.json` so no two consecutive videos
+    (or any video within the last 6 waves) ever repeat the same background track.
+  - Zero High-Pitched "Shreeep" Whooshes: air_swash / whoosh_swash completely removed. Uses
+    custom 48kHz procedural cinema foley synthesized in NumPy (deep sub-bass thumps, 12 steel
+    vault ratchet clicks, warm cotton paper-rip swipe, heavy rubber ink stamp slams, crystalline
+    shield deflect pings, and warm Dmaj9 felt-bell harmonic resolution).
+  - Broadcast Shure SM7B EQ Voiceover: ElevenLabs `/with-timestamps` primary (when ELEVENLABS_API_KEY
+    is configured) with automatic neural `edge-tts` fallback (`en-US-AndrewMultilingualNeural`,
+    WordBoundary) so automated waves are NEVER silent.
+  - Exact Punctuated Word-Synced Captions: aligns WordBoundary / ElevenLabs character timings
+    back onto original script punctuation so captions NEVER merge across sentence endings.
+  - Supports full 6-Act Cloud-Codes/KodeKloud deep breakdowns (~46-64s) AND legacy 4-beat specs.
 """
+import asyncio
 import base64
 import json
 import os
@@ -24,16 +29,20 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
+
 import numpy as np
 
 SR = 48000
-OUTRO_DUR = 2.00  # Crisp 2.00s OV Olventech Pure White Liquid Swash Outro (zero end-screen drop-off!)
-VO_TEMPO = 1.07   # Energetic modern creator pacing (+7% crispness without pitch distortion)
+OUTRO_DUR = 1.85
+VO_TEMPO_ELEVEN = 1.09
+EDGE_TTS_RATE = "+15%"
 BASE_DIR = Path(__file__).resolve().parent
 SFX_DIR = BASE_DIR / "assets" / "sfx"
 MUSIC_DIR = BASE_DIR / "assets" / "music"
+TOPIC_MEMORY_FILE = BASE_DIR / "state" / "topic_memory.json"
+
 KRISTEN_VOICE_ID = "XZUXLIpE3dqJ9aCZUj2R"
-PREMADE_FEMALE_FALLBACK_ID = "cgSgspJ2msm6clMCkdW9"  # Jessica — upbeat, crisp commercial voice
+PREMADE_FEMALE_FALLBACK_ID = "cgSgspJ2msm6clMCkdW9"
 FREE_TIER_FLASH_MODEL_ID = "eleven_flash_v2_5"
 DEFAULT_VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", KRISTEN_VOICE_ID).strip() or KRISTEN_VOICE_ID
 DEFAULT_MODEL_ID = os.environ.get("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2").strip() or "eleven_multilingual_v2"
@@ -41,6 +50,82 @@ _EXPLICIT_MODEL_ENV = bool(os.environ.get("ELEVENLABS_MODEL_ID", "").strip())
 _ACTIVE_VOICE_ID = DEFAULT_VOICE_ID
 _ACTIVE_MODEL_ID = DEFAULT_MODEL_ID
 _TRIED_LIBRARY_ADD = False
+
+# All 9 distinct studio music beds — curated alternating moods so every wave sounds genuinely fresh!
+MUSIC_POOL_9: list[tuple[Path, str]] = [
+    (MUSIC_DIR / "nyc_felt_piano_mvt1.mp3", "NYC Felt Piano Mvt 1"),
+    (MUSIC_DIR / "zine_tokyo_jazzhop_mint.mp3", "Tokyo Jazz-Hop Mint"),
+    (MUSIC_DIR / "zine_midnight_groove_neon.mp3", "Midnight Groove"),
+    (MUSIC_DIR / "nyc_felt_piano_mvt2.mp3", "NYC Felt Piano Mvt 2"),
+    (MUSIC_DIR / "zine_bossa_studio_wink.mp3", "Editorial Studio Bossa"),
+    (SFX_DIR / "bed_deep_urban.mp3", "Deep Urban Pulse"),
+    (MUSIC_DIR / "zine_lofi_rhodes_coffee.mp3", "Lo-Fi Rhodes Studio"),
+    (MUSIC_DIR / "nyc_felt_piano_mvt3.mp3", "NYC Felt Piano Mvt 3"),
+    (MUSIC_DIR / "zine_vulf_indie_funk.mp3", "Indie Funk Momentum"),
+]
+
+# Broadcast Shure SM7B EQ chain for warm, studio-mic vocal presence
+SM7B_EQ = (
+    "highpass=f=80,"
+    "equalizer=f=160:width_type=o:width=1.2:g=2.0,"
+    "equalizer=f=3200:width_type=o:width=1.4:g=1.8,"
+    "acompressor=threshold=-16dB:ratio=2.6:attack=4:release=55:makeup=1.8"
+)
+
+
+def _stereo_from_mono(mono: np.ndarray) -> np.ndarray:
+    x = np.clip(mono.astype(np.float32), -0.98, 0.98)
+    return np.stack([x, x], axis=-1)
+
+
+def synth_procedural_foley() -> dict[str, np.ndarray]:
+    """Generate clean 48kHz studio cinema foley in pure NumPy (ZERO harsh whoosh/shreeep!)."""
+    rng = np.random.default_rng(2026)
+    out: dict[str, np.ndarray] = {}
+
+    # 1. Deep cinema sub-bass impact thump (68Hz -> 30Hz)
+    t = np.linspace(0, 0.42, int(SR * 0.42), endpoint=False)
+    freq = 68.0 * np.exp(-t * 7.5) + 30.0
+    phase = 2.0 * np.pi * np.cumsum(freq) / SR
+    env = np.exp(-t * 9.0) * (1.0 - np.exp(-t * 280.0))
+    out["sub_thump"] = _stereo_from_mono((np.sin(phase) * 0.85 + np.sin(phase * 2.0) * 0.18) * env)
+
+    # 2. Precision mechanical steel vault ratchet tick
+    t = np.linspace(0, 0.08, int(SR * 0.08), endpoint=False)
+    tick = (
+        0.45 * np.sin(2.0 * np.pi * 1120.0 * t) * np.exp(-t * 95.0)
+        + 0.35 * np.sin(2.0 * np.pi * 2480.0 * t) * np.exp(-t * 140.0)
+        + 0.22 * rng.normal(0.0, 1.0, len(t)) * np.exp(-t * 220.0)
+    )
+    out["vault_tick"] = _stereo_from_mono(tick * 0.72)
+
+    # 3. Tactile warm cotton paper-rip swipe (band-limited, ZERO shrill whistle!)
+    t = np.linspace(0, 0.28, int(SR * 0.28), endpoint=False)
+    raw = rng.normal(0.0, 1.0, len(t))
+    warm = np.convolve(raw, np.ones(12) / 12.0, mode="same") - np.convolve(raw, np.ones(42) / 42.0, mode="same")
+    env = (np.sin(np.pi * (t / 0.28)) ** 1.4) * (0.7 + 0.3 * np.sin(2.0 * np.pi * 28.0 * t))
+    out["paper_rip"] = _stereo_from_mono(warm * env * 1.75)
+
+    # 4. Heavy rubber ink stamp slam (low punch + crisp paper slap)
+    t = np.linspace(0, 0.24, int(SR * 0.24), endpoint=False)
+    body = np.sin(2.0 * np.pi * (115.0 * np.exp(-t * 14.0) + 42.0) * t) * np.exp(-t * 18.0)
+    slap = np.convolve(rng.normal(0.0, 1.0, len(t)), np.ones(10) / 10.0, mode="same") * np.exp(-t * 95.0) * 0.55
+    out["stamp_slam"] = _stereo_from_mono((body * 0.8 + slap) * 0.85)
+
+    # 5. Subtle crystalline shield deflect ping
+    t = np.linspace(0, 0.16, int(SR * 0.16), endpoint=False)
+    ping = (0.55 * np.sin(2.0 * np.pi * 660.0 * t) + 0.28 * np.sin(2.0 * np.pi * 990.0 * t)) * np.exp(-t * 30.0) * (1.0 - np.exp(-t * 400.0))
+    out["shield_ping"] = _stereo_from_mono(ping * 0.65)
+
+    # 6. Warm Apple/studio Dmaj9 felt bell resolution chord
+    t = np.linspace(0, 1.35, int(SR * 1.35), endpoint=False)
+    chord = np.zeros_like(t)
+    for i, f in enumerate([293.66, 369.99, 440.00, 554.37, 659.25]):
+        chord += (0.24 / (1.0 + 0.2 * i)) * np.sin(2.0 * np.pi * f * t) * np.exp(-t * (2.2 + i * 0.35))
+    chord *= (1.0 - np.exp(-t * 45.0))
+    out["resolve_chord"] = _stereo_from_mono(chord * 0.80)
+
+    return out
 
 
 def load_stereo_with_trim_offset(fp: Path, trim_silence=True, thresh=0.025, max_dur=None, fade_in=0.005, fade_out=0.03, af=None):
@@ -90,12 +175,24 @@ def load_stereo(fp: Path, trim_silence=True, thresh=0.025, max_dur=None, fade_in
     return x
 
 
-def load_looped_bed(fp: Path, target_dur: float, fade_in: float = 0.35, fade_out: float = 0.55, af: str | None = None) -> np.ndarray:
-    """Seamlessly crossfade-loops an upbeat tech score across any video duration."""
+def load_looped_bed(
+    fp: Path,
+    target_dur: float,
+    start_offset_sec: float = 0.0,
+    fade_in: float = 0.35,
+    fade_out: float = 0.65,
+    af: str | None = None,
+) -> np.ndarray:
+    """Seamlessly crossfade-loops a music track with optional start-offset variation."""
     raw = load_stereo(fp, trim_silence=False, max_dur=None, fade_in=0.01, fade_out=0.01, af=af)
     target_n = max(1, int(round(target_dur * SR)))
     if len(raw) < SR:
         return np.zeros((target_n, 2), dtype=np.float32)
+
+    # Rotate starting phrase cleanly by start_offset_sec so even returning tracks open fresh
+    if start_offset_sec > 0.5 and len(raw) > int((start_offset_sec + 4.0) * SR):
+        off_n = int(start_offset_sec * SR) % len(raw)
+        raw = np.concatenate([raw[off_n:], raw[:off_n]], axis=0)
 
     out = np.zeros((target_n, 2), dtype=np.float32)
     xf = min(int(0.85 * SR), len(raw) // 4)
@@ -178,76 +275,100 @@ def _alignment_to_words(alignment: dict) -> list[dict]:
     chars = alignment.get("characters") or []
     starts = alignment.get("character_start_times_seconds") or []
     ends = alignment.get("character_end_times_seconds") or []
-    n = min(len(chars), len(starts), len(ends))
-    if n == 0:
-        return []
     words: list[dict] = []
-    buf = []
+    cur = ""
     w_start = None
     w_end = None
-    for i in range(n):
-        ch = chars[i]
+    for ch, s, e in zip(chars, starts, ends):
         if ch.isspace():
-            if buf:
-                words.append({"word": "".join(buf), "start": float(w_start), "end": float(w_end)})
-                buf = []
-                w_start = None
-                w_end = None
+            if cur.strip():
+                words.append({"word": cur.strip(), "start": float(w_start), "end": float(w_end)})
+            cur = ""
+            w_start = None
+            w_end = None
         else:
             if w_start is None:
-                w_start = starts[i]
-            w_end = ends[i]
-            buf.append(ch)
-    if buf:
-        words.append({"word": "".join(buf), "start": float(w_start), "end": float(w_end)})
+                w_start = s
+            cur += ch
+            w_end = e
+    if cur.strip() and w_start is not None:
+        words.append({"word": cur.strip(), "start": float(w_start), "end": float(w_end)})
     return words
 
 
-def _fallback_word_timings(text: str, dur: float) -> list[dict]:
-    tokens = [t.strip() for t in re.split(r"\s+", (text or "").strip()) if t.strip()]
+def _align_punctuation(script_text: str, raw_words: list[dict], total_dur: float) -> list[dict]:
+    """Map word timings back onto punctuated script tokens so captions break cleanly at '.', '?', '!'."""
+    tokens = [tok for tok in re.split(r"\s+", (script_text or "").strip()) if tok]
     if not tokens:
         return []
-    weights = [
-        max(1.0, len(re.sub(r"[^a-zA-Z0-9]", "", t)) * 0.45 + (0.6 if t.endswith((".", "?", "!", ",")) else 0.0))
-        for t in tokens
-    ]
-    total_w = sum(weights) or 1.0
-    t_cur = 0.0
-    out = []
-    for tok, w in zip(tokens, weights):
-        span = dur * (w / total_w)
-        out.append({"word": tok, "start": round(t_cur, 3), "end": round(t_cur + span, 3)})
-        t_cur += span
-    return out
+    if not raw_words:
+        weights = [
+            max(2.0, float(len(re.sub(r"[^a-zA-Z0-9]", "", tok))))
+            + (3.0 if tok.endswith((".", "?", "!")) else (1.5 if tok.endswith(",") else 0.0))
+            for tok in tokens
+        ]
+        tot_w = sum(weights) or 1.0
+        usable = max(0.2, total_dur - 0.08)
+        cur = 0.03
+        out = []
+        for tok, w in zip(tokens, weights):
+            wdur = usable * (w / tot_w)
+            out.append({"word": tok, "start": round(cur, 3), "end": round(cur + max(0.08, wdur - 0.015), 3)})
+            cur += wdur
+        return out
+
+    def norm(s: str) -> str:
+        return re.sub(r"[^a-z0-9]", "", s.lower())
+
+    aligned: list[dict] = []
+    ri = 0
+    for stok in tokens:
+        sn = norm(stok)
+        if ri < len(raw_words):
+            s_t = float(raw_words[ri]["start"])
+            e_t = float(raw_words[ri]["end"])
+            rn = norm(raw_words[ri]["word"])
+            ri += 1
+            while ri < len(raw_words) and len(rn) < len(sn) and sn.startswith(rn):
+                rn += norm(raw_words[ri]["word"])
+                e_t = float(raw_words[ri]["end"])
+                ri += 1
+            aligned.append({"word": stok, "start": round(s_t, 3), "end": round(max(s_t + 0.06, e_t), 3)})
+        else:
+            prev_e = aligned[-1]["end"] if aligned else 0.04
+            aligned.append({"word": stok, "start": round(prev_e + 0.02, 3), "end": round(min(total_dur, prev_e + 0.16), 3)})
+    return aligned
 
 
 def _post_elevenlabs_with_timestamps(api_key: str, voice_id: str, payload: dict, dst: Path) -> tuple[bool, list[dict]]:
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?output_format=mp3_44100_128"
     req = urllib.request.Request(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?output_format=mp3_44100_128",
+        url,
         data=json.dumps(payload).encode("utf-8"),
         headers={"xi-api-key": api_key, "Content-Type": "application/json", "Accept": "application/json"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=35) as r:
-        data = json.loads(r.read().decode("utf-8"))
-    b64_audio = data.get("audio_base64")
-    if not b64_audio:
+    with urllib.request.urlopen(req, timeout=45) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+    b64 = data.get("audio_base64")
+    if not b64:
         return False, []
-    dst.write_bytes(base64.b64decode(b64_audio))
+    dst.write_bytes(base64.b64decode(b64))
     align = data.get("normalized_alignment") or data.get("alignment") or {}
-    return (dst.exists() and dst.stat().st_size > 1500), _alignment_to_words(align)
+    return True, _alignment_to_words(align)
 
 
 def _post_elevenlabs_tts(api_key: str, voice_id: str, payload: dict, dst: Path) -> bool:
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128"
     req = urllib.request.Request(
-        f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}?output_format=mp3_44100_128",
+        url,
         data=json.dumps(payload).encode("utf-8"),
         headers={"xi-api-key": api_key, "Content-Type": "application/json", "Accept": "audio/mpeg"},
         method="POST",
     )
-    with urllib.request.urlopen(req, timeout=30) as r:
-        dst.write_bytes(r.read())
-    return dst.exists() and dst.stat().st_size > 1500
+    with urllib.request.urlopen(req, timeout=45) as resp:
+        dst.write_bytes(resp.read())
+    return True
 
 
 def synth_elevenlabs_clip_with_words(
@@ -262,127 +383,186 @@ def synth_elevenlabs_clip_with_words(
     if not api_key or not text.strip():
         return False, []
 
-    payload = {
-        "text": text.strip(),
-        "model_id": _ACTIVE_MODEL_ID,
-        "voice_settings": {
-            "stability": 0.56,
-            "similarity_boost": 0.80,
-            "style": 0.16,
-            "use_speaker_boost": True,
-        },
-    }
-    if prev_text:
-        payload["previous_text"] = prev_text.strip()
-    if next_text:
-        payload["next_text"] = next_text.strip()
+    def _build_payload(model_id: str) -> dict:
+        p = {
+            "text": text.strip(),
+            "model_id": model_id,
+            "voice_settings": {
+                "stability": 0.44,
+                "similarity_boost": 0.80,
+                "style": 0.24,
+                "use_speaker_boost": True,
+            },
+        }
+        if prev_text:
+            p["previous_text"] = prev_text.strip()
+        if next_text:
+            p["next_text"] = next_text.strip()
+        return p
 
     def _try_call(vid: str) -> tuple[bool, list[dict]]:
-        if want_timestamps:
+        global _ACTIVE_MODEL_ID
+        models = [_ACTIVE_MODEL_ID]
+        if not _EXPLICIT_MODEL_ENV and FREE_TIER_FLASH_MODEL_ID not in models:
+            models.append(FREE_TIER_FLASH_MODEL_ID)
+        for mid in models:
+            payload = _build_payload(mid)
             try:
-                return _post_elevenlabs_with_timestamps(api_key, vid, payload, dst)
-            except urllib.error.HTTPError as he_ts:
-                if he_ts.code in (402, 403, 404):
-                    raise
-        ok = _post_elevenlabs_tts(api_key, vid, payload, dst)
-        return ok, []
+                if want_timestamps:
+                    ok, words = _post_elevenlabs_with_timestamps(api_key, vid, payload, dst)
+                    if ok:
+                        _ACTIVE_MODEL_ID = mid
+                        return True, words
+                _post_elevenlabs_tts(api_key, vid, payload, dst)
+                _ACTIVE_MODEL_ID = mid
+                return True, []
+            except urllib.error.HTTPError as e:
+                err_body = ""
+                try:
+                    err_body = e.read().decode("utf-8", errors="ignore")[:220]
+                except Exception:
+                    pass
+                print(f"[ElevenLabs HTTP {e.code} voice={vid} model={mid}] {err_body}", flush=True)
+                if e.code == 402 and mid != FREE_TIER_FLASH_MODEL_ID:
+                    continue
+                if e.code in (401, 402, 404):
+                    return False, []
+            except Exception as e:
+                print(f"[ElevenLabs err voice={vid} model={mid}] {e}", flush=True)
+        return False, []
+
+    ok, words = _try_call(_ACTIVE_VOICE_ID)
+    if ok:
+        return True, words
+    if _ACTIVE_VOICE_ID == KRISTEN_VOICE_ID and _try_add_library_voice(api_key, KRISTEN_VOICE_ID):
+        ok, words = _try_call(KRISTEN_VOICE_ID)
+        if ok:
+            return True, words
+    if _ACTIVE_VOICE_ID != PREMADE_FEMALE_FALLBACK_ID:
+        ok, words = _try_call(PREMADE_FEMALE_FALLBACK_ID)
+        if ok:
+            _ACTIVE_VOICE_ID = PREMADE_FEMALE_FALLBACK_ID
+            return True, words
+    return False, []
+
+
+def synth_edge_tts_clip_with_words(text: str, dst: Path) -> tuple[bool, list[dict]]:
+    """High-craft neural voiceover fallback via Microsoft Edge Neural TTS (free, WordBoundary sync)."""
+    try:
+        import edge_tts  # type: ignore
+    except Exception:
+        return False, []
+
+    async def _run() -> tuple[bool, list[dict]]:
+        voices = ["en-US-AndrewMultilingualNeural", "en-US-GuyNeural", "en-US-ChristopherNeural"]
+        for attempt in range(4):
+            v = voices[min(attempt, len(voices) - 1)]
+            try:
+                try:
+                    comm = edge_tts.Communicate(text.strip(), voice=v, rate=EDGE_TTS_RATE, boundary="WordBoundary")
+                except TypeError:
+                    comm = edge_tts.Communicate(text.strip(), voice=v, rate=EDGE_TTS_RATE)
+                raw_words: list[dict] = []
+                chunks: list[bytes] = []
+                async for chunk in comm.stream():
+                    if chunk["type"] == "audio":
+                        chunks.append(chunk["data"])
+                    elif chunk["type"] == "WordBoundary":
+                        raw_words.append({
+                            "word": chunk["text"],
+                            "start": chunk["offset"] / 1e7,
+                            "end": (chunk["offset"] + max(800_000, chunk["duration"])) / 1e7,
+                        })
+                if chunks:
+                    dst.write_bytes(b"".join(chunks))
+                    return True, raw_words
+            except Exception as exc:
+                print(f"[edge-tts retry {attempt+1}/4 voice={v}] {exc}", flush=True)
+                await asyncio.sleep(0.8 + attempt * 0.6)
+        return False, []
 
     try:
-        return _try_call(_ACTIVE_VOICE_ID)
-    except urllib.error.HTTPError as he:
-        err_body = ""
-        try:
-            err_body = he.read().decode("utf-8", errors="ignore")[:220]
-        except Exception:
-            pass
-        if he.code == 404 and _try_add_library_voice(api_key, _ACTIVE_VOICE_ID):
-            try:
-                return _try_call(_ACTIVE_VOICE_ID)
-            except Exception:
-                pass
-        if he.code in (402, 403, 404) and _ACTIVE_VOICE_ID != PREMADE_FEMALE_FALLBACK_ID:
-            if not _EXPLICIT_MODEL_ENV:
-                _ACTIVE_MODEL_ID = FREE_TIER_FLASH_MODEL_ID
-                payload["model_id"] = _ACTIVE_MODEL_ID
-            print(
-                f"  [ElevenLabs VO] Switching to premade voice '{PREMADE_FEMALE_FALLBACK_ID}' (Jessica) "
-                f"on '{_ACTIVE_MODEL_ID}' (HTTP {he.code}: {err_body[:90]}).",
-                flush=True,
-            )
-            _ACTIVE_VOICE_ID = PREMADE_FEMALE_FALLBACK_ID
-            try:
-                return _try_call(_ACTIVE_VOICE_ID)
-            except Exception as fb_exc:
-                print(f"  [ElevenLabs VO WARN] Fallback voice failed ({fb_exc}).", flush=True)
-                return False, []
-        print(f"  [ElevenLabs VO WARN] HTTP {he.code} synthesizing clip ({err_body}); continuing cleanly.", flush=True)
-        return False, []
+        return asyncio.run(_run())
     except Exception as exc:
-        print(f"  [ElevenLabs VO WARN] Could not synthesize clip ({exc}); continuing cleanly.", flush=True)
+        print(f"[edge-tts fallback error] {exc}", flush=True)
         return False, []
 
 
-def synth_elevenlabs_clip(api_key: str, text: str, dst: Path, prev_text: str | None = None, next_text: str | None = None) -> bool:
-    ok, _ = synth_elevenlabs_clip_with_words(api_key, text, dst, prev_text, next_text, want_timestamps=False)
-    return ok
-
-
-def _group_words_to_cues(words: list[dict], max_words: int = 3, max_chars: int = 22) -> list[dict]:
+def _group_words_to_cues(words: list[dict], max_words: int = 3, max_chars: int = 19) -> list[dict]:
+    """Group punctuated words into crisp 1-3 word broadcast captions that NEVER cross sentence endings."""
     cues: list[dict] = []
-    i = 0
-    while i < len(words):
-        chunk = []
-        char_len = 0
-        while i < len(words) and len(chunk) < max_words:
-            w = words[i]
-            wlen = len(w["word"])
-            if chunk and (char_len + 1 + wlen) > max_chars:
-                break
-            chunk.append(w)
-            char_len += wlen + (1 if len(chunk) > 1 else 0)
-            i += 1
-            if len(chunk) >= 2 and w["word"].endswith((".", "?", "!")):
-                break
-        if chunk:
+    buf: list[dict] = []
+    for w in words:
+        tok = w["word"]
+        buf.append({"word": tok, "start": round(float(w["start"]), 3), "end": round(float(w["end"]), 3)})
+        hard_break = tok.endswith((".", "?", "!"))
+        soft_break = tok.endswith(",")
+        char_len = sum(len(x["word"]) + 1 for x in buf)
+        if hard_break or (soft_break and len(buf) >= 2) or len(buf) >= max_words or char_len >= max_chars:
             cues.append({
-                "start": round(chunk[0]["start"], 3),
-                "end": round(chunk[-1]["end"] + 0.07, 3),
-                "words": [
-                    {"word": x["word"], "start": round(x["start"], 3), "end": round(x["end"], 3)}
-                    for x in chunk
-                ],
+                "start": buf[0]["start"],
+                "end": round(buf[-1]["end"] + (0.04 if hard_break else 0.05), 3),
+                "words": buf,
             })
+            buf = []
+    if buf:
+        cues.append({"start": buf[0]["start"], "end": round(buf[-1]["end"] + 0.10, 3), "words": buf})
+    for i in range(len(cues) - 1):
+        if cues[i]["end"] > cues[i + 1]["start"] - 0.01:
+            cues[i]["end"] = max(cues[i]["start"] + 0.08, round(cues[i + 1]["start"] - 0.01, 3))
     return cues
 
 
-def _choose_music_bed(video_format: str, seq_index: int = 0) -> Path:
-    candidates_by_fmt = {
-        "was_white_ai_agents": [
-            MUSIC_DIR / "zine_tokyo_jazzhop_mint.mp3",
-            MUSIC_DIR / "zine_vulf_indie_funk.mp3",
-            MUSIC_DIR / "zine_midnight_groove_neon.mp3",
-        ],
-        "was_isometric_cloud": [
-            MUSIC_DIR / "zine_midnight_groove_neon.mp3",
-            SFX_DIR / "bed_deep_urban.mp3",
-        ],
-        "was_3d_telemetry_apm": [
-            SFX_DIR / "bed_deep_urban.mp3",
-            MUSIC_DIR / "zine_midnight_groove_neon.mp3",
-        ],
-        "was_orbital_architecture": [
-            MUSIC_DIR / "zine_midnight_groove_neon.mp3",
-            MUSIC_DIR / "zine_tokyo_jazzhop_mint.mp3",
-        ],
-        "agency_sizzle_fast": [
-            MUSIC_DIR / "zine_vulf_indie_funk.mp3",
-            MUSIC_DIR / "zine_midnight_groove_neon.mp3",
-        ],
-    }
-    pool = [p for p in candidates_by_fmt.get(video_format, [MUSIC_DIR / "zine_midnight_groove_neon.mp3"]) if p.exists()]
-    if pool:
-        return pool[int(seq_index) % len(pool)]
-    return SFX_DIR / "bed_deep_urban.mp3"
+def _load_recent_music_tracks() -> list[str]:
+    try:
+        if TOPIC_MEMORY_FILE.exists():
+            mem = json.loads(TOPIC_MEMORY_FILE.read_text(encoding="utf-8"))
+            rec = mem.get("recent_music_tracks")
+            if isinstance(rec, list):
+                return [str(x) for x in rec]
+    except Exception:
+        pass
+    return []
+
+
+def _record_music_track(track_name: str) -> None:
+    """Persist last used music track to state/topic_memory.json so no two waves ever repeat music."""
+    if os.environ.get("OLVEN_NO_MEMORY_WRITE") == "1":
+        return
+    try:
+        mem = {}
+        if TOPIC_MEMORY_FILE.exists():
+            mem = json.loads(TOPIC_MEMORY_FILE.read_text(encoding="utf-8"))
+        rec = [str(x) for x in mem.get("recent_music_tracks", []) if x != track_name]
+        rec.append(track_name)
+        mem["recent_music_tracks"] = rec[-12:]
+        TOPIC_MEMORY_FILE.parent.mkdir(parents=True, exist_ok=True)
+        TOPIC_MEMORY_FILE.write_text(json.dumps(mem, indent=2, ensure_ascii=False), encoding="utf-8")
+    except Exception:
+        pass
+
+
+def _choose_music_bed(seq_index: int = 0) -> tuple[Path, str, float]:
+    """
+    Pick a genuinely varied background music track across all 9 studio scores.
+    Strictly excludes the last 6 used tracks stored in state/topic_memory.json!
+    Also varies the starting offset (0s / 5s / 11s) across cycles for extra musical freshness.
+    """
+    available = [(p, lbl) for p, lbl in MUSIC_POOL_9 if p.exists()]
+    if not available:
+        return SFX_DIR / "bed_deep_urban.mp3", "Deep Urban Pulse", 0.0
+
+    recent = _load_recent_music_tracks()
+    win = max(1, len(available) - 1)
+    cooldown = set(recent[-win:])  # Play ALL 9 unique studio tracks before repeating any track!
+    fresh = [(p, lbl) for p, lbl in available if p.name not in cooldown]
+    pool = fresh if fresh else [x for x in available if x[0].name != (recent[-1] if recent else "")] or available
+
+    pick_idx = abs(int(seq_index)) % len(pool)
+    chosen_path, chosen_label = pool[pick_idx]
+    offset_choices = [0.0, 5.5, 11.0]
+    start_offset = offset_choices[(abs(int(seq_index)) // max(1, len(available))) % len(offset_choices)]
+    return chosen_path, chosen_label, start_offset
 
 
 def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
@@ -391,30 +571,46 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
         spec.get("video_format")
         or spec.get("craft_format")
         or rs.get("video_format")
-        or "was_white_ai_agents"
+        or "was_isometric_cloud"
     )
-    seq_index = int(spec.get("seq_index", 0) or 0)
+    seq_index = int(spec.get("seq_index", os.environ.get("OLVEN_SEQ_INDEX", 0)) or 0)
 
-    default_beats = [
-        "Ever notice how software looks great in a demo, then quietly stalls the moment real traffic hits?",
-        "Disconnected databases, blind retry loops, and brittle scripts pile up until teams spend hours fixing drift by hand.",
-        "Replacing patchwork glue with one event-driven hub and real-time telemetry catches every bottleneck in seconds.",
-        "At Olven Technologies, we build clean custom platforms, AI workflows, and cloud systems engineered to scale.",
-    ]
-    beat_texts = [(rs.get(f"vo_beat{i+1}") or default_beats[i]).strip() for i in range(4)]
-    t_outro = (rs.get("vo_outro") or "Olven Tech. Built clean.").strip()
+    # Support full 6-Act Cloud-Codes/KodeKloud deep breakdown OR legacy 4-beat specs cleanly!
+    has_6_acts = bool((rs.get("vo_beat5") or "").strip() and (rs.get("vo_beat6") or "").strip())
+    if has_6_acts:
+        beat_texts = [(rs.get(f"vo_beat{i+1}") or "").strip() for i in range(6)]
+        act_ids = ["act1_siege", "act2_mechanism", "act3_bottleneck", "act4_catch", "act5_defense", "act6_close"]
+        default_durs = [7.8, 9.2, 8.0, 9.8, 11.5, 4.4]
+        min_durs = [4.2, 4.8, 4.5, 5.5, 6.2, 3.0]
+        pads_after = [0.14, 0.14, 0.16, 0.16, 0.16, 0.28]
+    else:
+        default_4 = [
+            "Fifty thousand bots hit your login page with wrong passwords. Every one gets rejected, yet your real buyers get locked out too.",
+            "Good security runs bcrypt at two hundred fifty milliseconds per check. Four cores lock solid at sixteen logins a second while requests pile up.",
+            "Auto-scaling hands attackers an eighteen thousand dollar cloud bill, and blocking one IP breaks against ten thousand rotating residential addresses.",
+            "Real teams put a token bucket at the edge, add per-account backoff, and isolate auth workers. Is your auth worker isolated?",
+        ]
+        raw4 = [(rs.get(f"vo_beat{i+1}") or default_4[i]).strip() for i in range(4)]
+        # Map 4 beats cleanly into 6 acts by splitting middle beats or keeping 4 spoken beats mapped to 6 visual acts
+        beat_texts = raw4
+        act_ids = ["beat1", "beat2", "beat3", "beat4"]
+        default_durs = [4.6, 5.4, 5.6, 4.4]
+        min_durs = [3.2, 3.6, 3.8, 3.0]
+        pads_after = [0.12, 0.14, 0.14, 0.22]
 
+    num_beats = len(beat_texts)
     api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
-    vo_clips: list[np.ndarray | None] = [None] * 4
-    vo_words_local: list[list[dict]] = [[] for _ in range(4)]
-    outro_clip: np.ndarray | None = None
+    vo_clips: list[np.ndarray | None] = [None] * num_beats
+    vo_words_local: list[list[dict]] = [[] for _ in range(num_beats)]
+    vo_engine = "none"
 
-    with tempfile.TemporaryDirectory(prefix="olven15_vo_") as tmp:
+    with tempfile.TemporaryDirectory(prefix="olven17_vo_") as tmp:
         tmp_dir = Path(tmp)
+        # 1. Try ElevenLabs first when API key is present
         if api_key:
-            for idx in range(4):
+            for idx in range(num_beats):
                 prv = beat_texts[idx - 1] if idx > 0 else None
-                nxt = beat_texts[idx + 1] if idx < 3 else t_outro
+                nxt = beat_texts[idx + 1] if idx < num_beats - 1 else None
                 p = tmp_dir / f"vo_{idx}.mp3"
                 ok, words = synth_elevenlabs_clip_with_words(api_key, beat_texts[idx], p, prv, nxt, want_timestamps=True)
                 if ok:
@@ -424,121 +620,133 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
                         thresh=0.02,
                         fade_in=0.008,
                         fade_out=0.028,
-                        af=f"atempo={VO_TEMPO:.2f}",
+                        af=f"{SM7B_EQ},atempo={VO_TEMPO_ELEVEN:.2f}",
                     )
                     vo_clips[idx] = clip
                     clip_dur = len(clip) / float(SR)
-                    if words:
-                        shifted = []
-                        for w in words:
-                            ws = max(0.0, (w["start"] / VO_TEMPO) - trim_lead)
-                            we = min(clip_dur, max(ws + 0.04, (w["end"] / VO_TEMPO) - trim_lead))
-                            shifted.append({"word": w["word"], "start": ws, "end": we})
-                        vo_words_local[idx] = shifted
-                    else:
-                        vo_words_local[idx] = _fallback_word_timings(beat_texts[idx], clip_dur)
+                    shifted = []
+                    for w in words:
+                        ws = max(0.0, (w["start"] / VO_TEMPO_ELEVEN) - trim_lead)
+                        we = min(clip_dur, max(ws + 0.05, (w["end"] / VO_TEMPO_ELEVEN) - trim_lead))
+                        shifted.append({"word": w["word"], "start": ws, "end": we})
+                    vo_words_local[idx] = _align_punctuation(beat_texts[idx], shifted, clip_dur)
+                    vo_engine = f"elevenlabs:{_ACTIVE_VOICE_ID}"
 
-        voice_outro_cache = SFX_DIR / f"vo_outro_{_ACTIVE_VOICE_ID}.mp3"
-        jessica_cache = SFX_DIR / f"vo_outro_{PREMADE_FEMALE_FALLBACK_ID}.mp3"
-        legacy_outro = SFX_DIR / "vo_outro_olventech.mp3"
-        if t_outro.lower() == "olven tech. built clean." and voice_outro_cache.exists():
-            outro_clip = load_stereo(voice_outro_cache, trim_silence=True, thresh=0.02, max_dur=1.40, fade_in=0.008, fade_out=0.032)
-        elif api_key:
-            p_out = tmp_dir / "vo_outro.mp3"
-            if synth_elevenlabs_clip(api_key, t_outro, p_out, beat_texts[-1], None):
-                outro_clip = load_stereo(p_out, trim_silence=True, thresh=0.02, max_dur=1.40, fade_in=0.008, fade_out=0.032)
-                if t_outro.lower() == "olven tech. built clean.":
-                    try:
-                        (SFX_DIR / f"vo_outro_{_ACTIVE_VOICE_ID}.mp3").write_bytes(p_out.read_bytes())
-                    except Exception:
-                        pass
-        elif jessica_cache.exists():
-            outro_clip = load_stereo(jessica_cache, trim_silence=True, thresh=0.02, max_dur=1.40, fade_in=0.008, fade_out=0.032)
-        elif legacy_outro.exists():
-            outro_clip = load_stereo(legacy_outro, trim_silence=True, thresh=0.02, max_dur=1.40, fade_in=0.008, fade_out=0.032)
+        # 2. Automatic neural edge-tts fallback for any beat not synthesized by ElevenLabs!
+        for idx in range(num_beats):
+            if vo_clips[idx] is not None:
+                continue
+            p = tmp_dir / f"edge_{idx}.mp3"
+            ok, words = synth_edge_tts_clip_with_words(beat_texts[idx], p)
+            if ok:
+                clip, trim_lead = load_stereo_with_trim_offset(
+                    p,
+                    trim_silence=True,
+                    thresh=0.018,
+                    fade_in=0.008,
+                    fade_out=0.026,
+                    af=SM7B_EQ,
+                )
+                vo_clips[idx] = clip
+                clip_dur = len(clip) / float(SR)
+                shifted = []
+                for w in words:
+                    ws = max(0.0, w["start"] - trim_lead)
+                    we = min(clip_dur, max(ws + 0.05, w["end"] - trim_lead))
+                    shifted.append({"word": w["word"], "start": ws, "end": we})
+                vo_words_local[idx] = _align_punctuation(beat_texts[idx], shifted, clip_dur)
+                if vo_engine == "none":
+                    vo_engine = "edge-tts:AndrewMultilingualNeural"
 
     has_vo = any(c is not None for c in vo_clips)
     has_exact_ts = any(bool(w) for w in vo_words_local)
 
-    # Zero-dead-air retention pacing: 4 tight beats totaling ~15.5-19.5s + 2.00s Outro = 17.5-21.5s!
-    default_durs = [3.80, 4.30, 4.40, 3.60]
-    min_durs = [2.90, 3.20, 3.30, 2.80]
-
     beats: list[dict] = []
-    t_cursor = 0.0
-    for idx in range(4):
-        lead_pad = 0.03 if idx == 0 else 0.06  # Beat 1 voice hits immediately on Frame 1!
-        tail_pad = 0.08 if idx < 3 else 0.12
+    t_cursor = 0.05
+    for idx in range(num_beats):
+        lead_pad = 0.02 if idx == 0 else 0.04
+        tail_pad = pads_after[idx]
         if vo_clips[idx] is not None:
             vo_dur = len(vo_clips[idx]) / float(SR)
-            slot_dur = max(min_durs[idx], round(lead_pad + vo_dur + tail_pad, 2))
+            slot_dur = max(min_durs[idx], round(lead_pad + vo_dur + tail_pad, 3))
         else:
             vo_dur = default_durs[idx] - lead_pad - tail_pad
             slot_dur = default_durs[idx]
-            vo_words_local[idx] = _fallback_word_timings(beat_texts[idx], vo_dur)
-        b_start = round(t_cursor, 2)
-        b_vo_at = round(b_start + lead_pad, 2)
-        b_end = round(b_start + slot_dur, 2)
+            vo_words_local[idx] = _align_punctuation(beat_texts[idx], [], vo_dur)
+        b_start = round(t_cursor, 3)
+        b_vo_at = round(b_start + lead_pad, 3)
+        b_end = round(b_start + slot_dur, 3)
         beats.append({
             "index": idx,
+            "id": act_ids[idx],
             "start": b_start,
             "vo_at": b_vo_at,
             "end": b_end,
-            "dur": round(b_end - b_start, 2),
+            "dur": round(b_end - b_start, 3),
         })
         t_cursor = b_end
 
-    # 6 high-impact story scenes (~2.2s-3.8s each — long enough to read real terminal/code/stat proofs!)
-    # Beat 0 (Hook) -> Scene 0 | Beat 1 (Escalation) -> Scenes 1, 2 | Beat 2 (Fix) -> Scenes 3, 4 | Beat 3 (Payoff+Question) -> Scene 5
-    split_ratios = [
-        [1.0],
-        [0.52, 0.48],
-        [0.52, 0.48],
-        [1.0],
-    ]
+    # Map spoken beats onto the 6 visual 3D isometric cinema acts!
+    visual_act_ids = ["act1_siege", "act2_mechanism", "act3_bottleneck", "act4_catch", "act5_defense", "act6_close"]
     scenes: list[dict] = []
-    for b_idx, ratios in enumerate(split_ratios):
-        b = beats[b_idx]
-        st = b["start"]
-        for r_i, frac in enumerate(ratios):
-            en = b["end"] if r_i == len(ratios) - 1 else round(st + b["dur"] * frac, 2)
+    if num_beats == 6:
+        for idx, b in enumerate(beats):
             scenes.append({
-                "index": len(scenes),
-                "beat": b_idx,
-                "start": round(st, 2),
-                "end": round(en, 2),
-                "dur": round(en - st, 2),
+                "index": idx,
+                "id": visual_act_ids[idx],
+                "beat": idx,
+                "start": b["start"],
+                "end": b["end"],
+                "dur": b["dur"],
             })
-            st = en
+    else:
+        # Cleanly map 4-beat legacy specs across all 6 3D isometric visual acts
+        split_ratios = [[1.0], [0.52, 0.48], [0.46, 0.54], [1.0]]
+        for b_idx, ratios in enumerate(split_ratios):
+            b = beats[b_idx]
+            st = b["start"]
+            for r_i, frac in enumerate(ratios):
+                en = b["end"] if r_i == len(ratios) - 1 else round(st + b["dur"] * frac, 3)
+                s_idx = len(scenes)
+                scenes.append({
+                    "index": s_idx,
+                    "id": visual_act_ids[s_idx],
+                    "beat": b_idx,
+                    "start": round(st, 3),
+                    "end": round(en, 3),
+                    "dur": round(en - st, 3),
+                })
+                st = en
 
-    outro_start = round(t_cursor, 2)
-    outro_vo_at = round(outro_start + 0.42, 2)
+    outro_start = round(t_cursor, 3)
     total_frames = int(round((outro_start + OUTRO_DUR) * 30))
     total_dur = round(total_frames / 30.0, 6)
 
-    # Punchy 2-3 word safe-zone Shorts subtitles synced to millisecond ElevenLabs timestamps
+    # Punctuated broadcast kinetic captions synced to millisecond VO boundaries
     all_cues: list[dict] = []
-    for idx in range(4):
+    for idx in range(num_beats):
         off = beats[idx]["vo_at"]
         beat_words = [
-            {
-                "word": w["word"],
-                "start": round(off + w["start"], 3),
-                "end": round(off + w["end"], 3),
-            }
+            {"word": w["word"], "start": round(off + w["start"], 3), "end": round(off + w["end"], 3)}
             for w in vo_words_local[idx]
         ]
-        all_cues.extend(_group_words_to_cues(beat_words, max_words=3, max_chars=20))
+        all_cues.extend(_group_words_to_cues(beat_words, max_words=3, max_chars=19))
+
+    bed_fp, bed_label, bed_offset = _choose_music_bed(seq_index)
+    _record_music_track(bed_fp.name)
 
     timings = {
-        "version": "15.0",
+        "version": "17.0",
         "video_format": video_format,
         "craft_format": video_format,
+        "music_track": bed_fp.name,
+        "music_label": bed_label,
+        "music_offset": bed_offset,
+        "vo_engine": vo_engine,
         "duration": total_dur,
         "total_frames": total_frames,
         "outro_start": outro_start,
         "outro_dur": OUTRO_DUR,
-        "outro_vo_at": outro_vo_at,
         "has_vo": has_vo,
         "show_subtitles": True,
         "exact_word_ts": has_exact_ts,
@@ -547,66 +755,89 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
         "word_cues": all_cues,
     }
 
+    # Mix 3 clean buses: VO (broadcast EQ) + Procedural Cinema Foley (zero shreeep!) + Rotating Music Bed (sidechain ducked)
     n = int(round(total_dur * SR))
     vo_bus = np.zeros((n, 2), dtype=np.float32)
     sfx_bus = np.zeros((n, 2), dtype=np.float32)
     bed_bus = np.zeros((n, 2), dtype=np.float32)
 
-    for idx in range(4):
+    for idx in range(num_beats):
         if vo_clips[idx] is not None:
-            place(vo_bus, beats[idx]["vo_at"], vo_clips[idx], gain=1.00, pan=0.0)
-    if outro_clip is not None:
-        place(vo_bus, outro_vo_at, outro_clip, gain=0.95, pan=0.0)
+            place(vo_bus, beats[idx]["vo_at"], vo_clips[idx], gain=1.08, pan=0.0)
 
-    bed_fp = _choose_music_bed(video_format, seq_index)
     if bed_fp.exists():
         bed = load_looped_bed(
             bed_fp,
-            target_dur=max(2.0, outro_start - 0.04),
-            fade_in=0.20,
-            fade_out=0.40,
-            af="highpass=f=42,lowpass=f=10000",
+            target_dur=max(2.0, total_dur - 0.05),
+            start_offset_sec=bed_offset,
+            fade_in=0.30,
+            fade_out=0.75,
+            af="highpass=f=42,lowpass=f=4200",
         )
-        place(bed_bus, 0.0, bed, gain=0.17 if has_vo else 0.34, pan=0.0)
+        place(bed_bus, 0.0, bed, gain=0.14 if has_vo else 0.32, pan=0.0)
 
-    def sfx(name, **kw):
-        p = SFX_DIR / name
-        if not p.exists():
-            return np.zeros((1, 2), dtype=np.float32)
-        return load_stereo(p, **kw)
+    # Synthesize procedural cinema foley (ZERO air_swash / whoosh_swash!)
+    foley = synth_procedural_foley()
+    ui_click_fp = SFX_DIR / "ui_click.mp3"
+    ui_select_fp = SFX_DIR / "ui_select.mp3"
+    ui_click = load_stereo(ui_click_fp, max_dur=0.09, fade_out=0.025, af="lowpass=f=3200") if ui_click_fp.exists() else foley["vault_tick"]
+    ui_select = load_stereo(ui_select_fp, max_dur=0.10, fade_out=0.03, af="lowpass=f=3200") if ui_select_fp.exists() else foley["shield_ping"]
 
-    # Tactile, clean creator foley (ZERO screechy metallic whooshes!)
-    place(sfx_bus, 0.00, sfx("deep_heartbeat.mp3", max_dur=0.34, fade_out=0.12, af="lowpass=f=1200"), gain=0.28, pan=0.0)
-    soft_air = sfx("air_swash.mp3", max_dur=0.34, fade_in=0.03, fade_out=0.14, af="highpass=f=90,lowpass=f=1600")
-    soft_click = sfx("ui_click.mp3", max_dur=0.10, fade_out=0.03, af="lowpass=f=3200")
-    soft_pop = sfx("msg_pop.mp3", max_dur=0.14, fade_out=0.04, af="lowpass=f=2800")
+    sc_map = {s["id"]: s for s in scenes}
+    # Act 1: Cold-open sub-bass drop + tension hit at ~62%
+    a1 = sc_map["act1_siege"]
+    place(sfx_bus, a1["start"] + 0.03, foley["sub_thump"], gain=0.36)
+    place(sfx_bus, a1["start"] + a1["dur"] * 0.62, foley["sub_thump"], gain=0.40)
 
-    for b_idx in range(1, len(beats)):
-        place(sfx_bus, beats[b_idx]["start"] - 0.04, soft_air, gain=0.14, pan=(-0.08 if b_idx % 2 == 0 else 0.08))
+    # Act 2: Sub hit + 12 mechanical steel vault ratchet ticks synced to the 12 locking rings!
+    a2 = sc_map["act2_mechanism"]
+    place(sfx_bus, a2["start"] + 0.02, foley["sub_thump"], gain=0.28)
+    for ring in range(12):
+        rt = a2["start"] + 0.22 + (ring / 12.0) * (a2["dur"] * 0.46)
+        place(sfx_bus, rt, foley["vault_tick"], gain=0.19 + 0.012 * ring, pan=(-0.12 if ring % 2 == 0 else 0.12))
+    place(sfx_bus, a2["start"] + a2["dur"] * 0.56, foley["sub_thump"], gain=0.32)
 
-    for sc in scenes:
-        if sc["index"] in (1, 2, 3, 4):
-            clip_ui = soft_pop if sc["index"] in (1, 4) else soft_click
-            place(sfx_bus, sc["start"] + 0.14, clip_ui, gain=0.14, pan=0.0)
+    # Act 3: 4-Core silicon lock thump
+    a3 = sc_map["act3_bottleneck"]
+    place(sfx_bus, a3["start"] + 0.03, foley["sub_thump"], gain=0.36)
+    place(sfx_bus, a3["start"] + 0.48, ui_click, gain=0.18)
 
-    # Crisp 2.00s OV Olventech Pure White Liquid Swash Outro
-    outro_air = sfx("air_swash.mp3", max_dur=0.44, fade_in=0.03, fade_out=0.18, af="highpass=f=80,lowpass=f=1400")
-    place(sfx_bus, outro_start - 0.03, outro_air, gain=0.18, pan=0.0)
-    place(sfx_bus, outro_start + 0.26, sfx("logo_reveal.mp3", max_dur=0.95, fade_in=0.02, fade_out=0.28, af="lowpass=f=5500"), gain=0.40, pan=0.0)
+    # Act 4: Tactile cotton paper-rip wipe + cursor click + 2 heavy rubber stamp slams!
+    a4 = sc_map["act4_catch"]
+    place(sfx_bus, max(0.0, a4["start"] - 0.04), foley["paper_rip"], gain=0.38)
+    place(sfx_bus, a4["start"] + 0.65, ui_click, gain=0.24)
+    place(sfx_bus, a4["start"] + a4["dur"] * 0.29, foley["stamp_slam"], gain=0.38)
+    place(sfx_bus, a4["start"] + a4["dur"] * 0.51, foley["paper_rip"], gain=0.32)
+    place(sfx_bus, a4["start"] + a4["dur"] * 0.77, foley["stamp_slam"], gain=0.38)
 
+    # Act 5: Force-field deflection pings + backoff lock + warm harmonic resolve chord!
+    a5 = sc_map["act5_defense"]
+    place(sfx_bus, a5["start"] + 0.02, foley["sub_thump"], gain=0.30)
+    place(sfx_bus, a5["start"] + min(1.1, a5["dur"] * 0.12), foley["shield_ping"], gain=0.24, pan=-0.10)
+    place(sfx_bus, a5["start"] + min(1.8, a5["dur"] * 0.20), foley["shield_ping"], gain=0.22, pan=0.10)
+    place(sfx_bus, a5["start"] + a5["dur"] * 0.36, ui_select, gain=0.24)
+    place(sfx_bus, a5["start"] + a5["dur"] * 0.46, foley["vault_tick"], gain=0.22)
+    place(sfx_bus, a5["start"] + a5["dur"] * 0.68, foley["resolve_chord"], gain=0.30)
+
+    # Act 6 & OV White Swash Outro: minimal sub hit + warm Dmaj9 chord signoff
+    a6 = sc_map["act6_close"]
+    place(sfx_bus, a6["start"] + 0.02, foley["sub_thump"], gain=0.30)
+    place(sfx_bus, outro_start + 0.04, foley["resolve_chord"], gain=0.28)
+
+    # Smooth sidechain ducking under voiceover
     vo_env = np.max(np.abs(vo_bus), axis=1)
     win = int(0.10 * SR)
     smooth_env = np.convolve(vo_env, np.ones(win, dtype=np.float32) / win, mode="same")
     speech_amt = np.clip(smooth_env / 0.085, 0.0, 1.0)
 
-    sfx_duck = 1.0 - 0.42 * speech_amt
-    bed_duck = 1.0 - 0.62 * speech_amt
+    sfx_duck = 1.0 - 0.35 * speech_amt
+    bed_duck = 1.0 - 0.56 * speech_amt
 
     mix = vo_bus * 1.00 + sfx_bus * sfx_duck[:, None] + bed_bus * bed_duck[:, None]
     tail = int(0.24 * SR)
     if tail < n:
-        mix[n - tail:] *= np.linspace(1.0, 0.0, tail, dtype=np.float32)[:, None]
-    mix = np.tanh(mix * 1.04) * 0.92
+        mix[n - tail :] *= np.linspace(1.0, 0.0, tail, dtype=np.float32)[:, None]
+    mix = np.tanh(mix * 1.02) * 0.92
     pcm = (np.clip(mix, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
 
     is_wav = out_m4a.suffix.lower() == ".wav"
@@ -619,13 +850,14 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
             "-ar", "48000", "-ac", "2",
             *codec_args, str(out_m4a),
         ],
-        input=pcm, check=True,
+        input=pcm,
+        check=True,
     )
     out_timings.write_text(json.dumps(timings, indent=2), encoding="utf-8")
     fmt_lbl = "48kHz WAV" if is_wav else "48kHz AAC"
     print(
-        f"[Olven 15.0 Audio Master OK] format={video_format} | bed={bed_fp.name} | vo={has_vo} | "
-        f"voice={_ACTIVE_VOICE_ID} | scenes={len(scenes)} | cues={len(all_cues)} | "
+        f"[Olven 17.0 Audio Master OK] music='{bed_label}' ({bed_fp.name} +{bed_offset:.1f}s) | "
+        f"vo={vo_engine} | acts={len(scenes)} | cues={len(all_cues)} | "
         f"dur={total_dur:.2f}s ({total_frames}f, outro={OUTRO_DUR:.2f}s) | {fmt_lbl} -> {out_m4a}",
         flush=True,
     )

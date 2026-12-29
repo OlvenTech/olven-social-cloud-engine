@@ -34,6 +34,11 @@ from human_craft_studio import (
     get_craft_pillar_for_seq,
     mark_founder_story_used,
 )
+from viral_cinema_episodes import (
+    CURATED_VIRAL_EPISODES,
+    get_palette_mood_for_seq,
+    get_viral_pillar_for_seq,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 TOPIC_MEMORY_FILE = BASE_DIR / "state" / "topic_memory.json"
@@ -434,26 +439,45 @@ def _format_signals_brief(signals: dict) -> str:
 
 
 def _format_guidance(video_format: str, pillar: str) -> str:
-    if video_format == "agency_sizzle_fast":
-        return (
-            "VIDEO FORMAT: agency_sizzle_fast (20-25s Motion-The-Agency Fast Mixed-Media Showreel).\n"
-            "Punchy, visually thrilling tour of real engineering craft (Skuvo, Edict, real-time GPU web, cloud systems). "
-            "Beat 1 MUST still open with a sharp relatable tech observation — NEVER a boring corporate intro!"
-        )
-    world_notes = {
-        "was_white_ai_agents": "Opens on Bright Architectural White (App-Tile Hub Snap + Sculptural White Gears + Live Typing Bar + 3D Dash).",
-        "was_isometric_cloud": "Opens on Deep Emerald 3D Isometric Stacked DB Cylinders (+ Alert Clouds + White Hub + 3D Product Sweep).",
-        "was_3d_telemetry_apm": "Opens on 3D Perspective-Tilted Glossy Dark Telemetry Tablet (+ Dark Precision Gears + Orbital Glow + Cinema).",
-        "was_orbital_architecture": "Opens on Luminous Indigo 3D Isometric Rising Glass Prism Towers (+ Glowing Orbital Ring + White Gears + 3D Dash).",
+    pillar_notes = {
+        "VIRAL_MECHANISM": (
+            "CONTENT PILLAR: VIRAL 'HOW IT ACTUALLY WORKS' & SCALE BREAKDOWN (@Cloud-Codes / @ByteByteGo 500K-2.5M style).\n"
+            "Pick a fascinating, universally curious engineering mechanism, scale puzzle, or real live signal "
+            "(e.g., how Redis hits 100x speed, how compression shrinks 1 GB to 400 MB, how 1 line of SQL locks 300M rows, "
+            "or a fresh concrete systems breakthrough from LIVE SIGNALS). Use real numbers, one crisp physical analogy, "
+            "and an honest 'Here's the catch' twist!"
+        ),
+        "TRICKY_SYSTEM_DESIGN": (
+            "CONTENT PILLAR: TRICKY PRODUCTION & SYSTEM DESIGN SCENARIO (@KodeKloud 666K-785K style).\n"
+            "Frame a high-stakes, concrete failure puzzle that shocks engineers and CTOs "
+            "(e.g., 50,000 failed logins freezing checkout, slow webhooks double-charging cards, unindexed foreign keys freezing Black Friday, "
+            "retry storms melting connection pools, or a live outage/architecture story from LIVE SIGNALS). "
+            "Walk through exact math -> why 2 naive fixes backfire -> the 3-move production fix!"
+        ),
+        "AI_MATH_AND_CATCH": (
+            "CONTENT PILLAR: FRESH AI & HARDWARE REALITY CHECK + 'THE CATCH' (@Cloud-Codes 128K-539K style).\n"
+            "Pick the most exciting concrete AI, local-model, GPU/VRAM, compiler, or dev-infra launch from LIVE SIGNALS "
+            "(NEVER narrow patch notes!). Open with an impossible-sounding concrete constraint/number, walk through real math, "
+            "expose the honest engineering catch ('Here's the catch...'), and show the real architecture takeaway."
+        ),
+        "OLVEN_CLIENT_CRAFT": (
+            "CONTENT PILLAR: TACTILE CLIENT WORKFLOW TRANSFORMATION (Skuvo / Stripe / Olven Tech Inbound Lead Engine).\n"
+            "Show a recognizable real-world business bottleneck Olven Technologies genuinely solves (disconnected spreadsheets breaking inventory, "
+            "manual order/invoice drift, fragile SaaS glue, cloud bill sprawl, custom AI/workflow software like Skuvo or Edict). "
+            "Keep Act 1-3 purely about the painful real-world mechanism, Act 4 about why naive tool-gluing fails, "
+            "and Act 5 showing the clean custom-engineered architecture by Olven Tech!"
+        ),
     }
     return (
-        f"VIDEO FORMAT: {video_format} (19-25s High-Retention Motion-Graphics Tech Explainer | Pillar: {pillar}).\n"
-        f"Visual Style: {world_notes.get(video_format, '')}\n"
-        "PROVEN WINNING RETENTION FORMULA ON THIS CHANNEL (200-1,000+ SHORTS VIEWS):\n"
-        "- Beat 1 (0-4.5s): Name the SPECIFIC tool, model, benchmark, or verified number in the FIRST 5 WORDS! (e.g. 'Inferrax runs 95B AI models in 23 gigabytes of RAM.' or 'TypeScript 7.1 now imports SQL directly into typed code.'). ZERO vague corporate questions, ZERO mention of Olven in Beat 1!\n"
-        "- Beat 2 (4.5-9.5s): Reveal the sharp technical bottleneck or surprising mechanism behind it.\n"
-        "- Beat 3 (9.5-15s): Show the clean engineering breakthrough or architectural takeaway.\n"
-        "- Beat 4 (15-20s): Ultra-crisp 8-12 word payoff connecting naturally to Olven Technologies (or Skuvo / Edict)."
+        f"ENGINE: Olven Tech 17.0 — 6-Act 3D Isometric Kinetic Cinema (50-65s High-Retention Deep Breakdown | {video_format})\n"
+        f"{pillar_notes.get(pillar, pillar_notes['VIRAL_MECHANISM'])}\n"
+        "6-ACT VIRAL STRUCTURE (PROVEN ACROSS @Cloud-Codes 539K & @KodeKloud 785K):\n"
+        "- Act 1 (`vo_beat1`, 18-28 words): Impossible constraint or scale-shock paradox hook in FIRST 5 WORDS! Zero greetings, ZERO mention of Olven.\n"
+        "- Act 2 (`vo_beat2`, 18-28 words): The hidden mechanism + concrete engineering math (real ms, GB, cores, throughput, or cost numbers).\n"
+        "- Act 3 (`vo_beat3`, 16-26 words): The real bottleneck / queue cascade burying real users or revenue.\n"
+        "- Act 4 (`vo_beat4`, 18-28 words): 'Here's the catch.' Expose why 2 obvious naive fixes backfire (e.g., auto-scaling explodes bills, blocking 1 IP fails).\n"
+        "- Act 5 (`vo_beat5`, 22-34 words): The 3-move production architecture fix with concrete before->after result.\n"
+        "- Act 6 (`vo_beat6`, 10-18 words): Razor-sharp 1-sentence verdict + provocative open-loop engineering question that sparks comments!"
     )
 
 
@@ -461,16 +485,16 @@ def _validate_candidate_spec(spec: dict, memory: dict, signals: dict | None = No
     from lint_human_quality import lint_caption
 
     errors = []
-    for req_key in ("topic_slug", "headline", "poster_line1", "poster_line2", "explainer", "motion_scenes", "reel_script", "captions"):
+    for req_key in ("topic_slug", "headline", "poster_line1", "poster_line2", "explainer", "cinema_3d", "reel_script", "captions"):
         if not spec.get(req_key):
             errors.append(f"Missing required field: '{req_key}'")
 
-    # Require real verbatim live signal URL whenever live signals are available (blocks silent source_url='olventech.com' loops!)
+    pillar = spec.get("content_pillar", "VIRAL_MECHANISM")
     has_live_signals = bool((signals or {}).get("craft_essays")) and not (signals or {}).get("founder_story")
-    if has_live_signals and video_format != "agency_sizzle_fast":
+    if has_live_signals and pillar == "AI_MATH_AND_CATCH":
         s_url = str(spec.get("source_url") or "").strip().lower()
         if not s_url or "olventech.com" in s_url or not s_url.startswith("http"):
-            errors.append("source_url MUST be copied verbatim from one of the LIVE SIGNALS URLs above (never 'https://olventech.com' on tech news waves!).")
+            errors.append("source_url MUST be copied verbatim from one of the LIVE SIGNALS URLs above for AI_MATH_AND_CATCH waves!")
 
     l1 = (spec.get("poster_line1") or "").strip()
     l2 = (spec.get("poster_line2") or "").strip()
@@ -479,62 +503,65 @@ def _validate_candidate_spec(spec: dict, memory: dict, signals: dict | None = No
     if wc < 2 or wc > 8:
         errors.append(f"poster_line1 + poster_line2 must be punchy 2-8 billboard words, got {wc}.")
 
-    # Anti-brochure & anti-repetitive title check
     yt_title = (spec.get("youtube_title") or "").strip()
     clean_yt = re.sub(r"\s*#shorts\b", "", yt_title, flags=re.IGNORECASE).strip()
     if not clean_yt or len(clean_yt) > 58:
-        errors.append(f"youtube_title (without #Shorts) must be punchy and <= 58 chars so mobile doesn't truncate (got {len(clean_yt)} chars: '{clean_yt}').")
+        errors.append(f"youtube_title (without #Shorts) must be punchy and <= 58 chars (got {len(clean_yt)}: '{clean_yt}').")
     if re.match(r"^(architecting|building resilient|replacing operational|leveraging|streamlining|eliminating operational)\b", clean_yt.lower()):
-        errors.append("youtube_title sounds like a dry corporate brochure. Name the real tech/tool/number upfront!")
-    # Block repeating "Why AI Agents..." when AI agent theme is cooling down
+        errors.append("youtube_title sounds like a dry corporate brochure. Name the real number, failure, or mechanism upfront!")
+
     cd_terms = set((signals or {}).get("cooldown_terms") or [])
     if "agents" in cd_terms and re.search(r"\b(ai agents?|prompt rules?|prompt boundaries)\b", clean_yt.lower()):
-        errors.append("youtube_title repeats the cooled-down AI-agents angle from the last 3 waves. Pick a completely different signal (Rust, TypeScript, DB, Cloud, Local AI, Security, DevOps)!")
+        errors.append("youtube_title repeats the cooled-down AI-agents angle from the last 3 waves. Pick a fresh systems/DB/backend/hardware/cloud angle!")
 
     rs = spec.get("reel_script") or {}
     total_vo_words = 0
-    for idx, bk in enumerate(("vo_beat1", "vo_beat2", "vo_beat3", "vo_beat4"), 1):
+    for idx in range(1, 7):
+        bk = f"vo_beat{idx}"
         txt_b = str(rs.get(bk) or "").strip()
         wcnt = len(txt_b.split())
         total_vo_words += wcnt
-        if wcnt < 6 or wcnt > 15:
-            errors.append(f"reel_script.{bk} must be 6-15 crisp spoken words for 17-21s high-retention Shorts pacing (got {wcnt}).")
+        min_w = 8 if idx == 6 else 13
+        max_w = 24 if idx == 6 else 38
+        if wcnt < min_w or wcnt > max_w:
+            errors.append(f"reel_script.{bk} must be {min_w}-{max_w} crisp spoken words (got {wcnt}).")
         if "!" in txt_b:
-            errors.append(f"reel_script.{bk} contains an exclamation mark. Keep tone sharp and confident.")
+            errors.append(f"reel_script.{bk} contains an exclamation mark. Keep tone calm, sharp, and confident.")
         if idx == 1 and "olven" in txt_b.lower():
-            errors.append("reel_script.vo_beat1 mentions Olven in the opening hook. Lead with the real story/tool/number first, mention Olven only in vo_beat4!")
-    if total_vo_words > 54:
-        errors.append(f"Total voiceover ({total_vo_words} words) is too long for 17-21s high-retention Shorts (keep total 34-50 words).")
+            errors.append("reel_script.vo_beat1 mentions Olven in the opening hook. Earn full attention first!")
+    if total_vo_words < 85 or total_vo_words > 175:
+        errors.append(f"Total 6-act voiceover ({total_vo_words} words) must be 85-175 words for the 45-64s @Cloud-Codes/@KodeKloud retention window.")
 
-    sv = spec.get("story_visuals") or {}
-    if not isinstance(sv, dict) or not sv:
-        errors.append("Missing required 'story_visuals' object for Olven 15.0 story-driven visual rendering.")
+    c3 = spec.get("cinema_3d") or {}
+    if not isinstance(c3, dict):
+        errors.append("cinema_3d must be a valid JSON object containing act1..act6.")
     else:
-        for sk in ("hook_kicker", "hook_l1", "hook_l2", "big_stat", "big_stat_label", "terminal_title", "before_label", "before_metric", "after_label", "after_metric", "code_file", "code_bad", "code_good", "closing_question"):
-            if not str(sv.get(sk) or "").strip():
-                errors.append(f"story_visuals missing '{sk}'")
-        tlines = sv.get("terminal_lines")
-        if not isinstance(tlines, list) or len(tlines) < 3:
-            errors.append("story_visuals.terminal_lines must contain 4 concise terminal/log lines (<= 44 chars each).")
-        alerts = sv.get("alerts")
-        if not isinstance(alerts, list) or len(alerts) < 3:
-            errors.append("story_visuals.alerts must contain 3 short alert objects ({app, time, msg}).")
-        if len(str(sv.get("big_stat") or "")) > 10:
-            errors.append("story_visuals.big_stat must be ultra-short (<= 10 chars, e.g. '23 GiB', '6x', '12/40', '<2s').")
+        for ak in ("act1", "act2", "act3", "act4", "act5", "act6"):
+            if not isinstance(c3.get(ak), dict) or not c3.get(ak):
+                errors.append(f"cinema_3d missing '{ak}' object")
+        a1 = c3.get("act1") or {}
+        if not a1.get("title_l1") or not a1.get("title_l2"):
+            errors.append("cinema_3d.act1 must include punchy title_l1 and title_l2.")
+        a3 = c3.get("act3") or {}
+        cl = a3.get("core_labels")
+        if not isinstance(cl, list) or len(cl) != 4:
+            errors.append("cinema_3d.act3.core_labels must contain exactly 4 short labels (<= 10 chars each).")
+        a5 = c3.get("act5") or {}
+        st = a5.get("steps")
+        if not isinstance(st, list) or len(st) != 4:
+            errors.append("cinema_3d.act5.steps must contain exactly 4 {lbl, val} objects.")
 
-    # Populate lightweight backwards-compatible motion_scenes defaults if omitted
+    a1 = (c3.get("act1") or {}) if isinstance(c3, dict) else {}
+    a5 = (c3.get("act5") or {}) if isinstance(c3, dict) else {}
+    a6 = (c3.get("act6") or {}) if isinstance(c3, dict) else {}
     ms = spec.setdefault("motion_scenes", {})
-    ms.setdefault("hook_l1", sv.get("hook_l1") or spec.get("poster_line1") or "Real tech")
-    ms.setdefault("hook_l2", sv.get("hook_l2") or spec.get("poster_line2") or "in production.")
-    ms.setdefault("mid_hook", sv.get("after_label") or spec.get("poster_line1") or "Built clean.")
-    ms.setdefault("problem_caption", sv.get("before_label") or "Hidden bottleneck.")
-    ms.setdefault("silo_caption", sv.get("before_metric") or "Broken state.")
-    ms.setdefault("hub_caption", sv.get("after_label") or "Clean architecture.")
-    ms.setdefault("gears_caption", sv.get("after_metric") or "Engineered fix.")
-    ms.setdefault("typed_prompt", (sv.get("terminal_lines") or ["$ deploy --verified"])[0][:34])
-    ms.setdefault("dashboard_title", sv.get("terminal_title") or "Live Telemetry")
-    ms.setdefault("payoff_caption", sv.get("closing_question") or "Built clean.")
-    ms.setdefault("portfolio_feature", sv.get("portfolio_feature") or "skuvo")
+    ms.setdefault("hook_l1", a1.get("title_l1") or spec.get("poster_line1") or "Real systems")
+    ms.setdefault("hook_l2", a1.get("title_l2") or spec.get("poster_line2") or "in production.")
+    ms.setdefault("mid_hook", a5.get("title_l1") or "Production fix.")
+    ms.setdefault("problem_caption", a1.get("victim_fail") or "Hidden bottleneck.")
+    ms.setdefault("hub_caption", a5.get("title_l2") or "Engineered clean.")
+    ms.setdefault("payoff_caption", a6.get("question_pill") or "Built clean.")
+    ms.setdefault("portfolio_feature", "skuvo")
 
     ex = spec.get("explainer") or {}
     if not isinstance(ex.get("pipeline_steps"), list) or len(ex["pipeline_steps"]) != 3:
@@ -542,7 +569,6 @@ def _validate_candidate_spec(spec: dict, memory: dict, signals: dict | None = No
     if not isinstance(ex.get("outcomes"), list) or len(ex["outcomes"]) != 3:
         errors.append("explainer.outcomes must contain 3 crisp outcome objects (for posters).")
 
-    pillar = spec.get("content_pillar", "AI_ENGINEERING")
     caps = spec.get("captions") or {}
     with tempfile.TemporaryDirectory() as td:
         td_path = Path(td)
@@ -570,17 +596,17 @@ def generate_live_spec_with_llm(
     max_retries: int = 4,
 ) -> tuple[dict | None, str]:
     """
-    STAGE 2 (Olven Tech 15.0 — Story-Driven High-Retention Shorts Scriptwriter):
-    Writes Fireship/creator-paced 17-21s tech stories (34-50 spoken words) paired with bespoke
-    story_visuals (live terminal execution, giant animated stat, live alert stack, before/after
-    comparison card, real red/green code diff, and closing debate question).
+    STAGE 2 (Olven Tech 17.0 — 3D Isometric Kinetic Cinema Scriptwriter):
+    Generates @Cloud-Codes (539K) x @KodeKloud (785K) x Skuvo 6-Act 3D isometric engineering
+    films (46-64s, 95-165 spoken words) rotating cleanly across our 4 viral + client pillars.
     """
     provider, api_key = _detect_llm_provider()
     if not provider or not api_key:
         return None, "NO_LLM_KEY"
 
     memory = load_topic_memory()
-    pillar = get_craft_pillar_for_seq(seq_index)
+    pillar = get_viral_pillar_for_seq(seq_index)
+    palette_mood = get_palette_mood_for_seq(seq_index)
     rig = choose_next_craft_rig(memory, seq_index)
     chosen_world = rig["visual_archetype"]
     video_format = rig["video_format"]
@@ -588,11 +614,12 @@ def generate_live_spec_with_llm(
     poster_style = rig["poster_style"]
 
     founder = signals.get("founder_story")
-    if founder and founder.get("preferred_format") in CRAFT_FORMATS_12:
-        video_format = founder["preferred_format"]
-        rig["video_format"] = video_format
-        rig["craft_format"] = video_format
-        rig["reel_mode"] = f"olven_15_0_{video_format}"
+    if founder:
+        pillar = "OLVEN_CLIENT_CRAFT"
+        if founder.get("preferred_format") in CRAFT_FORMATS_12:
+            video_format = founder["preferred_format"]
+            rig["video_format"] = video_format
+            rig["craft_format"] = video_format
 
     past_entries = memory.get("entries", [])
     past_summary = "\n".join(
@@ -603,60 +630,60 @@ def generate_live_spec_with_llm(
     fmt_guide = _format_guidance(video_format, pillar)
     world_label = WORLD_PALETTES_12[chosen_world]["label"]
 
-    system_prompt = f"""You are the Lead Short-Form Director & Tech Storyteller for Olven Technologies (olventech.com), producing viral, ultra-high-retention 17-21 second YouTube Shorts, TikToks & Reels.
+    system_prompt = f"""You are the Lead Motion Director & Senior Systems Storyteller for Olven Technologies (olventech.com), producing viral, ultra-high-retention 50-64 second 3D Isometric Engineering Shorts inspired by @Cloud-Codes (539K views) and @KodeKloud (785K views).
 
-VERIFIED OLVEN TECHNOLOGIES FACTS (NEVER INVENT UNVERIFIED CLIENTS OR FAKE PERCENTAGE METRICS!):
+VERIFIED OLVEN TECHNOLOGIES FACTS (NEVER INVENT UNVERIFIED CLIENTS OR FAKE TESTIMONIALS!):
 {OLVENTECH_VERIFIED_FACTS}
 
-NON-NEGOTIABLE WATCH-TIME & VIRALITY RULES:
-1. SOUND LIKE A SHARP HUMAN ENGINEER TELLING A WILD REAL STORY — NEVER A CORPORATE BROCHURE!
-   - Start `vo_beat1` MID-ACTION with a concrete tool, model, benchmark, or real incident in the FIRST 5 WORDS!
-     * GOOD: "Someone built a Rust GPU driver to run Gemma 4 on a budget RTX 3050."
-     * GOOD: "Inferrax just ran a 95 billion parameter AI model inside 23 gigabytes of RAM."
-     * BAD (INSTANT SWIPE): "Giving autonomous systems unconstrained permissions leads to operational risks."
-   - Pick ONE brand-new story from LIVE TECH & ENGINEERING SIGNALS below, copy its EXACT `URL:` verbatim into `source_url`, and NEVER repeat any URL or theme in the cooldown list!
-   - NEVER mention "Olven" in `vo_beat1`! Earn full retention first, then end `vo_beat4` with a sharp debate question + brief credit ("Would you run local GPU models or pay cloud APIs? Engineered by Olven Tech.").
-2. ULTRA-TIGHT 17-21 SECOND 4-BEAT VOICEOVER (34-48 WORDS TOTAL!):
-   - Write EXACTLY 4 snappy spoken beats (`vo_beat1`..`vo_beat4`, 8-13 words each, ZERO exclamation marks).
-   - Short punchy sentences keep average watch time near 90-110% (replays)!
-3. BESPOKE STORY VISUALS (`story_visuals`):
-   - Every single scene renders REAL visuals directly from `story_visuals` — live terminal commands, a giant animated stat number, a 3-card incident/milestone alert stack, a crisp Before vs After comparison card, and a real 2-line red/green code diff!
-   - NEVER use Markdown underscores `_text_` or asterisks `**text**` anywhere in titles, hooks, or captions!
+NON-NEGOTIABLE VIRAL RETENTION & CRAFT RULES:
+1. SOUND LIKE A BRILLIANT SENIOR SYSTEMS ENGINEER BREAKING DOWN A REAL MECHANISM — NEVER A CORPORATE BROCHURE!
+   - Open `vo_beat1` MID-ACTION with a concrete scale number or impossible constraint in the FIRST 5 WORDS!
+     * GOOD: "Fifty thousand bots hit your login page with wrong passwords. Every single one gets rejected, so you're safe, right? Wrong."
+     * GOOD: "One single line of SQL looks harmless in staging, then freezes three hundred million rows in production."
+     * BAD (INSTANT SWIPE): "In today's fast-paced digital landscape, resilient infrastructure matters."
+   - Use concrete engineering math (`250ms`, `4 cores = 16/s`, `300M rows`, `0.2ms` edge vs `14ms` checkout) and real cause-and-effect!
+   - ALWAYS include a sharp Act 4 twist ("Here's the catch...") showing why 2 naive fixes backfire!
+   - NEVER use Markdown underscores `_text_` or asterisks `**text**` anywhere in titles, headlines, or captions!
+2. 6-ACT SPOKEN SCRIPT (95-165 WORDS TOTAL, ZERO EXCLAMATION MARKS!):
+   - Write `vo_beat1` through `vo_beat6` matching the exact 6 3D isometric acts rendered on screen.
+   - End `vo_beat6` with a short punchy verdict + one crisp engineering debate question (e.g., "Is your auth worker isolated?") to drive comments!
+3. EXACT `cinema_3d` CHOREOGRAPHY PAYLOAD:
+   - Every visual label MUST stay ultra-compact so it renders razor-sharp on mobile (`title_l1` / `title_l2` <= 22 chars; `core_labels` = 4 items <= 8 chars; `steps` = 4 items `{{"lbl", "val"}}` <= 8 chars each; `stamp_a` / `stamp_b` <= 24 chars).
+   - Numeric fields (`counter_start`, `counter_end`, `tower_start`, `tower_end`, `wait_start`, `wait_end`, `dial_start`, `dial_end`, `queue_start`, `queue_end`, `fleet_start`, `fleet_end`, `bill_start`, `bill_end`, `map_start`, `map_end`, `shield_start`, `shield_end`) MUST be plain numbers (int or float).
 4. SHORT, CONCRETE YOUTUBE TITLE (<= 54 CHARS BEFORE #Shorts!):
-   - Name the concrete tool, number, or real discovery right upfront!
-5. ZERO FABRICATION & CLEAN COPY:
-   - Only cite numbers that appear verbatim in the live signal excerpts OR verified `olventech.com` facts (e.g., Edict under 2s, AES-256). Never invent fake client percentages!
-   - ZERO em-dashes, ZERO en-dashes, ZERO outbound URLs inside captions, ZERO exclamation marks, `0` hashtags on LinkedIn/FB/IG/Threads/X (4-5 clean discovery tags ONLY in `tiktok_caption`).
+   - Name the concrete number, failure, or mechanism right upfront!
+5. CLEAN SOCIAL COPY:
+   - ZERO em-dashes, ZERO en-dashes, ZERO outbound URLs inside captions, ZERO exclamation marks, `0` hashtags on LinkedIn/FB/IG/Threads/X (4-5 discovery tags ONLY in `tiktok_caption`).
    - Length caps: linkedin 35-90 words (<= 640 chars); instagram/facebook 20-48 words (<= 320 chars); threads 15-38 words (<= 255 chars); x 15-36 words (<= 240 chars).
 6. Output ONLY raw valid JSON."""
 
     base_user_prompt = f"""TODAY (UTC): {signals.get('date_utc')} | EPISODE: Day {day_num} ({slot})
-ASSIGNED FORMAT: {video_format} | POSTER WORLD: {chosen_world} ({world_label}) | POSTER STYLE: {poster_style}
+PILLAR: {pillar} | PALETTE MOOD: {palette_mood} | POSTER WORLD: {chosen_world} ({world_label}) | POSTER STYLE: {poster_style}
 
 {fmt_guide}
 
-LIVE TECH & ENGINEERING SIGNALS:
+LIVE TECH & ENGINEERING SIGNALS (pick a fresh angle here for AI_MATH_AND_CATCH or whenever one fits VIRAL_MECHANISM / TRICKY_SYSTEM_DESIGN):
 {_format_signals_brief(signals)}
 
-PAST POSTS (DO NOT REPEAT ANY URL, STORY, THEME, OR 3-WORD OPENER):
+PAST POSTS (DO NOT REPEAT ANY URL, STORY, SLUG, THEME, OR 3-WORD OPENER):
 {past_summary}
 
 Return ONE valid JSON object with EXACTLY these keys:
 {{
   "content_pillar": "{pillar}",
   "topic_slug": "unique-kebab-case-slug",
-  "source_signal": "EXACT title of the chosen LIVE SIGNAL above",
-  "source_url": "EXACT URL copied verbatim from the chosen LIVE SIGNAL above (NEVER https://olventech.com unless Founder Story or agency_sizzle_fast!)",
+  "source_signal": "Exact title of the chosen signal or engineering scenario",
+  "source_url": "Verbatim URL from LIVE SIGNALS above if grounded in a live signal, else https://olventech.com",
   "keywords": ["5", "concrete", "tech", "keywords", "here"],
-  "series_tag": "SHORT UPPERCASE TAG (e.g. RUST & GPU, max 22 chars)",
+  "series_tag": "SHORT UPPERCASE TAG (e.g. SYSTEM DESIGN, max 20 chars)",
   "headline": "Sharp 6-10 word concrete tech headline (plain text, NO markdown)",
-  "poster_line1": "2-3 giant billboard words (include concrete tool or number!)",
+  "poster_line1": "2-3 giant billboard words (include concrete number/tool)",
   "poster_line2": "2-3 giant italic billboard words (plain text, NO underscores)",
   "poster_accent_word": "Exact poster_line2 phrase",
   "poster_badge": "SHORT UPPERCASE BADGE (max 26 chars)",
   "takeaway_one_liner": "One crisp 8-14 word engineering takeaway",
-  "youtube_title": "Concrete tool/number title <= 54 chars + ' #Shorts'",
-  "tiktok_caption": "2 punchy curiosity sentences + 4-5 discovery tags (#AI #Tech #Coding #SoftwareEngineering #OlvenTech)",
+  "youtube_title": "Concrete number/mechanism title <= 54 chars + ' #Shorts'",
+  "tiktok_caption": "2 punchy curiosity sentences + 4-5 discovery tags (#SystemDesign #Coding #Tech #SoftwareEngineering #OlvenTech)",
   "explainer": {{
     "pipeline_steps": ["Short Step 1", "Short Step 2", "Short Step 3"],
     "outcomes": [
@@ -666,47 +693,126 @@ Return ONE valid JSON object with EXACTLY these keys:
     ],
     "portfolio_feature": "skuvo or edict"
   }},
-  "story_visuals": {{
-    "accent_theme": "crimson_alert or emerald_speed or indigo_ai or amber_cost",
-    "hook_kicker": "2-3 WORD UPPERCASE PILL (e.g. RUST + RTX 3050)",
-    "hook_l1": "2-4 BOLD WORDS FOR FRAME 0 (NO underscores or markdown!)",
-    "hook_l2": "2-4 punch words for Frame 0 line 2 (NO underscores!)",
-    "big_stat": "Ultra-short hero number <= 8 chars (e.g. 23 GiB, 6x, 8GB, <2s)",
-    "big_stat_label": "3-5 crisp words explaining the hero number",
-    "terminal_title": "short-shell · host (e.g. cargo · rtx-3050)",
-    "terminal_lines": [
-      "$ realistic command line 1 (<= 42 chars)",
-      "> realistic output line 2 (<= 42 chars)",
-      "! key alert or bottleneck line 3 (<= 42 chars)",
-      "+ verified fix or benchmark line 4 (<= 42 chars)"
-    ],
-    "alerts": [
-      {{"app": "MONITOR", "time": "now", "msg": "Crisp 4-7 word event 1"}},
-      {{"app": "ENGINE", "time": "1s ago", "msg": "Crisp 4-7 word event 2"}},
-      {{"app": "VERIFIED", "time": "2s ago", "msg": "Crisp 4-7 word fix/result 3"}}
-    ],
-    "before_label": "2-4 word broken old approach",
-    "before_metric": "2-4 word concrete pain point",
-    "after_label": "2-4 word engineered solution",
-    "after_metric": "2-4 word concrete verified gain",
-    "code_file": "short_filename.rs (or .ts / .py / .sql)",
-    "code_bad": "- 1 concise bad code line (<= 38 chars)",
-    "code_good": "+ 1 concise clean code line (<= 38 chars)",
-    "closing_question": "Short 4-7 word comment-trigger debate question?",
-    "portfolio_feature": "skuvo or edict"
+  "cinema_3d": {{
+    "palette_mood": "{palette_mood}",
+    "act1": {{
+      "tag": "2-3 WORD PILL",
+      "title_l1": "2-4 UPPERCASE WORDS (<= 22 chars)",
+      "title_l2": "2-3 UPPERCASE PUNCH WORDS (<= 20 chars)",
+      "endpoint": "SHORT ROUTE/OP (<= 14 chars)",
+      "counter_prefix": "3-4 CHARS (e.g. 401, LOCK, ERR)",
+      "counter_start": 12000,
+      "counter_end": 50000,
+      "tower_label": "SHORT METRIC (<= 12 chars, e.g. SERVER CPU)",
+      "tower_start": 65,
+      "tower_end": 100,
+      "victim_badge": "2 WORDS (<= 12 chars, e.g. REAL BUYER)",
+      "victim_fail": "SHORT FAIL (<= 18 chars, e.g. 503 LOCKED OUT)",
+      "wait_start": 6.2,
+      "wait_end": 15.8
+    }},
+    "act2": {{
+      "tag": "THE HIDDEN COST",
+      "title_l1": "2-4 UPPERCASE WORDS (<= 20 chars)",
+      "title_l2": "CONCRETE MATH LINE (<= 20 chars)",
+      "left_label": "FAST BASELINE LABEL (<= 18 chars)",
+      "left_val": "e.g. 0.001 ms",
+      "right_label": "HEAVY COST LABEL (<= 18 chars)",
+      "right_val": "e.g. 250,000x SLOWER",
+      "dial_start": 15,
+      "dial_end": 250,
+      "dial_unit": "ms",
+      "dial_rounds_label": "ROUND",
+      "math_top": "CONCRETE EQUATION TOP (<= 34 chars)",
+      "math_bottom": "= CONCRETE LIMIT (<= 28 chars)"
+    }},
+    "act3": {{
+      "tag": "BOTTLENECK",
+      "title_l1": "SHORT LINE 1 (<= 18 chars)",
+      "title_l2": "SHORT LINE 2 (<= 18 chars)",
+      "core_labels": ["NODE 1", "NODE 2", "NODE 3", "NODE 4"],
+      "core_sub": "SHORT LOAD (<= 14 chars)",
+      "queue_label": "BACKLOG QUEUE",
+      "queue_start": 4000,
+      "queue_end": 49812,
+      "queue_unit": "WAITING",
+      "buried_callout": "Short 4-5 word buried victim callout",
+      "bottom_punch": "One crisp 5-8 word punchline."
+    }},
+    "act4": {{
+      "tag": "HERE'S THE CATCH",
+      "title_l1": "NAIVE FIXES",
+      "title_l2": "MAKE IT WORSE",
+      "toggle_label": "SHORT TOGGLE (<= 16 chars)",
+      "invoice_header": "SHORT HEADER (<= 26 chars)",
+      "fleet_start": 4,
+      "fleet_end": 64,
+      "fleet_unit": "x nodes",
+      "row1_k": "Base cost",
+      "row1_v": "$420",
+      "row2_k": "Spike cost",
+      "row3_k": "Real users",
+      "row3_v": "$0",
+      "row4_k": "Load",
+      "row4_v": "100%",
+      "bill_label": "PROJECTED MONTHLY BILL",
+      "bill_start": 420,
+      "bill_end": 18400,
+      "bill_unit": "/mo",
+      "stamp_a": "UPPERCASE STAMP A (<= 24 chars)",
+      "naive_quote": "\"Short naive fix quote?\"",
+      "hub_label": "YOUR API",
+      "map_metric_prefix": "ACTIVE SOURCES:",
+      "map_start": 1,
+      "map_end": 10000,
+      "map_suffix": "(DISTRIBUTED)",
+      "stamp_b": "UPPERCASE STAMP B (<= 24 chars)"
+    }},
+    "act5": {{
+      "tag": "PRODUCTION FIX",
+      "title_l1": "2-4 UPPERCASE WORDS (<= 20 chars)",
+      "title_l2": "2-4 UPPERCASE WORDS (<= 20 chars)",
+      "z1_title": "01  STAGE 1 TITLE (<= 26 chars)",
+      "z1_badge": "SPEED BADGE (<= 22 chars)",
+      "vessel_label": "SHORT CAP (<= 14 chars)",
+      "shield_headline": "SHORT RESULT (<= 14 chars)",
+      "shield_start": 12000,
+      "shield_end": 49994,
+      "shield_sub": "short counter label (<= 20 chars)",
+      "z2_title": "02  STAGE 2 TITLE (<= 34 chars)",
+      "steps": [
+        {{"lbl": "STEP 1", "val": "VAL1"}},
+        {{"lbl": "STEP 2", "val": "VAL2"}},
+        {{"lbl": "STEP 3", "val": "VAL3"}},
+        {{"lbl": "STEP 4", "val": "VAL4"}}
+      ],
+      "z3_title": "03  STAGE 3 TITLE (<= 32 chars)",
+      "lane_a": "ISOLATED LANE A (<= 20 chars)",
+      "lane_b": "FAST LANE B (<= 24 chars)",
+      "result_big": "e.g. 14 ms",
+      "result_sub": "SHORT VERIFIED RESULT (<= 28 chars)"
+    }},
+    "act6": {{
+      "line1": "2-3 UPPERCASE WORDS (<= 18 chars)",
+      "line2": "2-3 ACCENT WORDS (<= 18 chars)",
+      "line3": "2-3 UPPERCASE WORDS (<= 18 chars)",
+      "question_pill": "Sharp 4-7 word comment question?"
+    }}
   }},
   "reel_script": {{
-    "vo_beat1": "8-13 word mid-action storyteller hook naming concrete tool/number (ZERO Olven!)",
-    "vo_beat2": "8-13 word surprising bottleneck or technical twist",
-    "vo_beat3": "8-13 word exact engineering fix or breakthrough",
-    "vo_beat4": "8-12 word debate question + brief credit to Olven Tech"
+    "vo_beat1": "18-28 word cold-open paradox hook with concrete numbers (ZERO Olven, ZERO exclamation marks)",
+    "vo_beat2": "18-28 word hidden technical mechanism + real math",
+    "vo_beat3": "16-26 word real bottleneck burying users or revenue",
+    "vo_beat4": "18-28 word 'Here's the catch.' showing why 2 naive fixes backfire",
+    "vo_beat5": "22-34 word 3-move production fix with concrete verified result",
+    "vo_beat6": "10-18 word razor-sharp verdict + provocative engineering question"
   }},
   "captions": {{
     "linkedin": "Sharp 2-3 short paragraphs (35-90 words, 0 hashtags, no URLs)",
     "instagram": "Crisp 2-3 lines (20-48 words, 0 hashtags)",
     "facebook": "Clear 2-3 lines (20-48 words, 0 hashtags)",
-    "threads": "Sharp 2-line tech observation (15-38 words, 0 hashtags)",
-    "x": "Punchy 2-3 line tech takeaway (15-36 words, 0 hashtags)"
+    "threads": "Sharp 2-line engineering takeaway (15-38 words, 0 hashtags)",
+    "x": "Punchy 2-3 line engineering breakdown (15-36 words, 0 hashtags)"
   }}
 }}"""
 
@@ -739,18 +845,20 @@ Return ONE valid JSON object with EXACTLY these keys:
         spec["visual_archetype"] = chosen_world
         spec["editorial_mode"] = chosen_world
         spec["accent_hex"] = rig["accent_hex"]
-        spec["reel_mode"] = rig["reel_mode"]
-        spec["art_engine"] = "olven-14.0-whatastory-motion-studio"
+        spec["reel_mode"] = f"olven_17_0_3d_cinema_{palette_mood}"
+        spec["art_engine"] = "olven-17.0-3d-isometric-cinema"
         spec["doc_id"] = f"OLVEN STUDIO #{day_num:02d} ({slot.upper()})"
         spec["seq_index"] = seq_index
         spec["generation_mode"] = f"LIVE_LLM:{model_used}"
-        spec["visual_metaphor"] = f"{spec.get('topic_slug', 'tech')}_{video_format}_{chosen_world}"
+        spec["visual_metaphor"] = f"{spec.get('topic_slug', 'tech')}_{palette_mood}_{chosen_world}"
         spec["svg_fingerprint"] = hashlib.sha256(
-            f"{spec.get('topic_slug', '')}|{video_format}|{day_num}".encode("utf-8")
+            f"{spec.get('topic_slug', '')}|{palette_mood}|{day_num}".encode("utf-8")
         ).hexdigest()[:16]
         if founder and founder.get("id"):
             spec["_founder_story_id"] = founder["id"]
 
+        if isinstance(spec.get("cinema_3d"), dict):
+            spec["cinema_3d"].setdefault("palette_mood", palette_mood)
         if isinstance(spec.get("reel_script"), dict):
             rs = spec["reel_script"]
             rs["video_format"] = video_format
@@ -761,13 +869,13 @@ Return ONE valid JSON object with EXACTLY these keys:
         errs = _validate_candidate_spec(spec, memory, signals=signals, video_format=video_format)
         if not errs:
             print(
-                f"  [Olven 14.1 {model_used} PASS on attempt {attempt}/{max_retries}] "
-                f"format={video_format} | poster={poster_style} | world={chosen_world} | "
-                f"url='{spec.get('source_url', '')[:48]}' | yt='{spec.get('youtube_title', '')}'"
+                f"  [Olven 17.0 {model_used} PASS on attempt {attempt}/{max_retries}] "
+                f"pillar={pillar} | mood={palette_mood} | poster={poster_style} | "
+                f"yt='{spec.get('youtube_title', '')}'"
             )
             return spec, f"LIVE_LLM:{model_used}"
 
-        print(f"  [Olven 14.0 {model_used} attempt {attempt}/{max_retries}] Rejected ({len(errs)} issues):")
+        print(f"  [Olven 17.0 {model_used} attempt {attempt}/{max_retries}] Rejected ({len(errs)} issues):")
         for e in errs[:6]:
             print(f"    - {e}")
         feedback = "\n".join(f"- {e}" for e in errs)
@@ -776,12 +884,13 @@ Return ONE valid JSON object with EXACTLY these keys:
 
 
 def generate_bespoke_editorial_art(spec: dict, out_dir: Path) -> Path | None:
-    """STAGE 3 (Olven Tech 14.0): Ensures $0 Mixkit HD cinema clips + clean olventech.com portfolio PNGs are bundled."""
+    """STAGE 3 (Olven Tech 17.0): Prepares poster/studio assets while 3D isometric scenes render natively in Chromium."""
     memory = load_topic_memory()
     seq_index = int(spec.get("seq_index", 0) or 0)
     rig = choose_next_craft_rig(memory, seq_index)
 
     video_format = spec.get("video_format") or spec.get("craft_format") or rig["video_format"]
+    palette_mood = (spec.get("cinema_3d") or {}).get("palette_mood") or get_palette_mood_for_seq(seq_index)
     spec["video_format"] = video_format
     spec["craft_format"] = video_format
     spec["viral_format"] = video_format
@@ -790,35 +899,33 @@ def generate_bespoke_editorial_art(spec: dict, out_dir: Path) -> Path | None:
     spec.setdefault("diagram_type", rig["diagram_type"])
     spec.setdefault("visual_archetype", rig["visual_archetype"])
     spec.setdefault("accent_hex", rig["accent_hex"])
-    spec["art_engine"] = "olven-14.0-whatastory-motion-studio"
-    spec["reel_mode"] = f"olven_14_0_{video_format}"
+    spec["art_engine"] = "olven-17.0-3d-isometric-cinema"
+    spec["reel_mode"] = f"olven_17_0_3d_cinema_{palette_mood}"
 
     bundle = prepare_wave_media_bundle(seq_index, video_format)
     spec["media_bundle"] = bundle
 
     print(
-        f"  [Stage 3 Olven 14.0 $0 Media Bundle] format={video_format} | poster={spec.get('poster_style')} | "
-        f"world={spec.get('visual_archetype')} | cinema_clips={len(bundle.get('clips', {}))} | "
-        f"portfolio_imgs={len(bundle.get('portfolio', {}))}",
+        f"  [Stage 3 Olven 17.0 Studio Bundle] pillar={spec.get('content_pillar')} | mood={palette_mood} | "
+        f"poster={spec.get('poster_style')} | world={spec.get('visual_archetype')}",
         flush=True,
     )
     return None
 
 
 def build_craft_fallback_spec(seq_index: int, day_num: int, slot: str, media_type: str, memory: dict) -> dict:
-    """Selects an unposted episode from CURATED_CRAFT_ESSAYS_12 and attaches the wave's $0 media bundle."""
+    """Selects an unposted viral 6-act 3D isometric episode from CURATED_VIRAL_EPISODES."""
     rig = choose_next_craft_rig(memory, seq_index)
+    palette_mood = get_palette_mood_for_seq(seq_index)
     used_slugs = {e.get("topic_slug") for e in memory.get("entries", [])}
 
-    desired_fmt = rig["video_format"]
-    candidates = [e for e in CURATED_CRAFT_ESSAYS_12 if e["topic_slug"] not in used_slugs]
+    candidates = [e for e in CURATED_VIRAL_EPISODES if e["topic_slug"] not in used_slugs]
     if not candidates:
-        candidates = list(CURATED_CRAFT_ESSAYS_12)
-    matched = [e for e in candidates if e.get("video_format") == desired_fmt]
-    chosen = copy.deepcopy(matched[0] if matched else candidates[int(seq_index) % len(candidates)])
+        candidates = list(CURATED_VIRAL_EPISODES)
+    chosen = copy.deepcopy(candidates[int(seq_index) % len(candidates)])
     chosen = _scrub_dashes(chosen)
 
-    video_format = desired_fmt
+    video_format = rig["video_format"]
     chosen["video_format"] = video_format
     chosen["craft_format"] = video_format
     chosen["viral_format"] = video_format
@@ -827,16 +934,18 @@ def build_craft_fallback_spec(seq_index: int, day_num: int, slot: str, media_typ
     chosen["poster_style"] = rig["poster_style"]
     chosen["poster_layout"] = rig["poster_style"]
     chosen["accent_hex"] = rig["accent_hex"]
-    chosen["reel_mode"] = f"olven_14_0_{video_format}"
-    chosen["art_engine"] = "olven-14.0-whatastory-motion-studio"
+    chosen["reel_mode"] = f"olven_17_0_3d_cinema_{palette_mood}"
+    chosen["art_engine"] = "olven-17.0-3d-isometric-cinema"
     chosen["doc_id"] = f"OLVEN STUDIO #{day_num:02d} ({slot.upper()})"
     chosen["seq_index"] = seq_index
-    chosen["generation_mode"] = "CURATED_MOTION_14"
+    chosen["generation_mode"] = "CURATED_VIRAL_17"
     chosen["poster_headline"] = f"{chosen.get('poster_line1', '')}\n{chosen.get('poster_line2', '')}".strip()
-    chosen["visual_metaphor"] = f"{chosen.get('topic_slug', 'tech')}_{video_format}_{rig['visual_archetype']}"
+    chosen["visual_metaphor"] = f"{chosen.get('topic_slug', 'tech')}_{palette_mood}_{rig['visual_archetype']}"
     chosen["svg_fingerprint"] = hashlib.sha256(
-        f"{chosen.get('topic_slug', '')}|{video_format}|{day_num}".encode("utf-8")
+        f"{chosen.get('topic_slug', '')}|{palette_mood}|{day_num}".encode("utf-8")
     ).hexdigest()[:16]
+    if isinstance(chosen.get("cinema_3d"), dict):
+        chosen["cinema_3d"]["palette_mood"] = chosen["cinema_3d"].get("palette_mood") or palette_mood
     chosen["media_bundle"] = prepare_wave_media_bundle(seq_index, video_format)
     return chosen
 

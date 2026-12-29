@@ -1,8 +1,8 @@
-name: Olven Tech 14.1 — High-Retention 19-25s Motion Studio (1x/Day Peak)
+name: Olven Tech 17.0 — 3D Isometric Viral Cinema Studio (1x/Day Peak)
 
 # Runs autonomously 1x/day at peak global slot on GitHub Actions ($0 API forever, honoring config/platform_toggles.json).
-# 1x/day cadence prevents YouTube Shorts burst throttling (0-view suppression), enforces strict source_url & theme cooldown,
-# concrete tool/number Frame-0 hooks, unique 50% midpoint auto-thumbnails, and locked 2.50s OV Olventech White Swash Outro.
+# Renders 6-act 3D isometric & camera-choreographed engineering films (@Cloud-Codes x @KodeKloud x Skuvo craft),
+# 9-track non-repeating studio music rotation, procedural cinema foley (zero shreeep), punctuated captions, and locked 1.85s OV Swash Outro.
 on:
   schedule:
     - cron: '23 13 * * *'  # 13:23 UTC = 06:23 PM PKT / 08:23 AM EST (Daily Peak Primary)
@@ -80,16 +80,16 @@ jobs:
             ~/.cache/pip
             ~/.cache/olven_cinema
             node_modules
-          key: olven-ci-deps-${{ runner.os }}-${{ hashFiles('package.json') }}-v4
+          key: olven-ci-deps-${{ runner.os }}-${{ hashFiles('package.json') }}-v5
 
-      - name: Install Python deps (Pillow, NumPy, Requests), Node deps & FFmpeg
+      - name: Install Python deps (Pillow, NumPy, Requests, edge-tts), Node deps & FFmpeg
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
             DEBIAN_FRONTEND=noninteractive sudo apt-get update -qq
             DEBIAN_FRONTEND=noninteractive sudo apt-get install -y -qq --no-install-recommends ffmpeg
           fi
-          pip install --quiet pillow requests numpy
+          pip install --quiet pillow requests numpy edge-tts
           if [ ! -d node_modules/playwright ]; then
             npm install --no-audit --no-fund
           fi
@@ -97,7 +97,7 @@ jobs:
             npx playwright install --with-deps chromium
           fi
 
-      - name: Execute Olven 14.0 What-a-Story Motion Studio + 4-Beat VO + Quality Gate
+      - name: Execute Olven 17.0 3D Isometric Viral Cinema Studio + 9-Track Music + Quality Gate
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
