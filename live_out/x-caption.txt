@@ -1,1 +1,1 @@
-Giving AI agents unconstrained cloud permissions invites production disasters. Isolate scopes behind strict IAM policies.
+Marlin-4B beats 24B models at 115 tokens/sec inside 2.6 GB of VRAM. Parameter count is no longer the real bottleneck. Recurrent KV state changes production inference.

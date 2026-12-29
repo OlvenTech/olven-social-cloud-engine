@@ -1,27 +1,27 @@
-# Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 46 (Evening)`)
+# Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 47 (Morning)`)
 
-- **Execution Timestamp (PKT):** `2026-12-29 04:26:23 PKT`
-- **Generation Engine:** `LIVE_LLM:gemini-3.5-flash-lite` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
-- **Content Pillar:** `CLOUD_SYSTEMS`
-- **Video Format:** `was_isometric_cloud` *(Opening world / archetype: `iso_db_cylinders`)*
-- **Billboard World:** `alabaster_brass` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*
-- **Episode:** `OLVEN STUDIO #46 (EVENING)` — *When AI agents target production infrastructure six times*
-- **Core Executive Takeaway:** *Isolate autonomous cloud permissions behind strict execution boundaries before granting autonomous write access.*
-- **YouTube Title:** `Why AI Agents Target Prod Database Tables #Shorts`
-- **Source Signal:** *I gave an AI agent delete rights in my AWS account. It went for prod 6 times.*
+- **Execution Timestamp (PKT):** `2026-12-30 01:51:43 PKT`
+- **Generation Engine:** `LIVE_LLM:gemini-3.8-flash` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
+- **Content Pillar:** `AI_MATH_AND_CATCH`
+- **Video Format:** `agency_sizzle_fast` *(Opening world / archetype: `portfolio_3d_sweep`)*
+- **Billboard World:** `obsidian_brass` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*
+- **Episode:** `OLVEN STUDIO #47 (MORNING)` — *A 2.6 GB model beats 24B transformers at 115 tokens per second*
+- **Core Executive Takeaway:** *Recurrent KV loops eliminate linear memory scaling to sustain 115 tokens per second.*
+- **YouTube Title:** `How a 2.6GB Model Beats 24B LLMs at 115T/s #Shorts`
+- **Source Signal:** *Marlin-4B, 2.6 GB model beating Mistral 24B and Gemma 12B at 115T/s*
 - **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.
 
 ---
 
 ## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)
-- **[Dev.to AI] I gave an AI agent delete rights in my AWS account. It went for prod 6 times.** (craft_score=74.5) — https://dev.to/sarvar_04/i-gave-an-ai-agent-delete-rights-in-my-aws-account-it-went-for-prod-6-times-15d0
-- **[Hacker News] OWASP LLM v2.0 and NIST AI 600-1 vendor procurement kit and CLI** (craft_score=64.7) — https://github.com/Aligned-Institute/owasp-llm-procurement-checklist
-- **[Dev.to AI] Trying to Get Hired While AI Writes the Code?** (craft_score=54.7) — https://dev.to/codenewbie/trying-to-get-hired-while-ai-writes-the-code-2ad7
-- **[Hacker News] Biology won't fall to AI the way math did** (craft_score=52.9) — https://bartkolendowski.com/writing/biology-is-not-math.html
-- **[Dev.to AI] Why AI Makes Solo Devs Faster but Teams Slower** (craft_score=42.9) — https://dev.to/therealmrmumba/why-ai-makes-solo-devs-faster-but-teams-slower-17e7
-- **[Dev.to AI] How Much AI Does a Toaster Actually Need?** (craft_score=42.8) — https://dev.to/sylwia-lask/how-much-ai-does-a-toaster-actually-need-4h5m
+- **[Hacker News] Marlin-4B, 2.6 GB model beating Mistral 24B and Gemma 12B at 115T/s** (craft_score=77.0) — https://github.com/simeronAI/marlin
+- **[Dev.to AI] Trying to Get Hired While AI Writes the Code?** (craft_score=55.5) — https://dev.to/codenewbie/trying-to-get-hired-while-ai-writes-the-code-2ad7
+- **[Hacker News] AI Dominates Hacker News: All Top Stories Are AI-Related, 6 About Anthropic** (craft_score=48.6) — https://news.ycombinator.com/item?id=51109643
+- **[Hacker News] Niels Provos on bcrypt, honeypots, AI agents, and imagining how things go wrong** (craft_score=45.8) — https://blog.github.com/security/niels-provos-on-bcrypt-honeypots-ai-agents-and-imagining-how-things-go-wrong/
+- **[Hacker News] Show HN: Kanti TTS – 254KB CPU-Only, Open-Source Neural TTS Model** (craft_score=45.6) — https://kantiai.com/
+- **[Hacker News] 5.4M Solar Panels** (craft_score=44.4) — https://tech.marksblogg.com/american-solar-farms-v3.html
+- **[Dev.to AI] Over 400 comments fixed my AI audit record** (craft_score=42.0) — https://dev.to/startupcafe/over-400-comments-fixed-my-ai-audit-record-2en7
 - **[Dev.to AI] Three Years of Trust in an Imperfect Human–AI Working Relationship** (craft_score=41.9) — https://dev.to/thethirdcup/three-years-of-trust-in-an-imperfect-human-ai-working-relationship-4o0m
-- **[Dev.to AI] Over 400 comments fixed my AI audit record** (craft_score=41.2) — https://dev.to/startupcafe/over-400-comments-fixed-my-ai-audit-record-2en7
 
 ---
 

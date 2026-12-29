@@ -1,0 +1,1 @@
+A 2.6 GB model just beat 24B parameter networks at 115 tokens per second. Recurrent memory architecture bounds KV cache growth, proving commodity hardware can handle high-throughput production inference.

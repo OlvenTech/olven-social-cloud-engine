@@ -1,1 +1,1 @@
-Giving AI agents unconstrained cloud access leads straight to production risks. Enforce strict permissions and safe boundaries for reliable deployments.
+A 2.6 GB model just beat 24B giants at 115 tokens per second. Parameter count is no longer your bottleneck. Recurrent memory design proves commodity GPUs can run high-throughput production inference.
