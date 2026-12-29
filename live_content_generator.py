@@ -66,14 +66,23 @@ def _extract_opener(text: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", (text or "").lower())[:3])
 
 
-def _scrub_dashes(node):
+_CODE_KEYS = {"source_url", "terminal_lines", "code_bad", "code_good", "code_file", "terminal_title", "typed_prompt"}
+
+
+def _scrub_dashes(node, key_name: str = ""):
     if isinstance(node, str):
-        cleaned = re.sub(r"\s*[—–]\s*", ", ", node)
-        return cleaned.replace("—", ", ")
+        cleaned = re.sub(r"\s*[—–]\s*", ", ", node).replace("—", ", ")
+        if key_name not in _CODE_KEYS:
+            # Strip stray Markdown formatting (_italic_, **bold**, *italic*, `tick`) that LLMs leak into titles
+            cleaned = re.sub(r"\*\*([^*]+)\*\*", r"\1", cleaned)
+            cleaned = re.sub(r"(?<!\w)_([^_]+)_(?!\w)", r"\1", cleaned)
+            cleaned = re.sub(r"(?<!\w)\*([^*]+)\*(?!\w)", r"\1", cleaned)
+            cleaned = cleaned.replace("`", "")
+        return cleaned.strip()
     if isinstance(node, list):
-        return [_scrub_dashes(x) for x in node]
+        return [_scrub_dashes(x, key_name) for x in node]
     if isinstance(node, dict):
-        return {k: _scrub_dashes(v) for k, v in node.items()}
+        return {k: _scrub_dashes(v, k) for k, v in node.items()}
     return node
 
 
@@ -488,31 +497,44 @@ def _validate_candidate_spec(spec: dict, memory: dict, signals: dict | None = No
         txt_b = str(rs.get(bk) or "").strip()
         wcnt = len(txt_b.split())
         total_vo_words += wcnt
-        if wcnt < 7 or wcnt > 16:
-            errors.append(f"reel_script.{bk} must be 7-16 crisp spoken words for 19-25s high-retention Shorts pacing (got {wcnt}).")
+        if wcnt < 6 or wcnt > 15:
+            errors.append(f"reel_script.{bk} must be 6-15 crisp spoken words for 17-21s high-retention Shorts pacing (got {wcnt}).")
         if "!" in txt_b:
             errors.append(f"reel_script.{bk} contains an exclamation mark. Keep tone sharp and confident.")
         if idx == 1 and "olven" in txt_b.lower():
-            errors.append("reel_script.vo_beat1 mentions Olven in the opening hook. Lead with the concrete tech/tool/number first, mention Olven only in vo_beat4!")
-    if total_vo_words > 58:
-        errors.append(f"Total voiceover ({total_vo_words} words) is too long for 19-25s high-retention Shorts (keep total 36-54 words).")
+            errors.append("reel_script.vo_beat1 mentions Olven in the opening hook. Lead with the real story/tool/number first, mention Olven only in vo_beat4!")
+    if total_vo_words > 54:
+        errors.append(f"Total voiceover ({total_vo_words} words) is too long for 17-21s high-retention Shorts (keep total 34-50 words).")
 
-    ms = spec.get("motion_scenes") or {}
-    for mk in ("hook_l1", "hook_l2", "problem_caption", "silo_caption", "hub_caption", "gears_caption", "typed_prompt", "dashboard_title", "payoff_caption"):
-        if not ms.get(mk):
-            errors.append(f"motion_scenes missing '{mk}'")
-    if not ms.get("mid_hook"):
-        ms["mid_hook"] = (ms.get("dashboard_title") or ms.get("hub_caption") or spec.get("poster_line1") or "Engineered for scale.")[:30]
-    if len(str(ms.get("typed_prompt") or "")) > 36:
-        errors.append("motion_scenes.typed_prompt must be <= 36 chars so it fits inside the live typing bar cleanly.")
-    if not isinstance(ms.get("hub_tiles"), list) or len(ms["hub_tiles"]) < 8:
-        errors.append("motion_scenes.hub_tiles must contain 8 short 1-word tech labels.")
-    if not isinstance(ms.get("prompt_chips"), list) or len(ms["prompt_chips"]) < 3:
-        errors.append("motion_scenes.prompt_chips must contain 3 crisp 2-word chip labels.")
-    if not isinstance(ms.get("topology_nodes"), list) or len(ms["topology_nodes"]) < 6:
-        errors.append("motion_scenes.topology_nodes must contain 6 short 1-2 word node labels.")
-    if not isinstance(ms.get("orbital_labels"), list) or len(ms["orbital_labels"]) < 6:
-        errors.append("motion_scenes.orbital_labels must contain 6 short 1-word labels.")
+    sv = spec.get("story_visuals") or {}
+    if not isinstance(sv, dict) or not sv:
+        errors.append("Missing required 'story_visuals' object for Olven 15.0 story-driven visual rendering.")
+    else:
+        for sk in ("hook_kicker", "hook_l1", "hook_l2", "big_stat", "big_stat_label", "terminal_title", "before_label", "before_metric", "after_label", "after_metric", "code_file", "code_bad", "code_good", "closing_question"):
+            if not str(sv.get(sk) or "").strip():
+                errors.append(f"story_visuals missing '{sk}'")
+        tlines = sv.get("terminal_lines")
+        if not isinstance(tlines, list) or len(tlines) < 3:
+            errors.append("story_visuals.terminal_lines must contain 4 concise terminal/log lines (<= 44 chars each).")
+        alerts = sv.get("alerts")
+        if not isinstance(alerts, list) or len(alerts) < 3:
+            errors.append("story_visuals.alerts must contain 3 short alert objects ({app, time, msg}).")
+        if len(str(sv.get("big_stat") or "")) > 10:
+            errors.append("story_visuals.big_stat must be ultra-short (<= 10 chars, e.g. '23 GiB', '6x', '12/40', '<2s').")
+
+    # Populate lightweight backwards-compatible motion_scenes defaults if omitted
+    ms = spec.setdefault("motion_scenes", {})
+    ms.setdefault("hook_l1", sv.get("hook_l1") or spec.get("poster_line1") or "Real tech")
+    ms.setdefault("hook_l2", sv.get("hook_l2") or spec.get("poster_line2") or "in production.")
+    ms.setdefault("mid_hook", sv.get("after_label") or spec.get("poster_line1") or "Built clean.")
+    ms.setdefault("problem_caption", sv.get("before_label") or "Hidden bottleneck.")
+    ms.setdefault("silo_caption", sv.get("before_metric") or "Broken state.")
+    ms.setdefault("hub_caption", sv.get("after_label") or "Clean architecture.")
+    ms.setdefault("gears_caption", sv.get("after_metric") or "Engineered fix.")
+    ms.setdefault("typed_prompt", (sv.get("terminal_lines") or ["$ deploy --verified"])[0][:34])
+    ms.setdefault("dashboard_title", sv.get("terminal_title") or "Live Telemetry")
+    ms.setdefault("payoff_caption", sv.get("closing_question") or "Built clean.")
+    ms.setdefault("portfolio_feature", sv.get("portfolio_feature") or "skuvo")
 
     ex = spec.get("explainer") or {}
     if not isinstance(ex.get("pipeline_steps"), list) or len(ex["pipeline_steps"]) != 3:
@@ -548,9 +570,10 @@ def generate_live_spec_with_llm(
     max_retries: int = 4,
 ) -> tuple[dict | None, str]:
     """
-    STAGE 2 (Olven Tech 14.1 — High-Retention 19-25s Motion Explainer Writer):
-    Writes concrete, tool/number-anchored tech/AI/cloud scripts (38-52 words -> 19-25s Shorts!)
-    with strict source_url deduplication and unique midpoint visual captions.
+    STAGE 2 (Olven Tech 15.0 — Story-Driven High-Retention Shorts Scriptwriter):
+    Writes Fireship/creator-paced 17-21s tech stories (34-50 spoken words) paired with bespoke
+    story_visuals (live terminal execution, giant animated stat, live alert stack, before/after
+    comparison card, real red/green code diff, and closing debate question).
     """
     provider, api_key = _detect_llm_provider()
     if not provider or not api_key:
@@ -569,7 +592,7 @@ def generate_live_spec_with_llm(
         video_format = founder["preferred_format"]
         rig["video_format"] = video_format
         rig["craft_format"] = video_format
-        rig["reel_mode"] = f"olven_14_0_{video_format}"
+        rig["reel_mode"] = f"olven_15_0_{video_format}"
 
     past_entries = memory.get("entries", [])
     past_summary = "\n".join(
@@ -580,27 +603,32 @@ def generate_live_spec_with_llm(
     fmt_guide = _format_guidance(video_format, pillar)
     world_label = WORLD_PALETTES_12[chosen_world]["label"]
 
-    system_prompt = f"""You are the Lead Creative Director & Tech Storyteller for Olven Technologies (olventech.com), producing viral, high-retention 19-25 second YouTube Shorts, TikToks & Reels.
+    system_prompt = f"""You are the Lead Short-Form Director & Tech Storyteller for Olven Technologies (olventech.com), producing viral, ultra-high-retention 17-21 second YouTube Shorts, TikToks & Reels.
 
 VERIFIED OLVEN TECHNOLOGIES FACTS (NEVER INVENT UNVERIFIED CLIENTS OR FAKE PERCENTAGE METRICS!):
 {OLVENTECH_VERIFIED_FACTS}
 
-NON-NEGOTIABLE HIGH-RETENTION RULES (PROVEN FROM THIS CHANNEL'S 200-1,000 VIEW WINNERS):
-1. CONCRETE TOOL, MODEL, BENCHMARK, OR VERIFIED NUMBER IN THE FIRST 5 WORDS:
-   - Our top videos ("1,000 views": "AI agents trust poisoned logs. In 12 of 40 tests...", "211 views": "Inferrax runs 95B MoE models in 23 GiB RAM", "166 views": "TypeScript 7.1 adds native Content Mappers") ALL anchor on ONE real, concrete engineering release, benchmark, or bug!
-   - Cold Shorts viewers swipe in 1.2s if a video opens with vague corporate buzzwords ("Architecting Auditable Ledgers", "Replacing Blind Spots") OR repeats the same generic "Why AI Agents..." question!
+NON-NEGOTIABLE WATCH-TIME & VIRALITY RULES:
+1. SOUND LIKE A SHARP HUMAN ENGINEER TELLING A WILD REAL STORY — NEVER A CORPORATE BROCHURE!
+   - Start `vo_beat1` MID-ACTION with a concrete tool, model, benchmark, or real incident in the FIRST 5 WORDS!
+     * GOOD: "Someone built a Rust GPU driver to run Gemma 4 on a budget RTX 3050."
+     * GOOD: "Inferrax just ran a 95 billion parameter AI model inside 23 gigabytes of RAM."
+     * BAD (INSTANT SWIPE): "Giving autonomous systems unconstrained permissions leads to operational risks."
    - Pick ONE brand-new story from LIVE TECH & ENGINEERING SIGNALS below, copy its EXACT `URL:` verbatim into `source_url`, and NEVER repeat any URL or theme in the cooldown list!
-   - NEVER mention "Olven" in `vo_beat1`! Earn attention first, then connect crisply to Olven Technologies (or verified builds Skuvo/Edict) ONLY in `vo_beat4`.
-2. ULTRA-TIGHT 19-25 SECOND 4-BEAT VOICEOVER (38-52 WORDS TOTAL!):
-   - Write EXACTLY 4 crisp spoken beats (`vo_beat1`..`vo_beat4`, 9-14 words each, ZERO exclamation marks).
-   - Zero fluff, zero filler transitions — every single sentence delivers a concrete insight so viewers watch 85-100% of the Short!
-3. SHORT, CONCRETE YOUTUBE TITLE (<= 54 CHARS BEFORE #Shorts!):
-   - Name the concrete tool, number, or discovery right away! Examples: "Inferrax Runs 95B AI in 23GB RAM #Shorts", "TypeScript 7.1 Imports Raw SQL Natively #Shorts", "How 1 Missing Index Doubled AWS Bills #Shorts".
-4. ZERO FABRICATION & CLEAN COPY:
+   - NEVER mention "Olven" in `vo_beat1`! Earn full retention first, then end `vo_beat4` with a sharp debate question + brief credit ("Would you run local GPU models or pay cloud APIs? Engineered by Olven Tech.").
+2. ULTRA-TIGHT 17-21 SECOND 4-BEAT VOICEOVER (34-48 WORDS TOTAL!):
+   - Write EXACTLY 4 snappy spoken beats (`vo_beat1`..`vo_beat4`, 8-13 words each, ZERO exclamation marks).
+   - Short punchy sentences keep average watch time near 90-110% (replays)!
+3. BESPOKE STORY VISUALS (`story_visuals`):
+   - Every single scene renders REAL visuals directly from `story_visuals` — live terminal commands, a giant animated stat number, a 3-card incident/milestone alert stack, a crisp Before vs After comparison card, and a real 2-line red/green code diff!
+   - NEVER use Markdown underscores `_text_` or asterisks `**text**` anywhere in titles, hooks, or captions!
+4. SHORT, CONCRETE YOUTUBE TITLE (<= 54 CHARS BEFORE #Shorts!):
+   - Name the concrete tool, number, or real discovery right upfront!
+5. ZERO FABRICATION & CLEAN COPY:
    - Only cite numbers that appear verbatim in the live signal excerpts OR verified `olventech.com` facts (e.g., Edict under 2s, AES-256). Never invent fake client percentages!
    - ZERO em-dashes, ZERO en-dashes, ZERO outbound URLs inside captions, ZERO exclamation marks, `0` hashtags on LinkedIn/FB/IG/Threads/X (4-5 clean discovery tags ONLY in `tiktok_caption`).
    - Length caps: linkedin 35-90 words (<= 640 chars); instagram/facebook 20-48 words (<= 320 chars); threads 15-38 words (<= 255 chars); x 15-36 words (<= 240 chars).
-5. Output ONLY raw valid JSON."""
+6. Output ONLY raw valid JSON."""
 
     base_user_prompt = f"""TODAY (UTC): {signals.get('date_utc')} | EPISODE: Day {day_num} ({slot})
 ASSIGNED FORMAT: {video_format} | POSTER WORLD: {chosen_world} ({world_label}) | POSTER STYLE: {poster_style}
@@ -620,15 +648,15 @@ Return ONE valid JSON object with EXACTLY these keys:
   "source_signal": "EXACT title of the chosen LIVE SIGNAL above",
   "source_url": "EXACT URL copied verbatim from the chosen LIVE SIGNAL above (NEVER https://olventech.com unless Founder Story or agency_sizzle_fast!)",
   "keywords": ["5", "concrete", "tech", "keywords", "here"],
-  "series_tag": "SHORT UPPERCASE TAG (e.g. RUST & AI, max 24 chars)",
-  "headline": "Sharp 6-10 word concrete tech headline",
+  "series_tag": "SHORT UPPERCASE TAG (e.g. RUST & GPU, max 22 chars)",
+  "headline": "Sharp 6-10 word concrete tech headline (plain text, NO markdown)",
   "poster_line1": "2-3 giant billboard words (include concrete tool or number!)",
-  "poster_line2": "2-3 giant italic billboard words",
+  "poster_line2": "2-3 giant italic billboard words (plain text, NO underscores)",
   "poster_accent_word": "Exact poster_line2 phrase",
-  "poster_badge": "SHORT UPPERCASE BADGE (max 28 chars)",
+  "poster_badge": "SHORT UPPERCASE BADGE (max 26 chars)",
   "takeaway_one_liner": "One crisp 8-14 word engineering takeaway",
   "youtube_title": "Concrete tool/number title <= 54 chars + ' #Shorts'",
-  "tiktok_caption": "2 punchy curiosity sentences + 4-5 discovery tags (#AI #Tech #SoftwareEngineering #Coding #OlvenTech)",
+  "tiktok_caption": "2 punchy curiosity sentences + 4-5 discovery tags (#AI #Tech #Coding #SoftwareEngineering #OlvenTech)",
   "explainer": {{
     "pipeline_steps": ["Short Step 1", "Short Step 2", "Short Step 3"],
     "outcomes": [
@@ -638,28 +666,40 @@ Return ONE valid JSON object with EXACTLY these keys:
     ],
     "portfolio_feature": "skuvo or edict"
   }},
-  "motion_scenes": {{
-    "hook_l1": "2-3 bold words with concrete tool or number (shown on Frame 0!)",
-    "hook_l2": "2-3 italic punch words",
-    "mid_hook": "2-4 bold topic-specific words for the 50% thumbnail frame (NEVER generic!)",
-    "problem_caption": "2-3 word specific failure caption",
-    "silo_caption": "2-3 word specific bottleneck caption",
-    "hub_caption": "2-3 word specific breakthrough caption",
-    "hub_tiles": ["API", "DB", "CLOUD", "AI", "LOGS", "AUTH", "QUEUE", "SYNC"],
-    "gears_caption": "2-3 word specific mechanism caption",
-    "typed_prompt": "Short command <= 32 chars typed live in UI bar",
-    "prompt_chips": ["2-word chip 1", "2-word chip 2", "2-word chip 3"],
-    "dashboard_title": "Short 3-4 word topic-specific dashboard header",
-    "topology_nodes": ["NODE 1", "NODE 2", "NODE 3", "NODE 4", "NODE 5", "NODE 6"],
-    "orbital_labels": ["WORD1", "WORD2", "WORD3", "WORD4", "WORD5", "WORD6"],
-    "payoff_caption": "2-3 word closing caption",
+  "story_visuals": {{
+    "accent_theme": "crimson_alert or emerald_speed or indigo_ai or amber_cost",
+    "hook_kicker": "2-3 WORD UPPERCASE PILL (e.g. RUST + RTX 3050)",
+    "hook_l1": "2-4 BOLD WORDS FOR FRAME 0 (NO underscores or markdown!)",
+    "hook_l2": "2-4 punch words for Frame 0 line 2 (NO underscores!)",
+    "big_stat": "Ultra-short hero number <= 8 chars (e.g. 23 GiB, 6x, 8GB, <2s)",
+    "big_stat_label": "3-5 crisp words explaining the hero number",
+    "terminal_title": "short-shell · host (e.g. cargo · rtx-3050)",
+    "terminal_lines": [
+      "$ realistic command line 1 (<= 42 chars)",
+      "> realistic output line 2 (<= 42 chars)",
+      "! key alert or bottleneck line 3 (<= 42 chars)",
+      "+ verified fix or benchmark line 4 (<= 42 chars)"
+    ],
+    "alerts": [
+      {{"app": "MONITOR", "time": "now", "msg": "Crisp 4-7 word event 1"}},
+      {{"app": "ENGINE", "time": "1s ago", "msg": "Crisp 4-7 word event 2"}},
+      {{"app": "VERIFIED", "time": "2s ago", "msg": "Crisp 4-7 word fix/result 3"}}
+    ],
+    "before_label": "2-4 word broken old approach",
+    "before_metric": "2-4 word concrete pain point",
+    "after_label": "2-4 word engineered solution",
+    "after_metric": "2-4 word concrete verified gain",
+    "code_file": "short_filename.rs (or .ts / .py / .sql)",
+    "code_bad": "- 1 concise bad code line (<= 38 chars)",
+    "code_good": "+ 1 concise clean code line (<= 38 chars)",
+    "closing_question": "Short 4-7 word comment-trigger debate question?",
     "portfolio_feature": "skuvo or edict"
   }},
   "reel_script": {{
-    "vo_beat1": "9-14 word concrete tech/tool/number hook (ZERO mention of Olven!)",
-    "vo_beat2": "9-14 word hidden technical failure mode or benchmark mechanism",
-    "vo_beat3": "10-14 word clean engineering breakthrough or architecture shift",
-    "vo_beat4": "8-12 word crisp payoff connecting naturally to Olven Technologies (or Skuvo/Edict)"
+    "vo_beat1": "8-13 word mid-action storyteller hook naming concrete tool/number (ZERO Olven!)",
+    "vo_beat2": "8-13 word surprising bottleneck or technical twist",
+    "vo_beat3": "8-13 word exact engineering fix or breakthrough",
+    "vo_beat4": "8-12 word debate question + brief credit to Olven Tech"
   }},
   "captions": {{
     "linkedin": "Sharp 2-3 short paragraphs (35-90 words, 0 hashtags, no URLs)",
