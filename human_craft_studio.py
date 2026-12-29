@@ -257,14 +257,91 @@ def mark_founder_story_used(story_id: str) -> None:
         pass
 
 
+def _load_recent_memory_filters() -> tuple[set[str], set[str], list[set[str]], set[str]]:
+    """Loads already-posted URLs, normalized signals, and recent 3-wave themes from state/topic_memory.json."""
+    mem_file = BASE_DIR / "state" / "topic_memory.json"
+    used_urls: set[str] = set()
+    used_signals: set[str] = set()
+    recent_token_sets: list[set[str]] = []
+    cooldown_terms: set[str] = set()
+    if not mem_file.exists():
+        return used_urls, used_signals, recent_token_sets, cooldown_terms
+    try:
+        data = json.loads(mem_file.read_text(encoding="utf-8"))
+        entries = data.get("entries") or []
+        stop = {
+            "with", "from", "that", "this", "into", "your", "their", "about", "what", "when",
+            "where", "which", "while", "under", "over", "more", "than", "without", "using",
+            "just", "now", "how", "why", "will", "build", "built", "software", "systems",
+            "system", "code", "real", "data", "tech", "work", "teams", "team", "enterprise",
+            "operations", "production", "workflow", "workflows", "olven", "technologies",
+        }
+        for e in entries[-60:]:
+            u = str(e.get("source_url") or "").strip().rstrip("/").lower()
+            if u and "olventech.com" not in u:
+                used_urls.add(u)
+            sig = re.sub(r"\s+", " ", re.sub(r"[^a-z0-9\s]", " ", str(e.get("source_signal") or "").lower())).strip()
+            if len(sig) >= 16:
+                used_signals.add(sig)
+            hl = f"{e.get('headline', '')} {e.get('youtube_title', '')} {e.get('source_signal', '')}".lower()
+            toks = {w for w in re.findall(r"[a-z0-9]+", hl) if len(w) >= 4 and w not in stop}
+            if toks:
+                recent_token_sets.append(toks)
+        # Apply a hard 3-wave theme cooldown on over-represented narrow subjects (e.g. AWS / AI agent loops)
+        theme_buckets = {
+            "ai_agent_safety": {"agent", "agents", "prompt", "prompted", "rogue", "sandbox", "guardrail", "guardrails", "injection", "hijacked"},
+            "aws_cloud_outage": {"aws", "amazon", "cloudformation", "terraform", "iam", "s3", "ec2"},
+            "cloud_cost": {"bill", "billing", "cost", "costs", "spend", "pricing", "overpaying"},
+            "local_llm_ram": {"gib", "ram", "gguf", "quantized", "laptop", "mlx", "apple", "silicon"},
+            "postgres_db": {"postgres", "postgresql", "sqlite", "mysql", "database", "ledger"},
+        }
+        last3_tokens: set[str] = set()
+        for e in entries[-3:]:
+            txt = f"{e.get('headline', '')} {e.get('youtube_title', '')} {e.get('source_signal', '')}".lower()
+            last3_tokens |= set(re.findall(r"[a-z0-9]+", txt))
+        for _bname, bwords in theme_buckets.items():
+            if len(last3_tokens & bwords) >= 2:
+                cooldown_terms |= bwords
+    except Exception:
+        pass
+    return used_urls, used_signals, recent_token_sets[-25:], cooldown_terms
+
+
+def _is_duplicate_signal(title: str, url: str, used_urls: set[str], used_signals: set[str], recent_token_sets: list[set[str]]) -> bool:
+    norm_u = (url or "").strip().rstrip("/").lower()
+    if norm_u and norm_u in used_urls:
+        return True
+    norm_t = re.sub(r"\s+", " ", re.sub(r"[^a-z0-9\s]", " ", (title or "").lower())).strip()
+    if norm_t and norm_t in used_signals:
+        return True
+    stop = {
+        "with", "from", "that", "this", "into", "your", "their", "about", "what", "when",
+        "where", "which", "while", "under", "over", "more", "than", "without", "using",
+        "just", "now", "how", "why", "will", "build", "built", "software", "systems",
+        "system", "code", "real", "data", "tech", "work", "teams", "team", "enterprise",
+        "operations", "production", "workflow", "workflows",
+    }
+    toks = {w for w in re.findall(r"[a-z0-9]+", norm_t) if len(w) >= 4 and w not in stop}
+    if len(toks) >= 3:
+        for old_toks in recent_token_sets:
+            if not old_toks:
+                continue
+            overlap = len(toks & old_toks) / max(1, min(len(toks), len(old_toks)))
+            if overlap >= 0.45:
+                return True
+    return False
+
+
 def gather_human_craft_signals() -> dict:
-    """Gathers high-curiosity real AI, cloud, database & software engineering stories from HN + Dev.to."""
+    """Gathers fresh, deduplicated high-curiosity AI, cloud, database & software stories from HN + Dev.to."""
     now_utc = datetime.datetime.now(datetime.timezone.utc)
     founder_story = load_pending_founder_story()
+    used_urls, used_signals, recent_token_sets, cooldown_terms = _load_recent_memory_filters()
     signals = {
         "timestamp_pkt": datetime.datetime.now(PKT).strftime("%Y-%m-%d %H:%M:%S %Z"),
         "date_utc": now_utc.strftime("%Y-%m-%d"),
         "founder_story": founder_story,
+        "cooldown_terms": sorted(cooldown_terms),
         "craft_essays": [],
         "hn_frontpage": [],
         "devto_architecture": [],
@@ -272,8 +349,23 @@ def gather_human_craft_signals() -> dict:
     }
     seen_urls = set()
 
+    def _adjust_score(title: str, base_sc: float) -> float:
+        toks = set(re.findall(r"[a-z0-9]+", (title or "").lower()))
+        # Penalize narrow themes already covered in the last 3 waves so feed stays diverse & scroll-stopping
+        overlap_cd = len(toks & cooldown_terms)
+        if overlap_cd >= 2:
+            return base_sc - 55.0
+        if overlap_cd == 1:
+            return base_sc - 20.0
+        # Reward concrete named tools/versions/numbers (proven 160-1,000 Shorts views DNA)
+        if re.search(r"\b\d+(?:\.\d+)?\s*(?:gb|gib|mb|tb|ms|s|x|%|b|k|m|lines|tests|repos|models|million|billion)\b", (title or "").lower()):
+            base_sc += 16.0
+        if re.search(r"\b(rust|typescript|python|postgres|sqlite|redis|linux|docker|kubernetes|webgl|gpu|metal|swift|go|compiler|browser|open[- ]source)\b", (title or "").lower()):
+            base_sc += 10.0
+        return base_sc
+
     try:
-        hn_ids = json.loads(_http_get_text("https://hacker-news.firebaseio.com/v0/topstories.json", timeout=6))[:35]
+        hn_ids = json.loads(_http_get_text("https://hacker-news.firebaseio.com/v0/topstories.json", timeout=6))[:50]
         for sid in hn_ids:
             try:
                 item = json.loads(_http_get_text(f"https://hacker-news.firebaseio.com/v0/item/{sid}.json", timeout=4))
@@ -284,8 +376,10 @@ def gather_human_craft_signals() -> dict:
                 pts = int(item.get("score") or 0)
                 if not title or url in seen_urls:
                     continue
-                sc = score_human_craft_story(title, pts, "Hacker News")
-                if sc < 16.0:
+                if _is_duplicate_signal(title, url, used_urls, used_signals, recent_token_sets):
+                    continue
+                sc = _adjust_score(title, score_human_craft_story(title, pts, "Hacker News"))
+                if sc < 14.0:
                     continue
                 seen_urls.add(url)
                 entry = {"title": title, "url": url, "source": "Hacker News", "points": pts, "craft_score": round(sc, 1)}
@@ -300,7 +394,9 @@ def gather_human_craft_signals() -> dict:
         ("ai", "Dev.to AI"),
         ("architecture", "Dev.to Builder"),
         ("devops", "Dev.to Cloud"),
-        ("cloud", "Dev.to Cloud"),
+        ("typescript", "Dev.to Web"),
+        ("rust", "Dev.to Systems"),
+        ("database", "Dev.to Data"),
     ):
         try:
             items = json.loads(_http_get_text(f"https://dev.to/api/articles?tag={tag}&top=7&per_page=8", timeout=6))
@@ -310,8 +406,10 @@ def gather_human_craft_signals() -> dict:
                 pts = int(a.get("positive_reactions_count") or 0)
                 if not title or url in seen_urls:
                     continue
-                sc = score_human_craft_story(title, pts, src_label)
-                if sc < 14.0:
+                if _is_duplicate_signal(title, url, used_urls, used_signals, recent_token_sets):
+                    continue
+                sc = _adjust_score(title, score_human_craft_story(title, pts, src_label))
+                if sc < 12.0:
                     continue
                 seen_urls.add(url)
                 entry = {"title": title, "url": url, "source": src_label, "points": pts, "craft_score": round(sc, 1)}
@@ -324,7 +422,7 @@ def gather_human_craft_signals() -> dict:
     signals["craft_essays"] = signals["craft_essays"][:14]
 
     for item in signals["craft_essays"][:6]:
-        if len(signals["article_excerpts"]) >= 2:
+        if len(signals["article_excerpts"]) >= 3:
             break
         ex = _fetch_article_excerpt(item.get("url", ""), max_chars=1500, timeout=5)
         if ex:

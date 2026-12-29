@@ -59,26 +59,53 @@ def save_next_cursor(day_num: int, slot: str, seq_index: int, current_media_type
 
 
 def main():
-    # Guard against backup/delayed GitHub Actions schedule crons double-firing after a wave was already generated.
-    # Morning (06:23/08:29 UTC) and Evening (13:23/15:29 UTC) primaries are 7h apart while backups are ~2h after primary,
-    # so a 270-min (4.5h) guard cleanly skips redundant backups while letting both Morning & Evening waves publish reliably.
+    # Burst-Throttle Guard (Olven Tech 14.1):
+    # YouTube Shorts suppresses impressions straight to 0 views when small channels upload in bursts (4-9 Shorts/48h).
+    # For scheduled cron runs, enforce a strict 19-hour (1,140 min) gap after the latest automated wave OR custom
+    # campaign launch (SKUVO/EDICT/etc.). Manual workflow_dispatch runs remain 100% unconstrained!
     event_name = os.environ.get("GITHUB_EVENT_NAME", "")
     manifest_file = LIVE_OUT_DIR / "manifest.json"
-    if event_name == "schedule" and manifest_file.exists():
-        try:
-            prev = json.loads(manifest_file.read_text(encoding="utf-8"))
-            gen_at = datetime.datetime.strptime(prev["generated_at_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(
-                tzinfo=datetime.timezone.utc
-            )
-            age_mins = (datetime.datetime.now(datetime.timezone.utc) - gen_at).total_seconds() / 60.0
-            if age_mins < 270:
+    custom_pub_file = BASE_DIR / "state" / "custom_campaign_published.json"
+    if event_name == "schedule":
+        now_utc_dt = datetime.datetime.now(datetime.timezone.utc)
+        latest_pub_dt = None
+        latest_pub_label = ""
+
+        if manifest_file.exists():
+            try:
+                prev = json.loads(manifest_file.read_text(encoding="utf-8"))
+                gen_at = datetime.datetime.strptime(prev["generated_at_utc"], "%Y-%m-%dT%H:%M:%SZ").replace(
+                    tzinfo=datetime.timezone.utc
+                )
+                latest_pub_dt = gen_at
+                latest_pub_label = f"wave '{prev.get('day_label')}' ({prev.get('generated_at_utc')})"
+            except Exception as exc:
+                print(f"[WARN] Could not parse previous manifest timestamp: {exc}")
+
+        if custom_pub_file.exists():
+            try:
+                cp = json.loads(custom_pub_file.read_text(encoding="utf-8"))
+                for entry in cp.get("published") or []:
+                    ts = str(entry.get("published_at_utc") or "").strip()
+                    if not ts:
+                        continue
+                    dt = datetime.datetime.fromisoformat(ts.replace("Z", "+00:00"))
+                    if dt.tzinfo is None:
+                        dt = dt.replace(tzinfo=datetime.timezone.utc)
+                    if latest_pub_dt is None or dt > latest_pub_dt:
+                        latest_pub_dt = dt
+                        latest_pub_label = f"custom launch '{entry.get('label') or entry.get('slug')}' ({ts})"
+            except Exception as exc:
+                print(f"[WARN] Could not parse custom_campaign_published.json: {exc}")
+
+        if latest_pub_dt is not None:
+            age_mins = (now_utc_dt - latest_pub_dt).total_seconds() / 60.0
+            if age_mins < 1140:  # 19 hours -> max 1 Short/day, zero YouTube spam-burst throttling
                 print(
-                    f"[SKIP] Wave '{prev.get('day_label')}' was already generated {age_mins:.1f} mins ago "
-                    f"({prev.get('generated_at_utc')}). Skipping redundant backup/duplicate schedule trigger."
+                    f"[SKIP] Burst-throttle protection active: {latest_pub_label} ran {age_mins / 60.0:.1f}h ago "
+                    f"(< 19h cooldown). Yielding to protect YouTube Shorts impressions."
                 )
                 sys.exit(0)
-        except Exception as exc:
-            print(f"[WARN] Could not parse previous manifest timestamp: {exc}")
 
     cursor = load_cursor()
     day_num = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].strip() else cursor["day_num"]

@@ -121,27 +121,27 @@ function startAssetServer(framesDir, bundle, htmlContent) {
   });
 }
 
-// 5 Radically Distinct 10-Scene Playlists — EVERY consecutive upload opens in a DIFFERENT visual polarity & world!
+// 5 Radically Distinct 10-Scene Playlists — unique Opening Frame (0%) AND unique Midpoint Thumbnail Frame (~50%, idx 4-5)!
 const SCENE_PLAYLISTS = {
   was_white_ai_agents: [
-    'white_hub_snap', 'alert_clouds', 'white_gears', 'live_prompt_ui', 'iso_databases',
-    'tilted_3d_dashboard', 'tilted_3d_topology', 'cinema_c1', 'orbital_ecosystem', 'product_3d_sweep',
+    'white_hub_snap', 'alert_clouds', 'white_gears', 'iso_databases', 'live_prompt_ui',
+    'tilted_3d_dashboard', 'cinema_c1', 'tilted_3d_topology', 'orbital_ecosystem', 'product_3d_sweep',
   ],
   was_isometric_cloud: [
-    'iso_databases', 'alert_clouds', 'cinema_c1', 'white_hub_snap', 'live_prompt_ui',
-    'tilted_3d_topology', 'tilted_3d_dashboard', 'dark_gears', 'iso_glass_towers', 'product_3d_sweep',
+    'iso_databases', 'alert_clouds', 'cinema_c1', 'white_hub_snap', 'product_3d_sweep',
+    'white_gears', 'tilted_3d_dashboard', 'dark_gears', 'iso_glass_towers', 'tilted_3d_topology',
   ],
   was_3d_telemetry_apm: [
-    'tilted_3d_dashboard', 'alert_clouds', 'dark_gears', 'iso_databases', 'white_hub_snap',
-    'white_gears', 'tilted_3d_topology', 'cinema_c1', 'iso_glass_towers', 'product_3d_sweep',
+    'tilted_3d_dashboard', 'alert_clouds', 'dark_gears', 'iso_databases', 'orbital_ecosystem',
+    'cinema_c1', 'white_hub_snap', 'white_gears', 'iso_glass_towers', 'product_3d_sweep',
   ],
   was_orbital_architecture: [
-    'iso_glass_towers', 'orbital_ecosystem', 'alert_clouds', 'white_hub_snap', 'live_prompt_ui',
-    'white_gears', 'tilted_3d_dashboard', 'tilted_3d_topology', 'cinema_c2', 'product_3d_sweep',
+    'iso_glass_towers', 'orbital_ecosystem', 'white_hub_snap', 'live_prompt_ui', 'alert_clouds',
+    'tilted_3d_dashboard', 'white_gears', 'cinema_c2', 'tilted_3d_topology', 'product_3d_sweep',
   ],
   agency_sizzle_fast: [
     'cinema_c2', 'cinema_c1', 'product_3d_skuvo', 'product_3d_edict', 'spatial_web_flash',
-    'white_hub_snap', 'orbital_ecosystem', 'iso_glass_towers', 'tilted_3d_dashboard', 'climax_3word',
+    'iso_glass_towers', 'white_hub_snap', 'orbital_ecosystem', 'tilted_3d_dashboard', 'climax_3word',
   ],
 };
 
@@ -167,6 +167,7 @@ function buildConfig(spec, timings, outroOnly = false) {
     ms: {
       hook_l1: ms.hook_l1 || spec.poster_line1 || 'Complex systems',
       hook_l2: ms.hook_l2 || spec.poster_line2 || 'fail silently.',
+      mid_hook: ms.mid_hook || ms.dashboard_title || ms.hub_caption || spec.poster_line1 || 'Live system insight.',
       problem_caption: ms.problem_caption || 'Hidden bottlenecks.',
       silo_caption: ms.silo_caption || 'Fragmented data silos.',
       hub_caption: ms.hub_caption || 'One unified hub.',
@@ -359,21 +360,20 @@ function drawSceneCaption(c, text, y, col, prog, italic = false, maxPx = 60) {
 }
 
 function drawHookTitle(c, l1, l2, isLight, prog) {
-  const p = easeOutExpo(prog);
-  if (p <= 0.01) return;
-  const f1 = fitFont(c, l1, 86, W - 120, '"Plus Jakarta Sans", sans-serif', '800', 'normal', 50);
-  const f2 = fitFont(c, l2, 102, W - 120, '"Instrument Serif", Georgia, serif', '400', 'italic', 56);
+  const p = easeOutExpo(clamp(0.55 + clamp(prog) * 0.45));
+  const f1 = fitFont(c, l1, 88, W - 110, '"Plus Jakarta Sans", sans-serif', '800', 'normal', 52);
+  const f2 = fitFont(c, l2, 104, W - 110, '"Instrument Serif", Georgia, serif', '400', 'italic', 58);
   c.save();
-  c.globalAlpha = clamp(p * 1.35);
+  c.globalAlpha = clamp(0.85 + p * 0.15);
   c.textAlign = 'center';
   c.textBaseline = 'alphabetic';
-  if (!isLight) { c.shadowColor = 'rgba(0,0,0,0.68)'; c.shadowBlur = 24; c.shadowOffsetY = 6; }
+  if (!isLight) { c.shadowColor = 'rgba(0,0,0,0.72)'; c.shadowBlur = 24; c.shadowOffsetY = 6; }
   c.font = f1.font;
   c.fillStyle = isLight ? '#0B0B0E' : IVORY;
-  c.fillText(l1, W / 2, 265 + lerp(28, 0, p));
+  c.fillText(l1, W / 2, 265 + lerp(16, 0, p));
   c.font = f2.font;
   c.fillStyle = isLight ? DEEP_TEAL : BRASS;
-  c.fillText(l2, W / 2, 372 + lerp(32, 0, p));
+  c.fillText(l2, W / 2, 372 + lerp(18, 0, p));
   c.restore();
 }
 
@@ -955,11 +955,11 @@ window.renderFrame = function(frameIdx) {
     drawStudioDarkBg(ctx, W / 2, H * 0.46, 'rgba(20,200,168,0.22)', '#05080E', '#08121B');
     mode3d = 'tilted_3d_dashboard';
     if (isOpener) drawHookTitle(hctx, MS.hook_l1, MS.hook_l2, false, lt / 0.34);
-    else drawSceneCaption(hctx, 'Complete live visibility.', capY, IVORY, (lt - 0.16) / 0.34, false, 56);
+    else drawSceneCaption(hctx, MS.mid_hook || MS.dashboard_title, capY, IVORY, (lt - 0.16) / 0.34, false, 58);
   } else if (kind === 'tilted_3d_topology') {
     drawStudioDarkBg(ctx, W / 2, H * 0.46, 'rgba(93,123,255,0.20)', '#05080F', '#09101E');
     mode3d = 'tilted_3d_topology';
-    drawSceneCaption(hctx, 'Every layer connected.', capY, CYAN, (lt - 0.18) / 0.34, false, 56);
+    drawSceneCaption(hctx, MS.mid_hook || MS.hub_caption, capY, CYAN, (lt - 0.18) / 0.34, false, 58);
   } else if (kind === 'orbital_ecosystem') {
     drawStudioDarkBg(ctx, W / 2, H * 0.46, 'rgba(93,123,255,0.26)', '#07091C', '#0A1026');
     const cx = W / 2, cy = 875;
@@ -995,7 +995,7 @@ window.renderFrame = function(frameIdx) {
       ctx.fillText(String(pt.lbl || '').toUpperCase().slice(0, 8), pt.x, pt.y + 72);
     });
     ctx.restore();
-    drawSceneCaption(ctx, 'Full-stack ecosystem.', capY, IVORY, (lt - 0.25) / 0.36, false, 58);
+    drawSceneCaption(ctx, MS.mid_hook || MS.hub_caption, capY, IVORY, (lt - 0.25) / 0.36, false, 58);
   } else if (kind === 'iso_glass_towers') {
     drawStudioDarkBg(ctx, W / 2, H * 0.48, 'rgba(93,123,255,0.28)', '#0A0D28', '#151946');
     const cx = W / 2, cy = isOpener ? 1150 : 1090;
@@ -1052,7 +1052,7 @@ window.renderFrame = function(frameIdx) {
     g.addColorStop(0, 'rgba(6,10,16,0.40)'); g.addColorStop(0.55, 'rgba(6,10,16,0.18)'); g.addColorStop(1, 'rgba(6,10,16,0.86)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     if (isOpener) drawHookTitle(ctx, MS.hook_l1, MS.hook_l2, false, lt / 0.34);
-    else drawSceneCaption(ctx, 'Disciplined engineering.', capY, IVORY, (lt - 0.16) / 0.36, false, 64);
+    else drawSceneCaption(ctx, MS.mid_hook || MS.payoff_caption, capY, IVORY, (lt - 0.16) / 0.36, false, 64);
   } else if (kind === 'climax_3word') {
     const seg = Math.max(0.4, dur / 3);
     if (lt < seg) {

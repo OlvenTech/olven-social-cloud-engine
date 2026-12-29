@@ -127,6 +127,7 @@ def record_topic_memory(
         "reel_mode": spec.get("reel_mode", f"olven_14_0_{video_fmt}"),
         "topic_slug": slug,
         "headline": spec.get("headline", ""),
+        "youtube_title": spec.get("youtube_title", ""),
         "poster_headline": spec.get("poster_headline", ""),
         "linkedin_opener": _extract_opener(linkedin_text),
         "linkedin_4grams": sorted(set(_word_four_grams(linkedin_text))),
@@ -135,7 +136,7 @@ def record_topic_memory(
         "source_url": spec.get("source_url", ""),
     }
     entries.append(entry)
-    memory["version"] = "14.0"
+    memory["version"] = "14.1"
     memory["entries"] = entries
     save_topic_memory(memory)
 
@@ -152,19 +153,31 @@ def check_memory_uniqueness(spec: dict, linkedin_text: str, memory: dict | None 
 
     my_poster = _normalize_text(spec.get("poster_headline", ""))
     my_headline = _normalize_text(spec.get("headline", ""))
+    my_yt = _normalize_text(re.sub(r"#shorts\b", "", spec.get("youtube_title", ""), flags=re.IGNORECASE))
     my_slug = (spec.get("topic_slug") or "").strip().lower()
+    my_url = (spec.get("source_url") or "").strip().rstrip("/").lower()
+    my_sig = _normalize_text(spec.get("source_signal", ""))
     my_opener = _extract_opener(linkedin_text)
     my_grams = set(_word_four_grams(linkedin_text))
-    my_headline_tokens = {w for w in re.findall(r"[a-z0-9]+", my_headline) if len(w) >= 4}
+    stop = {"with", "from", "that", "this", "into", "your", "their", "about", "what", "when", "where", "which", "while", "how", "why", "will", "build", "built", "software", "systems", "system", "code", "real", "data", "tech", "work", "teams", "olven"}
+    my_headline_tokens = {w for w in re.findall(r"[a-z0-9]+", f"{my_headline} {my_yt}") if len(w) >= 4 and w not in stop}
 
-    for entry in entries:
+    for idx, entry in enumerate(entries):
         ref = entry.get("day_label") or entry.get("topic_slug") or "past post"
+        is_recent = idx >= max(0, len(entries) - 4)
         old_poster = _normalize_text(entry.get("poster_headline", ""))
         old_headline = _normalize_text(entry.get("headline", ""))
+        old_yt = _normalize_text(re.sub(r"#shorts\b", "", entry.get("youtube_title", ""), flags=re.IGNORECASE))
         old_slug = (entry.get("topic_slug") or "").strip().lower()
+        old_url = (entry.get("source_url") or "").strip().rstrip("/").lower()
+        old_sig = _normalize_text(entry.get("source_signal", ""))
         old_opener = (entry.get("linkedin_opener") or "").strip().lower()
         old_grams = set(entry.get("linkedin_4grams") or [])
 
+        if my_url and old_url and "olventech.com" not in my_url and my_url == old_url:
+            errors.append(f"[FOREVER MEMORY BLOCK] source_url '{my_url}' already posted on {ref}. Pick a brand-new live signal!")
+        if my_sig and old_sig and len(my_sig) >= 16 and my_sig == old_sig:
+            errors.append(f"[FOREVER MEMORY BLOCK] source_signal matches {ref}. Pick a completely different story!")
         if my_slug and old_slug and my_slug == old_slug:
             errors.append(f"[FOREVER MEMORY BLOCK] Topic slug '{my_slug}' already posted on {ref}.")
         if my_poster and old_poster and my_poster == old_poster:
@@ -177,12 +190,13 @@ def check_memory_uniqueness(spec: dict, linkedin_text: str, memory: dict | None 
                 errors.append(
                     f"[FOREVER MEMORY BLOCK] LinkedIn shares {overlap*100:.1f}% 4-gram overlap with {ref} (max 18%)."
                 )
-        old_tokens = {w for w in re.findall(r"[a-z0-9]+", old_headline) if len(w) >= 4}
+        old_tokens = {w for w in re.findall(r"[a-z0-9]+", f"{old_headline} {old_yt}") if len(w) >= 4 and w not in stop}
         if my_headline_tokens and old_tokens:
             jaccard = len(my_headline_tokens & old_tokens) / len(my_headline_tokens | old_tokens)
-            if jaccard >= 0.55:
+            max_jacc = 0.34 if is_recent else 0.52
+            if jaccard >= max_jacc:
                 errors.append(
-                    f"[FOREVER MEMORY BLOCK] Headline too similar ({jaccard*100:.0f}% overlap) to {ref}: '{entry.get('headline')}'."
+                    f"[FOREVER MEMORY BLOCK] Topic too similar ({jaccard*100:.0f}% overlap) to {ref}: '{entry.get('headline')}'. Rotate to a completely fresh tech domain!"
                 )
     return errors
 
@@ -388,50 +402,66 @@ def _format_signals_brief(signals: dict) -> str:
             f"- Topic: {founder.get('topic', '')}\n"
             f"- Story / Note: {founder.get('note', '')}\n"
         )
+    cd = signals.get("cooldown_terms") or []
+    if cd:
+        lines.append(
+            "### THEME COOLDOWN (ALREADY COVERED IN LAST 3 WAVES — AVOID THESE ANGLES TODAY!):\n"
+            f"- Do NOT write another story about: {', '.join(cd[:14])}\n"
+        )
     essays = signals.get("craft_essays") or []
     if essays:
-        lines.append("### TOP LIVE TECH, AI, CLOUD & ENGINEERING SIGNALS (PICK ONE CONCRETE STORY SHORTS VIEWERS CARE ABOUT):")
-        for idx, item in enumerate(essays[:10], 1):
-            lines.append(f"{idx}. [{item.get('source', 'Tech')} · {item.get('points', 0)} pts] {item.get('title', '')}")
+        lines.append("### TOP FRESH LIVE TECH, AI, CLOUD & ENGINEERING SIGNALS (PICK ONE & COPY ITS EXACT URL INTO source_url!):")
+        for idx, item in enumerate(essays[:12], 1):
+            lines.append(
+                f"{idx}. [{item.get('source', 'Tech')} · {item.get('points', 0)} pts] {item.get('title', '')}\n"
+                f"   URL: {item.get('url', '')}"
+            )
     excerpts = signals.get("article_excerpts") or []
     if excerpts:
-        lines.append("\n### CONTEXT EXCERPTS (USE ONLY REAL FACTS FROM HERE — ZERO INVENTED NUMBERS!):")
-        for ex in excerpts[:2]:
-            lines.append(f"- {ex['title']}: {ex['excerpt'][:420]}")
+        lines.append("\n### CONTEXT EXCERPTS (USE ONLY REAL VERIFIED FACTS & NUMBERS FROM HERE!):")
+        for ex in excerpts[:3]:
+            lines.append(f"- {ex['title']} ({ex.get('url', '')}): {ex['excerpt'][:460]}")
     return "\n".join(lines) or "- Pick a real, high-curiosity AI, cloud, or software engineering architecture insight."
 
 
 def _format_guidance(video_format: str, pillar: str) -> str:
     if video_format == "agency_sizzle_fast":
         return (
-            "VIDEO FORMAT: agency_sizzle_fast (25-28s Motion-The-Agency Fast Mixed-Media Showreel).\n"
+            "VIDEO FORMAT: agency_sizzle_fast (20-25s Motion-The-Agency Fast Mixed-Media Showreel).\n"
             "Punchy, visually thrilling tour of real engineering craft (Skuvo, Edict, real-time GPU web, cloud systems). "
             "Beat 1 MUST still open with a sharp relatable tech observation — NEVER a boring corporate intro!"
         )
     world_notes = {
-        "was_white_ai_agents": "Opens on Bright Architectural White (App-Tile Hub Snap + Sculptural White Gears + Live Typing Bar + 3D Topology).",
-        "was_isometric_cloud": "Opens on Deep Emerald 3D Isometric Stacked DB Cylinders (+ Alert Clouds + White Hub Snap + 3D Tilted Dashboard).",
-        "was_3d_telemetry_apm": "Opens on 3D Perspective-Tilted Glossy Dark Telemetry Tablet (+ Dark Precision Gears + Radial Topology + 3D Product Sweep).",
-        "was_orbital_architecture": "Opens on Luminous Indigo 3D Isometric Rising Glass Prism Towers (+ Glowing Orbital Ring + White Gears + 3D Dashboard).",
+        "was_white_ai_agents": "Opens on Bright Architectural White (App-Tile Hub Snap + Sculptural White Gears + Live Typing Bar + 3D Dash).",
+        "was_isometric_cloud": "Opens on Deep Emerald 3D Isometric Stacked DB Cylinders (+ Alert Clouds + White Hub + 3D Product Sweep).",
+        "was_3d_telemetry_apm": "Opens on 3D Perspective-Tilted Glossy Dark Telemetry Tablet (+ Dark Precision Gears + Orbital Glow + Cinema).",
+        "was_orbital_architecture": "Opens on Luminous Indigo 3D Isometric Rising Glass Prism Towers (+ Glowing Orbital Ring + White Gears + 3D Dash).",
     }
     return (
-        f"VIDEO FORMAT: {video_format} (24-30s What-a-Story True Motion-Graphics Tech Explainer | Pillar: {pillar}).\n"
+        f"VIDEO FORMAT: {video_format} (19-25s High-Retention Motion-Graphics Tech Explainer | Pillar: {pillar}).\n"
         f"Visual Style: {world_notes.get(video_format, '')}\n"
-        "CRITICAL RETENTION RULE FOR YOUTUBE SHORTS & TIKTOK:\n"
-        "- Beat 1 (0-5.5s): Start with an irresistible, specific real-world AI/cloud/coding curiosity hook viewers immediately stop for. NEVER say 'At Olven Technologies' in Beat 1!\n"
-        "- Beat 2 (5.5-11.5s): Reveal the hidden technical mechanism or failure mode visually.\n"
-        "- Beat 3 (11.5-18s): Reveal the clean architectural breakthrough / solution.\n"
-        "- Beat 4 (18-24s): Crisp payoff connecting naturally to Olven Technologies' verified craft or real builds (Skuvo / Edict)."
+        "PROVEN WINNING RETENTION FORMULA ON THIS CHANNEL (200-1,000+ SHORTS VIEWS):\n"
+        "- Beat 1 (0-4.5s): Name the SPECIFIC tool, model, benchmark, or verified number in the FIRST 5 WORDS! (e.g. 'Inferrax runs 95B AI models in 23 gigabytes of RAM.' or 'TypeScript 7.1 now imports SQL directly into typed code.'). ZERO vague corporate questions, ZERO mention of Olven in Beat 1!\n"
+        "- Beat 2 (4.5-9.5s): Reveal the sharp technical bottleneck or surprising mechanism behind it.\n"
+        "- Beat 3 (9.5-15s): Show the clean engineering breakthrough or architectural takeaway.\n"
+        "- Beat 4 (15-20s): Ultra-crisp 8-12 word payoff connecting naturally to Olven Technologies (or Skuvo / Edict)."
     )
 
 
-def _validate_candidate_spec(spec: dict, memory: dict) -> list[str]:
+def _validate_candidate_spec(spec: dict, memory: dict, signals: dict | None = None, video_format: str = "") -> list[str]:
     from lint_human_quality import lint_caption
 
     errors = []
     for req_key in ("topic_slug", "headline", "poster_line1", "poster_line2", "explainer", "motion_scenes", "reel_script", "captions"):
         if not spec.get(req_key):
             errors.append(f"Missing required field: '{req_key}'")
+
+    # Require real verbatim live signal URL whenever live signals are available (blocks silent source_url='olventech.com' loops!)
+    has_live_signals = bool((signals or {}).get("craft_essays")) and not (signals or {}).get("founder_story")
+    if has_live_signals and video_format != "agency_sizzle_fast":
+        s_url = str(spec.get("source_url") or "").strip().lower()
+        if not s_url or "olventech.com" in s_url or not s_url.startswith("http"):
+            errors.append("source_url MUST be copied verbatim from one of the LIVE SIGNALS URLs above (never 'https://olventech.com' on tech news waves!).")
 
     l1 = (spec.get("poster_line1") or "").strip()
     l2 = (spec.get("poster_line2") or "").strip()
@@ -440,13 +470,17 @@ def _validate_candidate_spec(spec: dict, memory: dict) -> list[str]:
     if wc < 2 or wc > 8:
         errors.append(f"poster_line1 + poster_line2 must be punchy 2-8 billboard words, got {wc}.")
 
-    # Anti-brochure title & hook check (prevents 6-view corporate brochure titles!)
+    # Anti-brochure & anti-repetitive title check
     yt_title = (spec.get("youtube_title") or "").strip()
     clean_yt = re.sub(r"\s*#shorts\b", "", yt_title, flags=re.IGNORECASE).strip()
     if not clean_yt or len(clean_yt) > 58:
         errors.append(f"youtube_title (without #Shorts) must be punchy and <= 58 chars so mobile doesn't truncate (got {len(clean_yt)} chars: '{clean_yt}').")
-    if re.match(r"^(architecting|building resilient|replacing operational|leveraging|streamlining)\b", clean_yt.lower()):
-        errors.append("youtube_title sounds like a dry corporate brochure. Write a sharp curiosity-driven tech/AI/engineering hook!")
+    if re.match(r"^(architecting|building resilient|replacing operational|leveraging|streamlining|eliminating operational)\b", clean_yt.lower()):
+        errors.append("youtube_title sounds like a dry corporate brochure. Name the real tech/tool/number upfront!")
+    # Block repeating "Why AI Agents..." when AI agent theme is cooling down
+    cd_terms = set((signals or {}).get("cooldown_terms") or [])
+    if "agents" in cd_terms and re.search(r"\b(ai agents?|prompt rules?|prompt boundaries)\b", clean_yt.lower()):
+        errors.append("youtube_title repeats the cooled-down AI-agents angle from the last 3 waves. Pick a completely different signal (Rust, TypeScript, DB, Cloud, Local AI, Security, DevOps)!")
 
     rs = spec.get("reel_script") or {}
     total_vo_words = 0
@@ -454,19 +488,21 @@ def _validate_candidate_spec(spec: dict, memory: dict) -> list[str]:
         txt_b = str(rs.get(bk) or "").strip()
         wcnt = len(txt_b.split())
         total_vo_words += wcnt
-        if wcnt < 9 or wcnt > 20:
-            errors.append(f"reel_script.{bk} must be 9-20 spoken words for crisp 24-30s Shorts pacing (got {wcnt}).")
+        if wcnt < 7 or wcnt > 16:
+            errors.append(f"reel_script.{bk} must be 7-16 crisp spoken words for 19-25s high-retention Shorts pacing (got {wcnt}).")
         if "!" in txt_b:
             errors.append(f"reel_script.{bk} contains an exclamation mark. Keep tone sharp and confident.")
         if idx == 1 and "olven" in txt_b.lower():
-            errors.append("reel_script.vo_beat1 mentions Olven in the opening hook. Hook with the tech/AI curiosity first (earn watch time!), mention Olven only in vo_beat4!")
-    if total_vo_words > 68:
-        errors.append(f"Total voiceover ({total_vo_words} words) is too long for 24-30s high-retention Shorts (keep total 44-62 words).")
+            errors.append("reel_script.vo_beat1 mentions Olven in the opening hook. Lead with the concrete tech/tool/number first, mention Olven only in vo_beat4!")
+    if total_vo_words > 58:
+        errors.append(f"Total voiceover ({total_vo_words} words) is too long for 19-25s high-retention Shorts (keep total 36-54 words).")
 
     ms = spec.get("motion_scenes") or {}
     for mk in ("hook_l1", "hook_l2", "problem_caption", "silo_caption", "hub_caption", "gears_caption", "typed_prompt", "dashboard_title", "payoff_caption"):
         if not ms.get(mk):
             errors.append(f"motion_scenes missing '{mk}'")
+    if not ms.get("mid_hook"):
+        ms["mid_hook"] = (ms.get("dashboard_title") or ms.get("hub_caption") or spec.get("poster_line1") or "Engineered for scale.")[:30]
     if len(str(ms.get("typed_prompt") or "")) > 36:
         errors.append("motion_scenes.typed_prompt must be <= 36 chars so it fits inside the live typing bar cleanly.")
     if not isinstance(ms.get("hub_tiles"), list) or len(ms["hub_tiles"]) < 8:
@@ -512,9 +548,9 @@ def generate_live_spec_with_llm(
     max_retries: int = 4,
 ) -> tuple[dict | None, str]:
     """
-    STAGE 2 (Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Explainer Writer):
-    Writes curiosity-first real tech/AI/cloud scripts (~50-60 words total -> 24-30s Shorts!)
-    with dynamic labels for all 10-11 animated What-a-Story motion scenes.
+    STAGE 2 (Olven Tech 14.1 — High-Retention 19-25s Motion Explainer Writer):
+    Writes concrete, tool/number-anchored tech/AI/cloud scripts (38-52 words -> 19-25s Shorts!)
+    with strict source_url deduplication and unique midpoint visual captions.
     """
     provider, api_key = _detect_llm_provider()
     if not provider or not api_key:
@@ -537,31 +573,32 @@ def generate_live_spec_with_llm(
 
     past_entries = memory.get("entries", [])
     past_summary = "\n".join(
-        f"- {e.get('day_label')}: {e.get('headline')} (opener: '{e.get('linkedin_opener')}')"
-        for e in past_entries[-100:]
+        f"- {e.get('day_label')}: {e.get('headline')} (url: {e.get('source_url', '')[:55]})"
+        for e in past_entries[-45:]
     ) or "- None yet."
 
     fmt_guide = _format_guidance(video_format, pillar)
     world_label = WORLD_PALETTES_12[chosen_world]["label"]
 
-    system_prompt = f"""You are the Lead Creative Director & Tech Storyteller for Olven Technologies (olventech.com), producing viral, high-retention 24-30 second YouTube Shorts, TikToks & Reels in the visual style of What a Story's Enterprise IT motion graphics.
+    system_prompt = f"""You are the Lead Creative Director & Tech Storyteller for Olven Technologies (olventech.com), producing viral, high-retention 19-25 second YouTube Shorts, TikToks & Reels.
 
 VERIFIED OLVEN TECHNOLOGIES FACTS (NEVER INVENT UNVERIFIED CLIENTS OR FAKE PERCENTAGE METRICS!):
 {OLVENTECH_VERIFIED_FACTS}
 
-NON-NEGOTIABLE HIGH-RETENTION RULES:
-1. CURIOSITY FIRST, ZERO CORPORATE BROCHURE JARGON:
-   - Cold Shorts viewers swipe in 1.2s if a video sounds like a generic B2B ad ("Architecting Auditable Enterprise Ledgers", "Building Resilient Enterprise Systems").
-   - Pick ONE fascinating, real engineering, AI, cloud, database, or software insight from the live signals below (real tech substance — ZERO silly tabloid gossip like weddings/opera, AND ZERO boring corporate buzzwords!).
-   - NEVER mention "Olven" in `vo_beat1`! Earn attention first with a sharp tech insight, then naturally connect to Olven Technologies' craft (or verified builds Skuvo/Edict) in `vo_beat4`.
-2. TIGHT 24-30 SECOND 4-BEAT VOICEOVER (46-60 WORDS TOTAL!):
-   - Write EXACTLY 4 crisp spoken beats (`vo_beat1`..`vo_beat4`, 11-16 words each, ZERO exclamation marks).
-   - Tight pacing drives 75-95% completion rate on YouTube Shorts & TikTok!
-3. SHORT, UNTRUNCATED YOUTUBE TITLE (<= 55 CHARS BEFORE #Shorts!):
-   - Examples: "Why Cloud Bills Double Overnight #Shorts", "How Local AI Cut Latency Under 2s #Shorts", "Why 15-Min Sync Crons Break Live Apps #Shorts".
+NON-NEGOTIABLE HIGH-RETENTION RULES (PROVEN FROM THIS CHANNEL'S 200-1,000 VIEW WINNERS):
+1. CONCRETE TOOL, MODEL, BENCHMARK, OR VERIFIED NUMBER IN THE FIRST 5 WORDS:
+   - Our top videos ("1,000 views": "AI agents trust poisoned logs. In 12 of 40 tests...", "211 views": "Inferrax runs 95B MoE models in 23 GiB RAM", "166 views": "TypeScript 7.1 adds native Content Mappers") ALL anchor on ONE real, concrete engineering release, benchmark, or bug!
+   - Cold Shorts viewers swipe in 1.2s if a video opens with vague corporate buzzwords ("Architecting Auditable Ledgers", "Replacing Blind Spots") OR repeats the same generic "Why AI Agents..." question!
+   - Pick ONE brand-new story from LIVE TECH & ENGINEERING SIGNALS below, copy its EXACT `URL:` verbatim into `source_url`, and NEVER repeat any URL or theme in the cooldown list!
+   - NEVER mention "Olven" in `vo_beat1`! Earn attention first, then connect crisply to Olven Technologies (or verified builds Skuvo/Edict) ONLY in `vo_beat4`.
+2. ULTRA-TIGHT 19-25 SECOND 4-BEAT VOICEOVER (38-52 WORDS TOTAL!):
+   - Write EXACTLY 4 crisp spoken beats (`vo_beat1`..`vo_beat4`, 9-14 words each, ZERO exclamation marks).
+   - Zero fluff, zero filler transitions — every single sentence delivers a concrete insight so viewers watch 85-100% of the Short!
+3. SHORT, CONCRETE YOUTUBE TITLE (<= 54 CHARS BEFORE #Shorts!):
+   - Name the concrete tool, number, or discovery right away! Examples: "Inferrax Runs 95B AI in 23GB RAM #Shorts", "TypeScript 7.1 Imports Raw SQL Natively #Shorts", "How 1 Missing Index Doubled AWS Bills #Shorts".
 4. ZERO FABRICATION & CLEAN COPY:
    - Only cite numbers that appear verbatim in the live signal excerpts OR verified `olventech.com` facts (e.g., Edict under 2s, AES-256). Never invent fake client percentages!
-   - ZERO em-dashes, ZERO en-dashes, ZERO outbound URLs, ZERO exclamation marks, `0` hashtags on LinkedIn/FB/IG/Threads/X (4-5 clean discovery tags ONLY in `tiktok_caption`).
+   - ZERO em-dashes, ZERO en-dashes, ZERO outbound URLs inside captions, ZERO exclamation marks, `0` hashtags on LinkedIn/FB/IG/Threads/X (4-5 clean discovery tags ONLY in `tiktok_caption`).
    - Length caps: linkedin 35-90 words (<= 640 chars); instagram/facebook 20-48 words (<= 320 chars); threads 15-38 words (<= 255 chars); x 15-36 words (<= 240 chars).
 5. Output ONLY raw valid JSON."""
 
@@ -573,25 +610,25 @@ ASSIGNED FORMAT: {video_format} | POSTER WORLD: {chosen_world} ({world_label}) |
 LIVE TECH & ENGINEERING SIGNALS:
 {_format_signals_brief(signals)}
 
-PAST POSTS (DO NOT REPEAT ANY TOPIC OR 3-WORD OPENER):
+PAST POSTS (DO NOT REPEAT ANY URL, STORY, THEME, OR 3-WORD OPENER):
 {past_summary}
 
 Return ONE valid JSON object with EXACTLY these keys:
 {{
   "content_pillar": "{pillar}",
   "topic_slug": "unique-kebab-case-slug",
-  "source_signal": "Real signal title or concrete tech insight",
-  "source_url": "https://olventech.com",
-  "keywords": ["5", "tech", "ai", "cloud", "keywords"],
-  "series_tag": "SHORT UPPERCASE TAG (e.g. AI & CLOUD, max 24 chars)",
-  "headline": "Sharp 6-10 word curiosity headline",
-  "poster_line1": "2-3 giant billboard words",
+  "source_signal": "EXACT title of the chosen LIVE SIGNAL above",
+  "source_url": "EXACT URL copied verbatim from the chosen LIVE SIGNAL above (NEVER https://olventech.com unless Founder Story or agency_sizzle_fast!)",
+  "keywords": ["5", "concrete", "tech", "keywords", "here"],
+  "series_tag": "SHORT UPPERCASE TAG (e.g. RUST & AI, max 24 chars)",
+  "headline": "Sharp 6-10 word concrete tech headline",
+  "poster_line1": "2-3 giant billboard words (include concrete tool or number!)",
   "poster_line2": "2-3 giant italic billboard words",
   "poster_accent_word": "Exact poster_line2 phrase",
   "poster_badge": "SHORT UPPERCASE BADGE (max 28 chars)",
   "takeaway_one_liner": "One crisp 8-14 word engineering takeaway",
-  "youtube_title": "Punchy curiosity title <= 54 chars + ' #Shorts' (MUST NOT start with Architecting/Building Resilient)",
-  "tiktok_caption": "2 punchy curiosity sentences + 4-5 discovery tags (#AI #Tech #SoftwareEngineering #Cloud #OlvenTech)",
+  "youtube_title": "Concrete tool/number title <= 54 chars + ' #Shorts'",
+  "tiktok_caption": "2 punchy curiosity sentences + 4-5 discovery tags (#AI #Tech #SoftwareEngineering #Coding #OlvenTech)",
   "explainer": {{
     "pipeline_steps": ["Short Step 1", "Short Step 2", "Short Step 3"],
     "outcomes": [
@@ -602,26 +639,27 @@ Return ONE valid JSON object with EXACTLY these keys:
     "portfolio_feature": "skuvo or edict"
   }},
   "motion_scenes": {{
-    "hook_l1": "2-3 bold words",
-    "hook_l2": "2-3 italic words",
-    "problem_caption": "2-3 word caption (e.g. 'Hidden retry storms.')",
-    "silo_caption": "2-3 word caption (e.g. 'Stale database silos.')",
-    "hub_caption": "2-3 word caption (e.g. 'One unified hub.')",
+    "hook_l1": "2-3 bold words with concrete tool or number (shown on Frame 0!)",
+    "hook_l2": "2-3 italic punch words",
+    "mid_hook": "2-4 bold topic-specific words for the 50% thumbnail frame (NEVER generic!)",
+    "problem_caption": "2-3 word specific failure caption",
+    "silo_caption": "2-3 word specific bottleneck caption",
+    "hub_caption": "2-3 word specific breakthrough caption",
     "hub_tiles": ["API", "DB", "CLOUD", "AI", "LOGS", "AUTH", "QUEUE", "SYNC"],
-    "gears_caption": "2-3 word caption (e.g. 'Engineered in sync.')",
+    "gears_caption": "2-3 word specific mechanism caption",
     "typed_prompt": "Short command <= 32 chars typed live in UI bar",
     "prompt_chips": ["2-word chip 1", "2-word chip 2", "2-word chip 3"],
-    "dashboard_title": "Short 3-4 word live dashboard header",
+    "dashboard_title": "Short 3-4 word topic-specific dashboard header",
     "topology_nodes": ["NODE 1", "NODE 2", "NODE 3", "NODE 4", "NODE 5", "NODE 6"],
     "orbital_labels": ["WORD1", "WORD2", "WORD3", "WORD4", "WORD5", "WORD6"],
-    "payoff_caption": "2-3 word closing caption (e.g. 'Built to scale.')",
+    "payoff_caption": "2-3 word closing caption",
     "portfolio_feature": "skuvo or edict"
   }},
   "reel_script": {{
-    "vo_beat1": "11-15 word scroll-stopping tech/AI curiosity hook (ZERO mention of Olven!)",
-    "vo_beat2": "11-15 word hidden technical failure mode or mechanism",
-    "vo_beat3": "12-16 word clean engineering/architecture breakthrough",
-    "vo_beat4": "11-15 word crisp payoff connecting naturally to Olven Technologies (or Skuvo/Edict)"
+    "vo_beat1": "9-14 word concrete tech/tool/number hook (ZERO mention of Olven!)",
+    "vo_beat2": "9-14 word hidden technical failure mode or benchmark mechanism",
+    "vo_beat3": "10-14 word clean engineering breakthrough or architecture shift",
+    "vo_beat4": "8-12 word crisp payoff connecting naturally to Olven Technologies (or Skuvo/Edict)"
   }},
   "captions": {{
     "linkedin": "Sharp 2-3 short paragraphs (35-90 words, 0 hashtags, no URLs)",
@@ -680,12 +718,12 @@ Return ONE valid JSON object with EXACTLY these keys:
             rs["world"] = chosen_world
             rs["accent_hex"] = rig["accent_hex"]
 
-        errs = _validate_candidate_spec(spec, memory)
+        errs = _validate_candidate_spec(spec, memory, signals=signals, video_format=video_format)
         if not errs:
             print(
-                f"  [Olven 14.0 {model_used} PASS on attempt {attempt}/{max_retries}] "
+                f"  [Olven 14.1 {model_used} PASS on attempt {attempt}/{max_retries}] "
                 f"format={video_format} | poster={poster_style} | world={chosen_world} | "
-                f"yt='{spec.get('youtube_title', '')}'"
+                f"url='{spec.get('source_url', '')[:48]}' | yt='{spec.get('youtube_title', '')}'"
             )
             return spec, f"LIVE_LLM:{model_used}"
 
