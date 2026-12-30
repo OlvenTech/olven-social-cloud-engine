@@ -1,0 +1,2 @@
+Picture a bank. Did you see a vault full of cash, or the muddy edge of a river?
+A transformer turns pieces of text into lists of numbers. Attention mixes information from earlier pieces, so paddling can change the numbers representing bank.
