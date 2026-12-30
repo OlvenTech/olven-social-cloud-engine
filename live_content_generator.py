@@ -11,6 +11,7 @@ Combines:
   - Strictly grounded in verified https://olventech.com/ facts (zero invented stats/clients, zero em-dashes).
 """
 import copy
+import csv
 import datetime
 import hashlib
 import json
@@ -594,6 +595,24 @@ def _validate_candidate_spec(spec: dict, memory: dict, signals: dict | None = No
     return errors
 
 
+def next_research_episode(memory: dict) -> dict | None:
+    """Run one finite series after the contextual language pilot, using existing wave memory."""
+    taken = {e.get("topic_slug") for e in memory.get("entries", [])}
+    if "ai-bank-context-test" not in taken:
+        return None
+    with (BASE_DIR / "research" / "episodes.csv").open(encoding="utf-8", newline="") as f:
+        for row in csv.DictReader(f):
+            rank = int(row["rank"])
+            slug = f"olven-experiment-{rank:03d}"
+            if rank == 81 or slug in taken:  # The pilot covers attention.
+                continue
+            return {
+                "id": 1000 + rank, "topic_slug": slug, "title": row["title"],
+                "demonstration": row["demonstration"], "series_tag": "FIELD TEST",
+            }
+    return None
+
+
 def generate_live_spec_with_llm(
     day_num: int,
     slot: str,
@@ -620,9 +639,17 @@ def generate_live_spec_with_llm(
         return None, "NO_LLM_KEY"
 
     memory = load_topic_memory()
-    top100 = get_next_top100_topic(seq_index, memory)
-    engine_archetype = top100["engine_archetype"]
-    pillar = top100["content_pillar"]
+    research = next_research_episode(memory) if media_type == "video" and not signals.get("founder_story") else None
+    if research:
+        from top_100_viral_topics import TOP_100_VIRAL_TOPICS
+        # Keep the existing five visual worlds rotating independently of the reference rank.
+        engine_archetype = TOP_100_VIRAL_TOPICS[seq_index % 5]["engine_archetype"]
+        pillar = "VIRAL_MECHANISM"
+        top100 = research
+    else:
+        top100 = get_next_top100_topic(seq_index, memory)
+        engine_archetype = top100["engine_archetype"]
+        pillar = top100["content_pillar"]
     palette_mood = get_palette_mood_for_seq(seq_index)
     rig = choose_next_craft_rig(memory, seq_index)
     chosen_world = rig["visual_archetype"]
@@ -649,7 +676,17 @@ def generate_live_spec_with_llm(
     fmt_guide = _format_guidance(video_format, pillar)
     world_label = WORLD_PALETTES_12[chosen_world]["label"]
     assigned_brief = ""
-    if top100:
+    if research:
+        assigned_brief = (
+            f"Original Olven field test: {research['title']}. "
+            f"Storyboard: {research['demonstration']}. "
+            "Use an illustrative simulation. Start with a visible puzzle, let viewers predict, "
+            "change one variable, explain the mechanism, then give a transfer test. "
+            "Keep labels under five words. Use counts from the example itself. "
+            "Never invent performance figures, named incidents, evidence or quotations. "
+            "No claims about real-world outcomes or instructions for hazardous experiments."
+        )
+    elif top100:
         assigned_brief = (
             f"ASSIGNED TOP-100 MILLION-VIEW TOPIC (#{top100['id']:03d}/100 — MUST USE THIS EXACT TOPIC & SLUG!):\n"
             f"- topic_slug: {top100['topic_slug']}\n"
@@ -690,11 +727,18 @@ NON-NEGOTIABLE 100M-VIEW RETENTION RULES:
    - Length caps: linkedin 35-90 words (<= 640 chars); instagram/facebook 20-48 words (<= 320 chars); threads 15-38 words (<= 255 chars); x 15-36 words (<= 240 chars).
 6. Output ONLY raw valid JSON."""
 
+    if research:
+        system_prompt += (
+            "\nFor original field tests use only illustrative counts where a number is requested. "
+            "Use a 58-character maximum title and clearly identify simulations."
+        )
     default_source_signal = (
         f"Top-100 Viral #{top100['id']:03d}: {top100['title']}"
         if top100
         else "Exact title of the chosen story"
     )
+    if research:
+        default_source_signal = "Olven field test: " + research["title"]
     base_user_prompt = f"""TODAY (UTC): {signals.get('date_utc')} | EPISODE: Day {day_num} ({slot})
 VISUAL ENGINE: {engine_archetype} | PILLAR: {pillar} | PALETTE MOOD: {palette_mood} | POSTER WORLD: {chosen_world} ({world_label}) | POSTER STYLE: {poster_style}
 
@@ -895,6 +939,9 @@ Return ONE valid JSON object with EXACTLY these keys:
         spec["doc_id"] = f"OLVEN STUDIO #{day_num:02d} ({slot.upper()})"
         spec["seq_index"] = seq_index
         spec["generation_mode"] = f"LIVE_LLM:{model_used}:TOP100#{top100['id']:03d}" if top100 else f"LIVE_LLM:{model_used}"
+        if research:
+            spec["source_signal"] = default_source_signal
+            spec["generation_mode"] = f"LIVE_LLM:{model_used}:FIELD_TEST#{research['id'] - 1000:03d}"
         spec["visual_metaphor"] = f"{spec.get('topic_slug', 'tech')}_{engine_archetype}_{palette_mood}_{chosen_world}"
         spec["svg_fingerprint"] = hashlib.sha256(
             f"{spec.get('topic_slug', '')}|{engine_archetype}|{palette_mood}|{day_num}".encode("utf-8")
