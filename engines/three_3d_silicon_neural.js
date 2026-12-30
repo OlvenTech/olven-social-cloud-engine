@@ -226,7 +226,113 @@ export function createThreeSiliconEngine({ THREE, glCanvas, W, H, C3, PAL, helpe
     c.drawImage(glCache, 0, 0, W, H);
   }
 
+  // A continuous visual experiment. Both readings share the same token.
+  function bankExperiment(c, act, lt, dur, t) {
+    const p = clamp(lt / dur);
+    const mint = '#63ffcd', gold = '#ffcd66', ink = '#081429';
+    const river = act === 2 ? easeOutCubic(clamp((p - .14) * 3)) : act > 2 ? 1 : 0;
+    const light = act === 3;
+    const fg = light ? ink : '#fff7e6';
+    const accent = light ? '#096854' : mint;
+    c.save();
+    const bg = c.createRadialGradient(530,840,60,540,860,1090);
+    bg.addColorStop(0,light ? '#fffbed' : '#163d57');
+    bg.addColorStop(1,light ? '#b3f4dc' : '#05091c');
+    c.fillStyle=bg; c.fillRect(0,0,W,H);
+    function word(str,x,y,size,color,font='Anton') {
+      c.fillStyle=color; c.font=size+'px "'+font+'"';
+      c.textAlign='center'; c.textBaseline='middle'; c.fillText(str,x,y,895);
+    }
+    function circle(x,y,r,color) {
+      c.fillStyle=color; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill();
+    }
+    function polygon(color,points) {
+      c.fillStyle=color; c.beginPath();
+      for(const [x,y] of points) c.lineTo(x,y);
+      c.closePath(); c.fill();
+    }
+    for(let i=0;i<85;i++) circle((i*337)%W,(i*143+t*19)%H,2+i%3,light?'#16766224':'#afffff28');
+    const chapter=['PICTURE A','READ THIS','CHANGE THE VERB','SAME LETTERS','INSIDE THE MODEL','YOUR TURN'][act];
+    word(chapter,540,233,42,accent,'IBM Plex Mono');
+    const title=['BANK','I WALKED','I PADDLED','BANK','ATTENTION','I SAW A BAT'][act];
+    word(title,540,410,(act===0||light?210:136)*(1+.12*Math.exp(-7*lt)),fg);
+    if(act===1 || act===2) word('TO THE BANK',540,569,76,accent);
+
+    if(act<3) {
+      c.save();
+      c.translate(293-560*river,922+13*Math.cos(t*2));
+      // Vault with a rotating combination dial and a stack of coins.
+      for(const [r,col] of [[202,'#142038'],[194,'#ccd2de'],[176,'#60708b'],[150,ink],[145,'#344663']]) circle(0,0,r,col);
+      c.save(); c.rotate(t*.64);
+      for(let i=0;i<36;i++){
+        c.rotate(Math.PI/18); c.fillStyle=i%3? '#8ca4b9':gold;
+        c.fillRect(-4,100,8,i%3?16:31);
+      }
+      for(let i=0;i<3;i++){c.rotate(Math.PI*2/3);c.fillStyle='#e6edf3';c.fillRect(-11,-100,22,120);}
+      c.restore(); circle(0,0,47,ink); circle(0,0,36,gold);
+      for(let j=0;j<6;j++){
+        const y=176-j*20-50*Math.exp(-((t*2+j)%6)*3);
+        for(const dy of [10,0]){
+          c.fillStyle=dy?'#a46a23':gold;c.beginPath();c.ellipse(96,y+dy,87,23,0,0,Math.PI*2);c.fill();
+        }
+      }
+      word('CASH',0,296,57,gold); c.restore();
+      c.save();c.translate(770-230*river,922+12*Math.sin(t*2)); c.scale(1+.27*river,1+.27*river);
+      circle(0,0,207,'#48d6da'); c.clip();
+      circle(60,-86,67,'#fff19b');
+      polygon('#16746d',[[-240,10],[-110,-130],[40,-20],[170,-98],[230,0],[230,230],[-240,230]]);
+      polygon('#5dea99',[[-240,23],[50,-18],[240,24],[240,230],[-240,230]]);
+      c.fillStyle='#146bba';c.beginPath();c.moveTo(30,-14);c.bezierCurveTo(-280,55,220,48,-205,215);
+      c.lineTo(178,219);c.bezierCurveTo(301,75,-170,55,50,-14);c.fill();
+      for(let i=0;i<18;i++){
+        const u=(i/18+t*.27)%1;
+        c.fillStyle='#84eafd';c.fillRect(35-75*Math.sin(u*7)+24*Math.sin(i*37),8+u*185,10+u*24,5);
+      }
+      c.translate(0,92+7*Math.sin(t*4));c.rotate(.1*Math.cos(t*3));
+      polygon('#ff603d',[[-94,-20],[95,-20],[56,13],[-53,13]]);
+      c.rotate(.7*Math.sin(t*3));c.fillStyle='#ffdc78';c.fillRect(-6,-65,12,133);c.fillRect(-15,32,30,48);
+      c.restore();
+      word('RIVER',770-230*river,1218+river*50,57,mint);
+      if(act===2 && river===1) word('ONE CLUE CHANGES THE SCENE',540,1360,34,fg,'IBM Plex Mono');
+    } else if(light) {
+      for(let i=0;i<4;i++){
+        const x=210+i*220;
+        c.fillStyle=ink; c.beginPath();c.roundRect(x-96,715,192,255,26);c.fill();
+        word('BANK'[i],x,848+12*Math.sin(t*4-i),150,mint);
+      }
+      word(p<.5?'WHAT CHANGED?':'THE CONTEXT',540,1180,102,ink);
+    } else if(act===4) {
+      // Schematic only. No fabricated model weights or confidence scores.
+      const u=(lt*.65)%1;
+      for(let i=0;i<4;i++){
+        const x=192+i*232;
+        word(['I','paddled','to','the'][i],x,656,49,i===1?mint:fg,'Plus Jakarta Sans');
+        c.strokeStyle=i===1?mint:'#6995af'; c.lineWidth=i===1?8:3;
+        c.beginPath();c.moveTo(x,710);c.bezierCurveTo(x,907,540,808,540,1002);c.stroke();
+        circle(x+(540-x)*u*u*(3-2*u),710+591*u-888*u*u+589*u*u*u,12,i===1?mint:gold);
+      }
+      word('BANK',540,1080,112,mint);
+      for(let i=0;i<38;i++){
+        const h=24+Math.sin(t*3+i*.9)**2*92;
+        c.fillStyle=i%3?mint:gold;c.fillRect(130+i*22,1270-h/2,14,h);
+      }
+    } else {
+      c.save(); c.translate(540,877+35*Math.sin(3*t));
+      circle(0,0,301,gold);
+      for(const side of [-1,1]){
+        c.save();c.scale(side,1);c.rotate(.28*Math.sin(t*7));
+        c.fillStyle=ink;c.beginPath();c.moveTo(0,-10);c.quadraticCurveTo(90,-200,267,-106);
+        c.quadraticCurveTo(180,-90,180,28);c.quadraticCurveTo(106,-3,89,89);c.lineTo(0,48);c.fill();c.restore();
+      }
+      polygon(ink,[[-47,-89],[0,-46],[47,-89],[39,24],[0,136],[-39,24]]);
+      c.restore();word('ADD ONE WORD',540,1300,80,mint);
+    }
+    c.restore();
+    return light;
+  }
+
   function renderAct(actIdx, c, lt, dur, globalT) {
+    if (C3.topic_slug === 'ai-bank-context-test') return bankExperiment(c, actIdx, lt, dur, globalT);
     let isLight = false;
     c.clearRect(0, 0, W, H);
 

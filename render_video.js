@@ -1470,17 +1470,21 @@ function drawCaptions(c, t, isLight) {
   const isSolo = cue.words.length === 1;
   c.font = (isSolo ? '800 68px ' : '800 56px ') + '"Plus Jakarta Sans", sans-serif';
   c.textBaseline = 'middle';
-  const gap = 16;
+  const gap = 26;
   const widths = cue.words.map((x) => c.measureText(x.w).width);
   const totalW = widths.reduce((a, b) => a + b, 0) + gap * (cue.words.length - 1);
-  let x = (W - totalW) / 2;
-  const y = 1542;
+  // Reserve room for the active word's bounce and the vertical app controls.
+  const fit = Math.min(1, (W - 210) / (totalW + Math.max(...widths) * 0.08));
+  c.translate(W / 2 - 24, 1490);
+  c.scale(fit, fit);
+  let x = -totalW / 2;
+  const y = 0;
 
   cue.words.forEach((wd, idx) => {
     const active = t >= wd.s - 0.02 && t <= wd.e + 0.05;
     const cx = x + widths[idx] / 2;
     c.save(); c.translate(cx, y);
-    if (active) c.scale(1.08, 1.08);
+    if (active) c.scale(1 + Math.min(0.08, 24 / widths[idx]), 1.08);
     c.textAlign = 'center';
     if (!isLight) {
       c.lineWidth = 13; c.lineJoin = 'round'; c.strokeStyle = 'rgba(4, 6, 10, 0.95)';

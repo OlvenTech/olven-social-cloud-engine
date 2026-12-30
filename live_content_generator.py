@@ -608,6 +608,13 @@ def generate_live_spec_with_llm(
     and directs the live LLM to craft a 10M-100M-grade 6-act script inspired by @zackdfilms, @BranchEducation,
     @kurzgesagt, @Veritasium, @Uncoveringwhy, @Cloud-Codes, and @KodeKloud.
     """
+    # Keep the spoken examples synchronized with the hand-animated sequence.
+    if not signals.get("founder_story"):
+        memory = load_topic_memory()
+        if get_next_top100_topic(seq_index, memory)["topic_slug"] == "ai-bank-context-test":
+            spec = build_craft_fallback_spec(seq_index, day_num, slot, media_type, memory)
+            return spec, spec["generation_mode"]
+
     provider, api_key = _detect_llm_provider()
     if not provider or not api_key:
         return None, "NO_LLM_KEY"
