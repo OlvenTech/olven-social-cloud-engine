@@ -62,7 +62,7 @@ function normalizeCinemaData(spec) {
     : ['CORE 1', 'CORE 2', 'CORE 3', 'CORE 4'];
 
   const rawSteps = Array.isArray(a5.steps) && a5.steps.length === 4
-    ? a5.steps.map((s, i) => ({ lbl: str(s && s.lbl, `STEP ${i + 1}`).slice(0, 10), val: str(s && s.val, `${(i + 1) * 2}s`).slice(0, 10) }))
+    ? a5.steps.map((s, i) => ({ lbl: str(s && s.lbl, `STEP ${i + 1}`).slice(0, 12), val: str(s && s.val, `${(i + 1) * 2}s`).slice(0, 12) }))
     : [
         { lbl: 'TRY 1-3', val: '0s' },
         { lbl: 'TRY 4', val: '2s' },
@@ -73,22 +73,34 @@ function normalizeCinemaData(spec) {
   const moods = ['crimson_emerald', 'violet_cyan', 'amber_mint', 'rose_sky'];
   const seqIdx = Math.abs(parseInt(spec.seq_index || 0, 10) || 0);
   const mood = moods.includes(c3.palette_mood) ? c3.palette_mood : moods[seqIdx % moods.length];
+  const validEngines = [
+    'three_3d_globe_fiber',
+    'three_3d_silicon_neural',
+    'fern_forensic_dossier',
+    'kurzgesagt_scale_cosmos',
+    'isometric_systems_cinema',
+  ];
+  const rawEng = str(spec.engine_archetype || c3.engine_archetype, '');
+  const engineArchetype = validEngines.includes(rawEng) ? rawEng : validEngines[seqIdx % validEngines.length];
 
   return {
+    engine_archetype: engineArchetype,
+    topic_id: num(spec.top100_id || c3.topic_id, seqIdx + 1),
+    topic_slug: str(spec.topic_slug || c3.topic_slug, 'viral-tech'),
     palette_mood: mood,
     act1: {
       tag: str(a1.tag || sv.hook_kicker || spec.series_tag, 'SYSTEM DESIGN').toUpperCase(),
       title_l1: str(a1.title_l1 || sv.hook_l1 || spec.poster_line1, '50,000 FAILED LOGINS').toUpperCase(),
       title_l2: str(a1.title_l2 || sv.hook_l2 || spec.poster_line2, 'CRASH EVERYONE').toUpperCase(),
-      endpoint: str(a1.endpoint, 'POST /login').slice(0, 16),
-      counter_prefix: str(a1.counter_prefix, '401').slice(0, 6),
+      endpoint: str(a1.endpoint, 'POST /login').slice(0, 20),
+      counter_prefix: str(a1.counter_prefix, '401').slice(0, 12),
       counter_start: num(a1.counter_start, 16400),
       counter_end: num(a1.counter_end, 50000),
-      tower_label: str(a1.tower_label, 'SERVER CPU').toUpperCase().slice(0, 14),
+      tower_label: str(a1.tower_label, 'SERVER CPU').toUpperCase().slice(0, 18),
       tower_start: clampNum(num(a1.tower_start, 68), 10, 95),
       tower_end: clampNum(num(a1.tower_end, 100), 60, 100),
-      victim_badge: str(a1.victim_badge, 'REAL BUYER').toUpperCase().slice(0, 14),
-      victim_fail: str(a1.victim_fail, '503 LOCKED OUT').toUpperCase().slice(0, 20),
+      victim_badge: str(a1.victim_badge, 'REAL BUYER').toUpperCase().slice(0, 18),
+      victim_fail: str(a1.victim_fail, '503 LOCKED OUT').toUpperCase().slice(0, 24),
       wait_start: num(a1.wait_start, 8.6),
       wait_end: num(a1.wait_end, 16.4),
     },
@@ -96,83 +108,83 @@ function normalizeCinemaData(spec) {
       tag: str(a2.tag, 'THE HIDDEN COST').toUpperCase(),
       title_l1: str(a2.title_l1, '1 PASSWORD CHECK').toUpperCase(),
       title_l2: str(a2.title_l2, '= 250ms OF CPU').toUpperCase(),
-      left_label: str(a2.left_label, 'PLAIN HASH CHECK').toUpperCase().slice(0, 20),
-      left_val: str(a2.left_val, '0.001 ms').slice(0, 14),
-      right_label: str(a2.right_label, 'BCRYPT · COST 12').toUpperCase().slice(0, 20),
-      right_val: str(a2.right_val, '250,000x SLOWER').slice(0, 18),
+      left_label: str(a2.left_label, 'PLAIN HASH CHECK').toUpperCase().slice(0, 22),
+      left_val: str(a2.left_val, '0.001 ms').slice(0, 20),
+      right_label: str(a2.right_label, 'BCRYPT · COST 12').toUpperCase().slice(0, 22),
+      right_val: str(a2.right_val, '250,000x SLOWER').slice(0, 22),
       dial_start: num(a2.dial_start, 18),
       dial_end: num(a2.dial_end, 250),
       dial_unit: str(a2.dial_unit, 'ms').slice(0, 6),
       dial_rounds_label: str(a2.dial_rounds_label, 'ROUND').toUpperCase().slice(0, 8),
-      math_top: str(a2.math_top, '4 CPU CORES  ÷  0.25s PER LOGIN').toUpperCase().slice(0, 38),
-      math_bottom: str(a2.math_bottom, '= ONLY 16 LOGINS / SEC MAX').toUpperCase().slice(0, 32),
+      math_top: str(a2.math_top, '4 CPU CORES  ÷  0.25s PER LOGIN').toUpperCase().slice(0, 42),
+      math_bottom: str(a2.math_bottom, '= ONLY 16 LOGINS / SEC MAX').toUpperCase().slice(0, 36),
     },
     act3: {
       tag: str(a3.tag, 'CPU BOTTLENECK').toUpperCase(),
       title_l1: str(a3.title_l1, '4 CPU CORES.').toUpperCase(),
       title_l2: str(a3.title_l2, '49,812 WAITING.').toUpperCase(),
       core_labels: rawCores,
-      core_sub: str(a3.core_sub, '100% · bcrypt').slice(0, 16),
-      queue_label: str(a3.queue_label, 'BACKLOG QUEUE').toUpperCase().slice(0, 20),
+      core_sub: str(a3.core_sub, '100% · bcrypt').slice(0, 18),
+      queue_label: str(a3.queue_label, 'BACKLOG QUEUE').toUpperCase().slice(0, 22),
       queue_start: num(a3.queue_start, 4800),
       queue_end: num(a3.queue_end, 49812),
-      queue_unit: str(a3.queue_unit, 'WAITING').toUpperCase().slice(0, 12),
-      buried_callout: str(a3.buried_callout, 'Your paying buyer (stuck 14s)').slice(0, 38),
-      bottom_punch: str(a3.bottom_punch, 'Bots rent your CPU for $0.').slice(0, 56),
+      queue_unit: str(a3.queue_unit, 'WAITING').toUpperCase().slice(0, 14),
+      buried_callout: str(a3.buried_callout, 'Your paying buyer (stuck 14s)').slice(0, 40),
+      bottom_punch: str(a3.bottom_punch, 'Bots rent your CPU for $0.').slice(0, 60),
     },
     act4: {
       tag: str(a4.tag, "HERE'S THE CATCH").toUpperCase(),
       title_l1: str(a4.title_l1, 'NAIVE FIXES').toUpperCase(),
       title_l2: str(a4.title_l2, 'MAKE IT WORSE').toUpperCase(),
-      toggle_label: str(a4.toggle_label, 'AWS AUTO-SCALE').toUpperCase().slice(0, 18),
-      invoice_header: str(a4.invoice_header, 'CLOUD INVOICE · US-EAST-1').toUpperCase().slice(0, 28),
+      toggle_label: str(a4.toggle_label, 'AWS AUTO-SCALE').toUpperCase().slice(0, 20),
+      invoice_header: str(a4.invoice_header, 'CLOUD INVOICE · US-EAST-1').toUpperCase().slice(0, 32),
       fleet_start: num(a4.fleet_start, 4),
       fleet_end: num(a4.fleet_end, 64),
-      fleet_unit: str(a4.fleet_unit, 'x c7g.xlarge').slice(0, 18),
-      row1_k: str(a4.row1_k, 'Base fleet (4)').slice(0, 20),
-      row1_v: str(a4.row1_v, '$420').slice(0, 14),
-      row2_k: str(a4.row2_k, 'Bot flood').slice(0, 18),
-      row3_k: str(a4.row3_k, 'Real buyers').slice(0, 20),
-      row3_v: str(a4.row3_v, '$0').slice(0, 16),
-      row4_k: str(a4.row4_k, 'CPU usage').slice(0, 20),
-      row4_v: str(a4.row4_v, '100%').slice(0, 14),
-      bill_label: str(a4.bill_label, 'PROJECTED MONTHLY BILL').toUpperCase().slice(0, 28),
+      fleet_unit: str(a4.fleet_unit, 'x c7g.xlarge').slice(0, 20),
+      row1_k: str(a4.row1_k, 'Base fleet (4)').slice(0, 22),
+      row1_v: str(a4.row1_v, '$420').slice(0, 18),
+      row2_k: str(a4.row2_k, 'Bot flood').slice(0, 20),
+      row3_k: str(a4.row3_k, 'Real buyers').slice(0, 22),
+      row3_v: str(a4.row3_v, '$0').slice(0, 18),
+      row4_k: str(a4.row4_k, 'CPU usage').slice(0, 22),
+      row4_v: str(a4.row4_v, '100%').slice(0, 20),
+      bill_label: str(a4.bill_label, 'PROJECTED MONTHLY BILL').toUpperCase().slice(0, 30),
       bill_start: num(a4.bill_start, 420),
       bill_end: num(a4.bill_end, 18400),
       bill_unit: str(a4.bill_unit, '/mo').slice(0, 6),
-      stamp_a: str(a4.stamp_a, 'ATTACKER SETS YOUR BILL').toUpperCase().slice(0, 26),
-      naive_quote: str(a4.naive_quote, '"Just block their IP address?"').slice(0, 36),
-      hub_label: str(a4.hub_label, 'YOUR API').toUpperCase().slice(0, 12),
-      map_metric_prefix: str(a4.map_metric_prefix, 'ACTIVE BOT IPs:').toUpperCase().slice(0, 22),
+      stamp_a: str(a4.stamp_a, 'ATTACKER SETS YOUR BILL').toUpperCase().slice(0, 28),
+      naive_quote: str(a4.naive_quote, '"Just block their IP address?"').slice(0, 48),
+      hub_label: str(a4.hub_label, 'YOUR API').toUpperCase().slice(0, 14),
+      map_metric_prefix: str(a4.map_metric_prefix, 'ACTIVE BOT IPs:').toUpperCase().slice(0, 24),
       map_start: num(a4.map_start, 1),
       map_end: num(a4.map_end, 10000),
-      map_suffix: str(a4.map_suffix, '(ROTATING)').toUpperCase().slice(0, 16),
-      stamp_b: str(a4.stamp_b, '10,000 RESIDENTIAL IPs').toUpperCase().slice(0, 26),
+      map_suffix: str(a4.map_suffix, '(ROTATING)').toUpperCase().slice(0, 18),
+      stamp_b: str(a4.stamp_b, '10,000 RESIDENTIAL IPs').toUpperCase().slice(0, 28),
     },
     act5: {
       tag: str(a5.tag, 'PRODUCTION FIX').toUpperCase(),
       title_l1: str(a5.title_l1, 'STOP BOTS IN 0.2ms').toUpperCase(),
       title_l2: str(a5.title_l2, 'KEEP CHECKOUT LIVE').toUpperCase(),
-      z1_title: str(a5.z1_title, '01  EDGE TOKEN BUCKET').toUpperCase().slice(0, 28),
-      z1_badge: str(a5.z1_badge, '0.2 ms · ZERO BCRYPT').toUpperCase().slice(0, 24),
-      vessel_label: str(a5.vessel_label, '5 TOKENS / MIN').toUpperCase().slice(0, 16),
-      shield_headline: str(a5.shield_headline, '429 BLOCKED').toUpperCase().slice(0, 16),
+      z1_title: str(a5.z1_title, '01  EDGE TOKEN BUCKET').toUpperCase().slice(0, 32),
+      z1_badge: str(a5.z1_badge, '0.2 ms · ZERO BCRYPT').toUpperCase().slice(0, 32),
+      vessel_label: str(a5.vessel_label, '5 TOKENS / MIN').toUpperCase().slice(0, 20),
+      shield_headline: str(a5.shield_headline, '429 BLOCKED').toUpperCase().slice(0, 18),
       shield_start: num(a5.shield_start, 18200),
       shield_end: num(a5.shield_end, 49994),
-      shield_sub: str(a5.shield_sub, 'bots deflected').slice(0, 22),
-      z2_title: str(a5.z2_title, '02  PER-ACCOUNT EXPONENTIAL BACKOFF').toUpperCase().slice(0, 36),
+      shield_sub: str(a5.shield_sub, 'bots deflected').slice(0, 26),
+      z2_title: str(a5.z2_title, '02  PER-ACCOUNT EXPONENTIAL BACKOFF').toUpperCase().slice(0, 40),
       steps: rawSteps,
-      z3_title: str(a5.z3_title, '03  HARD-ISOLATED WORKER POOLS').toUpperCase().slice(0, 34),
-      lane_a: str(a5.lane_a, 'AUTH POOL (CAPPED)').toUpperCase().slice(0, 22),
-      lane_b: str(a5.lane_b, 'CHECKOUT EXPRESS LANE').toUpperCase().slice(0, 26),
-      result_big: str(a5.result_big, '14 ms').slice(0, 10),
-      result_sub: str(a5.result_sub, 'CHECKOUT · CPU 18% · 200 OK').toUpperCase().slice(0, 30),
+      z3_title: str(a5.z3_title, '03  HARD-ISOLATED WORKER POOLS').toUpperCase().slice(0, 38),
+      lane_a: str(a5.lane_a, 'AUTH POOL (CAPPED)').toUpperCase().slice(0, 24),
+      lane_b: str(a5.lane_b, 'CHECKOUT EXPRESS LANE').toUpperCase().slice(0, 28),
+      result_big: str(a5.result_big, '14 ms').slice(0, 20),
+      result_sub: str(a5.result_sub, 'CHECKOUT · CPU 18% · 200 OK').toUpperCase().slice(0, 36),
     },
     act6: {
-      line1: str(a6.line1, 'ONE LOGIN ROUTE').toUpperCase().slice(0, 20),
-      line2: str(a6.line2, 'CAN FREEZE YOUR').toUpperCase().slice(0, 20),
-      line3: str(a6.line3, 'ENTIRE BUSINESS.').toUpperCase().slice(0, 20),
-      question_pill: str(a6.question_pill || sv.closing_question, 'Is your auth worker isolated?').slice(0, 42),
+      line1: str(a6.line1, 'ONE LOGIN ROUTE').toUpperCase().slice(0, 26),
+      line2: str(a6.line2, 'CAN FREEZE YOUR').toUpperCase().slice(0, 26),
+      line3: str(a6.line3, 'ENTIRE BUSINESS.').toUpperCase().slice(0, 26),
+      question_pill: str(a6.question_pill || sv.closing_question, 'Is your auth worker isolated?').slice(0, 56),
     },
   };
 }
@@ -182,6 +194,7 @@ function clampNum(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
 function startAssetServer(htmlStr) {
   const routes = new Map([
     ['/stage.html', { mime: 'text/html; charset=utf-8', buf: Buffer.from(htmlStr, 'utf8') }],
+    ['/favicon.ico', { mime: 'image/x-icon', buf: Buffer.alloc(0) }],
   ]);
   const fontFiles = [
     ['PlusJakartaSans.woff2', path.join(ASSETS_DIR, 'PlusJakartaSans.woff2')],
@@ -200,6 +213,19 @@ function startAssetServer(htmlStr) {
   ];
   for (const [name, p] of imgs) {
     if (fs.existsSync(p)) routes.set(`/img/${name}`, { mime: 'image/png', buf: fs.readFileSync(p) });
+  }
+  const threeDir = path.join(BASE_DIR, 'node_modules', 'three', 'build');
+  for (const f of ['three.module.js', 'three.core.js']) {
+    const fp = path.join(threeDir, f);
+    if (fs.existsSync(fp)) routes.set(`/${f}`, { mime: 'application/javascript; charset=utf-8', buf: fs.readFileSync(fp) });
+  }
+  const engDir = path.join(BASE_DIR, 'engines');
+  if (fs.existsSync(engDir)) {
+    for (const f of fs.readdirSync(engDir)) {
+      if (f.endsWith('.js')) {
+        routes.set(`/engines/${f}`, { mime: 'application/javascript; charset=utf-8', buf: fs.readFileSync(path.join(engDir, f)) });
+      }
+    }
   }
 
   return new Promise((resolve) => {
@@ -231,11 +257,13 @@ function buildStageHtml(cinemaData, timings, hasBarlow, hasAnton) {
   ${hasBarlow ? "@font-face { font-family: 'Barlow Condensed'; src: url('/fonts/BarlowCondensed-800.woff2') format('woff2'); font-weight: 800; }" : ""}
   ${hasAnton ? "@font-face { font-family: 'Anton'; src: url('/fonts/Anton.woff2') format('woff2'); font-weight: 400; }" : ""}
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: #06070B; }
-  canvas { display: block; width: ${W}px; height: ${H}px; }
+  html, body { width: ${W}px; height: ${H}px; overflow: hidden; background: #050811; position: relative; }
+  #gl { display: none; }
+  #c  { position: absolute; left: 0; top: 0; width: ${W}px; height: ${H}px; display: block; }
 </style>
 </head>
 <body>
+<canvas id="gl" width="540" height="960"></canvas>
 <canvas id="c" width="${W}" height="${H}"></canvas>
 <script>
 const W = ${W}, H = ${H}, FPS = ${FPS};
@@ -326,11 +354,11 @@ const pctx = paperCanvas.getContext('2d');
 const IMG_LOGO_W = new Image(); IMG_LOGO_W.src = '/img/logo_white.png';
 const IMG_LOGO_B = new Image(); IMG_LOGO_B.src = '/img/logo_black.png';
 
-Promise.all([
+const ASSETS_READY = Promise.all([
   document.fonts.ready,
   new Promise((r) => { IMG_LOGO_W.onload = r; IMG_LOGO_W.onerror = r; }),
   new Promise((r) => { IMG_LOGO_B.onload = r; IMG_LOGO_B.onerror = r; }),
-]).then(() => { window.__STAGE_READY__ = true; });
+]);
 
 // ---------- Math, Springs & Helpers ----------
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -1477,8 +1505,44 @@ function drawCaptions(c, t, isLight) {
 }
 
 // ============================================================================
-// MASTER FRAME DISPATCHER
+// OLVEN 18.0 MULTI-ENGINE 3D WEBGL MULTIVERSE INITIALIZER & FRAME DISPATCHER
 // ============================================================================
+const glCanvas = document.getElementById('gl');
+let ACTIVE_ENGINE = null;
+
+(async function bootOlven18Engine() {
+  try {
+    await ASSETS_READY;
+    const eng = C3.engine_archetype || 'isometric_systems_cinema';
+    const helpers = {
+      clamp, lerp, easeOutCubic, easeOutExpo, easeInOutCubic, springOut,
+      rrect, fitMono, drawPillTag, drawPunchHeadline, drawCinemaVignette,
+    };
+    if (eng === 'three_3d_globe_fiber') {
+      const THREE = await import('/three.module.js');
+      const mod = await import('/engines/three_3d_globe_fiber.js');
+      ACTIVE_ENGINE = mod.createThreeGlobeEngine({ THREE, glCanvas, W, H, C3, PAL, helpers });
+    } else if (eng === 'three_3d_silicon_neural') {
+      const THREE = await import('/three.module.js');
+      const mod = await import('/engines/three_3d_silicon_neural.js');
+      ACTIVE_ENGINE = mod.createThreeSiliconEngine({ THREE, glCanvas, W, H, C3, PAL, helpers });
+    } else if (eng === 'fern_forensic_dossier') {
+      const mod = await import('/engines/fern_forensic_dossier.js');
+      ACTIVE_ENGINE = mod.createFernForensicEngine({ W, H, C3, PAL, helpers });
+    } else if (eng === 'kurzgesagt_scale_cosmos') {
+      const mod = await import('/engines/kurzgesagt_scale_cosmos.js');
+      ACTIVE_ENGINE = mod.createKurzgesagtCosmosEngine({ W, H, C3, PAL, helpers });
+    }
+    window.__ACTIVE_ENGINE__ = ACTIVE_ENGINE ? eng : 'isometric_systems_cinema';
+    window.__STAGE_READY__ = true;
+  } catch (err) {
+    console.error('[OLVEN 18.0 ENGINE BOOT FALLBACK]', err && err.message ? err.message : err);
+    ACTIVE_ENGINE = null;
+    window.__ACTIVE_ENGINE__ = 'isometric_systems_cinema_fallback';
+    window.__STAGE_READY__ = true;
+  }
+})();
+
 window.renderFrame = function (frameIdx) {
   const t = frameIdx / FPS;
   ctx.clearRect(0, 0, W, H);
@@ -1496,14 +1560,23 @@ window.renderFrame = function (frameIdx) {
   const a5 = ACTS.act5_defense || { start: a4.end, end: a4.end + 12, dur: 12 };
   const a6 = ACTS.act6_close || { start: a5.end, end: OUTRO_START, dur: Math.max(2, OUTRO_START - a5.end) };
 
-  if (t < a1.end) renderAct1(ctx, Math.max(0, t - a1.start), a1.dur);
-  else if (t < a2.end) renderAct2(ctx, Math.max(0, t - a2.start), a2.dur);
-  else if (t < a3.end) renderAct3(ctx, Math.max(0, t - a3.start), a3.dur);
-  else if (t < a4.end) {
-    isLight = (t - a4.start) > 0.08;
-    renderAct4(ctx, Math.max(0, t - a4.start), a4.dur);
-  } else if (t < a5.end) renderAct5(ctx, Math.max(0, t - a5.start), a5.dur);
-  else renderAct6(ctx, Math.max(0, t - a6.start), a6.dur);
+  let actIdx = 5, lt = Math.max(0, t - a6.start), dur = a6.dur;
+  if (t < a1.end) { actIdx = 0; lt = Math.max(0, t - a1.start); dur = a1.dur; }
+  else if (t < a2.end) { actIdx = 1; lt = Math.max(0, t - a2.start); dur = a2.dur; }
+  else if (t < a3.end) { actIdx = 2; lt = Math.max(0, t - a3.start); dur = a3.dur; }
+  else if (t < a4.end) { actIdx = 3; lt = Math.max(0, t - a4.start); dur = a4.dur; }
+  else if (t < a5.end) { actIdx = 4; lt = Math.max(0, t - a5.start); dur = a5.dur; }
+
+  if (ACTIVE_ENGINE) {
+    isLight = Boolean(ACTIVE_ENGINE.renderAct(actIdx, ctx, lt, dur, t));
+  } else {
+    if (actIdx === 0) renderAct1(ctx, lt, dur);
+    else if (actIdx === 1) renderAct2(ctx, lt, dur);
+    else if (actIdx === 2) renderAct3(ctx, lt, dur);
+    else if (actIdx === 3) { isLight = lt > 0.08; renderAct4(ctx, lt, dur); }
+    else if (actIdx === 4) renderAct5(ctx, lt, dur);
+    else renderAct6(ctx, lt, dur);
+  }
 
   const toOutro = OUTRO_START - t;
   if (toOutro < 0.24) {
@@ -1574,7 +1647,7 @@ function validateMetaReelsMp4(mp4Path) {
   return { mb: fileBytes / 1048576, dur: parseFloat(probe.format.duration || 0) };
 }
 
-async function renderStageToMp4(stageHtml, totalFrames, audioPath, outMp4) {
+async function renderStageToMp4(stageHtml, totalFrames, audioPath, outMp4, engineArchetype) {
   const durSec = totalFrames / FPS;
   const exactDur = durSec.toFixed(6);
   const gop = FPS * 2;
@@ -1583,18 +1656,26 @@ async function renderStageToMp4(stageHtml, totalFrames, audioPath, outMp4) {
   const maxRateKbps = Math.round(targetVideoKbps * 1.25);
   const bufSizeKbps = Math.round(targetVideoKbps * 2.2);
 
+  const needsWebGL = String(engineArchetype || '').startsWith('three_');
+  const chromeArgs = ['--no-sandbox', '--disable-dev-shm-usage'];
+  if (needsWebGL) {
+    chromeArgs.push('--enable-webgl', '--ignore-gpu-blocklist', '--use-gl=angle', '--use-angle=swiftshader');
+  }
+
   const { server, port } = await startAssetServer(stageHtml);
   const browser = await chromium.launch({
     headless: true,
     executablePath: detectChrome(),
-    args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    args: chromeArgs,
   });
 
   try {
     const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 1 });
-    page.on('pageerror', (e) => console.error('[OLVEN 17.0 PAGEERROR]', e.message));
+    page.on('pageerror', (e) => console.error('[OLVEN 18.0 PAGEERROR]', e.message));
     await page.goto(`http://127.0.0.1:${port}/stage.html`, { waitUntil: 'networkidle' });
-    await page.waitForFunction(() => window.__STAGE_READY__ === true, { timeout: 25000 });
+    await page.waitForFunction(() => window.__STAGE_READY__ === true, { timeout: 35000 });
+    const booted = await page.evaluate(() => window.__ACTIVE_ENGINE__);
+    console.log(`  [Olven 18.0 Active Engine] requested=${engineArchetype} | booted=${booted} | webgl=${needsWebGL}`);
 
     const cdp = await page.context().newCDPSession(page);
     const ff = spawn('ffmpeg', [
@@ -1627,7 +1708,7 @@ async function renderStageToMp4(stageHtml, totalFrames, audioPath, outMp4) {
       const buf = Buffer.from(data, 'base64');
       if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once('drain', r));
       if ((f + 1) % 240 === 0 || f === totalFrames - 1) {
-        console.log(`  [Olven 17.0 3D Isometric Cinema] ${f + 1}/${totalFrames}f (${((Date.now() - t0) / 1000).toFixed(1)}s)...`);
+        console.log(`  [Olven 18.0 ${booted}] ${f + 1}/${totalFrames}f (${((Date.now() - t0) / 1000).toFixed(1)}s)...`);
       }
     }
     ff.stdin.end();
@@ -1644,7 +1725,7 @@ async function main() {
   fs.mkdirSync(waveDir, { recursive: true });
 
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
-  const tmpDir = path.join(waveDir, '.tmp_olven17');
+  const tmpDir = path.join(waveDir, '.tmp_olven18');
   fs.mkdirSync(tmpDir, { recursive: true });
   const masterWav = path.join(tmpDir, 'master_audio.wav');
   const timingsPath = path.join(tmpDir, 'timings.json');
@@ -1661,14 +1742,14 @@ async function main() {
 
     const outMp4 = path.join(waveDir, 'walkthrough-video.mp4');
     console.log(
-      `[Olven 17.0 3D Isometric Cinema] mood=${cinemaData.palette_mood} | music=${timings.music_track} | ` +
-      `dur=${timings.duration.toFixed(2)}s (${timings.total_frames}f) -> ${outMp4}`
+      `[Olven 18.0 3D WebGL Multiverse] engine=${cinemaData.engine_archetype} | mood=${cinemaData.palette_mood} | ` +
+      `music=${timings.music_track} | dur=${timings.duration.toFixed(2)}s (${timings.total_frames}f) -> ${outMp4}`
     );
 
-    await renderStageToMp4(stageHtml, timings.total_frames, masterWav, outMp4);
+    await renderStageToMp4(stageHtml, timings.total_frames, masterWav, outMp4, cinemaData.engine_archetype);
     const gate = validateMetaReelsMp4(outMp4);
     console.log(
-      `[Olven 17.0 Meta/Shorts Gate PASS] ${gate.dur.toFixed(2)}s | ${gate.mb.toFixed(2)} MiB | ` +
+      `[Olven 18.0 Meta/Shorts Gate PASS] ${gate.dur.toFixed(2)}s | ${gate.mb.toFixed(2)} MiB | ` +
       `1080x1920 30fps CFR H.264 High@4.1 +faststart -> ${outMp4}`
     );
   } finally {

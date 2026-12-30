@@ -1,12 +1,16 @@
-name: Olven Tech 17.0 — 3D Isometric Viral Cinema Studio (1x/Day Peak)
+name: Olven Tech 18.0 — 3D WebGL Multiverse & Top-100 Viral Studio (4x/Day)
 
-# Runs autonomously 1x/day at peak global slot on GitHub Actions ($0 API forever, honoring config/platform_toggles.json).
-# Renders 6-act 3D isometric & camera-choreographed engineering films (@Cloud-Codes x @KodeKloud x Skuvo craft),
-# 9-track non-repeating studio music rotation, procedural cinema foley (zero shreeep), punctuated captions, and locked 1.85s OV Swash Outro.
+# Runs autonomously 4x/day evenly spaced every 6 hours on GitHub Actions ($0 API forever, honoring config/platform_toggles.json):
+#   00:07 PKT (19:07 UTC) -> 06:07 PKT (01:07 UTC) -> 12:07 PKT (07:07 UTC) -> 18:07 PKT (13:07 UTC)
+# Renders 5 distinct cinema engines (True Three.js WebGL 3D Globe/Fiber, Three.js WebGL 3D Exploded GPU/Neural,
+# Kurzgesagt Scale/Physics Cosmos, Fern Forensic Documentary, and 3D Isometric Systems Cinema), Top-100 viral topic bank,
+# strict 9/9 non-repeating studio music rotation, procedural cinema foley (zero shreeep), punctuated captions, and 1.85s OV Swash Outro.
 on:
   schedule:
-    - cron: '23 13 * * *'  # 13:23 UTC = 06:23 PM PKT / 08:23 AM EST (Daily Peak Primary)
-    - cron: '29 15 * * *'  # 15:29 UTC = 08:29 PM PKT / 10:29 AM EST (Daily Backup — auto-skips if Primary ran)
+    - cron: '7 19 * * *'  # 19:07 UTC = 00:07 AM PKT (Slot 1)
+    - cron: '7 1 * * *'   # 01:07 UTC = 06:07 AM PKT (Slot 2)
+    - cron: '7 7 * * *'   # 07:07 UTC = 12:07 PM PKT (Slot 3)
+    - cron: '7 13 * * *'  # 13:07 UTC = 06:07 PM PKT (Slot 4)
   workflow_dispatch:
     inputs:
       day_num:
@@ -14,11 +18,11 @@ on:
         required: false
         default: ''
       slot:
-        description: 'Morning or Evening (leave empty for auto-next from state/wave_cursor.json)'
+        description: 'Slot1, Slot2, Slot3, or Slot4 (leave empty for auto-next from state/wave_cursor.json)'
         required: false
         default: ''
       media_type:
-        description: 'video or image (leave empty to auto-alternate from state/wave_cursor.json)'
+        description: 'video or image (leave empty for video default)'
         required: false
         default: ''
       publish_now:
@@ -80,9 +84,9 @@ jobs:
             ~/.cache/pip
             ~/.cache/olven_cinema
             node_modules
-          key: olven-ci-deps-${{ runner.os }}-${{ hashFiles('package.json') }}-v5
+          key: olven-ci-deps-${{ runner.os }}-${{ hashFiles('package.json') }}-v6
 
-      - name: Install Python deps (Pillow, NumPy, Requests, edge-tts), Node deps & FFmpeg
+      - name: Install Python deps (Pillow, NumPy, Requests, edge-tts), Node deps (Playwright, Three.js) & FFmpeg
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         run: |
           if ! command -v ffmpeg >/dev/null 2>&1; then
@@ -90,14 +94,14 @@ jobs:
             DEBIAN_FRONTEND=noninteractive sudo apt-get install -y -qq --no-install-recommends ffmpeg
           fi
           pip install --quiet pillow requests numpy edge-tts
-          if [ ! -d node_modules/playwright ]; then
+          if [ ! -d node_modules/playwright ] || [ ! -d node_modules/three ]; then
             npm install --no-audit --no-fund
           fi
           if [ ! -x /usr/bin/google-chrome ] && [ ! -x /usr/bin/chromium ]; then
             npx playwright install --with-deps chromium
           fi
 
-      - name: Execute Olven 17.0 3D Isometric Viral Cinema Studio + 9-Track Music + Quality Gate
+      - name: Execute Olven 18.0 3D WebGL Multiverse Studio + Top-100 Viral Bank + 9-Track Music + Quality Gate
         if: steps.gate.outputs.run_job == 'true' && github.event.inputs.publish_only != 'true'
         env:
           ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}

@@ -110,13 +110,14 @@ def _build_youtube_short_meta(manifest: dict) -> tuple[str, str]:
     custom_yt = (manifest.get("youtube_title") or "").strip().replace("\r", "").replace('"', "'")
     raw_title = custom_yt if custom_yt else _clean_title(manifest)
     cleaned = re.sub(r"\s*#shorts\b", "", raw_title, flags=re.IGNORECASE).strip()
-    if len(cleaned) > 64:
-        cut = cleaned[:64].rsplit(" ", 1)[0].rstrip(".,;:- ")
-        cleaned = cut if len(cut) >= 32 else cleaned[:64].rstrip()
-    yt_title = f"{cleaned or 'How Modern Software Scales'} #Shorts"
+    if len(cleaned) > 68:
+        cut = cleaned[:68].rsplit(" ", 1)[0].rstrip(".,;:- ")
+        cleaned = cut if len(cut) >= 30 else cleaned[:68].rstrip()
+    # Empirical R&D (@zackdfilms 256M, @kurzgesagt 20M, @Uncoveringwhy 65M): clean curiosity title, NO #Shorts spam in title!
+    yt_title = cleaned or "How Modern Systems Actually Work"
 
     body = (manifest.get("instagram_caption") or manifest.get("facebook_caption") or manifest.get("x_caption") or "").strip()
-    tag_line = "#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech"
+    tag_line = "#Shorts #Tech #AI #Science #Engineering #OlvenTech"
     if "#shorts" not in body.lower():
         yt_desc = f"{body}\n\nBuilt by Olven Technologies (olventech.com)\n{tag_line}".strip()
     else:

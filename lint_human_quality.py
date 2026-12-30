@@ -111,6 +111,24 @@ CONCRETE_ANCHORS = [
     "telemetry", "monitoring", "docker", "kubernetes", "python", "rust",
     "typescript", "javascript", "react", "nextjs", "webgl", "shader",
     "encryption", "encrypted", "ledgers", "multi-tenant", "architecture",
+    # Top-100 Viral Tech, Hardware, Infrastructure, Space & Systems anchors (Olven 18.0)
+    "cable", "cables", "undersea", "subsea", "fiber", "optic", "optical", "laser",
+    "satellite", "satellites", "gps", "starlink", "orbit", "orbital", "space",
+    "silicon", "wafer", "transistor", "transistors", "nanometer", "chip", "chips",
+    "tensor", "neural", "synapse", "weights", "parameters", "attention", "transformer",
+    "quantum", "qubit", "photon", "atomic", "clock", "clocks", "nanosecond", "millisecond",
+    "packet", "packets", "router", "routers", "dns", "bgp", "tcp", "udp", "http", "internet",
+    "wifi", "wi-fi", "bluetooth", "radar", "lidar", "sonar", "radio", "signal", "signals",
+    "battery", "lithium", "solar", "nuclear", "cooling", "thermal", "energy", "power", "grid",
+    "ssd", "dram", "ram", "flash", "disk", "storage", "memory", "bandwidth", "compression",
+    "algorithm", "algorithms", "random", "entropy", "hash", "rsa", "prime", "cipher",
+    "visa", "bank", "banking", "trading", "stock", "exchange", "flight", "airline", "price",
+    "netflix", "spotify", "shazam", "youtube", "google", "maps", "uber", "amazon", "tesla",
+    "apple", "nvidia", "nasa", "rocket", "plane", "airplane", "tunnel", "bridge", "dam",
+    "sensor", "sensors", "camera", "pixel", "pixels", "audio", "fingerprint", "frequency",
+    "cosmic", "radiation", "bit", "bits", "byte", "bytes", "binary", "logic", "gate",
+    "hallucinate", "hallucination", "context", "quantization", "inference", "training",
+    "bug", "crash", "outage", "millimeter", "ocean", "earth", "gravity", "physics", "math",
 ]
 
 PLATFORM_LIMITS = {
@@ -138,6 +156,9 @@ def spatial_signature_distance(sig_a: list[float], sig_b: list[float]) -> float:
     return sum(abs(a - b) for a, b in zip(sig_a, sig_b)) / len(sig_a)
 
 
+_SLOT_ORDER = {"morning": 0, "slot1": 0, "slot2": 1, "evening": 2, "slot3": 2, "slot4": 3}
+
+
 def get_ordered_day_folders() -> list[Path]:
     folders = []
     seen = set()
@@ -148,10 +169,10 @@ def get_ordered_day_folders() -> list[Path]:
         for p in root.glob("day*"):
             if not p.is_dir():
                 continue
-            m = re.match(r"^day(\d+)(?:_(morning|evening))?$", p.name.lower())
+            m = re.match(r"^day(\d+)(?:_(morning|evening|slot1|slot2|slot3|slot4))?$", p.name.lower())
             if m and p.name.lower() not in seen:
                 d_num = int(m.group(1))
-                slot_order = 0 if m.group(2) == "morning" else (1 if m.group(2) == "evening" else 0)
+                slot_order = _SLOT_ORDER.get(m.group(2) or "slot1", 0)
                 if (p / "instagram.png").exists():
                     seen.add(p.name.lower())
                     folders.append(((d_num, slot_order, p.name), p))
@@ -368,7 +389,7 @@ def lint_caption(file_path: Path, folder: Path, content_pillar: str | None = Non
                 folder_slug = folder.name.lower()
                 for entry in mem_data.get("entries", []):
                     edl = (entry.get("day_label") or "").lower()
-                    m_cur = re.match(r"^day(\d+)_(morning|evening)$", folder_slug)
+                    m_cur = re.match(r"^day(\d+)_(morning|evening|slot1|slot2|slot3|slot4)$", folder_slug)
                     if m_cur and edl == f"day {int(m_cur.group(1))} ({m_cur.group(2)})":
                         continue
                     old_open = (entry.get("linkedin_opener") or "").strip().lower()

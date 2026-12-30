@@ -30,39 +30,44 @@ REPO_RAW_BASE = "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-
 REPO_CDN_BASE = "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/live_out"
 
 
+SLOTS_4 = ["Slot1", "Slot2", "Slot3", "Slot4"]
+
+
 def load_cursor():
     if STATE_FILE.exists():
         data = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-        data.setdefault("media_type", "image")
+        data.setdefault("media_type", "video")
+        data.setdefault("seq_index", 87)
         return data
-    return {"day_num": 10, "slot": "Evening", "seq_index": 14, "media_type": "image"}
+    return {"day_num": 47, "slot": "Slot1", "seq_index": 87, "media_type": "video"}
 
 
 def save_next_cursor(day_num: int, slot: str, seq_index: int, current_media_type: str):
     STATE_FILE.parent.mkdir(parents=True, exist_ok=True)
-    next_media_type = "image" if current_media_type.lower() == "video" else "video"
-    if slot.lower() == "morning":
-        next_cursor = {
-            "day_num": day_num,
-            "slot": "Evening",
-            "seq_index": seq_index + 1,
-            "media_type": next_media_type,
-        }
+    # 4x/day viral video studio: publish full 3D video on every wave across all active platforms
+    next_media_type = "video"
+    s_low = slot.lower()
+    if s_low in ("slot1", "morning"):
+        next_day, next_slot = day_num, "Slot2"
+    elif s_low == "slot2":
+        next_day, next_slot = day_num, "Slot3"
+    elif s_low in ("slot3", "evening"):
+        next_day, next_slot = day_num, "Slot4"
     else:
-        next_cursor = {
-            "day_num": day_num + 1,
-            "slot": "Morning",
-            "seq_index": seq_index + 1,
-            "media_type": next_media_type,
-        }
+        next_day, next_slot = day_num + 1, "Slot1"
+    next_cursor = {
+        "day_num": next_day,
+        "slot": next_slot,
+        "seq_index": int(seq_index) + 1,
+        "media_type": next_media_type,
+    }
     STATE_FILE.write_text(json.dumps(next_cursor, indent=2) + "\n", encoding="utf-8")
 
 
 def main():
-    # Burst-Throttle Guard (Olven Tech 14.1):
-    # YouTube Shorts suppresses impressions straight to 0 views when small channels upload in bursts (4-9 Shorts/48h).
-    # For scheduled cron runs, enforce a strict 19-hour (1,140 min) gap after the latest automated wave OR custom
-    # campaign launch (SKUVO/EDICT/etc.). Manual workflow_dispatch runs remain 100% unconstrained!
+    # Duplicate-Trigger Guard (Olven Tech 18.0 — 4x/Day Even Cadence):
+    # Protects against accidental duplicate cron retries within the same 6-hour slot (240 min guard),
+    # while cleanly allowing all 4 daily waves (00:00, 06:00, 12:00, 18:00 PKT). Manual workflow_dispatch is unconstrained.
     event_name = os.environ.get("GITHUB_EVENT_NAME", "")
     manifest_file = LIVE_OUT_DIR / "manifest.json"
     custom_pub_file = BASE_DIR / "state" / "custom_campaign_published.json"
@@ -100,25 +105,26 @@ def main():
 
         if latest_pub_dt is not None:
             age_mins = (now_utc_dt - latest_pub_dt).total_seconds() / 60.0
-            if age_mins < 1140:  # 19 hours -> max 1 Short/day, zero YouTube spam-burst throttling
+            if age_mins < 240:  # 4-hour duplicate-cron guard for 6-hour 4x/day cadence
                 print(
-                    f"[SKIP] Burst-throttle protection active: {latest_pub_label} ran {age_mins / 60.0:.1f}h ago "
-                    f"(< 19h cooldown). Yielding to protect YouTube Shorts impressions."
+                    f"[SKIP] Duplicate-slot protection active: {latest_pub_label} ran {age_mins / 60.0:.1f}h ago "
+                    f"(< 4.0h guard for 4x/day cadence)."
                 )
                 sys.exit(0)
 
     cursor = load_cursor()
-    day_num = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].strip() else cursor["day_num"]
-    slot = sys.argv[2].strip().capitalize() if len(sys.argv) > 2 and sys.argv[2].strip() else cursor["slot"]
+    day_num = int(sys.argv[1]) if len(sys.argv) > 1 and sys.argv[1].strip() else int(cursor["day_num"])
+    slot = sys.argv[2].strip().capitalize() if len(sys.argv) > 2 and sys.argv[2].strip() else str(cursor["slot"])
     media_type = (
         sys.argv[3].strip().lower()
         if len(sys.argv) > 3 and sys.argv[3].strip()
-        else cursor.get("media_type", "image").lower()
+        else str(cursor.get("media_type", "video")).lower()
     )
     if media_type not in ("video", "image"):
-        media_type = "image"
+        media_type = "video"
 
-    seq_index = (day_num - 7) * 2 + (0 if slot == "Morning" else 1) + 7
+    # Monotonic sequence index (never collides across 4 daily slots!)
+    seq_index = int(cursor.get("seq_index", 87))
 
     day_label = f"Day {day_num} ({slot})"
     wave_dir = HISTORY_DIR / f"day{day_num}_{slot.lower()}"
@@ -126,7 +132,7 @@ def main():
     LIVE_OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     print(
-        f"[1/6] Running Live T-1h B2B Engineering R&D for {day_label} "
+        f"[1/6] Running Olven 18.0 Top-100 Viral + Live R&D for {day_label} "
         f"(seq_index={seq_index}, media_type={media_type})..."
     )
     spec, signals = build_spec_for_day(day_num, seq_index=seq_index, slot=slot, media_type=media_type)
@@ -172,7 +178,7 @@ def main():
         raise RuntimeError(f"3-Layer Quality Gate blocked {day_label} after {max_attempts} self-healing attempts.")
 
     reel_scope = "all active platforms" if media_type == "video" else "TikTok + YouTube Shorts (while active feed platforms get Mixed-Media Billboard Poster)"
-    print(f"[5/6] Rendering 50-64s 9:16 (1080x1920) 30fps Olven 17.0 3D Isometric Viral Cinema [{spec.get('content_pillar')}] for {reel_scope}...", flush=True)
+    print(f"[5/6] Rendering 40-58s 9:16 (1080x1920) 30fps Olven 18.0 3D WebGL Multiverse Cinema [{spec.get('engine_archetype', 'three_3d_globe_fiber')} | {spec.get('content_pillar')}] for {reel_scope}...", flush=True)
     os.environ["OLVEN_SEQ_INDEX"] = str(seq_index)
     subprocess.run(["node", str(BASE_DIR / "render_video.js"), str(spec_path), str(wave_dir)], check=True)
 
@@ -182,7 +188,7 @@ def main():
     for sc_img in wave_dir.glob("scene_*.jpg"):
         sc_img.unlink(missing_ok=True)
 
-    print(f"[6/6] Staging verified {day_label} ({media_type} + Olven 17.0 3D Cinema [{spec.get('content_pillar', 'VIRAL_MECHANISM')}]) package into ./live_out/...")
+    print(f"[6/6] Staging verified {day_label} ({media_type} + Olven 18.0 [{spec.get('engine_archetype', 'three_3d_globe_fiber')}]) package into ./live_out/...")
     stage_files = [
         "linkedin.png", "facebook.png", "instagram.png", "x.png",
         "linkedin-caption.txt", "facebook-caption.txt", "instagram-caption.txt",
@@ -221,7 +227,7 @@ def main():
         media_type=media_type,
         spec=spec,
         linkedin_text=linkedin_final,
-        generation_mode=spec.get("generation_mode", "CURATED_VIRAL_17"),
+        generation_mode=spec.get("generation_mode", "TOP100_VIRAL_18"),
     )
 
     manifest = {
@@ -233,10 +239,12 @@ def main():
         "video_format": spec.get("video_format", "was_white_ai_agents"),
         "craft_format": spec.get("craft_format", "was_white_ai_agents"),
         "viral_format": spec.get("video_format", "was_white_ai_agents"),
+        "engine_archetype": spec.get("engine_archetype", "three_3d_globe_fiber"),
+        "top100_id": spec.get("top100_id"),
         "diagram_type": spec.get("diagram_type", "white_hub_snap"),
         "content_pillar": spec.get("content_pillar", "VIRAL_MECHANISM"),
-        "generation_mode": spec.get("generation_mode", "CURATED_VIRAL_17"),
-        "art_engine": "olven-17.0-3d-isometric-cinema",
+        "generation_mode": spec.get("generation_mode", "TOP100_VIRAL_18"),
+        "art_engine": spec.get("art_engine", "olven-18.0-3d-webgl-multiverse"),
         "source_signal": spec.get("source_signal", hn_top),
         "source_url": spec.get("source_url", "https://olventech.com"),
         "generated_at_utc": now_utc,
@@ -263,23 +271,24 @@ def main():
     }
     (LIVE_OUT_DIR / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
-    # Keep the 5 most recent history folders (~60 hours) sorted deterministically by (day_num, slot)
-    # (never use st_mtime, because git checkout in GitHub Actions resets directory timestamps!)
+    # Keep the 8 most recent history folders (~48 hours at 4x/day) sorted deterministically by (day_num, slot)
     import re as _re
+    _slot_ord = {"morning": 0, "slot1": 0, "slot2": 1, "evening": 2, "slot3": 2, "slot4": 3}
     def _wave_sort_key(p: Path):
-        m = _re.match(r"^day(\d+)(?:_(morning|evening))?$", p.name.lower())
+        m = _re.match(r"^day(\d+)(?:_(morning|evening|slot1|slot2|slot3|slot4))?$", p.name.lower())
         if not m:
             return (0, 0, p.name)
-        return (int(m.group(1)), 0 if m.group(2) == "morning" else 1, p.name)
+        return (int(m.group(1)), _slot_ord.get(m.group(2) or "slot1", 0), p.name)
     all_hist = sorted([p for p in HISTORY_DIR.glob("day*") if p.is_dir()], key=_wave_sort_key)
-    if len(all_hist) > 5:
-        for old_dir in all_hist[:-5]:
+    if len(all_hist) > 8:
+        for old_dir in all_hist[:-8]:
             shutil.rmtree(old_dir, ignore_errors=True)
 
     save_next_cursor(day_num, slot, seq_index, media_type)
     print(
-        f"SUCCESS: {day_label} [pillar={spec.get('content_pillar')}, mode={spec.get('generation_mode')}, "
-        f"media_type={media_type}, palette={spec.get('visual_archetype')}] rendered, verified, and staged to ./live_out/manifest.json"
+        f"SUCCESS: {day_label} [engine={spec.get('engine_archetype')}, pillar={spec.get('content_pillar')}, "
+        f"mode={spec.get('generation_mode')}, media_type={media_type}, palette={spec.get('visual_archetype')}] "
+        f"rendered, verified, and staged to ./live_out/manifest.json"
     )
 
 
