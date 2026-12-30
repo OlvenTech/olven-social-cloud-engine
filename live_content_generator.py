@@ -683,6 +683,11 @@ NON-NEGOTIABLE 100M-VIEW RETENTION RULES:
    - Length caps: linkedin 35-90 words (<= 640 chars); instagram/facebook 20-48 words (<= 320 chars); threads 15-38 words (<= 255 chars); x 15-36 words (<= 240 chars).
 6. Output ONLY raw valid JSON."""
 
+    default_source_signal = (
+        f"Top-100 Viral #{top100['id']:03d}: {top100['title']}"
+        if top100
+        else "Exact title of the chosen story"
+    )
     base_user_prompt = f"""TODAY (UTC): {signals.get('date_utc')} | EPISODE: Day {day_num} ({slot})
 VISUAL ENGINE: {engine_archetype} | PILLAR: {pillar} | PALETTE MOOD: {palette_mood} | POSTER WORLD: {chosen_world} ({world_label}) | POSTER STYLE: {poster_style}
 
@@ -700,7 +705,7 @@ Return ONE valid JSON object with EXACTLY these keys:
 {{
   "content_pillar": "{pillar}",
   "topic_slug": "{top100['topic_slug'] if top100 else 'unique-kebab-case-slug'}",
-  "source_signal": "{f'Top-100 Viral #{top100[\"id\"]:03d}: {top100[\"title\"]}' if top100 else 'Exact title of the chosen story'}",
+  "source_signal": "{default_source_signal}",
   "source_url": "https://olventech.com",
   "keywords": ["5", "concrete", "tech", "keywords", "here"],
   "series_tag": "{top100['series_tag'] if top100 else 'HOW IT WORKS'}",
