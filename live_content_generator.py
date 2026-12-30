@@ -447,26 +447,6 @@ def _format_signals_brief(signals: dict) -> str:
 
 def _format_guidance(video_format: str, pillar: str) -> str:
     pillar_notes = {
-        "VIRAL_MECHANISM": (
-            "CONTENT PILLAR: VIRAL 'HOW IT ACTUALLY WORKS' & SCALE BREAKDOWN (@Cloud-Codes / @ByteByteGo 500K-2.5M style).\n"
-            "Pick a fascinating, universally curious engineering mechanism, scale puzzle, or real live signal "
-            "(e.g., how Redis hits 100x speed, how compression shrinks 1 GB to 400 MB, how 1 line of SQL locks 300M rows, "
-            "or a fresh concrete systems breakthrough from LIVE SIGNALS). Use real numbers, one crisp physical analogy, "
-            "and an honest 'Here's the catch' twist!"
-        ),
-        "TRICKY_SYSTEM_DESIGN": (
-            "CONTENT PILLAR: TRICKY PRODUCTION & SYSTEM DESIGN SCENARIO (@KodeKloud 666K-785K style).\n"
-            "Frame a high-stakes, concrete failure puzzle that shocks engineers and CTOs "
-            "(e.g., 50,000 failed logins freezing checkout, slow webhooks double-charging cards, unindexed foreign keys freezing Black Friday, "
-            "retry storms melting connection pools, or a live outage/architecture story from LIVE SIGNALS). "
-            "Walk through exact math -> why 2 naive fixes backfire -> the 3-move production fix!"
-        ),
-        "AI_MATH_AND_CATCH": (
-            "CONTENT PILLAR: FRESH AI & HARDWARE REALITY CHECK + 'THE CATCH' (@Cloud-Codes 128K-539K style).\n"
-            "Pick the most exciting concrete AI, local-model, GPU/VRAM, compiler, or dev-infra launch from LIVE SIGNALS "
-            "(NEVER narrow patch notes!). Open with an impossible-sounding concrete constraint/number, walk through real math, "
-            "expose the honest engineering catch ('Here's the catch...'), and show the real architecture takeaway."
-        ),
         "OLVEN_CLIENT_CRAFT": (
             "CONTENT PILLAR: TACTILE CLIENT WORKFLOW TRANSFORMATION (Skuvo / Stripe / Olven Tech Inbound Lead Engine).\n"
             "Show a recognizable real-world business bottleneck Olven Technologies genuinely solves (disconnected spreadsheets breaking inventory, "
@@ -476,15 +456,13 @@ def _format_guidance(video_format: str, pillar: str) -> str:
         ),
     }
     return (
-        f"ENGINE: Olven Tech 17.0 — 6-Act 3D Isometric Kinetic Cinema (50-65s High-Retention Deep Breakdown | {video_format})\n"
-        f"{pillar_notes.get(pillar, pillar_notes['VIRAL_MECHANISM'])}\n"
-        "6-ACT VIRAL STRUCTURE (PROVEN ACROSS @Cloud-Codes 539K & @KodeKloud 785K):\n"
-        "- Act 1 (`vo_beat1`, 18-28 words): Impossible constraint or scale-shock paradox hook in FIRST 5 WORDS! Zero greetings, ZERO mention of Olven.\n"
-        "- Act 2 (`vo_beat2`, 18-28 words): The hidden mechanism + concrete engineering math (real ms, GB, cores, throughput, or cost numbers).\n"
-        "- Act 3 (`vo_beat3`, 16-26 words): The real bottleneck / queue cascade burying real users or revenue.\n"
-        "- Act 4 (`vo_beat4`, 18-28 words): 'Here's the catch.' Expose why 2 obvious naive fixes backfire (e.g., auto-scaling explodes bills, blocking 1 IP fails).\n"
-        "- Act 5 (`vo_beat5`, 22-34 words): The 3-move production architecture fix with concrete before->after result.\n"
-        "- Act 6 (`vo_beat6`, 10-18 words): Razor-sharp 1-sentence verdict + provocative open-loop engineering question that sparks comments!"
+        "Direct one continuous tabletop demonstration across six shots. Pick the physical "
+        "subject before writing. Show an outcome immediately, ask for a prediction, change "
+        "one variable, then use the second angle to explain why. Finish with an answer "
+        "and a small test the viewer can try. Use the same name for each object throughout. "
+        "Never force a revenue, hardware or outage analogy onto a different subject. "
+        "Keep the supplied episode brief primary. "
+        + (pillar_notes.get(pillar, "") if pillar == "OLVEN_CLIENT_CRAFT" else "")
     )
 
 
@@ -512,8 +490,8 @@ def _validate_candidate_spec(spec: dict, memory: dict, signals: dict | None = No
 
     yt_title = (spec.get("youtube_title") or "").strip()
     clean_yt = re.sub(r"\s*#shorts\b", "", yt_title, flags=re.IGNORECASE).strip()
-    if not clean_yt or len(clean_yt) > 64:
-        errors.append(f"youtube_title must be punchy and <= 64 chars (got {len(clean_yt)}: '{clean_yt}').")
+    if not clean_yt or len(clean_yt) > 58:
+        errors.append(f"youtube_title must be punchy and <= 58 chars (got {len(clean_yt)}: '{clean_yt}').")
     if re.match(r"^(architecting|building resilient|replacing operational|leveraging|streamlining|eliminating operational)\b", clean_yt.lower()):
         errors.append("youtube_title sounds like a dry corporate brochure. Name the real number, failure, or mechanism upfront!")
     spec["youtube_title"] = clean_yt
@@ -529,16 +507,16 @@ def _validate_candidate_spec(spec: dict, memory: dict, signals: dict | None = No
         txt_b = str(rs.get(bk) or "").strip()
         wcnt = len(txt_b.split())
         total_vo_words += wcnt
-        min_w = 8 if idx == 6 else 13
-        max_w = 24 if idx == 6 else 38
+        min_w = 5 if idx in (1, 6) else 9
+        max_w = 16 if idx in (1, 6) else 26
         if wcnt < min_w or wcnt > max_w:
             errors.append(f"reel_script.{bk} must be {min_w}-{max_w} crisp spoken words (got {wcnt}).")
         if "!" in txt_b:
             errors.append(f"reel_script.{bk} contains an exclamation mark. Keep tone calm, sharp, and confident.")
         if idx == 1 and "olven" in txt_b.lower():
             errors.append("reel_script.vo_beat1 mentions Olven in the opening hook. Earn full attention first!")
-    if total_vo_words < 85 or total_vo_words > 175:
-        errors.append(f"Total 6-act voiceover ({total_vo_words} words) must be 85-175 words for the 45-64s @Cloud-Codes/@KodeKloud retention window.")
+    if total_vo_words < 62 or total_vo_words > 112:
+        errors.append(f"Total 6-act voiceover ({total_vo_words} words) must be 62-112 words for the demonstration.")
 
     c3 = spec.get("cinema_3d") or {}
     if not isinstance(c3, dict):
@@ -703,25 +681,27 @@ def generate_live_spec_with_llm(
             f"  * Act 6 Closer: {top100['close_vo']}\n"
         )
 
-    system_prompt = f"""You are the Lead 3D Motion Director & Viral Explainer Scriptwriter for Olven Technologies (olventech.com), producing 10M-100M-grade 45-58 second faceless 3D science, AI, hardware & systems Shorts modeled on @zackdfilms (256M views), @BranchEducation (12M), @kurzgesagt (20M), @Uncoveringwhy (65M), @Cloud-Codes (539K), and @KodeKloud (785K).
-
-VERIFIED OLVEN TECHNOLOGIES FACTS (NEVER INVENT UNVERIFIED CLIENTS OR FAKE TESTIMONIALS!):
+    system_prompt = f"""You direct original short visual experiments for Olven Technologies.
 {OLVENTECH_VERIFIED_FACTS}
 
-NON-NEGOTIABLE 100M-VIEW RETENTION RULES:
-1. DROP STRAIGHT INTO VISUAL PHYSICAL REALITY IN THE FIRST 4 WORDS (ZERO greetings, ZERO "Have you ever wondered", ZERO corporate buzzwords!):
-   - Concrete physical analogies & exact numbers in EVERY act (just like Zack D. Films' 18.4M ChatGPT breakdown & Branch Education's 12M CPU breakdown).
-   - Keep sentence rhythm brisk, crystal-clear, and visualizable on a 3D stage.
-   - ALWAYS deliver an unforgettable Act 4 twist ("Here is the catch...") showing why the obvious guess fails!
-   - NEVER use Markdown underscores `_text_` or asterisks `**text**`, NEVER use em-dashes or exclamation marks!
-2. 6-ACT SPOKEN SCRIPT (95-165 WORDS TOTAL, ZERO EXCLAMATION MARKS!):
-   - Write `vo_beat1` through `vo_beat6` matching the 6 cinematic 3D acts.
-   - End `vo_beat6` with a razor-sharp 1-sentence punchline + curiosity question to ignite comments!
-3. EXACT `cinema_3d` CHOREOGRAPHY PAYLOAD (powers all 5 Olven 18.0 visual engines!):
+1. Make one precise claim. A real constraint, a surprising detail and a visible payoff
+   matter more than scale. Never invent statistics or imply simulated events happened.
+   Show the puzzle in the first frame. Do not repeat the headline in narration.
+2. Write 72-96 spoken words. No greeting, slogans, filler, hashtags or sales pitch.
+   Each act advances the example. Match one shot to each spoken beat. Choose a subject
+   from road (truck), rail (train), drone, robot, lens (camera), phone, chip, orbit
+   (satellite), network (connected nodes), wave (sound bars). Actions are stop (brake),
+   separate (exploded assembly), connect (reassembly), scan (moving light). Angles are
+   side, overhead, orbit and reverse. Choose actions that make physical sense. Use
+   two to four subjects, show the same mechanism from two viewpoints, and return to
+   the first subject for the payoff. Labels must be legible in a glance, 1-4 words.
+   Do not promise props or charts the renderer cannot show. Use a concrete comparison
+   and answer the opening question before inviting the audience to predict another case.
+3. Supply compact `cinema_3d` metadata for poster and legacy compatibility. The shots array directs the video.
    - Every visual label MUST stay ultra-compact (`title_l1` / `title_l2` <= 22 chars; `core_labels` = 4 items <= 8 chars; `steps` = 4 items `{{"lbl", "val"}}` <= 8 chars each; `stamp_a` / `stamp_b` <= 24 chars).
    - Numeric fields MUST be plain numbers (int or float).
 4. CLEAN YOUTUBE TITLE (<= 58 CHARS, NO `#Shorts` SUFFIX IN TITLE!):
-   - Pure curiosity-gap title like Zack D. Films / Kurzgesagt / Veritasium.
+   - Describe the visible puzzle without giving away the answer.
 5. CLEAN SOCIAL COPY:
    - ZERO em-dashes, ZERO en-dashes, ZERO outbound URLs, ZERO exclamation marks, `0` hashtags on LinkedIn/FB/IG/Threads/X (4-5 discovery tags ONLY in `tiktok_caption`).
    - Length caps: linkedin 35-90 words (<= 640 chars); instagram/facebook 20-48 words (<= 320 chars); threads 15-38 words (<= 255 chars); x 15-36 words (<= 240 chars).
@@ -739,8 +719,16 @@ NON-NEGOTIABLE 100M-VIEW RETENTION RULES:
     )
     if research:
         default_source_signal = "Olven field test: " + research["title"]
+    if research and research["id"] == 1001:
+        assigned_brief += (
+            " The parked truck blocks our view of a person beside its cab. "
+            "In shot 1 viewers see only the truck. Shot 2 cuts behind it to reveal the "
+            "person. Show the camera in shot 3, repeat the occluded view in shot 4, "
+            "explain combining observations in shot 5, end overhead in shot 6. "
+            "Do not suggest a collision, a vehicle safety guarantee or a sensor failure."
+        )
     base_user_prompt = f"""TODAY (UTC): {signals.get('date_utc')} | EPISODE: Day {day_num} ({slot})
-VISUAL ENGINE: {engine_archetype} | PILLAR: {pillar} | PALETTE MOOD: {palette_mood} | POSTER WORLD: {chosen_world} ({world_label}) | POSTER STYLE: {poster_style}
+MINIATURE STUDIO | PILLAR: {pillar} | PALETTE MOOD: {palette_mood} | POSTER WORLD: {chosen_world} ({world_label}) | POSTER STYLE: {poster_style}
 
 {assigned_brief}
 
@@ -884,13 +872,21 @@ Return ONE valid JSON object with EXACTLY these keys:
       "question_pill": "Sharp 4-7 word comment question?"
     }}
   }},
+  "shots": [
+    {{"subject": "choose model", "action": "choose action", "angle": "choose angle", "label": "1-4 words"}},
+    {{"subject": "...", "action": "...", "angle": "...", "label": "..."}},
+    {{"subject": "...", "action": "...", "angle": "...", "label": "..."}},
+    {{"subject": "...", "action": "...", "angle": "...", "label": "..."}},
+    {{"subject": "...", "action": "...", "angle": "...", "label": "..."}},
+    {{"subject": "...", "action": "...", "angle": "...", "label": "..."}}
+  ],
   "reel_script": {{
-    "vo_beat1": "18-28 word cold-open physical paradox hook with concrete numbers (ZERO Olven, ZERO exclamation marks)",
-    "vo_beat2": "18-28 word vivid 3D visual mechanism + concrete math",
-    "vo_beat3": "16-26 word breaking point or scale failure",
-    "vo_beat4": "18-28 word 'Here is the catch.' exposing why the obvious assumption fails",
-    "vo_beat5": "22-34 word real-world engineering breakthrough with verified numbers",
-    "vo_beat6": "10-18 word unforgettable verdict + curiosity question"
+    "vo_beat1": "6-11 words, immediate puzzle",
+    "vo_beat2": "12-17 words, visible change",
+    "vo_beat3": "12-17 words, explain what moved or changed",
+    "vo_beat4": "12-17 words, identify the hidden constraint",
+    "vo_beat5": "16-22 words, answer the question with a specific explanation",
+    "vo_beat6": "8-12 words, give the viewer another test"
   }},
   "captions": {{
     "linkedin": "Sharp 2-3 short paragraphs (35-90 words, 0 hashtags, no URLs)",
