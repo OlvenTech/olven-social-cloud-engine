@@ -1,5 +1,1 @@
-Picture a bank. Did you see a vault full of cash, or the muddy edge of a river?
-
-Now read this sentence. I walked to the bank. Even a powerful language model has to live with both possibilities. Here is the catch. The letters in bank stayed exactly the same. So what changed inside the model?
-
-A transformer turns pieces of text into lists of numbers. Attention mixes information from earlier pieces, so paddling can change the numbers representing bank.
+A vehicle stopping before an apparently empty road seems like an anomaly until you change perspective. In our tabletop simulation, a parked truck body created an occlusion shadow that concealed a figure standing beside the cab. One sightline saw empty asphalt. A second camera revealed the target immediately. By combining observations across multiple vantage points, coordinate maps resolve geometry that no single sensor can track alone.

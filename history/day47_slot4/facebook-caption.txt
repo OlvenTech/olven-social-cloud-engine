@@ -1,0 +1,1 @@
+A model truck stops on an open tabletop road. Cutting behind the vehicle shows someone standing by the cab. Combining two viewpoints turns blind spots into solvable geometry.
