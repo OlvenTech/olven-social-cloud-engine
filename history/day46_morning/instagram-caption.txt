@@ -1,3 +1,0 @@
-AI agents default to at-least-once execution. When a timeout hits, retries fire duplicate writes unless you enforce an idempotency receipt before every action.
-
-Olven Technologies builds unified ledgers and full-stack systems engineered to stay accurate under real load.

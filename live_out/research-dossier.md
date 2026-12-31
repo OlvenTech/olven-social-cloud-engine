@@ -1,25 +1,25 @@
-# Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 48 (Slot2)`)
+# Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 48 (Slot3)`)
 
-- **Execution Timestamp (PKT):** `2026-12-31 12:52:36 PKT`
-- **Generation Engine:** `OLVEN_SOFTWARE` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
+- **Execution Timestamp (PKT):** `2026-12-31 20:14:39 PKT`
+- **Generation Engine:** `OLVEN_SOFTWARE:gemini-3.8-flash` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
 - **Content Pillar:** `VIRAL_MECHANISM`
-- **Video Format:** `was_orbital_architecture` *(Opening world / archetype: `iso_prism_towers`)*
-- **Billboard World:** `alabaster_emerald` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*
-- **Episode:** `OLVEN STUDIO #48 (SLOT2)` — *You tapped Pay once. Why were you charged twice?*
-- **Core Executive Takeaway:** *The fix starts before you pay.*
-- **YouTube Title:** `You tapped Pay once. Why were you charged twice?`
-- **Source Signal:** *You tapped Pay once. Why were you charged twice?*
+- **Video Format:** `was_white_ai_agents` *(Opening world / archetype: `white_hub_snap`)*
+- **Billboard World:** `obsidian_emerald` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*
+- **Episode:** `OLVEN STUDIO #48 (SLOT3)` — *Why Manual CRM Handoffs Drop Orders*
+- **Core Executive Takeaway:** *Engineers replace clipboard glue with an idempotent transaction engine that enforces a single source of truth.*
+- **YouTube Title:** `Why Manual CRM Handoffs Drop Orders`
+- **Source Signal:** *Why Manual CRM Handoffs Drop Orders*
 - **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.
 
 ---
 
 ## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)
 - **[Hacker News] Shrooms.md – recreational drugs for your agent** (craft_score=73.0) — https://github.com/xraymemory/shrooms.md
-- **[Hacker News] SpaceX used Anthropic AI to train Grok** (craft_score=73.0) — https://www.nytimes.com/2026/12/30/technology/ai-elon-musk-spacex-anthropic-openai.html
-- **[Dev.to Web] Ultimate: the best web framework for AI coding agents** (craft_score=71.2) — https://dev.to/sebyx07/ultimate-the-best-web-framework-for-ai-coding-agents-10gd
-- **[Dev.to Cloud] OpenAI's researchers couldn't say what their own AI agents decided** (craft_score=56.9) — https://dev.to/ndcodes/openais-researchers-couldnt-say-what-their-own-ai-agents-decided-116g
-- **[Dev.to AI] Trying to Get Hired While AI Writes the Code?** (craft_score=56.3) — https://dev.to/codenewbie/trying-to-get-hired-while-ai-writes-the-code-2ad7
-- **[Dev.to AI] My AI agent said it cleared two queues. It never made the call.** (craft_score=56.1) — https://dev.to/aws-builders/my-ai-agent-said-it-cleared-two-queues-it-never-made-the-call-5bg
+- **[Hacker News] ChatGPT Desktop uploads local code with training and analytics off** (craft_score=65.0) — https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass
+- **[Dev.to AI] Trying to Get Hired While AI Writes the Code?** (craft_score=56.5) — https://dev.to/codenewbie/trying-to-get-hired-while-ai-writes-the-code-2ad7
+- **[Dev.to AI] My AI agent said it cleared two queues. It never made the call.** (craft_score=56.2) — https://dev.to/aws-builders/my-ai-agent-said-it-cleared-two-queues-it-never-made-the-call-5bg
+- **[Hacker News] California outlaws free AI tools that won't tag your pictures** (craft_score=56.1) — https://reclaimthenet.org/california-outlaws-ai-tools-without-image-tagging
+- **[Dev.to Builder] Legacy Architecture vs. Modern Models: Modernizing the Core Before Ingesting the Cloud** (craft_score=55.2) — https://dev.to/debashish_ghosal/legacy-architecture-vs-modern-models-modernizing-the-core-before-ingesting-the-cloud-189m
 - **[Dev.to Builder] Stop Building Cloud Sync When Users Already Have Dropbox** (craft_score=54.0) — https://dev.to/tomerbendavid/stop-building-cloud-sync-when-users-already-have-dropbox-3k8b
 - **[Hacker News] Ask HN: Is requiring Full Disk Access for a coding test normal now?** (craft_score=51.0) — https://news.ycombinator.com/item?id=51090202
 

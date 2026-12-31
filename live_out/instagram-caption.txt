@@ -1,1 +1,1 @@
-You only tapped once. So why did the store take your money twice? The first payment worked. What got lost on the way back was the confirmation. The fix starts before you pay. Give each checkout a unique reference, and reuse it on every retry.
+Your biggest account calls asking why forty enterprise servers never arrived on launch day. Sales marked the contract won, but the details stalled inside an unmapped CRM webhook payload. Engineers replace clipboard glue with an idempotent transaction engine that enforces a single source of truth.

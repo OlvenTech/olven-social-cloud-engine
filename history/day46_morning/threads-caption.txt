@@ -1,1 +1,0 @@
-AI agents are at-least-once by default. Without an atomic idempotency receipt before every mutation, a simple timeout turns one task into duplicate writes.
