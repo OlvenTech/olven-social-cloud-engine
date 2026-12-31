@@ -1,0 +1,44 @@
+name: Olven Tech — Live Meta (FB + IG) Analytics Bridge Setup
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Bridge action (inspect or deploy)'
+        type: choice
+        required: true
+        default: 'inspect'
+        options:
+          - inspect
+          - deploy
+      dashboard_register_url:
+        description: 'Optional dashboard registration endpoint for deploy mode'
+        required: false
+        default: ''
+      setup_token:
+        description: 'Optional one-time registration token for deploy mode'
+        required: false
+        default: ''
+
+jobs:
+  meta-bridge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Run Meta Analytics Bridge script
+        env:
+          MAKE_API_TOKEN: ${{ secrets.MAKE_API_TOKEN }}
+          DASHBOARD_REGISTER_URL: ${{ github.event.inputs.dashboard_register_url }}
+          SETUP_TOKEN: ${{ github.event.inputs.setup_token }}
+        run: |
+          python3 sync_meta_analytics_bridge.py --mode "${{ github.event.inputs.mode }}"
