@@ -1,1 +1,1 @@
-Your biggest account calls asking why forty enterprise servers never arrived on launch day. Sales marked the contract won, but the details stalled inside an unmapped CRM webhook payload. Panicked ops coordinators manually re-entered the ticket, accidentally issuing two competing fulfillment jobs.
+One birthday. One payment. So why did this bakery make two identical cakes? You might blame a shaky finger at checkout. But the customer only tapped once.
