@@ -1,1 +1,1 @@
-A miniature truck stopped for open road until camera two revealed a figure hidden behind the cab. Combining separate viewpoints solves occluded sightlines.
+Simulated train test: raising speed to two turns per second doubles bearing clicks while track bumps stay random. Double the wheel size next. Do clicks speed up or slow down?

@@ -1,1 +1,5 @@
-A vehicle stopping before an apparently empty road seems like an anomaly until you change perspective. In our tabletop simulation, a parked truck body created an occlusion shadow that concealed a figure standing beside the cab. One sightline saw empty asphalt. A second camera revealed the target immediately. By combining observations across multiple vantage points, coordinate maps resolve geometry that no single sensor can track alone.
+In this illustrative tabletop simulation, a model train stops after three sharp clicks. At one wheel turn per second, a single bearing notch looks like random track noise.
+
+When we raise speed to two turns per second, those clicks double in exact step with wheel rotation. Track bumps stay scattered, while the chipped bearing locks to the clock.
+
+Now double the wheel diameter at the same forward speed. Would those clicks speed up or slow down?

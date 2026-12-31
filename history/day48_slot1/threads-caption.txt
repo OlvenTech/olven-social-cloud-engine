@@ -1,0 +1,1 @@
+In this simulation, doubling wheel speed to two turns per second separates one notched bearing from random track bumps. Double the wheel diameter next. Do those clicks speed up or slow down?

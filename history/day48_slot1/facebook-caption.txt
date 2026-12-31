@@ -1,0 +1,1 @@
+In our illustrative simulation, three sharp clicks reveal a notched bearing only when we double wheel speed to two turns per second. Random track bumps never stay on beat. What happens if we double the wheel size next?
