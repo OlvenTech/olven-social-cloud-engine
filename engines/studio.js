@@ -74,7 +74,11 @@ function subtitles(c,cues,t) {
 
 export async function createStudio(canvas,gl,timing,seed) {
   await Promise.all([IMG_LOGO_B.decode(),IMG_LOGO_W.decode(),...['100px Anton','800 64px "Plus Jakarta Sans"','30px "IBM Plex Mono"'].map(f=>document.fonts.load(f))]);
-  const c=canvas.getContext('2d',{alpha:false});
+  const c=canvas.getContext('2d',{alpha:false,willReadFrequently:!!timing.checkoutFilm});
+  if(timing.checkoutFilm) {
+    const {checkout}=await import('./checkout.js');
+    return checkout(c,timing,IMG_LOGO_W,renderOutro);
+  }
   if(timing.product_frames)return productFilm(c,timing,IMG_LOGO_W,subtitles,renderOutro);
   const renderer=new T.WebGLRenderer({canvas:gl,alpha:true,antialias:false,preserveDrawingBuffer:true});
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.BasicShadowMap;
@@ -166,28 +170,24 @@ export async function createStudio(canvas,gl,timing,seed) {
     }
   };
 }
-function renderOutro(c, ot, odur) {
-  const fade = easeOutCubic(clamp(ot / 0.22));
-  c.fillStyle = '#FFFFFF'; c.fillRect(0, 0, W, H);
-  c.save(); c.globalAlpha = fade * 0.20; c.strokeStyle = '#0D9488'; c.lineWidth = 3.2;
-  c.beginPath(); c.arc(W / 2, H / 2 - 42, lerp(180, 320, easeOutExpo(clamp(ot / 0.85))), -0.6, Math.PI * 1.45); c.stroke();
-  c.restore();
-
-  c.save(); c.globalAlpha = fade;
-  if (IMG_LOGO_B.naturalWidth > 0) {
-    const lh = 104, lw = lh * (IMG_LOGO_B.naturalWidth / IMG_LOGO_B.naturalHeight);
-    const sc = lerp(0.92, 1.0, easeOutExpo(clamp(ot / 0.45)));
-    c.translate(W / 2, H / 2 - 70); c.scale(sc, sc);
-    c.drawImage(IMG_LOGO_B, -lw / 2, -lh / 2, lw, lh);
+function renderOutro(c,ot){
+  c.save();
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  c.translate(W/2,916);
+  const bloom=easeOutCubic(ot/1.48);
+  c.lineCap='round';
+  for(let i=0;i<2;i++){
+    const start=i*Math.PI+bloom*2.6;
+    c.globalAlpha=.85*(1-smooth((ot-.55)/1.2));
+    c.strokeStyle=i?'#c49250':'#177a74';c.lineWidth=10-8*bloom;
+    c.beginPath();c.arc(0,0,18+465*bloom,start,start+.04+2.94*smooth(ot/.62));c.stroke();
   }
-  c.restore();
-
-  const tp = easeOutCubic(clamp((ot - 0.22) / 0.40));
-  c.save(); c.globalAlpha = tp;
-  c.fillStyle = '#0B0D12'; c.font = '700 44px "Plus Jakarta Sans", sans-serif';
-  c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillText("Engineered for what's next.", W / 2, H / 2 + 125);
-  c.fillStyle = '#0D9488'; c.font = '700 30px "IBM Plex Mono", monospace';
-  c.fillText('olventech.com', W / 2, H / 2 + 195);
+  const rise=easeOutCubic((ot-.23)/.73);
+  c.globalAlpha=rise;
+  const w=638+50*rise,h=w*IMG_LOGO_B.height/IMG_LOGO_B.width;
+  c.drawImage(IMG_LOGO_B,-w/2,-h/2-32+34*(1-rise),w,h);
+  c.globalAlpha=smooth((ot-.68)/.53);c.textAlign='center';
+  c.fillStyle='#16685f';c.font='500 38px "IBM Plex Mono"';
+  c.fillText('olventech.com',0,126);
   c.restore();
 }

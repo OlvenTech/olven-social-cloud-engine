@@ -17,15 +17,16 @@ from pathlib import Path
 import numpy as np
 
 SR = 48000
-OUTRO_DUR = 1.85
+OUTRO_DUR = 3.0
 EDGE_TTS_RATE = "+0%"
-EDGE_VOICE = os.getenv("OLVEN_EDGE_VOICE", "en-US-BrianMultilingualNeural")
+EDGE_VOICE = os.getenv("OLVEN_EDGE_VOICE", "en-US-AvaMultilingualNeural")
 BASE_DIR = Path(__file__).resolve().parent
 SFX_DIR = BASE_DIR / "assets" / "sfx"
 MUSIC_DIR = BASE_DIR / "assets" / "music"
 TOPIC_MEMORY_FILE = BASE_DIR / "state" / "topic_memory.json"
 
 KRISTEN_VOICE_ID = "XZUXLIpE3dqJ9aCZUj2R"
+BRITTNEY_ID = "kPzsL2i3teMYv0FxEYQ6"  # ElevenLabs Social Media Voice
 PREMADE_FEMALE_FALLBACK_ID = "cgSgspJ2msm6clMCkdW9"
 FREE_TIER_FLASH_MODEL_ID = "eleven_flash_v2_5"
 DEFAULT_VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", PREMADE_FEMALE_FALLBACK_ID).strip() or PREMADE_FEMALE_FALLBACK_ID
@@ -481,9 +482,9 @@ def synth_edge_tts_clip_with_words(text: str, dst: Path) -> tuple[bool, list[dic
         for attempt in range(4):
             try:
                 try:
-                    comm = edge_tts.Communicate(text.strip(), voice=v, rate=EDGE_TTS_RATE, boundary="WordBoundary")
+                    comm = edge_tts.Communicate(text.strip(), voice=v, proxy=os.getenv("HTTPS_PROXY"), rate=EDGE_TTS_RATE, boundary="WordBoundary")
                 except TypeError:
-                    comm = edge_tts.Communicate(text.strip(), voice=v, rate=EDGE_TTS_RATE)
+                    comm = edge_tts.Communicate(text.strip(), voice=v, proxy=os.getenv("HTTPS_PROXY"), rate=EDGE_TTS_RATE)
                 raw_words: list[dict] = []
                 chunks: list[bytes] = []
                 async for chunk in comm.stream():
@@ -639,10 +640,14 @@ def score_edits(bus, shots, outro):
         if prop == "lens":
             place(bus, hit+.055, sounds["vault_tick"], .13, -pan)
     place(bus, outro-.21, glide, .2)
-    place(bus, outro, sounds["sub_thump"], .14)
+    # Soft glass resonance follows the two strokes of the logo.
+    u = np.arange(int(2.1*SR))/SR
+    for delay, hz, pan in [(.08, 523.25, -.24), (.46, 784, .24)]:
+        tone = np.sin(2*np.pi*hz*u) + .18*np.sin(2*np.pi*hz*2.005*u)
+        place(bus, outro+delay, _stereo_from_mono(tone*(1-np.exp(-120*u))*np.exp(-3*u)), .105, pan)
 
 
-def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
+def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path, *, record_music=True):
     rs = spec.get("reel_script") or {}
     video_format = (
         spec.get("video_format")
@@ -676,21 +681,53 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
         with tempfile.TemporaryDirectory(prefix="olven_voice_") as tmp:
             dst = Path(tmp)/"performance.mp3"
             ok = False
-            if api_key:
+            if spec.get("product_frames") and (api_key or not spec.get("direction")):
+                if not api_key:
+                    raise RuntimeError("Software narration requires ELEVENLABS_API_KEY. Use OLVEN_PREVIEW=1 for a voiceless draft.")
+                payload = {
+                    "text": narration, "model_id": "eleven_multilingual_v2",
+                    "voice_settings": {"stability": .36, "similarity_boost": .78,
+                                       "style": .38, "use_speaker_boost": True},
+                }
+                try:
+                    ok, raw = _post_elevenlabs_with_timestamps(api_key, BRITTNEY_ID, payload, dst)
+                except (OSError, ValueError) as exc:
+                    if not spec.get("direction"):
+                        raise
+                    print(f"Brittney unavailable ({type(exc).__name__}). Trying Ava.")
+                    ok, raw = False, []
+                ok = bool(ok and raw)
+                if not ok and not spec.get("direction"):
+                    raise RuntimeError("Missing Brittney narration or timestamps. Check ElevenLabs voice access.")
+                vo_engine = f"elevenlabs:{BRITTNEY_ID}"
+            elif api_key:
                 ok, raw = synth_elevenlabs_clip_with_words(api_key, narration, dst, want_timestamps=True)
                 vo_engine = f"elevenlabs:{_ACTIVE_VOICE_ID}"
             if not ok:
                 ok, raw = synth_edge_tts_clip_with_words(narration, dst)
                 vo_engine = f"edge-tts:{EDGE_VOICE}"
-            if not ok:
+            if not ok or (spec.get("direction") and not raw):
                 raise RuntimeError("Incomplete narration. Retry TTS before staging a public reel.")
             voice, trim = load_stereo_with_trim_offset(dst, thresh=.012, af=SM7B_EQ)
             if len(voice) < .1*SR or np.max(np.abs(voice)) < .01:
                 raise RuntimeError("Incomplete narration. Audio was empty.")
     has_vo = voice is not None
     duration = len(voice)/SR if has_vo else max(5, len(narration.split())/2.9)
-    boundaries = [dict(word=w["word"], start=max(0,w["start"]-trim),
-                       end=min(duration,w["end"]-trim)) for w in raw]
+    scale = 1.
+    if spec.get("direction") and has_vo and not 42 <= duration <= 86:
+        # Only modest tempo corrections are safe for a spoken performance.
+        target = max(42.5,min(duration,86.))
+        if not .9 <= duration/target <= 1.1:
+            raise ValueError("Narration outside safe tempo range")
+        fmt = ["-f","f32le","-ar",str(SR),"-ac","2"]
+        pcm = subprocess.check_output(["ffmpeg","-v","error",*fmt,"-i","-",
+                                      "-af",f"atempo={duration/target}",*fmt,"-"],
+                                      input=voice.astype("<f4").tobytes())
+        voice = np.frombuffer(pcm,dtype="<f4").reshape(-1,2)
+        scale = len(voice)/SR/duration
+        duration = len(voice)/SR
+    boundaries = [dict(word=w["word"], start=max(0,(w["start"]-trim)*scale),
+                       end=min(duration,(w["end"]-trim)*scale)) for w in raw]
     has_exact_ts = bool(boundaries)
     # Number expansion and contractions can change the token count. Match the
     # transcript globally so one mismatch doesn't shift every later caption.
@@ -740,8 +777,11 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
                 })
                 st = en
 
-    outro_start = round(t_cursor, 3)
-    total_frames = int(round((outro_start + OUTRO_DUR) * 30))
+    outro_frame = round(t_cursor*30)
+    outro_start = outro_frame/30
+    total_frames = outro_frame + round(OUTRO_DUR*30)
+    if spec.get("direction") and not 1350 <= total_frames <= 2700:
+        raise ValueError("Short must be 45–90 seconds including the logo")
     total_dur = round(total_frames / 30.0, 6)
 
     # Punctuated broadcast kinetic captions synced to millisecond VO boundaries
@@ -762,6 +802,7 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
             shot["subject"] = "product"
             shot["action"] = dict(receipt="stop",trace="scan",ledger="separate",split="connect")[frame[0]]
     timings = {
+        "direction": spec.get("direction"),
         "product_frames": spec.get("product_frames"),
         "service": spec.get("service"),
         "version": "19.0",
@@ -801,7 +842,7 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
             target_dur=max(2.0, total_dur - 0.05),
             start_offset_sec=bed_offset,
             fade_in=0.055,
-            fade_out=0.75,
+            fade_out=1.65,
             af="highpass=f=48,equalizer=f=2400:width_type=o:width=2:g=-3,lowpass=f=14000",
         )
         if not np.any(bed):
@@ -813,7 +854,7 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
     arc = np.interp(np.arange(n), np.array([0, scenes[3]["start"]-.24, scenes[3]["start"],
                     scenes[4]["start"]-.24, scenes[4]["start"], outro_start])*SR,
                     [1., .92, .43, .48, 1.12, 1.]).astype(np.float32)
-    mix = vo_bus + sfx_bus * (1-.26*speech[:, None]) + bed_bus * (arc*(1-.54*speech))[:, None]
+    mix = vo_bus + sfx_bus * .74 * (1-.26*speech[:, None]) + bed_bus * (arc*(1-.54*speech))[:, None]
     tail = int(0.24 * SR)
     if tail < n:
         mix[n - tail :] *= np.linspace(1.0, 0.0, tail, dtype=np.float32)[:, None]
@@ -826,14 +867,14 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
         [
             "ffmpeg", "-y", "-v", "error",
             "-f", "s16le", "-ar", str(SR), "-ac", "2", "-i", "-",
-            "-af", f"highpass=f=45,loudnorm=I=-14:TP=-1.8:LRA=8,apad,atrim=0:{total_dur:.6f}",
+            "-af", f"highpass=f=45,loudnorm=I=-14:TP=-1.8:LRA=8,aresample=48000,asetpts=N/SR/TB,apad=whole_len={n},atrim=end_sample={n}",
             "-ar", "48000", "-ac", "2",
             *codec_args, str(out_m4a),
         ],
         input=pcm,
         check=True,
     )
-    if os.getenv("OLVEN_PREVIEW") != "1":
+    if record_music and has_vo:
         _record_music_track(bed_fp.name)
     out_timings.write_text(json.dumps(timings, indent=2), encoding="utf-8")
     fmt_lbl = "48kHz WAV" if is_wav else "48kHz AAC"

@@ -135,13 +135,16 @@ def main():
         f"[1/6] Running Olven 18.0 Top-100 Viral + Live R&D for {day_label} "
         f"(seq_index={seq_index}, media_type={media_type})..."
     )
-    spec, signals = build_spec_for_day(day_num, seq_index=seq_index, slot=slot, media_type=media_type)
+    from cinema_pipeline import select_episode, render
+    spec, signals = select_episode(day_num,slot,seq_index)
     spec["seq_index"] = seq_index
     spec["media_type"] = media_type
     spec["_generate_reel_art"] = True
     os.environ["OLVEN_MEDIA_TYPE"] = media_type
 
     from live_content_generator import generate_bespoke_editorial_art
+    from cinema_catalog import plan, record
+    spec["direction"] = plan(spec)
     generate_bespoke_editorial_art(spec, wave_dir)
 
     write_research_dossier(f"{day_num} ({slot})", spec, signals, wave_dir)
@@ -178,9 +181,12 @@ def main():
         raise RuntimeError(f"3-Layer Quality Gate blocked {day_label} after {max_attempts} self-healing attempts.")
 
     reel_scope = "all active platforms" if media_type == "video" else "TikTok + YouTube Shorts (while active feed platforms get Mixed-Media Billboard Poster)"
-    print(f"[5/6] Rendering 40-58s 9:16 (1080x1920) 30fps Olven 18.0 3D WebGL Multiverse Cinema [{spec.get('engine_archetype', 'three_3d_globe_fiber')} | {spec.get('content_pillar')}] for {reel_scope}...", flush=True)
+    print(f"[5/6] Rendering 45-90s 9:16 (1080x1920) 20 fps photographic film [{spec.get('engine_archetype', 'three_3d_globe_fiber')} | {spec.get('content_pillar')}] for {reel_scope}...", flush=True)
     os.environ["OLVEN_SEQ_INDEX"] = str(seq_index)
-    subprocess.run(["node", str(BASE_DIR / "render_video.js"), str(spec_path), str(wave_dir)], check=True)
+    if os.getenv("OLVEN_PREVIEW") == "1":
+        raise RuntimeError("Silent drafts cannot enter social delivery")
+    master = Path(os.environ.get("RUNNER_TEMP", BASE_DIR)) / f".short-{seq_index}.mp4"
+    render(spec, master, wave_dir / "walkthrough-video.mp4")
 
     write_research_dossier(f"{day_num} ({slot})", spec, signals, wave_dir)
     spec_path.unlink(missing_ok=True)
@@ -230,7 +236,12 @@ def main():
         generation_mode=spec.get("generation_mode", "TOP100_VIRAL_18"),
     )
 
+    record(spec)
+    import hashlib
     manifest = {
+        "direction": spec["direction"],
+        "master_fps": 20,
+        "master_sha256": hashlib.sha256(master.read_bytes()).hexdigest(),
         "day_label": day_label,
         "day_num": day_num,
         "slot": slot,

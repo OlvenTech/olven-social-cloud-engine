@@ -12,6 +12,33 @@ from reel_direction import direct, SUBJECTS
 
 
 class StudioTests(unittest.TestCase):
+    def test_software_voice_is_brittney_or_explicit_failure(self):
+        from software_stories import CHECKOUT
+        spec = dict(product_frames=CHECKOUT['frames'], reel_script={
+            f'vo_beat{i}':text for i,text in enumerate(CHECKOUT['beats'],1)})
+        with patch.dict(os.environ, {"ELEVENLABS_API_KEY":"", "OLVEN_PREVIEW":"0"}), \
+             patch.object(mix,"synth_edge_tts_clip_with_words") as edge, \
+             patch.object(mix,"_post_elevenlabs_with_timestamps",return_value=(False,[])) as tts:
+            with self.assertRaisesRegex(RuntimeError,"ELEVENLABS_API_KEY"):
+                mix.build_audio_and_timings(spec,Path("unused.wav"),Path("unused.json"))
+            tts.assert_not_called()
+            os.environ["ELEVENLABS_API_KEY"]="mock"
+            with self.assertRaisesRegex(RuntimeError,"Brittney"):
+                mix.build_audio_and_timings(spec,Path("unused.wav"),Path("unused.json"))
+            tts.assert_called_once()
+            _,voice,payload,_=tts.call_args.args
+            self.assertEqual(voice,"kPzsL2i3teMYv0FxEYQ6")
+            self.assertEqual(payload["text"]," ".join(CHECKOUT["beats"]))
+            edge.assert_not_called()
+
+    def test_latte_picture_follows_word_times(self):
+        from studio.latte import cuts, CHECKOUT
+        words=[dict(word=w,start=i*.4) for i,w in enumerate(" ".join(CHECKOUT["beats"]).split())]
+        timeline=cuts(dict(word_cues=[dict(words=words)],outro_start=len(words)*.4))
+        self.assertEqual(len(timeline),11)
+        self.assertEqual([words[round(t/.4)]['word'] for t in timeline],
+                         ['Six','So','Your','The','You','Without',"Here's",'Give','Every','The','Want'])
+
     def test_cuts_on_phrase_boundaries(self):
         scenes = [dict(start=4*i, end=4*i+4) for i in range(6)]
         cues = [dict(start=4*i+1.65, words=[]) for i in range(6)]

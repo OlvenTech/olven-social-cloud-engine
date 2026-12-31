@@ -507,15 +507,16 @@ def _validate_candidate_spec(spec: dict, memory: dict, signals: dict | None = No
         wcnt = len(txt_b.split())
         total_vo_words += wcnt
         min_w = 5 if idx in (1, 6) else 8
-        max_w = 28 if spec.get("product_frames") else (16 if idx in (1, 6) else 26)
+        max_w = 36 if spec.get("product_frames") else (16 if idx in (1, 6) else 26)
         if wcnt < min_w or wcnt > max_w:
             errors.append(f"reel_script.{bk} must be {min_w}-{max_w} crisp spoken words (got {wcnt}).")
         if "!" in txt_b:
             errors.append(f"reel_script.{bk} contains an exclamation mark. Keep tone calm, sharp, and confident.")
         if idx == 1 and "olven" in txt_b.lower():
             errors.append("reel_script.vo_beat1 mentions Olven in the opening hook. Earn full attention first!")
-    if total_vo_words < 62 or total_vo_words > 112:
-        errors.append(f"Total 6-act voiceover ({total_vo_words} words) must be 62-112 words for the demonstration.")
+    low, high = (145,180) if spec.get("product_frames") else (62,112)
+    if not low <= total_vo_words <= high:
+        errors.append(f"Total 6-act voiceover ({total_vo_words} words) must be {low}-{high} words for the demonstration.")
 
     c3 = spec.get("cinema_3d") or {}
     if not isinstance(c3, dict):
@@ -587,10 +588,19 @@ def product_spec(story, memory, seq_index, day_num, slot):
                 svg_fingerprint=hashlib.sha256(story["slug"].encode()).hexdigest()[:16])
     spec["explainer"]["outcomes"] = [
         {"num": f"{i+1:02d}", "label":frames[k][1]} for i,k in enumerate((0,3,5))]
-    spec["captions"]["linkedin"] = "\n\n".join([beats[0], " ".join(beats[1:4]), " ".join(beats[4:])])
-    for platform, indices in {"instagram":(0,1,4),"facebook":(0,1,2),
-                              "threads":(0,3),"x":(0,1)}.items():
-        spec["captions"][platform] = " ".join(beats[k] for k in indices)
+    from software_stories import performance
+    from lint_human_quality import PLATFORM_LIMITS
+    for i,line in enumerate(performance(story),1):
+        spec["reel_script"][f"vo_beat{i}"] = line
+    for platform,indices in {"linkedin":(0,1,4,5),"instagram":(0,4),"facebook":(0,1),
+                             "threads":(0,3),"x":(0,1)}.items():
+        lim = PLATFORM_LIMITS[platform+"-caption.txt"]
+        copy = ""
+        for k in indices:
+            candidate = (copy+" "+beats[k]).strip()
+            if len(candidate)<=lim["max_chars"] and len(candidate.split())<=lim["max_words"]:
+                copy = candidate
+        spec["captions"][platform] = copy
     spec["tiktok_caption"] = spec["captions"]["x"] + " #Software #Engineering #Tech #OlvenTech"
     errors = _validate_candidate_spec(spec,memory)
     if errors:
@@ -616,7 +626,7 @@ def software_episode(day_num,slot,seq_index,signals,max_retries):
         for attempt in range(max_retries):
             try:
                 raw,model = call(key, "You are Olven's software editor. Return JSON only.",
-                                 prompt+feedback, json_mode=True)
+                                 prompt+feedback)
                 story = _extract_json_object(raw)
                 if story["service"] != list(SERVICES)[seq_index % len(SERVICES)]:
                     raise ValueError("Keep the requested service.")

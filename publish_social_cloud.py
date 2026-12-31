@@ -580,6 +580,20 @@ def main():
     yt_title, yt_desc = _build_youtube_short_meta(manifest)
     video_url = (manifest.get("video_url") or (manifest.get("instagram_media_url") if is_video else "") or "").strip()
     local_reel_path = LIVE_OUT_DIR / "walkthrough-video.mp4"
+    import hashlib
+    master = Path(os.environ.get("RUNNER_TEMP", BASE_DIR)) / f".short-{int(manifest.get('seq_index') or 0)}.mp4"
+    if master.is_file() and hashlib.sha256(master.read_bytes()).hexdigest() == manifest.get("master_sha256"):
+        local_reel_path = master
+
+    def upload_reel(token, org):
+        if local_reel_path == master:
+            try:
+                return buffer_upload_asset(token,org,"","olven_reel.mp4",local_file=master)
+            except (OSError, ValueError, RuntimeError) as exc:
+                print(f"Master ingest failed ({type(exc).__name__}), trying compact copy.")
+        return buffer_upload_asset(token,org,video_url,"olven_reel.mp4",
+                                   local_file=LIVE_OUT_DIR / "walkthrough-video.mp4")
+
     has_reel = bool(video_url or local_reel_path.exists())
     x_img_url = (manifest.get("x_img_url") or "").strip()
     threads_img_url = (manifest.get("threads_img_url") or manifest.get("instagram_img_url") or "").strip()
@@ -653,13 +667,7 @@ def main():
                 or (en_yt and bool(youtube_channel_id))
             )
             if need_buffer_video:
-                shared_vid_id = buffer_upload_asset(
-                    buffer_token,
-                    buffer_org_id,
-                    video_url,
-                    "olven_reel.mp4",
-                    local_file=local_reel_path,
-                )
+                shared_vid_id = upload_reel(buffer_token, buffer_org_id)
 
             if is_video and shared_vid_id:
                 if en_x and x_channel_id:
@@ -789,9 +797,7 @@ def main():
             yt2_ch = ch2.get("youtube") if (en_yt and not youtube_url and not yt_buf_post_id) else None
             tk2_ch = ch2.get("tiktok") if (en_tiktok and not tiktok_post_id and not tiktok_url) else None
             if yt2_ch or tk2_ch:
-                vid2_id = buffer_upload_asset(
-                    buffer_yt_token, org2, video_url, "olven_reel.mp4", local_file=local_reel_path
-                )
+                vid2_id = upload_reel(buffer_yt_token, org2)
                 if yt2_ch:
                     ytp2 = buffer_create_post(
                         buffer_yt_token,

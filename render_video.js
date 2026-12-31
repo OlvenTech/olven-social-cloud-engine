@@ -68,9 +68,9 @@ function startAssetServer(htmlStr) {
   });
 }
 
-function validateMetaReelsMp4(mp4Path) {
+function validateMetaReelsMp4(mp4Path, compact=true) {
   const fileBytes = fs.statSync(mp4Path).size;
-  if (fileBytes > 4.72 * 1024 * 1024) {
+  if (compact && fileBytes > 4.72 * 1024 * 1024) {
     throw new Error(`Meta/Make Gate FAIL: MP4 size ${(fileBytes / 1048576).toFixed(2)} MiB exceeds 4.72 MiB Make.com Free 5 MB limit`);
   }
   const probe = JSON.parse(execFileSync('ffprobe', [
@@ -132,12 +132,12 @@ function stageHtml() {
   <canvas id="c" width="1080" height="1920"></canvas>`;
 }
 
-async function renderStageToMp4(timings, audioPath, outMp4, seed) {
+async function renderStageToMp4(timings, audioPath, outMp4, seed, {plates, proofs} = {}) {
   const totalFrames = timings.total_frames;
   const durSec = totalFrames / FPS;
   const exactDur = durSec.toFixed(6);
   const gop = FPS * 2;
-  const audioKbps = 128;
+  const audioKbps = plates ? 256 : timings.direction ? 192 : 128;
   const targetVideoKbps = Math.max(180, Math.min(2200, Math.floor((4.18 * 8192) / durSec) - (audioKbps + 16)));
   const maxRateKbps = Math.round(targetVideoKbps * 1.25);
   const bufSizeKbps = Math.round(targetVideoKbps * 2.2);
@@ -151,6 +151,11 @@ async function renderStageToMp4(timings, audioPath, outMp4, seed) {
             '--use-angle=swiftshader','--enable-unsafe-swiftshader'],
     });
     const page=await browser.newPage({viewport:{width:W,height:H}});
+    if (plates) {
+      timings={...timings,checkoutFilm:true};
+      await page.route(/\/plates\/(card|chip|server|latte)_\d{4}\.png$/,route=>
+        route.fulfill({path:path.join(plates,path.basename(route.request().url()))}));
+    }
     await page.goto(`http://127.0.0.1:${port}/stage.html`);
     await page.evaluate(async ({timings,seed})=>{
       const {createStudio}=await import('/engines/studio.js');
@@ -161,14 +166,21 @@ async function renderStageToMp4(timings, audioPath, outMp4, seed) {
         return canvas.toDataURL('image/jpeg',.95).split(',')[1];
       };
     },{timings,seed});
+    if (proofs) {
+      for (const t of proofs) {
+        const data=await page.evaluate(idx=>window.capture(idx),Math.round(t*FPS));
+        fs.writeFileSync(path.join(path.dirname(outMp4),'proof-'+String(Math.round(t*FPS)).padStart(4,'0')+'.jpg'),Buffer.from(data,'base64'));
+      }
+      return;
+    }
     const ff = spawn('ffmpeg', [
       '-y', '-loglevel', 'error',
       '-f', 'image2pipe', '-vcodec', 'mjpeg', '-framerate', String(FPS), '-i', 'pipe:0',
       '-i', audioPath,
       '-map', '0:v:0', '-map', '1:a:0',
       '-vf', 'scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p,setsar=1',
-      '-c:v', 'libx264', '-preset', 'medium', '-profile:v', 'high', '-level', '4.1',
-      '-b:v', `${targetVideoKbps}k`, '-maxrate', `${maxRateKbps}k`, '-bufsize', `${bufSizeKbps}k`,
+      '-c:v', 'libx264', '-preset', plates || timings.direction ? 'veryfast' : 'medium', '-profile:v', 'high', '-level', '4.1',
+      ...(plates || timings.direction ? ['-crf',plates ? '16' : '18'] : ['-b:v', `${targetVideoKbps}k`, '-maxrate', `${maxRateKbps}k`, '-bufsize', `${bufSizeKbps}k`]),
       '-bf', '0', '-g', String(gop), '-keyint_min', String(gop), '-sc_threshold', '0', '-flags', '+cgop',
       '-x264-params', `open-gop=0:scenecut=0:keyint=${gop}:min-keyint=${gop}:bframes=0`,
       '-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
@@ -201,6 +213,19 @@ async function renderStageToMp4(timings, audioPath, outMp4, seed) {
   }
 }
 
+function compactCopy(master,wav,out,timing) {
+  const duration=timing.duration;
+  const bitrate=Math.floor(4.26*8192/duration)-128;
+  const args=['-y','-loglevel','error','-i',master,'-i',wav,
+    '-map','0:v','-vf','fps=30,scale=out_range=tv,format=yuv420p','-color_range','tv','-pix_fmt','yuv420p','-c:v','libx264','-preset','fast','-profile:v','high','-level','4.1',
+    '-b:v',bitrate+'k','-bf','0','-g','60','-keyint_min','60','-sc_threshold','0',
+    '-t',duration.toFixed(6),'-passlogfile',out+'.stats'];
+  execFileSync('ffmpeg',[...args,'-pass','1','-an','-f','null','/dev/null']);
+  execFileSync('ffmpeg',[...args,'-pass','2','-map','1:a','-c:a','aac','-b:a','128k',
+    '-af','asetpts=(N+1024)/SR/TB','-ar','48000','-ac','2','-video_track_timescale','15360',
+    '-use_editlist','0','-movflags','+faststart',out]);
+}
+
 async function main() {
   const specPath = path.resolve(process.argv[2]);
   const waveDir = path.resolve(process.argv[3]);
@@ -216,6 +241,7 @@ async function main() {
     execFileSync('python3', [path.join(BASE_DIR, 'mix_reel_sfx.py'), specPath, masterWav, timingsPath], { stdio: 'inherit' });
     const timings = JSON.parse(fs.readFileSync(timingsPath, 'utf8'));
     const outMp4 = path.join(tmpDir, 'walkthrough-video.mp4');
+    if(timings.direction) throw Error("Use cinema/render.cjs for photographic episodes");
     await renderStageToMp4(timings,masterWav,outMp4,Math.abs(Number(spec.seq_index)||0)%6);
     const gate = validateMetaReelsMp4(outMp4);
     const destination=path.join(waveDir,'walkthrough-video.mp4');
@@ -229,5 +255,5 @@ async function main() {
   }
 }
 
-module.exports={startAssetServer,stageHtml,validateMetaReelsMp4};
+module.exports={compactCopy,renderStageToMp4,startAssetServer,stageHtml,validateMetaReelsMp4};
 if(require.main===module) main().catch((err) => { console.error(err); process.exit(1); });

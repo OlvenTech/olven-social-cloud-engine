@@ -1,0 +1,1393 @@
+{
+  "direction": {
+    "film": "cake"
+  },
+  "product_frames": null,
+  "service": null,
+  "version": "19.0",
+  "shots": [
+    {
+      "angle": "orbit",
+      "crossing": false,
+      "subject": "chip",
+      "action": "stop",
+      "label": "One birthday. One payment. So",
+      "start": 0.0,
+      "end": 14.328125,
+      "hit": 6.666666666666667,
+      "index": 0
+    },
+    {
+      "angle": "side",
+      "crossing": false,
+      "subject": "phone",
+      "action": "separate",
+      "label": "the payment clears, the payment",
+      "start": 14.328125,
+      "end": 22.915625000000002,
+      "hit": 18.7,
+      "index": 1
+    },
+    {
+      "angle": "overhead",
+      "crossing": false,
+      "subject": "network",
+      "action": "scan",
+      "label": "Except that reply arrives too",
+      "start": 22.915625000000002,
+      "end": 32.378125,
+      "hit": 27.533333333333335,
+      "index": 2
+    },
+    {
+      "angle": "orbit",
+      "crossing": false,
+      "subject": "phone",
+      "action": "stop",
+      "label": "it sends the message again.",
+      "start": 32.378125,
+      "end": 43.665625,
+      "hit": 37.86666666666667,
+      "index": 3
+    },
+    {
+      "angle": "reverse",
+      "crossing": false,
+      "subject": "chip",
+      "action": "connect",
+      "label": "Keep the retries. Give each",
+      "start": 43.665625,
+      "end": 53.753125,
+      "hit": 48.6,
+      "index": 4
+    },
+    {
+      "angle": "side",
+      "crossing": false,
+      "subject": "phone",
+      "action": "scan",
+      "label": "the second message gets a",
+      "start": 53.753125,
+      "end": 63.571395833333334,
+      "hit": 58.666666666666664,
+      "index": 5
+    }
+  ],
+  "video_format": "was_isometric_cloud",
+  "craft_format": "was_isometric_cloud",
+  "music_track": "zine_bossa_studio_wink.mp3",
+  "music_label": "Editorial Studio Bossa",
+  "music_offset": 5.5,
+  "vo_engine": "edge-tts:en-US-AvaMultilingualNeural",
+  "duration": 66.566667,
+  "total_frames": 1997,
+  "outro_start": 63.56666666666667,
+  "outro_dur": 3.0,
+  "has_vo": true,
+  "show_subtitles": true,
+  "exact_word_ts": true,
+  "beats": [
+    {
+      "index": 0,
+      "id": "act1_siege",
+      "start": 0.0,
+      "vo_at": 0.0,
+      "end": 14.328125,
+      "dur": 14.328125
+    },
+    {
+      "index": 1,
+      "id": "act2_mechanism",
+      "start": 14.328125,
+      "vo_at": 14.328125,
+      "end": 22.915625000000002,
+      "dur": 8.587500000000002
+    },
+    {
+      "index": 2,
+      "id": "act3_bottleneck",
+      "start": 22.915625000000002,
+      "vo_at": 22.915625000000002,
+      "end": 32.378125,
+      "dur": 9.462499999999995
+    },
+    {
+      "index": 3,
+      "id": "act4_catch",
+      "start": 32.378125,
+      "vo_at": 32.378125,
+      "end": 43.665625,
+      "dur": 11.287500000000001
+    },
+    {
+      "index": 4,
+      "id": "act5_defense",
+      "start": 43.665625,
+      "vo_at": 43.665625,
+      "end": 53.753125,
+      "dur": 10.087499999999999
+    },
+    {
+      "index": 5,
+      "id": "act6_close",
+      "start": 53.753125,
+      "vo_at": 53.753125,
+      "end": 63.571395833333334,
+      "dur": 9.818270833333337
+    }
+  ],
+  "scenes": [
+    {
+      "index": 0,
+      "id": "act1_siege",
+      "beat": 0,
+      "start": 0.0,
+      "end": 14.328125,
+      "dur": 14.328125
+    },
+    {
+      "index": 1,
+      "id": "act2_mechanism",
+      "beat": 1,
+      "start": 14.328125,
+      "end": 22.915625000000002,
+      "dur": 8.587500000000002
+    },
+    {
+      "index": 2,
+      "id": "act3_bottleneck",
+      "beat": 2,
+      "start": 22.915625000000002,
+      "end": 32.378125,
+      "dur": 9.462499999999995
+    },
+    {
+      "index": 3,
+      "id": "act4_catch",
+      "beat": 3,
+      "start": 32.378125,
+      "end": 43.665625,
+      "dur": 11.287500000000001
+    },
+    {
+      "index": 4,
+      "id": "act5_defense",
+      "beat": 4,
+      "start": 43.665625,
+      "end": 53.753125,
+      "dur": 10.087499999999999
+    },
+    {
+      "index": 5,
+      "id": "act6_close",
+      "beat": 5,
+      "start": 53.753125,
+      "end": 63.571395833333334,
+      "dur": 9.818270833333337
+    }
+  ],
+  "word_cues": [
+    {
+      "start": 0.0,
+      "end": 0.906,
+      "words": [
+        {
+          "word": "One",
+          "start": 0.0,
+          "end": 0.278
+        },
+        {
+          "word": "birthday.",
+          "start": 0.291,
+          "end": 0.866
+        }
+      ]
+    },
+    {
+      "start": 1.241,
+      "end": 2.093,
+      "words": [
+        {
+          "word": "One",
+          "start": 1.241,
+          "end": 1.503
+        },
+        {
+          "word": "payment.",
+          "start": 1.503,
+          "end": 2.053
+        }
+      ]
+    },
+    {
+      "start": 2.466,
+      "end": 3.381,
+      "words": [
+        {
+          "word": "So",
+          "start": 2.466,
+          "end": 2.853
+        },
+        {
+          "word": "why",
+          "start": 3.091,
+          "end": 3.266
+        },
+        {
+          "word": "did",
+          "start": 3.266,
+          "end": 3.378
+        }
+      ]
+    },
+    {
+      "start": 3.391,
+      "end": 4.356,
+      "words": [
+        {
+          "word": "this",
+          "start": 3.391,
+          "end": 3.553
+        },
+        {
+          "word": "bakery",
+          "start": 3.553,
+          "end": 3.978
+        },
+        {
+          "word": "make",
+          "start": 4.091,
+          "end": 4.353
+        }
+      ]
+    },
+    {
+      "start": 4.366,
+      "end": 5.593,
+      "words": [
+        {
+          "word": "two",
+          "start": 4.366,
+          "end": 4.591
+        },
+        {
+          "word": "identical",
+          "start": 4.603,
+          "end": 5.078
+        },
+        {
+          "word": "cakes?",
+          "start": 5.078,
+          "end": 5.553
+        }
+      ]
+    },
+    {
+      "start": 5.928,
+      "end": 6.643,
+      "words": [
+        {
+          "word": "You",
+          "start": 5.928,
+          "end": 6.028
+        },
+        {
+          "word": "might",
+          "start": 6.041,
+          "end": 6.291
+        },
+        {
+          "word": "blame",
+          "start": 6.291,
+          "end": 6.641
+        }
+      ]
+    },
+    {
+      "start": 6.653,
+      "end": 7.543,
+      "words": [
+        {
+          "word": "a",
+          "start": 6.653,
+          "end": 6.733
+        },
+        {
+          "word": "shaky",
+          "start": 6.716,
+          "end": 7.203
+        },
+        {
+          "word": "finger",
+          "start": 7.216,
+          "end": 7.541
+        }
+      ]
+    },
+    {
+      "start": 7.553,
+      "end": 8.256,
+      "words": [
+        {
+          "word": "at",
+          "start": 7.553,
+          "end": 7.641
+        },
+        {
+          "word": "checkout.",
+          "start": 7.653,
+          "end": 8.216
+        }
+      ]
+    },
+    {
+      "start": 8.603,
+      "end": 9.381,
+      "words": [
+        {
+          "word": "But",
+          "start": 8.603,
+          "end": 8.716
+        },
+        {
+          "word": "the",
+          "start": 8.716,
+          "end": 8.796
+        },
+        {
+          "word": "customer",
+          "start": 8.803,
+          "end": 9.366
+        }
+      ]
+    },
+    {
+      "start": 9.391,
+      "end": 10.606,
+      "words": [
+        {
+          "word": "only",
+          "start": 9.391,
+          "end": 9.691
+        },
+        {
+          "word": "tapped",
+          "start": 9.703,
+          "end": 10.066
+        },
+        {
+          "word": "once.",
+          "start": 10.078,
+          "end": 10.566
+        }
+      ]
+    },
+    {
+      "start": 10.953,
+      "end": 11.731,
+      "words": [
+        {
+          "word": "The",
+          "start": 10.953,
+          "end": 11.033
+        },
+        {
+          "word": "second",
+          "start": 11.041,
+          "end": 11.453
+        },
+        {
+          "word": "order",
+          "start": 11.466,
+          "end": 11.741
+        }
+      ]
+    },
+    {
+      "start": 11.741,
+      "end": 12.293,
+      "words": [
+        {
+          "word": "came",
+          "start": 11.741,
+          "end": 12.053
+        },
+        {
+          "word": "from",
+          "start": 12.066,
+          "end": 12.216
+        },
+        {
+          "word": "a",
+          "start": 12.228,
+          "end": 12.308
+        }
+      ]
+    },
+    {
+      "start": 12.303,
+      "end": 13.293,
+      "words": [
+        {
+          "word": "very",
+          "start": 12.303,
+          "end": 12.703
+        },
+        {
+          "word": "polite",
+          "start": 12.716,
+          "end": 13.066
+        },
+        {
+          "word": "piece",
+          "start": 13.078,
+          "end": 13.291
+        }
+      ]
+    },
+    {
+      "start": 13.303,
+      "end": 13.981,
+      "words": [
+        {
+          "word": "of",
+          "start": 13.303,
+          "end": 13.383
+        },
+        {
+          "word": "software.",
+          "start": 13.366,
+          "end": 13.941
+        }
+      ]
+    },
+    {
+      "start": 14.328,
+      "end": 14.956,
+      "words": [
+        {
+          "word": "When",
+          "start": 14.328,
+          "end": 14.466
+        },
+        {
+          "word": "the",
+          "start": 14.466,
+          "end": 14.546
+        },
+        {
+          "word": "payment",
+          "start": 14.553,
+          "end": 14.953
+        }
+      ]
+    },
+    {
+      "start": 14.966,
+      "end": 16.231,
+      "words": [
+        {
+          "word": "clears,",
+          "start": 14.966,
+          "end": 15.503
+        },
+        {
+          "word": "the",
+          "start": 15.753,
+          "end": 15.853
+        },
+        {
+          "word": "payment",
+          "start": 15.866,
+          "end": 16.241
+        }
+      ]
+    },
+    {
+      "start": 16.241,
+      "end": 17.231,
+      "words": [
+        {
+          "word": "service",
+          "start": 16.241,
+          "end": 16.716
+        },
+        {
+          "word": "sends",
+          "start": 16.728,
+          "end": 17.091
+        },
+        {
+          "word": "the",
+          "start": 17.091,
+          "end": 17.191
+        }
+      ]
+    },
+    {
+      "start": 17.241,
+      "end": 18.381,
+      "words": [
+        {
+          "word": "bakery",
+          "start": 17.241,
+          "end": 17.666
+        },
+        {
+          "word": "a",
+          "start": 17.678,
+          "end": 17.758
+        },
+        {
+          "word": "message.",
+          "start": 17.728,
+          "end": 18.341
+        }
+      ]
+    },
+    {
+      "start": 18.716,
+      "end": 19.618,
+      "words": [
+        {
+          "word": "The",
+          "start": 18.716,
+          "end": 18.803
+        },
+        {
+          "word": "bakery",
+          "start": 18.816,
+          "end": 19.253
+        },
+        {
+          "word": "saves",
+          "start": 19.266,
+          "end": 19.616
+        }
+      ]
+    },
+    {
+      "start": 19.628,
+      "end": 20.518,
+      "words": [
+        {
+          "word": "the",
+          "start": 19.628,
+          "end": 19.708
+        },
+        {
+          "word": "order",
+          "start": 19.716,
+          "end": 20.153
+        },
+        {
+          "word": "and",
+          "start": 20.328,
+          "end": 20.516
+        }
+      ]
+    },
+    {
+      "start": 20.528,
+      "end": 21.231,
+      "words": [
+        {
+          "word": "fires",
+          "start": 20.528,
+          "end": 20.991
+        },
+        {
+          "word": "off",
+          "start": 21.003,
+          "end": 21.178
+        },
+        {
+          "word": "a",
+          "start": 21.191,
+          "end": 21.271
+        }
+      ]
+    },
+    {
+      "start": 21.241,
+      "end": 21.781,
+      "words": [
+        {
+          "word": "reply.",
+          "start": 21.241,
+          "end": 21.741
+        }
+      ]
+    },
+    {
+      "start": 22.091,
+      "end": 22.568,
+      "words": [
+        {
+          "word": "Got",
+          "start": 22.091,
+          "end": 22.291
+        },
+        {
+          "word": "it.",
+          "start": 22.291,
+          "end": 22.528
+        }
+      ]
+    },
+    {
+      "start": 22.916,
+      "end": 23.931,
+      "words": [
+        {
+          "word": "Except",
+          "start": 22.916,
+          "end": 23.416
+        },
+        {
+          "word": "that",
+          "start": 23.428,
+          "end": 23.553
+        },
+        {
+          "word": "reply",
+          "start": 23.566,
+          "end": 23.928
+        }
+      ]
+    },
+    {
+      "start": 23.941,
+      "end": 24.993,
+      "words": [
+        {
+          "word": "arrives",
+          "start": 23.941,
+          "end": 24.391
+        },
+        {
+          "word": "too",
+          "start": 24.391,
+          "end": 24.578
+        },
+        {
+          "word": "late.",
+          "start": 24.578,
+          "end": 24.953
+        }
+      ]
+    },
+    {
+      "start": 25.353,
+      "end": 26.368,
+      "words": [
+        {
+          "word": "And",
+          "start": 25.353,
+          "end": 25.666
+        },
+        {
+          "word": "here's",
+          "start": 25.916,
+          "end": 26.253
+        },
+        {
+          "word": "the",
+          "start": 26.266,
+          "end": 26.366
+        }
+      ]
+    },
+    {
+      "start": 26.378,
+      "end": 27.181,
+      "words": [
+        {
+          "word": "awkward",
+          "start": 26.378,
+          "end": 26.741
+        },
+        {
+          "word": "part.",
+          "start": 26.741,
+          "end": 27.141
+        }
+      ]
+    },
+    {
+      "start": 27.541,
+      "end": 28.443,
+      "words": [
+        {
+          "word": "The",
+          "start": 27.541,
+          "end": 27.621
+        },
+        {
+          "word": "payment",
+          "start": 27.616,
+          "end": 27.991
+        },
+        {
+          "word": "service",
+          "start": 27.991,
+          "end": 28.441
+        }
+      ]
+    },
+    {
+      "start": 28.453,
+      "end": 29.006,
+      "words": [
+        {
+          "word": "can't",
+          "start": 28.453,
+          "end": 28.741
+        },
+        {
+          "word": "tell",
+          "start": 28.741,
+          "end": 28.903
+        },
+        {
+          "word": "the",
+          "start": 28.916,
+          "end": 29.003
+        }
+      ]
+    },
+    {
+      "start": 29.016,
+      "end": 29.756,
+      "words": [
+        {
+          "word": "difference",
+          "start": 29.016,
+          "end": 29.428
+        },
+        {
+          "word": "between",
+          "start": 29.441,
+          "end": 29.753
+        }
+      ]
+    },
+    {
+      "start": 29.766,
+      "end": 30.778,
+      "words": [
+        {
+          "word": "a",
+          "start": 29.766,
+          "end": 29.846
+        },
+        {
+          "word": "lost",
+          "start": 29.828,
+          "end": 30.228
+        },
+        {
+          "word": "reply",
+          "start": 30.228,
+          "end": 30.728
+        }
+      ]
+    },
+    {
+      "start": 30.791,
+      "end": 31.618,
+      "words": [
+        {
+          "word": "and",
+          "start": 30.791,
+          "end": 31.066
+        },
+        {
+          "word": "a",
+          "start": 31.153,
+          "end": 31.233
+        },
+        {
+          "word": "lost",
+          "start": 31.216,
+          "end": 31.616
+        }
+      ]
+    },
+    {
+      "start": 31.628,
+      "end": 32.043,
+      "words": [
+        {
+          "word": "order.",
+          "start": 31.628,
+          "end": 32.003
+        }
+      ]
+    },
+    {
+      "start": 32.378,
+      "end": 33.081,
+      "words": [
+        {
+          "word": "So",
+          "start": 32.378,
+          "end": 32.653
+        },
+        {
+          "word": "it",
+          "start": 32.666,
+          "end": 32.753
+        },
+        {
+          "word": "sends",
+          "start": 32.766,
+          "end": 33.078
+        }
+      ]
+    },
+    {
+      "start": 33.091,
+      "end": 34.118,
+      "words": [
+        {
+          "word": "the",
+          "start": 33.091,
+          "end": 33.171
+        },
+        {
+          "word": "message",
+          "start": 33.166,
+          "end": 33.578
+        },
+        {
+          "word": "again.",
+          "start": 33.591,
+          "end": 34.078
+        }
+      ]
+    },
+    {
+      "start": 34.466,
+      "end": 35.291,
+      "words": [
+        {
+          "word": "Same",
+          "start": 34.466,
+          "end": 34.791
+        },
+        {
+          "word": "payment,",
+          "start": 34.803,
+          "end": 35.241
+        }
+      ]
+    },
+    {
+      "start": 35.491,
+      "end": 36.168,
+      "words": [
+        {
+          "word": "same",
+          "start": 35.491,
+          "end": 35.841
+        },
+        {
+          "word": "cake,",
+          "start": 35.853,
+          "end": 36.153
+        }
+      ]
+    },
+    {
+      "start": 36.178,
+      "end": 37.506,
+      "words": [
+        {
+          "word": "same",
+          "start": 36.178,
+          "end": 36.516
+        },
+        {
+          "word": "little",
+          "start": 36.528,
+          "end": 36.703
+        },
+        {
+          "word": "strawberries.",
+          "start": 36.716,
+          "end": 37.466
+        }
+      ]
+    },
+    {
+      "start": 37.853,
+      "end": 39.418,
+      "words": [
+        {
+          "word": "Now",
+          "start": 37.853,
+          "end": 38.291
+        },
+        {
+          "word": "imagine",
+          "start": 38.441,
+          "end": 39.078
+        },
+        {
+          "word": "turning",
+          "start": 39.091,
+          "end": 39.416
+        }
+      ]
+    },
+    {
+      "start": 39.428,
+      "end": 40.456,
+      "words": [
+        {
+          "word": "off",
+          "start": 39.428,
+          "end": 39.653
+        },
+        {
+          "word": "retries.",
+          "start": 39.666,
+          "end": 40.416
+        }
+      ]
+    },
+    {
+      "start": 40.766,
+      "end": 41.093,
+      "words": [
+        {
+          "word": "What",
+          "start": 40.766,
+          "end": 40.891
+        },
+        {
+          "word": "if",
+          "start": 40.903,
+          "end": 41.003
+        },
+        {
+          "word": "the",
+          "start": 41.016,
+          "end": 41.103
+        }
+      ]
+    },
+    {
+      "start": 41.103,
+      "end": 42.406,
+      "words": [
+        {
+          "word": "first",
+          "start": 41.103,
+          "end": 41.478
+        },
+        {
+          "word": "message",
+          "start": 41.478,
+          "end": 41.928
+        },
+        {
+          "word": "really",
+          "start": 41.991,
+          "end": 42.403
+        }
+      ]
+    },
+    {
+      "start": 42.416,
+      "end": 43.318,
+      "words": [
+        {
+          "word": "did",
+          "start": 42.416,
+          "end": 42.566
+        },
+        {
+          "word": "get",
+          "start": 42.578,
+          "end": 42.741
+        },
+        {
+          "word": "lost?",
+          "start": 42.753,
+          "end": 43.278
+        }
+      ]
+    },
+    {
+      "start": 43.666,
+      "end": 44.818,
+      "words": [
+        {
+          "word": "Keep",
+          "start": 43.666,
+          "end": 43.891
+        },
+        {
+          "word": "the",
+          "start": 43.891,
+          "end": 43.971
+        },
+        {
+          "word": "retries.",
+          "start": 43.966,
+          "end": 44.778
+        }
+      ]
+    },
+    {
+      "start": 45.191,
+      "end": 46.031,
+      "words": [
+        {
+          "word": "Give",
+          "start": 45.191,
+          "end": 45.366
+        },
+        {
+          "word": "each",
+          "start": 45.378,
+          "end": 45.616
+        },
+        {
+          "word": "paid",
+          "start": 45.628,
+          "end": 45.991
+        }
+      ]
+    },
+    {
+      "start": 46.041,
+      "end": 47.193,
+      "words": [
+        {
+          "word": "order",
+          "start": 46.041,
+          "end": 46.453
+        },
+        {
+          "word": "a",
+          "start": 46.641,
+          "end": 46.721
+        },
+        {
+          "word": "unique",
+          "start": 46.691,
+          "end": 47.191
+        }
+      ]
+    },
+    {
+      "start": 47.203,
+      "end": 47.706,
+      "words": [
+        {
+          "word": "number.",
+          "start": 47.203,
+          "end": 47.666
+        }
+      ]
+    },
+    {
+      "start": 48.053,
+      "end": 48.593,
+      "words": [
+        {
+          "word": "Have",
+          "start": 48.053,
+          "end": 48.178
+        },
+        {
+          "word": "the",
+          "start": 48.191,
+          "end": 48.271
+        },
+        {
+          "word": "kitchen",
+          "start": 48.253,
+          "end": 48.591
+        }
+      ]
+    },
+    {
+      "start": 48.603,
+      "end": 49.606,
+      "words": [
+        {
+          "word": "system",
+          "start": 48.603,
+          "end": 48.966
+        },
+        {
+          "word": "accept",
+          "start": 48.966,
+          "end": 49.416
+        },
+        {
+          "word": "that",
+          "start": 49.416,
+          "end": 49.603
+        }
+      ]
+    },
+    {
+      "start": 49.616,
+      "end": 50.766,
+      "words": [
+        {
+          "word": "number",
+          "start": 49.616,
+          "end": 49.966
+        },
+        {
+          "word": "only",
+          "start": 50.028,
+          "end": 50.278
+        },
+        {
+          "word": "once,",
+          "start": 50.291,
+          "end": 50.716
+        }
+      ]
+    },
+    {
+      "start": 51.228,
+      "end": 51.993,
+      "words": [
+        {
+          "word": "even",
+          "start": 51.228,
+          "end": 51.441
+        },
+        {
+          "word": "if",
+          "start": 51.453,
+          "end": 51.678
+        },
+        {
+          "word": "two",
+          "start": 51.691,
+          "end": 51.991
+        }
+      ]
+    },
+    {
+      "start": 52.003,
+      "end": 53.393,
+      "words": [
+        {
+          "word": "copies",
+          "start": 52.003,
+          "end": 52.441
+        },
+        {
+          "word": "arrive",
+          "start": 52.453,
+          "end": 52.853
+        },
+        {
+          "word": "together.",
+          "start": 52.866,
+          "end": 53.353
+        }
+      ]
+    },
+    {
+      "start": 53.753,
+      "end": 54.568,
+      "words": [
+        {
+          "word": "Now",
+          "start": 53.753,
+          "end": 54.053
+        },
+        {
+          "word": "the",
+          "start": 54.066,
+          "end": 54.178
+        },
+        {
+          "word": "second",
+          "start": 54.191,
+          "end": 54.566
+        }
+      ]
+    },
+    {
+      "start": 54.578,
+      "end": 55.418,
+      "words": [
+        {
+          "word": "message",
+          "start": 54.578,
+          "end": 55.053
+        },
+        {
+          "word": "gets",
+          "start": 55.066,
+          "end": 55.303
+        },
+        {
+          "word": "a",
+          "start": 55.353,
+          "end": 55.433
+        }
+      ]
+    },
+    {
+      "start": 55.428,
+      "end": 56.368,
+      "words": [
+        {
+          "word": "friendly",
+          "start": 55.428,
+          "end": 55.803
+        },
+        {
+          "word": "reply.",
+          "start": 55.816,
+          "end": 56.328
+        }
+      ]
+    },
+    {
+      "start": 56.703,
+      "end": 57.456,
+      "words": [
+        {
+          "word": "The",
+          "start": 56.703,
+          "end": 56.791
+        },
+        {
+          "word": "baker",
+          "start": 56.803,
+          "end": 57.203
+        },
+        {
+          "word": "gets",
+          "start": 57.203,
+          "end": 57.453
+        }
+      ]
+    },
+    {
+      "start": 57.466,
+      "end": 58.318,
+      "words": [
+        {
+          "word": "one",
+          "start": 57.466,
+          "end": 57.791
+        },
+        {
+          "word": "ticket.",
+          "start": 57.803,
+          "end": 58.278
+        }
+      ]
+    },
+    {
+      "start": 58.653,
+      "end": 59.343,
+      "words": [
+        {
+          "word": "And",
+          "start": 58.653,
+          "end": 58.966
+        },
+        {
+          "word": "you",
+          "start": 59.091,
+          "end": 59.191
+        },
+        {
+          "word": "get",
+          "start": 59.203,
+          "end": 59.353
+        }
+      ]
+    },
+    {
+      "start": 59.353,
+      "end": 60.693,
+      "words": [
+        {
+          "word": "exactly",
+          "start": 59.353,
+          "end": 59.978
+        },
+        {
+          "word": "one",
+          "start": 59.991,
+          "end": 60.291
+        },
+        {
+          "word": "birthday",
+          "start": 60.303,
+          "end": 60.691
+        }
+      ]
+    },
+    {
+      "start": 60.703,
+      "end": 61.131,
+      "words": [
+        {
+          "word": "cake.",
+          "start": 60.703,
+          "end": 61.091
+        }
+      ]
+    },
+    {
+      "start": 61.441,
+      "end": 62.381,
+      "words": [
+        {
+          "word": "Unless,",
+          "start": 61.441,
+          "end": 61.853
+        },
+        {
+          "word": "of",
+          "start": 61.866,
+          "end": 62.003
+        },
+        {
+          "word": "course,",
+          "start": 62.003,
+          "end": 62.391
+        }
+      ]
+    },
+    {
+      "start": 62.391,
+      "end": 63.281,
+      "words": [
+        {
+          "word": "you",
+          "start": 62.391,
+          "end": 62.516
+        },
+        {
+          "word": "ordered",
+          "start": 62.528,
+          "end": 62.828
+        },
+        {
+          "word": "two.",
+          "start": 62.828,
+          "end": 63.241
+        }
+      ]
+    }
+  ]
+}
