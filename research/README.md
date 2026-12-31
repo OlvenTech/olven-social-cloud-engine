@@ -1,4 +1,6 @@
-# Olven field tests
+# Archived Olven field tests
+
+Scheduled videos now use the software stories in `software_stories.py`. The historical reference list below is retained for research only.
 
 [100 original briefs and their references](episodes.csv)
 
@@ -20,8 +22,8 @@ The archive mixes Shorts and long videos. AI as subject and AI as production met
 * **Shrink the lesson.** The transformer and attention references (#38 and #81) run over 26 minutes each. Teach only one relationship in the pilot. Hold BANK constant, switch WALKED to PADDLED, then ask the viewer to disambiguate BAT. The moving lines and bars are schematic. They do not represent measured attention scores.
 * **Measure outcomes.** Compare the next ten releases within each platform at the same age. Track initial hold, percentage watched, replays and shares per thousand views when available. Compare against the prior ten similar-duration releases. Keep the same cadence while testing the opening. No uplift has been measured yet.
 
-## Delivery
+## Current delivery
 
-The pilot uses the slug ai-bank-context-test. Once recorded in topic memory, the live video writer reads the next unused brief, excluding reference 81. It sends only the original brief to the writer. Founder stories retain priority. Failed generation follows the existing fallback and leaves the brief available. The history records staging, so consult the publication log separately for delivery. After 99 additional briefs the previous rotation resumes. The series uses the existing schedule, quality checks, and platform toggles.
+The scheduled writer follows Olven’s service catalog. Each story opens with a customer problem, explains the software mechanism and gives an engineering decision. The narration is recorded in one take, with separate example data for the interface animation. If the writer is unavailable, the generator selects an unused software story. When no valid replacement is available the run stops before staging.
 
-Run `python -m unittest test_research_series` to verify references, order and prompt isolation.
+Run `python -m unittest discover` to check selection, validation, timing and mixing.

@@ -18,8 +18,8 @@ import numpy as np
 
 SR = 48000
 OUTRO_DUR = 1.85
-VO_TEMPO_ELEVEN = 1.09
-EDGE_TTS_RATE = "+15%"
+EDGE_TTS_RATE = "+0%"
+EDGE_VOICE = os.getenv("OLVEN_EDGE_VOICE", "en-US-BrianMultilingualNeural")
 BASE_DIR = Path(__file__).resolve().parent
 SFX_DIR = BASE_DIR / "assets" / "sfx"
 MUSIC_DIR = BASE_DIR / "assets" / "music"
@@ -28,7 +28,7 @@ TOPIC_MEMORY_FILE = BASE_DIR / "state" / "topic_memory.json"
 KRISTEN_VOICE_ID = "XZUXLIpE3dqJ9aCZUj2R"
 PREMADE_FEMALE_FALLBACK_ID = "cgSgspJ2msm6clMCkdW9"
 FREE_TIER_FLASH_MODEL_ID = "eleven_flash_v2_5"
-DEFAULT_VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", KRISTEN_VOICE_ID).strip() or KRISTEN_VOICE_ID
+DEFAULT_VOICE_ID = os.environ.get("ELEVENLABS_VOICE_ID", PREMADE_FEMALE_FALLBACK_ID).strip() or PREMADE_FEMALE_FALLBACK_ID
 DEFAULT_MODEL_ID = os.environ.get("ELEVENLABS_MODEL_ID", "eleven_multilingual_v2").strip() or "eleven_multilingual_v2"
 _EXPLICIT_MODEL_ENV = bool(os.environ.get("ELEVENLABS_MODEL_ID", "").strip())
 _ACTIVE_VOICE_ID = DEFAULT_VOICE_ID
@@ -334,6 +334,32 @@ def _align_punctuation(script_text: str, raw_words: list[dict], total_dur: float
     return aligned
 
 
+def align_performance(text, raw, duration):
+    from difflib import SequenceMatcher
+    tokens = text.split()
+    def norm(word):
+        return re.sub(r"[^a-z0-9]", "", word.lower())
+    if not raw:
+        return _align_punctuation(text, [], duration)
+    result = []
+    match = SequenceMatcher(None, [norm(w) for w in tokens],
+                            [norm(w["word"]) for w in raw], autojunk=False)
+    for tag,i,j,a,b in match.get_opcodes():
+        if tag == "equal":
+            result.extend(dict(w,word=t) for t,w in zip(tokens[i:j],raw[a:b]))
+        elif i < j:
+            start = raw[a]["start"] if a < b else (result[-1]["end"] if result else 0)
+            end = raw[b]["start"] if b < len(raw) else duration
+            if end - start < .04*(j-i):
+                return _align_punctuation(text, [], duration)
+            step = (end-start)/(j-i)
+            for k,t in enumerate(tokens[i:j]):
+                result.append(dict(word=t,start=start+k*step,end=start+(k+1)*step))
+    if any(w["start"] >= w["end"] or w["end"] > duration+.05 for w in result):
+        return _align_punctuation(text, [], duration)
+    return result
+
+
 def _post_elevenlabs_with_timestamps(api_key: str, voice_id: str, payload: dict, dst: Path) -> tuple[bool, list[dict]]:
     url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?output_format=mp3_44100_128"
     req = urllib.request.Request(
@@ -416,8 +442,8 @@ def synth_elevenlabs_clip_with_words(
                     err_body = e.read().decode("utf-8", errors="ignore")[:220]
                 except Exception:
                     pass
-                print(f"[ElevenLabs HTTP {e.code} voice={vid} model={mid}] {err_body}", flush=True)
-                if e.code == 402 and mid != FREE_TIER_FLASH_MODEL_ID:
+                print(f"[ElevenLabs HTTP {e.code} model={mid}] " + ("quota exhausted" if "quota_exceeded" in err_body else "request failed"), flush=True)
+                if (e.code == 402 or "quota_exceeded" in err_body) and mid != FREE_TIER_FLASH_MODEL_ID:
                     continue
                 if e.code in (401, 402, 404):
                     return False, []
@@ -444,11 +470,14 @@ def synth_edge_tts_clip_with_words(text: str, dst: Path) -> tuple[bool, list[dic
     """High-craft neural voiceover fallback via Microsoft Edge Neural TTS (free, WordBoundary sync)."""
     try:
         import edge_tts  # type: ignore
+        # Include trusted system CAs in managed workspaces.
+        if hasattr(edge_tts, "network") and hasattr(edge_tts.network, "SSL_CTX"):
+            edge_tts.network.SSL_CTX.load_default_certs()
     except Exception:
         return False, []
 
     async def _run() -> tuple[bool, list[dict]]:
-        v = "en-US-AndrewMultilingualNeural"
+        v = EDGE_VOICE
         for attempt in range(4):
             try:
                 try:
@@ -631,115 +660,53 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
         raise ValueError("Provide four or six complete narration beats")
     if len(beat_texts) == 6:
         act_ids = ["act1_siege", "act2_mechanism", "act3_bottleneck", "act4_catch", "act5_defense", "act6_close"]
-        min_durs = [1.8, 2.2, 2.2, 2.2, 2.6, 1.9]
-        pads_after = [0.14, 0.14, 0.16, 0.16, 0.16, 0.28]
     else:
         act_ids = ["beat1", "beat2", "beat3", "beat4"]
-        min_durs = [3.2, 3.6, 3.8, 3.0]
-        pads_after = [0.12, 0.14, 0.14, 0.22]
 
     num_beats = len(beat_texts)
     api_key = os.environ.get("ELEVENLABS_API_KEY", "").strip()
-    vo_clips: list[np.ndarray | None] = [None] * num_beats
-    vo_words_local: list[list[dict]] = [[] for _ in range(num_beats)]
+    # Record a single performance. Picture edits follow the speaker, so a cut
+    # never changes the voice, resets its cadence or inserts a gap in a sentence.
+    narration = " ".join(beat_texts)
+    voice = None
     vo_engine = "none"
-    ts_available = [False] * num_beats
-
-    with tempfile.TemporaryDirectory(prefix="olven17_vo_") as tmp:
-        tmp_dir = Path(tmp)
-        # 1. Try ElevenLabs first when API key is present
-        if api_key and os.getenv("OLVEN_PREVIEW") != "1":
-            speakers = set()
-            for idx in range(num_beats):
-                prv = beat_texts[idx - 1] if idx > 0 else None
-                nxt = beat_texts[idx + 1] if idx < num_beats - 1 else None
-                p = tmp_dir / f"vo_{idx}.mp3"
-                ok, words = synth_elevenlabs_clip_with_words(api_key, beat_texts[idx], p, prv, nxt, want_timestamps=True)
-                if ok:
-                    clip, trim_lead = load_stereo_with_trim_offset(
-                        p,
-                        trim_silence=True,
-                        thresh=0.02,
-                        fade_in=0.008,
-                        fade_out=0.028,
-                        af=f"{SM7B_EQ},atempo={VO_TEMPO_ELEVEN:.2f}",
-                    )
-                    vo_clips[idx] = clip
-                    clip_dur = len(clip) / float(SR)
-                    shifted = []
-                    for w in words:
-                        ws = max(0.0, (w["start"] / VO_TEMPO_ELEVEN) - trim_lead)
-                        we = min(clip_dur, max(ws + 0.05, (w["end"] / VO_TEMPO_ELEVEN) - trim_lead))
-                        shifted.append({"word": w["word"], "start": ws, "end": we})
-                    ts_available[idx] = bool(shifted)
-                    vo_words_local[idx] = _align_punctuation(beat_texts[idx], shifted, clip_dur)
-                    vo_engine = f"elevenlabs:{_ACTIVE_VOICE_ID}"
-                    speakers.add(_ACTIVE_VOICE_ID)
-                if not ok or len(speakers) > 1:
-                    vo_clips[idx] = None
-                    break
-
-        # Avoid changing speakers halfway through a sentence when a quota runs out.
-        if any(c is None for c in vo_clips):
-            vo_clips = [None] * num_beats
-            vo_words_local = [[] for _ in range(num_beats)]
-            vo_engine = "none"
-        for idx in range(num_beats):
-            if vo_clips[idx] is not None or os.getenv("OLVEN_PREVIEW") == "1":
-                continue
-            p = tmp_dir / f"edge_{idx}.mp3"
-            ok, words = synth_edge_tts_clip_with_words(beat_texts[idx], p)
-            if ok:
-                clip, trim_lead = load_stereo_with_trim_offset(
-                    p,
-                    trim_silence=True,
-                    thresh=0.018,
-                    fade_in=0.008,
-                    fade_out=0.026,
-                    af=SM7B_EQ,
-                )
-                vo_clips[idx] = clip
-                clip_dur = len(clip) / float(SR)
-                shifted = []
-                for w in words:
-                    ws = max(0.0, w["start"] - trim_lead)
-                    we = min(clip_dur, max(ws + 0.05, w["end"] - trim_lead))
-                    shifted.append({"word": w["word"], "start": ws, "end": we})
-                ts_available[idx] = bool(shifted)
-                vo_words_local[idx] = _align_punctuation(beat_texts[idx], shifted, clip_dur)
-                if vo_engine == "none":
-                    vo_engine = "edge-tts:AndrewMultilingualNeural"
-
-    has_vo = all(c is not None and len(c) > SR // 10 and np.max(np.abs(c)) > .01
-                 for c in vo_clips)
-    if not has_vo and os.getenv("OLVEN_PREVIEW") != "1":
-        raise RuntimeError("Incomplete narration. Retry TTS before staging a public reel.")
-    has_exact_ts = has_vo and all(ts_available)
-
-    beats: list[dict] = []
-    t_cursor = 0.05
-    for idx in range(num_beats):
-        lead_pad = 0.02 if idx == 0 else 0.04
-        tail_pad = pads_after[idx]
-        if vo_clips[idx] is not None:
-            vo_dur = len(vo_clips[idx]) / float(SR)
-            slot_dur = max(min_durs[idx], round(lead_pad + vo_dur + tail_pad, 3))
-        else:
-            slot_dur = max(2.0, len(beat_texts[idx].split()) / 3.15)
-            vo_dur = slot_dur - lead_pad - tail_pad
-            vo_words_local[idx] = _align_punctuation(beat_texts[idx], [], vo_dur)
-        b_start = round(t_cursor, 3)
-        b_vo_at = round(b_start + lead_pad, 3)
-        b_end = round(b_start + slot_dur, 3)
-        beats.append({
-            "index": idx,
-            "id": act_ids[idx],
-            "start": b_start,
-            "vo_at": b_vo_at,
-            "end": b_end,
-            "dur": round(b_end - b_start, 3),
-        })
-        t_cursor = b_end
+    raw = []
+    trim = 0.
+    if os.getenv("OLVEN_PREVIEW") != "1":
+        with tempfile.TemporaryDirectory(prefix="olven_voice_") as tmp:
+            dst = Path(tmp)/"performance.mp3"
+            ok = False
+            if api_key:
+                ok, raw = synth_elevenlabs_clip_with_words(api_key, narration, dst, want_timestamps=True)
+                vo_engine = f"elevenlabs:{_ACTIVE_VOICE_ID}"
+            if not ok:
+                ok, raw = synth_edge_tts_clip_with_words(narration, dst)
+                vo_engine = f"edge-tts:{EDGE_VOICE}"
+            if not ok:
+                raise RuntimeError("Incomplete narration. Retry TTS before staging a public reel.")
+            voice, trim = load_stereo_with_trim_offset(dst, thresh=.012, af=SM7B_EQ)
+            if len(voice) < .1*SR or np.max(np.abs(voice)) < .01:
+                raise RuntimeError("Incomplete narration. Audio was empty.")
+    has_vo = voice is not None
+    duration = len(voice)/SR if has_vo else max(5, len(narration.split())/2.9)
+    boundaries = [dict(word=w["word"], start=max(0,w["start"]-trim),
+                       end=min(duration,w["end"]-trim)) for w in raw]
+    has_exact_ts = bool(boundaries)
+    # Number expansion and contractions can change the token count. Match the
+    # transcript globally so one mismatch doesn't shift every later caption.
+    words = align_performance(narration, boundaries, duration)
+    beats, vo_words_local = [], []
+    cursor = 0
+    start = 0.
+    for idx, text in enumerate(beat_texts):
+        stop = cursor + len(text.split())
+        end = words[stop]["start"] if stop < len(words) else duration + .24
+        beats.append(dict(index=idx, id=act_ids[idx], start=start, vo_at=start,
+                          end=end, dur=end-start))
+        vo_words_local.append([dict(word=w["word"], start=w["start"]-start,
+                                     end=w["end"]-start) for w in words[cursor:stop]])
+        cursor, start = stop, end
+    t_cursor = start
 
     # Map spoken beats onto the 6 visual 3D isometric cinema acts!
     visual_act_ids = ["act1_siege", "act2_mechanism", "act3_bottleneck", "act4_catch", "act5_defense", "act6_close"]
@@ -790,7 +757,13 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
     bed_fp, bed_label, bed_offset = _choose_music_bed(seq_index)
     shots = direct(spec, scenes, all_cues)
 
+    if spec.get("product_frames"):
+        for shot,frame in zip(shots,spec["product_frames"]):
+            shot["subject"] = "product"
+            shot["action"] = dict(receipt="stop",trace="scan",ledger="separate",split="connect")[frame[0]]
     timings = {
+        "product_frames": spec.get("product_frames"),
+        "service": spec.get("service"),
         "version": "19.0",
         "shots": shots,
         "video_format": video_format,
@@ -817,9 +790,8 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path):
     sfx_bus = np.zeros((n, 2), dtype=np.float32)
     bed_bus = np.zeros((n, 2), dtype=np.float32)
 
-    for idx in range(num_beats):
-        if vo_clips[idx] is not None:
-            place(vo_bus, beats[idx]["vo_at"], level(vo_clips[idx], -18), gain=1.0, pan=0.0)
+    if has_vo:
+        place(vo_bus, 0., level(voice, -18))
 
     if not bed_fp.exists():
         raise FileNotFoundError("No bundled music bed available")

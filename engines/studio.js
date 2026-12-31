@@ -1,3 +1,4 @@
+import {productFilm} from "./product.js";
 import * as T from 'three';
 import {miniature} from './miniatures.js';
 
@@ -74,6 +75,7 @@ function subtitles(c,cues,t) {
 export async function createStudio(canvas,gl,timing,seed) {
   await Promise.all([IMG_LOGO_B.decode(),IMG_LOGO_W.decode(),...['100px Anton','800 64px "Plus Jakarta Sans"','30px "IBM Plex Mono"'].map(f=>document.fonts.load(f))]);
   const c=canvas.getContext('2d',{alpha:false});
+  if(timing.product_frames)return productFilm(c,timing,IMG_LOGO_W,subtitles,renderOutro);
   const renderer=new T.WebGLRenderer({canvas:gl,alpha:true,antialias:false,preserveDrawingBuffer:true});
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.BasicShadowMap;
   const camera=new T.PerspectiveCamera(32,gl.width/gl.height,.1,80);

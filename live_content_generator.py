@@ -11,7 +11,6 @@ Combines:
   - Strictly grounded in verified https://olventech.com/ facts (zero invented stats/clients, zero em-dashes).
 """
 import copy
-import csv
 import datetime
 import hashlib
 import json
@@ -507,8 +506,8 @@ def _validate_candidate_spec(spec: dict, memory: dict, signals: dict | None = No
         txt_b = str(rs.get(bk) or "").strip()
         wcnt = len(txt_b.split())
         total_vo_words += wcnt
-        min_w = 5 if idx in (1, 6) else 9
-        max_w = 16 if idx in (1, 6) else 26
+        min_w = 5 if idx in (1, 6) else 8
+        max_w = 28 if spec.get("product_frames") else (16 if idx in (1, 6) else 26)
         if wcnt < min_w or wcnt > max_w:
             errors.append(f"reel_script.{bk} must be {min_w}-{max_w} crisp spoken words (got {wcnt}).")
         if "!" in txt_b:
@@ -573,22 +572,71 @@ def _validate_candidate_spec(spec: dict, memory: dict, signals: dict | None = No
     return errors
 
 
-def next_research_episode(memory: dict) -> dict | None:
-    """Run one finite series after the contextual language pilot, using existing wave memory."""
-    taken = {e.get("topic_slug") for e in memory.get("entries", [])}
-    if "ai-bank-context-test" not in taken:
-        return None
-    with (BASE_DIR / "research" / "episodes.csv").open(encoding="utf-8", newline="") as f:
-        for row in csv.DictReader(f):
-            rank = int(row["rank"])
-            slug = f"olven-experiment-{rank:03d}"
-            if rank == 81 or slug in taken:  # The pilot covers attention.
+def product_spec(story, memory, seq_index, day_num, slot):
+    from software_stories import validate_story
+    from top_100_viral_topics import _t
+    validate_story(story)
+    frames, beats = story["frames"], story["beats"]
+    rig = choose_next_craft_rig(memory,seq_index)
+    topic = _t(2000+seq_index, "isometric_systems_cinema", "VIRAL_MECHANISM",
+               story["slug"], story["title"], *story["poster"], frames[0][1], frames[4][1],
+               *beats, beats[-1], ["software","engineering","product","dev"], story["service"])
+    spec = synthesize_spec_from_top100_topic(topic,seq_index,day_num,slot,rig)
+    spec.update(product_frames=frames, service=story["service"], source_signal=story["title"],
+                generation_mode="OLVEN_SOFTWARE", visual_metaphor=story["slug"],
+                svg_fingerprint=hashlib.sha256(story["slug"].encode()).hexdigest()[:16])
+    spec["explainer"]["outcomes"] = [
+        {"num": f"{i+1:02d}", "label":frames[k][1]} for i,k in enumerate((0,3,5))]
+    spec["captions"]["linkedin"] = "\n\n".join([beats[0], " ".join(beats[1:4]), " ".join(beats[4:])])
+    for platform, indices in {"instagram":(0,1,4),"facebook":(0,1,2),
+                              "threads":(0,3),"x":(0,1)}.items():
+        spec["captions"][platform] = " ".join(beats[k] for k in indices)
+    spec["tiktok_caption"] = spec["captions"]["x"] + " #Software #Engineering #Tech #OlvenTech"
+    errors = _validate_candidate_spec(spec,memory)
+    if errors:
+        raise ValueError(" | ".join(errors[:4]))
+    return spec
+
+
+def software_episode(day_num,slot,seq_index,signals,max_retries):
+    from software_stories import next_original, writer_prompt, SERVICES, CHECKOUT, ORIGINALS
+    memory = load_topic_memory()
+    original = next_original(memory)
+    founder = signals.get("founder_story")
+    if original is CHECKOUT and not founder:
+        try:
+            return product_spec(original,memory,seq_index,day_num,slot)
+        except ValueError:
+            pass  # Continue to live generation if history disqualifies the opener.
+    provider,key = _detect_llm_provider()
+    if provider and key:
+        prompt = writer_prompt(memory,seq_index,founder)
+        feedback = ""
+        call = {"gemini":_call_gemini_text,"openai":_call_openai,"anthropic":_call_anthropic}[provider]
+        for attempt in range(max_retries):
+            try:
+                raw,model = call(key, "You are Olven's software editor. Return JSON only.",
+                                 prompt+feedback, json_mode=True)
+                story = _extract_json_object(raw)
+                if story["service"] != list(SERVICES)[seq_index % len(SERVICES)]:
+                    raise ValueError("Keep the requested service.")
+                spec = product_spec(story,memory,seq_index,day_num,slot)
+                spec["generation_mode"] += ":"+model
+                if founder and founder.get("id"):
+                    spec["_founder_story_id"] = founder["id"]
+                return spec
+            except Exception as exc:
+                feedback = "\nCorrect these issues: " + (str(exc)[:480] if isinstance(exc, (ValueError, KeyError)) else "Return complete schema-valid JSON.")
+                print(f"Software script attempt {attempt+1} failed ({type(exc).__name__})")
+    used = {entry.get("topic_slug") for entry in memory.get("entries", [])}
+    for candidate in ORIGINALS:
+        if candidate["slug"] not in used:
+            try:
+                return product_spec(candidate,memory,seq_index,day_num,slot)
+            except ValueError:
+                # A similar live story might already be in the publication history.
                 continue
-            return {
-                "id": 1000 + rank, "topic_slug": slug, "title": row["title"],
-                "demonstration": row["demonstration"], "series_tag": "FIELD TEST",
-            }
-    return None
+    raise RuntimeError("No fresh software story passed validation. Refusing an unrelated or repeated episode.")
 
 
 def generate_live_spec_with_llm(
@@ -599,35 +647,19 @@ def generate_live_spec_with_llm(
     media_type: str = "video",
     max_retries: int = 4,
 ) -> tuple[dict | None, str]:
-    """
-    STAGE 2 (Olven Tech 18.0 — Top-100 Million-View Faceless Viral + 3D WebGL Multiverse Scriptwriter):
-    Pulls the next unposted topic from TOP_100_VIRAL_TOPICS (interleaved across 5 distinct visual engines)
-    and directs the live LLM to craft a 10M-100M-grade 6-act script inspired by @zackdfilms, @BranchEducation,
-    @kurzgesagt, @Veritasium, @Uncoveringwhy, @Cloud-Codes, and @KodeKloud.
-    """
-    # Keep the spoken examples synchronized with the hand-animated sequence.
-    if not signals.get("founder_story"):
-        memory = load_topic_memory()
-        if get_next_top100_topic(seq_index, memory)["topic_slug"] == "ai-bank-context-test":
-            spec = build_craft_fallback_spec(seq_index, day_num, slot, media_type, memory)
-            return spec, spec["generation_mode"]
+    """Route all scheduled videos to the software editor. Preserve the image workflow."""
+    if media_type == "video":
+        spec = software_episode(day_num,slot,seq_index,signals,max_retries)
+        return spec,spec["generation_mode"]
 
     provider, api_key = _detect_llm_provider()
     if not provider or not api_key:
         return None, "NO_LLM_KEY"
 
     memory = load_topic_memory()
-    research = next_research_episode(memory) if media_type == "video" and not signals.get("founder_story") else None
-    if research:
-        from top_100_viral_topics import TOP_100_VIRAL_TOPICS
-        # Keep the existing five visual worlds rotating independently of the reference rank.
-        engine_archetype = TOP_100_VIRAL_TOPICS[seq_index % 5]["engine_archetype"]
-        pillar = "VIRAL_MECHANISM"
-        top100 = research
-    else:
-        top100 = get_next_top100_topic(seq_index, memory)
-        engine_archetype = top100["engine_archetype"]
-        pillar = top100["content_pillar"]
+    top100 = get_next_top100_topic(seq_index, memory)
+    engine_archetype = top100["engine_archetype"]
+    pillar = top100["content_pillar"]
     palette_mood = get_palette_mood_for_seq(seq_index)
     rig = choose_next_craft_rig(memory, seq_index)
     chosen_world = rig["visual_archetype"]
@@ -654,17 +686,7 @@ def generate_live_spec_with_llm(
     fmt_guide = _format_guidance(video_format, pillar)
     world_label = WORLD_PALETTES_12[chosen_world]["label"]
     assigned_brief = ""
-    if research:
-        assigned_brief = (
-            f"Original Olven field test: {research['title']}. "
-            f"Storyboard: {research['demonstration']}. "
-            "Use an illustrative simulation. Start with a visible puzzle, let viewers predict, "
-            "change one variable, explain the mechanism, then give a transfer test. "
-            "Keep labels under five words. Use counts from the example itself. "
-            "Never invent performance figures, named incidents, evidence or quotations. "
-            "No claims about real-world outcomes or instructions for hazardous experiments."
-        )
-    elif top100:
+    if top100:
         assigned_brief = (
             f"ASSIGNED TOP-100 MILLION-VIEW TOPIC (#{top100['id']:03d}/100 — MUST USE THIS EXACT TOPIC & SLUG!):\n"
             f"- topic_slug: {top100['topic_slug']}\n"
@@ -707,26 +729,11 @@ def generate_live_spec_with_llm(
    - Length caps: linkedin 35-90 words (<= 640 chars); instagram/facebook 20-48 words (<= 320 chars); threads 15-38 words (<= 255 chars); x 15-36 words (<= 240 chars).
 6. Output ONLY raw valid JSON."""
 
-    if research:
-        system_prompt += (
-            "\nFor original field tests use only illustrative counts where a number is requested. "
-            "Use a 58-character maximum title and clearly identify simulations."
-        )
     default_source_signal = (
         f"Top-100 Viral #{top100['id']:03d}: {top100['title']}"
         if top100
         else "Exact title of the chosen story"
     )
-    if research:
-        default_source_signal = "Olven field test: " + research["title"]
-    if research and research["id"] == 1001:
-        assigned_brief += (
-            " The parked truck blocks our view of a person beside its cab. "
-            "In shot 1 viewers see only the truck. Shot 2 cuts behind it to reveal the "
-            "person. Show the camera in shot 3, repeat the occluded view in shot 4, "
-            "explain combining observations in shot 5, end overhead in shot 6. "
-            "Do not suggest a collision, a vehicle safety guarantee or a sensor failure."
-        )
     base_user_prompt = f"""TODAY (UTC): {signals.get('date_utc')} | EPISODE: Day {day_num} ({slot})
 MINIATURE STUDIO | PILLAR: {pillar} | PALETTE MOOD: {palette_mood} | POSTER WORLD: {chosen_world} ({world_label}) | POSTER STYLE: {poster_style}
 
@@ -935,9 +942,6 @@ Return ONE valid JSON object with EXACTLY these keys:
         spec["doc_id"] = f"OLVEN STUDIO #{day_num:02d} ({slot.upper()})"
         spec["seq_index"] = seq_index
         spec["generation_mode"] = f"LIVE_LLM:{model_used}:TOP100#{top100['id']:03d}" if top100 else f"LIVE_LLM:{model_used}"
-        if research:
-            spec["source_signal"] = default_source_signal
-            spec["generation_mode"] = f"LIVE_LLM:{model_used}:FIELD_TEST#{research['id'] - 1000:03d}"
         spec["visual_metaphor"] = f"{spec.get('topic_slug', 'tech')}_{engine_archetype}_{palette_mood}_{chosen_world}"
         spec["svg_fingerprint"] = hashlib.sha256(
             f"{spec.get('topic_slug', '')}|{engine_archetype}|{palette_mood}|{day_num}".encode("utf-8")

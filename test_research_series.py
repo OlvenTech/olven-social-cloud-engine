@@ -1,4 +1,7 @@
 import csv
+import json
+from copy import deepcopy
+from software_stories import CHECKOUT, RELEASE, ORIGINALS, validate_story
 import unittest
 from unittest.mock import patch
 
@@ -18,27 +21,44 @@ class ResearchSeries(unittest.TestCase):
         for row in rows:
             self.assertRegex(row["video_url"], r"^https://www\.youtube\.com/watch\?v=[\w-]{11}$")
 
-    def test_pilot_then_one_pass_without_repeating_the_pilot(self):
-        memory = {"entries": []}
-        self.assertIsNone(studio.next_research_episode(memory))
-        memory["entries"].append({"topic_slug": "ai-bank-context-test"})
-        for i in range(1, 101):
-            if i == 81:
-                continue
-            episode = studio.next_research_episode(memory)
-            self.assertEqual(episode["id"], 1000 + i)
-            self.assertEqual(episode, studio.next_research_episode(memory))
-            memory["entries"].append(episode)
-        self.assertIsNone(studio.next_research_episode(memory))
+    def test_scheduled_video_uses_software_instead_of_vehicle_queue(self):
+        memory = {"entries": [{"topic_slug": "olven-experiment-002"}]}
+        with patch.object(studio, "load_topic_memory", return_value=memory):
+            spec, mode = studio.generate_live_spec_with_llm(48, "Slot2", 92, {})
+        self.assertEqual(spec["topic_slug"], CHECKOUT["slug"])
+        self.assertEqual(spec["product_frames"], CHECKOUT["frames"])
+        self.assertEqual(mode, "OLVEN_SOFTWARE")
 
-    def test_provider_receives_only_original_brief(self):
-        memory = {"entries": [{"topic_slug": "ai-bank-context-test"}]}
+    def test_interface_recital_and_unrelated_stories_are_rejected(self):
+        for original in ORIGINALS:
+            validate_story(original)
+        for narration in ["On screen the payment log shows two orders and both say paid.",
+                          "One tap card activity coffee order coffee order"]:
+            bad = deepcopy(CHECKOUT)
+            bad["beats"][0] = narration
+            with self.assertRaises(ValueError):
+                validate_story(bad)
+        bad = deepcopy(CHECKOUT)
+        bad["beats"] = ["A truck brakes because a passenger moves behind the cab."] * 6
+        with self.assertRaisesRegex(ValueError, "software problem"):
+            validate_story(bad)
+
+    def test_live_provider_gets_service_and_invalid_copy_falls_back(self):
+        memory = {"entries": [{"topic_slug": CHECKOUT["slug"]}]}
         with patch.object(studio, "load_topic_memory", return_value=memory), \
              patch.object(studio, "_detect_llm_provider", return_value=("gemini", "test")), \
-             patch.object(studio, "_call_gemini_text", return_value=("{}", "mock")) as call:
-            spec, mode = studio.generate_live_spec_with_llm(47, "Slot4", 90, {}, max_retries=1)
-        prompt = call.call_args.args[2]
-        self.assertIn("A truck brakes for an empty road", prompt)
-        self.assertNotIn("Golden Retriever Stops Truck", prompt)
-        self.assertIsNone(spec)
-        self.assertEqual(mode, "LLM_FAILED:gemini")
+             patch.object(studio, "_call_gemini_text", return_value=(json.dumps(RELEASE), "mock")) as call:
+            spec, mode = studio.generate_live_spec_with_llm(48, "Slot3", 97, {}, max_retries=1)
+            self.assertIn("DevOps",call.call_args.args[2])
+            self.assertEqual(mode, "OLVEN_SOFTWARE:mock")
+            call.return_value = ("{}", "mock")
+            spec, mode = studio.generate_live_spec_with_llm(48, "Slot3", 97, {}, max_retries=1)
+            self.assertEqual(mode, "OLVEN_SOFTWARE")
+            self.assertEqual(spec["topic_slug"], RELEASE["slug"])
+
+    def test_exhaustion_does_not_resurrect_old_topics(self):
+        memory = {"entries":[{"topic_slug":s["slug"]} for s in ORIGINALS]}
+        with patch.object(studio,"load_topic_memory",return_value=memory), \
+             patch.object(studio,"_detect_llm_provider",return_value=(None,None)):
+            with self.assertRaisesRegex(RuntimeError,"No fresh software story"):
+                studio.generate_live_spec_with_llm(48,"Slot2",92,{})

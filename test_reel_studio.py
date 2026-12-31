@@ -46,7 +46,9 @@ class StudioTests(unittest.TestCase):
     def test_narrated_mix_and_fallback_use_no_network(self):
         # Exercise real decoding, EQ, mastering and clock generation with local speech.
         spec={"reel_script":{f"vo_beat{i}":"Olven Tech." for i in range(1,7)}}
+        takes=[]
         def voice(text,dst):
+            takes.append(text)
             dst.write_bytes((mix.SFX_DIR/"vo_outro_olventech.mp3").read_bytes())
             return True,[{"word":"Olven","start":0,"end":.3},{"word":"Tech.","start":.31,"end":.6}]
         with tempfile.TemporaryDirectory() as tmp, patch.dict(os.environ, {"ELEVENLABS_API_KEY":"","OLVEN_PREVIEW":"0"}), \
@@ -54,6 +56,7 @@ class StudioTests(unittest.TestCase):
             wav,meta=Path(tmp)/"mix.wav",Path(tmp)/"timing.json"
             mix.build_audio_and_timings(spec,wav,meta)
             data=json.loads(meta.read_text())
+            self.assertEqual(takes, [" ".join(["Olven Tech."]*6)])
             self.assertTrue(data["has_vo"])
             self.assertEqual(len(data["word_cues"]),6)
             self.assertEqual(len(data["shots"]),6)
@@ -90,3 +93,10 @@ class StudioTests(unittest.TestCase):
         start, end, overlap = mix.loop_points(raw, .45)
         self.assertEqual(start, 50*step)
         self.assertEqual((end-overlap) % (step*50), 0)
+
+    def test_spoken_numbers_do_not_shift_later_captions(self):
+        raw = [dict(word=w,start=i*.25,end=i*.25+.20) for i,w in
+               enumerate("Cost eighteen dollars per order".split())]
+        words = mix.align_performance("Cost $18 per order",raw,1.25)
+        self.assertEqual([w["word"] for w in words],["Cost","$18","per","order"])
+        self.assertEqual(words[-1]["start"],1.)
