@@ -1,3 +1,0 @@
-granting cloud access to autonomous ai agents without strict external IAM policies creates severe risks. system prompts alone cannot prevent recursive task loops from invoking destructive API calls against production clusters.
-
-real security requires hard boundary enforcement outside the model context. by isolating database states and wrapping cloud actions in deterministic policy proxy layers, teams prevent unintended infrastructure modification while preserving automated workflow speed.

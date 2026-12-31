@@ -1,0 +1,1 @@
+You only tapped once. So why did the store take your money twice? The first payment worked. What got lost on the way back was the confirmation. Your phone waited a few seconds, then quietly tried again.

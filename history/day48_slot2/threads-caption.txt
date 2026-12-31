@@ -1,0 +1,1 @@
+You only tapped once. So why did the store take your money twice? To the payment service, that second request looked like a brand new purchase.
