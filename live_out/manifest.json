@@ -1,169 +1,190 @@
 {
   "direction": {
-    "topic": "offline-draft-sync",
-    "character": 54,
+    "topic": "quote-approval-version",
+    "character": "hero",
     "shots": [
       {
-        "id": 248,
-        "subject": "printed evidence",
-        "brief": "printed evidence, three quarter, soft tungsten"
+        "id": "quote-approval-version/0",
+        "subject": "Supplier quote",
+        "brief": "Extra zero"
       },
       {
-        "id": 385,
-        "subject": "physical product",
-        "brief": "physical product, at counter height, late afternoon"
+        "id": "quote-approval-version/1",
+        "subject": "Quote history",
+        "brief": "After signoff"
       },
       {
-        "id": 423,
-        "subject": "employee's hands",
-        "brief": "employee's hands, low angle, soft side"
+        "id": "quote-approval-version/2",
+        "subject": "Approvals",
+        "brief": "Wrong version"
       },
       {
-        "id": 910,
-        "subject": "physical consequence",
-        "brief": "physical consequence, eye level, amber window"
+        "id": "quote-approval-version/3",
+        "subject": "Review queue",
+        "brief": "Same record"
       },
       {
-        "id": 186,
-        "subject": "customer's device",
-        "brief": "customer's device, at counter height, warm practical"
+        "id": "quote-approval-version/4",
+        "subject": "Quote history",
+        "brief": "Freeze the price"
       },
       {
-        "id": 665,
-        "subject": "network hardware",
-        "brief": "network hardware, through glass, late afternoon"
-      },
-      {
-        "id": 508,
-        "subject": "working terminal",
-        "brief": "working terminal, overhead, soft tungsten"
-      },
-      {
-        "id": 836,
-        "subject": "customer's surroundings",
-        "brief": "customer's surroundings, side profile, warm practical"
-      },
-      {
-        "id": 552,
-        "subject": "working terminal",
-        "brief": "working terminal, tight crop, copper reflections"
-      },
-      {
-        "id": 462,
-        "subject": "employee's hands",
-        "brief": "employee's hands, through glass, copper reflections"
-      },
-      {
-        "id": 780,
-        "subject": "work surface",
-        "brief": "work surface, at counter height, amber window"
-      },
-      {
-        "id": 270,
-        "subject": "printed evidence",
-        "brief": "printed evidence, over the shoulder, amber window"
-      },
-      {
-        "id": 585,
-        "subject": "working terminal",
-        "brief": "working terminal, at counter height, late afternoon"
-      },
-      {
-        "id": 405,
-        "subject": "employee's hands",
-        "brief": "employee's hands, overhead, late afternoon"
-      },
-      {
-        "id": 738,
-        "subject": "work surface",
-        "brief": "work surface, side profile, soft tungsten"
-      },
-      {
-        "id": 294,
-        "subject": "printed evidence",
-        "brief": "printed evidence, detail, muted skylight"
-      },
-      {
-        "id": 153,
-        "subject": "customer's device",
-        "brief": "customer's device, tight crop, soft side"
-      },
-      {
-        "id": 627,
-        "subject": "network hardware",
-        "brief": "network hardware, low angle, diffused daylight"
-      },
-      {
-        "id": 553,
-        "subject": "working terminal",
-        "brief": "working terminal, tight crop, soft side"
-      },
-      {
-        "id": 879,
-        "subject": "customer's surroundings",
-        "brief": "customer's surroundings, over the shoulder, golden rim"
-      },
-      {
-        "id": 253,
-        "subject": "printed evidence",
-        "brief": "printed evidence, tight crop, soft side"
-      },
-      {
-        "id": 304,
-        "subject": "physical product",
-        "brief": "physical product, overhead, muted skylight"
-      },
-      {
-        "id": 451,
-        "subject": "employee's hands",
-        "brief": "employee's hands, tight crop, early daylight"
-      },
-      {
-        "id": 949,
-        "subject": "physical consequence",
-        "brief": "physical consequence, three quarter, golden rim"
+        "id": "quote-approval-version/5",
+        "subject": "Approved quote",
+        "brief": "Audit trail"
       }
     ],
-    "approved": false,
-    "portrait_first": false
+    "approved": false
   },
+  "film_cuts": [
+    [
+      0.0,
+      "quote",
+      0
+    ],
+    [
+      2.4,
+      "invoice",
+      0
+    ],
+    [
+      5.3,
+      "hero",
+      0
+    ],
+    [
+      6.95,
+      "check",
+      0
+    ],
+    [
+      9.2,
+      "paper",
+      1
+    ],
+    [
+      12.05,
+      "desk",
+      1
+    ],
+    [
+      14.65,
+      "boxes",
+      1
+    ],
+    [
+      17.35,
+      "paper",
+      1
+    ],
+    [
+      20.95,
+      "desk",
+      2
+    ],
+    [
+      25.9,
+      "sign",
+      2
+    ],
+    [
+      26.85,
+      "list",
+      2
+    ],
+    [
+      30.55,
+      "approval",
+      3
+    ],
+    [
+      33.75,
+      "paper",
+      3
+    ],
+    [
+      35.55,
+      "revision",
+      3
+    ],
+    [
+      39.35,
+      "hold",
+      3
+    ],
+    [
+      41.0,
+      "archive",
+      4
+    ],
+    [
+      43.45,
+      "paper",
+      4
+    ],
+    [
+      46.75,
+      "review",
+      4
+    ],
+    [
+      50.6,
+      "currency",
+      4
+    ],
+    [
+      53.05,
+      "paper",
+      5
+    ],
+    [
+      55.9,
+      "relief",
+      5
+    ],
+    [
+      58.95,
+      "compare",
+      5
+    ]
+  ],
   "master_fps": 20,
-  "master_sha256": "8c1f24cb8f1a8d8e9f637df4fc940b4951b4fab8d49e28f163cb4cb959fa9f3a",
-  "day_label": "Day 49 (Slot2)",
+  "master_sha256": "9fae9d8513d71dbfa5b084a35a9e6b66cf6397c8546c5e24a5ddafb3a1d8d33c",
+  "day_label": "Day 49 (Slot3)",
   "day_num": 49,
-  "slot": "Slot2",
-  "seq_index": 96,
+  "slot": "Slot3",
+  "seq_index": 97,
   "media_type": "video",
-  "video_format": "was_white_ai_agents",
-  "craft_format": "was_white_ai_agents",
-  "viral_format": "was_white_ai_agents",
+  "video_format": "was_isometric_cloud",
+  "craft_format": "was_isometric_cloud",
+  "viral_format": "was_isometric_cloud",
   "engine_archetype": "isometric_systems_cinema",
-  "top100_id": 2096,
-  "diagram_type": "white_hub_snap",
+  "top100_id": 2097,
+  "diagram_type": "iso_db_cylinders",
   "content_pillar": "VIRAL_MECHANISM",
   "generation_mode": "OLVEN_SOFTWARE",
   "art_engine": "olven-18.0-isometric_systems_cinema",
-  "source_signal": "Why your app forgot twenty minutes of work",
+  "source_signal": "Who approved the extra zero on this invoice?",
   "source_url": "https://olventech.com",
-  "generated_at_utc": "2027-01-01T08:15:49Z",
-  "visual_archetype": "alabaster_emerald",
-  "poster_layout": "alabaster_portfolio_triptych",
-  "reel_mode": "olven_18_0_isometric_systems_cinema_crimson_emerald",
-  "hn_top_signal": "ChatGPT Desktop uploads local code with training and analytics off",
-  "headline": "Why your app forgot twenty minutes of work",
-  "youtube_title": "Why your app forgot twenty minutes of work",
-  "tiktok_caption": "An inspector finishes a report in a basement. Upstairs, it's gone. The app needed a connection to save, and nobody had tested it underground. #Software #Engineering #Tech #OlvenTech",
-  "linkedin_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot2/linkedin.png?v=d49_slot2_1798791349",
-  "facebook_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot2/facebook.png?v=d49_slot2_1798791349",
-  "instagram_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot2/instagram.png?v=d49_slot2_1798791349",
-  "instagram_media_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot2/reel_d49_slot2_1798791349.mp4",
-  "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot2/reel_d49_slot2_1798791349.mp4",
-  "x_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot2/x.png?v=d49_slot2_1798791349",
-  "threads_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot2/instagram.png?v=d49_slot2_1798791349",
-  "linkedin_caption": "An inspector finishes a report in a basement. Upstairs, it's gone. The app needed a connection to save, and nobody had tested it underground. When the connection comes back, compare the version you started with against the server's copy. If both changed, keep both drafts and ask which edits to merge. That's the part a save icon can't promise.",
-  "facebook_caption": "An inspector finishes a report in a basement. Upstairs, it's gone. The app needed a connection to save, and nobody had tested it underground.",
-  "instagram_caption": "An inspector finishes a report in a basement. Upstairs, it's gone. When the connection comes back, compare the version you started with against the server's copy.",
-  "x_caption": "An inspector finishes a report in a basement. Upstairs, it's gone. The app needed a connection to save, and nobody had tested it underground.",
-  "threads_caption": "An inspector finishes a report in a basement. Upstairs, it's gone. But what if someone in the office changed the same report while you were offline?",
-  "research_dossier": "# Olven Tech 14.0 \u2014 High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 49 (Slot2)`)\n\n- **Execution Timestamp (PKT):** `2027-01-01 13:02:56 PKT`\n- **Generation Engine:** `OLVEN_SOFTWARE` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*\n- **Content Pillar:** `VIRAL_MECHANISM`\n- **Video Format:** `was_white_ai_agents` *(Opening world / archetype: `white_hub_snap`)*\n- **Billboard World:** `alabaster_emerald` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*\n- **Episode:** `OLVEN STUDIO #49 (SLOT2)` \u2014 *Why your app forgot twenty minutes of work*\n- **Core Executive Takeaway:** *When the connection comes back, compare the version you started with against the server's copy.*\n- **YouTube Title:** `Why your app forgot twenty minutes of work`\n- **Source Signal:** *Why your app forgot twenty minutes of work*\n- **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.\n\n---\n\n## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)\n- **[Hacker News] ChatGPT Desktop uploads local code with training and analytics off** (craft_score=89.0) \u2014 https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass\n- **[Dev.to Web] Ultimate: the best web framework for AI coding agents** (craft_score=71.2) \u2014 https://dev.to/sebyx07/ultimate-the-best-web-framework-for-ai-coding-agents-10gd\n- **[Dev.to Systems] An Open-Source Rust GPU Driver in Early Alpha Runs Gemma 4 Within 5% of NVIDIA's** (craft_score=65.0) \u2014 https://dev.to/gde/an-open-source-rust-gpu-driver-in-early-alpha-runs-gemma-4-within-5-of-nvidias-2e74\n- **[Dev.to Systems] A Rust GPU Driver Against NVIDIA's Own: Gemma 4 on an RTX 3050, Side by Side** (craft_score=64.9) \u2014 https://dev.to/gde/a-rust-gpu-driver-against-nvidias-own-gemma-4-on-an-rtx-3050-side-by-side-57lj\n- **[Dev.to Systems] Build a Rust GPU Driver and Serve Gemma 4 on an RTX 3050, Step by Step** (craft_score=64.5) \u2014 https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh\n- **[Hacker News] \"Good Enough\" Local Inference on Mac** (craft_score=61.2) \u2014 https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/\n- **[Dev.to Cloud] OpenAI's researchers couldn't say what their own AI agents decided** (craft_score=57.3) \u2014 https://dev.to/ndcodes/openais-researchers-couldnt-say-what-their-own-ai-agents-decided-116g\n- **[Hacker News] Honest errors or fraud? AI audits of scientific papers raise host of questions** (craft_score=57.2) \u2014 https://www.science.org/content/article/honest-errors-or-fraud-ai-audits-scientific-papers-raise-host-questions\n\n---\n\n## 2. Olven Tech 14.0 \u2014 $0-Forever High-Retention Shorts & Motion Standard\n1. **What-a-Story 11-Scene Motion Explainers (75%) \u00d7 Fast Agency Sizzle (25%):**\n   - Tight `24-30s` 1080\u00d71920 broadcast reels (`~2.0-2.7s` per visual cut) rotating 5 radically distinct opening thumbnails (`was_white_ai_agents`, `was_isometric_cloud`, `was_3d_telemetry_apm`, `was_orbital_architecture`, `agency_sizzle_fast`) so consecutive Shorts never look alike.\n2. **Curiosity-First Real Tech Hooks + 4-Beat Synced Audio:**\n   - 4 punchy ElevenLabs commercial VO beats with word-sync Shorts subtitles, scene-locked Mixkit morph/UI foley, restored `#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech` discovery metadata, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.\n3. **Zero-Fabrication Studio Craft:**\n   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated stats, zero cold brochure intros, zero clickbait, zero em-dashes."
+  "generated_at_utc": "2027-01-01T15:47:56Z",
+  "visual_archetype": "obsidian_emerald",
+  "poster_layout": "obsidian_architecture_billboard",
+  "reel_mode": "olven_18_0_isometric_systems_cinema_violet_cyan",
+  "hn_top_signal": "Olven Technologies Studio",
+  "headline": "Who approved the extra zero on this invoice?",
+  "youtube_title": "Who approved the extra zero on this invoice?",
+  "tiktok_caption": "You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Nobody approved the higher price. Someone edited the quote after you signed off. #Software #Engineering #Tech #OlvenTech",
+  "linkedin_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot3/linkedin.png?v=d49_slot3_1798818476",
+  "facebook_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot3/facebook.png?v=d49_slot3_1798818476",
+  "instagram_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot3/instagram.png?v=d49_slot3_1798818476",
+  "instagram_media_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot3/reel_d49_slot3_1798818476.mp4",
+  "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot3/reel_d49_slot3_1798818476.mp4",
+  "x_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot3/x.png?v=d49_slot3_1798818476",
+  "threads_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot3/instagram.png?v=d49_slot3_1798818476",
+  "linkedin_caption": "You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Nobody approved the higher price. Someone edited the quote after you signed off. Store the approved version separately. When the total changes, ask for a fresh decision. Now accounting can trace the exact price back to the person who approved it.",
+  "facebook_caption": "You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Nobody approved the higher price. Someone edited the quote after you signed off.",
+  "instagram_caption": "You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Store the approved version separately. When the total changes, ask for a fresh decision.",
+  "x_caption": "You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Nobody approved the higher price. Someone edited the quote after you signed off.",
+  "threads_caption": "You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Adding another approver won't help if both signatures follow the same editable record.",
+  "research_dossier": "# Olven Tech 14.0 \u2014 High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 49 (Slot3)`)\n\n- **Execution Timestamp (PKT):** `None`\n- **Generation Engine:** `OLVEN_SOFTWARE` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*\n- **Content Pillar:** `VIRAL_MECHANISM`\n- **Video Format:** `was_isometric_cloud` *(Opening world / archetype: `iso_db_cylinders`)*\n- **Billboard World:** `obsidian_emerald` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*\n- **Episode:** `OLVEN STUDIO #49 (SLOT3)` \u2014 *Who approved the extra zero on this invoice?*\n- **Core Executive Takeaway:** *Store the approved version separately.*\n- **YouTube Title:** `Who approved the extra zero on this invoice?`\n- **Source Signal:** *Who approved the extra zero on this invoice?*\n- **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.\n\n---\n\n## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)\n- Drawn from original Olven Tech craft library.\n\n---\n\n## 2. Olven Tech 14.0 \u2014 $0-Forever High-Retention Shorts & Motion Standard\n1. **What-a-Story 11-Scene Motion Explainers (75%) \u00d7 Fast Agency Sizzle (25%):**\n   - Tight `24-30s` 1080\u00d71920 broadcast reels (`~2.0-2.7s` per visual cut) rotating 5 radically distinct opening thumbnails (`was_white_ai_agents`, `was_isometric_cloud`, `was_3d_telemetry_apm`, `was_orbital_architecture`, `agency_sizzle_fast`) so consecutive Shorts never look alike.\n2. **Curiosity-First Real Tech Hooks + 4-Beat Synced Audio:**\n   - 4 punchy ElevenLabs commercial VO beats with word-sync Shorts subtitles, scene-locked Mixkit morph/UI foley, restored `#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech` discovery metadata, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.\n3. **Zero-Fabrication Studio Craft:**\n   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated stats, zero cold brochure intros, zero clickbait, zero em-dashes."
 }

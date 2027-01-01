@@ -1,0 +1,1 @@
+You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Store the approved version separately. When the total changes, ask for a fresh decision.
