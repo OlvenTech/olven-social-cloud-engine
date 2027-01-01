@@ -541,6 +541,21 @@
       "threads_url": "https://www.threads.com/@olven_tech/post/DhpWhbIzTlX",
       "tiktok_url": "https://tiktok.com/@olven.tech/video/7725750534749146369",
       "youtube_url": ""
+    },
+    {
+      "wave_key": "Day 49 (Slot3)::2027-01-01T15:47:56Z",
+      "day_label": "Day 49 (Slot3)",
+      "media_type": "video",
+      "published_at_utc": "2027-01-01T15:52:01Z",
+      "paused_platforms": [
+        "linkedin",
+        "instagram"
+      ],
+      "linkedin_url": "PAUSED",
+      "x_url": "https://twitter.com/olventech/status/2139025974637236545",
+      "threads_url": "https://www.threads.com/@olven_tech/post/DhqKRgBB0sR",
+      "tiktok_url": "https://tiktok.com/@olven.tech/video/7725867108675915028",
+      "youtube_url": ""
     }
   ]
 }
