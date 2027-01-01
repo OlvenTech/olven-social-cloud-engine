@@ -242,5 +242,101 @@
       "b35f1522e00e7c41d2a75aa5d085863b1b10e2828a92ded7365e152f9eb50d1e",
       "6fe6baaa8613370e222835e5bb0cc9dfce8afb568cd9a9118b07a120412de0d5"
     ]
+  },
+  {
+    "topic": "online-game-prediction",
+    "character": "game",
+    "cuts": [
+      [
+        0.0,
+        "door",
+        0
+      ],
+      [
+        2.1,
+        "game",
+        0
+      ],
+      [
+        6.95,
+        "desk",
+        0
+      ],
+      [
+        9.45,
+        "server",
+        1
+      ],
+      [
+        14.2,
+        "controller",
+        1
+      ],
+      [
+        16.9,
+        "desk",
+        1
+      ],
+      [
+        19.7,
+        "desk",
+        2
+      ],
+      [
+        25.15,
+        "paper",
+        2
+      ],
+      [
+        29.55,
+        "desk",
+        3
+      ],
+      [
+        33.25,
+        "shut",
+        3
+      ],
+      [
+        35.2,
+        "paper",
+        3
+      ],
+      [
+        39.1,
+        "desk",
+        4
+      ],
+      [
+        43.35,
+        "paper",
+        4
+      ],
+      [
+        50.05,
+        "paper",
+        5
+      ],
+      [
+        54.0,
+        "desk",
+        5
+      ]
+    ],
+    "visuals": [
+      "online-game-prediction/0",
+      "online-game-prediction/1",
+      "online-game-prediction/2",
+      "online-game-prediction/3",
+      "online-game-prediction/4",
+      "online-game-prediction/5"
+    ],
+    "images": [
+      "b0c70faf6efd21267ce3b06cc921a130c784223708b2a6e301c62bf8981fc4ec",
+      "7f06f281f3ac9588d0a20791b24434bc2d2ccefd5423525915abbe8ec1aef921",
+      "295ed7a8f8293f6495ac77565c42e7a1f23e18da7148fb5b1f77275d0bfea21a",
+      "7cdfea6f5c4dc16b1c20cb36fe4c86548dd8bb91be7f9183785a1b5bde957f33",
+      "7802a859f474c059c866b1e8b13ebb0e63796a477dfca84a348197695b846789"
+    ]
   }
 ]

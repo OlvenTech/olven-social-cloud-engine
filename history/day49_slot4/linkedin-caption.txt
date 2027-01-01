@@ -1,0 +1,1 @@
+Ever made it through a door in a game, then snapped right back outside? Waiting for the server before every step would make your controls feel sluggish. Your game corrects your position and plays your newer inputs again from there. That little jump is the price of making the first step feel instant.

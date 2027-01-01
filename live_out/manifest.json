@@ -1,37 +1,37 @@
 {
   "direction": {
-    "topic": "quote-approval-version",
-    "character": "hero",
+    "topic": "online-game-prediction",
+    "character": "game",
     "shots": [
       {
-        "id": "quote-approval-version/0",
-        "subject": "Supplier quote",
-        "brief": "Extra zero"
+        "id": "online-game-prediction/0",
+        "subject": "Match replay",
+        "brief": "Back outside"
       },
       {
-        "id": "quote-approval-version/1",
-        "subject": "Quote history",
-        "brief": "After signoff"
+        "id": "online-game-prediction/1",
+        "subject": "Movement",
+        "brief": "Round trip"
       },
       {
-        "id": "quote-approval-version/2",
-        "subject": "Approvals",
-        "brief": "Wrong version"
+        "id": "online-game-prediction/2",
+        "subject": "Local movement",
+        "brief": "Predict first"
       },
       {
-        "id": "quote-approval-version/3",
-        "subject": "Review queue",
-        "brief": "Same record"
+        "id": "online-game-prediction/3",
+        "subject": "World state",
+        "brief": "Same doorway"
       },
       {
-        "id": "quote-approval-version/4",
-        "subject": "Quote history",
-        "brief": "Freeze the price"
+        "id": "online-game-prediction/4",
+        "subject": "Correction",
+        "brief": "Replay inputs"
       },
       {
-        "id": "quote-approval-version/5",
-        "subject": "Approved quote",
-        "brief": "Audit trail"
+        "id": "online-game-prediction/5",
+        "subject": "Multiplayer",
+        "brief": "The tradeoff"
       }
     ],
     "approved": false
@@ -39,152 +39,117 @@
   "film_cuts": [
     [
       0.0,
-      "quote",
+      "door",
       0
     ],
     [
-      2.4,
-      "invoice",
-      0
-    ],
-    [
-      5.3,
-      "hero",
+      2.1,
+      "game",
       0
     ],
     [
       6.95,
-      "check",
+      "desk",
       0
     ],
     [
-      9.2,
-      "paper",
+      9.45,
+      "server",
       1
     ],
     [
-      12.05,
+      14.2,
+      "controller",
+      1
+    ],
+    [
+      16.9,
       "desk",
       1
     ],
     [
-      14.65,
-      "boxes",
-      1
-    ],
-    [
-      17.35,
-      "paper",
-      1
-    ],
-    [
-      20.95,
+      19.7,
       "desk",
       2
     ],
     [
-      25.9,
-      "sign",
+      25.15,
+      "paper",
       2
     ],
     [
-      26.85,
-      "list",
-      2
-    ],
-    [
-      30.55,
-      "approval",
+      29.55,
+      "desk",
       3
     ],
     [
-      33.75,
+      33.25,
+      "shut",
+      3
+    ],
+    [
+      35.2,
       "paper",
       3
     ],
     [
-      35.55,
-      "revision",
-      3
-    ],
-    [
-      39.35,
-      "hold",
-      3
-    ],
-    [
-      41.0,
-      "archive",
+      39.1,
+      "desk",
       4
     ],
     [
-      43.45,
+      43.35,
       "paper",
       4
     ],
     [
-      46.75,
-      "review",
-      4
-    ],
-    [
-      50.6,
-      "currency",
-      4
-    ],
-    [
-      53.05,
+      50.05,
       "paper",
       5
     ],
     [
-      55.9,
-      "relief",
-      5
-    ],
-    [
-      58.95,
-      "compare",
+      54.0,
+      "desk",
       5
     ]
   ],
   "master_fps": 20,
-  "master_sha256": "9fae9d8513d71dbfa5b084a35a9e6b66cf6397c8546c5e24a5ddafb3a1d8d33c",
-  "day_label": "Day 49 (Slot3)",
+  "master_sha256": "160d244cb00c92c4e528f0fb374a1f643bbb5dffbaea79feb15d0608642c4c0d",
+  "day_label": "Day 49 (Slot4)",
   "day_num": 49,
-  "slot": "Slot3",
-  "seq_index": 97,
+  "slot": "Slot4",
+  "seq_index": 98,
   "media_type": "video",
-  "video_format": "was_isometric_cloud",
-  "craft_format": "was_isometric_cloud",
-  "viral_format": "was_isometric_cloud",
+  "video_format": "was_3d_telemetry_apm",
+  "craft_format": "was_3d_telemetry_apm",
+  "viral_format": "was_3d_telemetry_apm",
   "engine_archetype": "isometric_systems_cinema",
-  "top100_id": 2097,
-  "diagram_type": "iso_db_cylinders",
+  "top100_id": 2098,
+  "diagram_type": "tilted_3d_dashboard",
   "content_pillar": "VIRAL_MECHANISM",
   "generation_mode": "OLVEN_SOFTWARE",
   "art_engine": "olven-18.0-isometric_systems_cinema",
-  "source_signal": "Who approved the extra zero on this invoice?",
+  "source_signal": "Why your game pulls you back through a doorway",
   "source_url": "https://olventech.com",
-  "generated_at_utc": "2027-01-01T15:47:56Z",
-  "visual_archetype": "obsidian_emerald",
-  "poster_layout": "obsidian_architecture_billboard",
-  "reel_mode": "olven_18_0_isometric_systems_cinema_violet_cyan",
+  "generated_at_utc": "2027-01-01T20:53:32Z",
+  "visual_archetype": "alabaster_brass",
+  "poster_layout": "alabaster_portfolio_triptych",
+  "reel_mode": "olven_18_0_isometric_systems_cinema_amber_mint",
   "hn_top_signal": "Olven Technologies Studio",
-  "headline": "Who approved the extra zero on this invoice?",
-  "youtube_title": "Who approved the extra zero on this invoice?",
-  "tiktok_caption": "You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Nobody approved the higher price. Someone edited the quote after you signed off. #Software #Engineering #Tech #OlvenTech",
-  "linkedin_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot3/linkedin.png?v=d49_slot3_1798818476",
-  "facebook_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot3/facebook.png?v=d49_slot3_1798818476",
-  "instagram_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot3/instagram.png?v=d49_slot3_1798818476",
-  "instagram_media_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot3/reel_d49_slot3_1798818476.mp4",
-  "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot3/reel_d49_slot3_1798818476.mp4",
-  "x_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot3/x.png?v=d49_slot3_1798818476",
-  "threads_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot3/instagram.png?v=d49_slot3_1798818476",
-  "linkedin_caption": "You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Nobody approved the higher price. Someone edited the quote after you signed off. Store the approved version separately. When the total changes, ask for a fresh decision. Now accounting can trace the exact price back to the person who approved it.",
-  "facebook_caption": "You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Nobody approved the higher price. Someone edited the quote after you signed off.",
-  "instagram_caption": "You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Store the approved version separately. When the total changes, ask for a fresh decision.",
-  "x_caption": "You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Nobody approved the higher price. Someone edited the quote after you signed off.",
-  "threads_caption": "You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Adding another approver won't help if both signatures follow the same editable record.",
-  "research_dossier": "# Olven Tech 14.0 \u2014 High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 49 (Slot3)`)\n\n- **Execution Timestamp (PKT):** `None`\n- **Generation Engine:** `OLVEN_SOFTWARE` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*\n- **Content Pillar:** `VIRAL_MECHANISM`\n- **Video Format:** `was_isometric_cloud` *(Opening world / archetype: `iso_db_cylinders`)*\n- **Billboard World:** `obsidian_emerald` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*\n- **Episode:** `OLVEN STUDIO #49 (SLOT3)` \u2014 *Who approved the extra zero on this invoice?*\n- **Core Executive Takeaway:** *Store the approved version separately.*\n- **YouTube Title:** `Who approved the extra zero on this invoice?`\n- **Source Signal:** *Who approved the extra zero on this invoice?*\n- **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.\n\n---\n\n## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)\n- Drawn from original Olven Tech craft library.\n\n---\n\n## 2. Olven Tech 14.0 \u2014 $0-Forever High-Retention Shorts & Motion Standard\n1. **What-a-Story 11-Scene Motion Explainers (75%) \u00d7 Fast Agency Sizzle (25%):**\n   - Tight `24-30s` 1080\u00d71920 broadcast reels (`~2.0-2.7s` per visual cut) rotating 5 radically distinct opening thumbnails (`was_white_ai_agents`, `was_isometric_cloud`, `was_3d_telemetry_apm`, `was_orbital_architecture`, `agency_sizzle_fast`) so consecutive Shorts never look alike.\n2. **Curiosity-First Real Tech Hooks + 4-Beat Synced Audio:**\n   - 4 punchy ElevenLabs commercial VO beats with word-sync Shorts subtitles, scene-locked Mixkit morph/UI foley, restored `#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech` discovery metadata, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.\n3. **Zero-Fabrication Studio Craft:**\n   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated stats, zero cold brochure intros, zero clickbait, zero em-dashes."
+  "headline": "Why your game pulls you back through a doorway",
+  "youtube_title": "Why your game pulls you back through a doorway",
+  "tiktok_caption": "Ever made it through a door in a game, then snapped right back outside? Waiting for the server before every step would make your controls feel sluggish. #Software #Engineering #Tech #OlvenTech",
+  "linkedin_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot4/linkedin.png?v=d49_slot4_1798836812",
+  "facebook_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot4/facebook.png?v=d49_slot4_1798836812",
+  "instagram_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot4/instagram.png?v=d49_slot4_1798836812",
+  "instagram_media_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot4/reel_d49_slot4_1798836812.mp4",
+  "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot4/reel_d49_slot4_1798836812.mp4",
+  "x_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot4/x.png?v=d49_slot4_1798836812",
+  "threads_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot4/instagram.png?v=d49_slot4_1798836812",
+  "linkedin_caption": "Ever made it through a door in a game, then snapped right back outside? Waiting for the server before every step would make your controls feel sluggish. Your game corrects your position and plays your newer inputs again from there. That little jump is the price of making the first step feel instant.",
+  "facebook_caption": "Ever made it through a door in a game, then snapped right back outside? Waiting for the server before every step would make your controls feel sluggish.",
+  "instagram_caption": "Ever made it through a door in a game, then snapped right back outside? Your game corrects your position and plays your newer inputs again from there.",
+  "x_caption": "Ever made it through a door in a game, then snapped right back outside? Waiting for the server before every step would make your controls feel sluggish.",
+  "threads_caption": "Ever made it through a door in a game, then snapped right back outside? Sometimes the server knows something you don't. Another player already closed that door.",
+  "research_dossier": "# Olven Tech 14.0 \u2014 High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 49 (Slot4)`)\n\n- **Execution Timestamp (PKT):** `None`\n- **Generation Engine:** `OLVEN_SOFTWARE` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*\n- **Content Pillar:** `VIRAL_MECHANISM`\n- **Video Format:** `was_3d_telemetry_apm` *(Opening world / archetype: `tilted_3d_dashboard`)*\n- **Billboard World:** `alabaster_brass` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*\n- **Episode:** `OLVEN STUDIO #49 (SLOT4)` \u2014 *Why your game pulls you back through a doorway*\n- **Core Executive Takeaway:** *Your game corrects your position and plays your newer inputs again from there.*\n- **YouTube Title:** `Why your game pulls you back through a doorway`\n- **Source Signal:** *Why your game pulls you back through a doorway*\n- **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.\n\n---\n\n## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)\n- Drawn from original Olven Tech craft library.\n\n---\n\n## 2. Olven Tech 14.0 \u2014 $0-Forever High-Retention Shorts & Motion Standard\n1. **What-a-Story 11-Scene Motion Explainers (75%) \u00d7 Fast Agency Sizzle (25%):**\n   - Tight `24-30s` 1080\u00d71920 broadcast reels (`~2.0-2.7s` per visual cut) rotating 5 radically distinct opening thumbnails (`was_white_ai_agents`, `was_isometric_cloud`, `was_3d_telemetry_apm`, `was_orbital_architecture`, `agency_sizzle_fast`) so consecutive Shorts never look alike.\n2. **Curiosity-First Real Tech Hooks + 4-Beat Synced Audio:**\n   - 4 punchy ElevenLabs commercial VO beats with word-sync Shorts subtitles, scene-locked Mixkit morph/UI foley, restored `#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech` discovery metadata, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.\n3. **Zero-Fabrication Studio Craft:**\n   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated stats, zero cold brochure intros, zero clickbait, zero em-dashes."
 }

@@ -1,14 +1,14 @@
-# Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 49 (Slot3)`)
+# Olven Tech 14.0 — High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 49 (Slot4)`)
 
 - **Execution Timestamp (PKT):** `None`
 - **Generation Engine:** `OLVEN_SOFTWARE` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*
 - **Content Pillar:** `VIRAL_MECHANISM`
-- **Video Format:** `was_isometric_cloud` *(Opening world / archetype: `iso_db_cylinders`)*
-- **Billboard World:** `obsidian_emerald` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*
-- **Episode:** `OLVEN STUDIO #49 (SLOT3)` — *Who approved the extra zero on this invoice?*
-- **Core Executive Takeaway:** *Store the approved version separately.*
-- **YouTube Title:** `Who approved the extra zero on this invoice?`
-- **Source Signal:** *Who approved the extra zero on this invoice?*
+- **Video Format:** `was_3d_telemetry_apm` *(Opening world / archetype: `tilted_3d_dashboard`)*
+- **Billboard World:** `alabaster_brass` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*
+- **Episode:** `OLVEN STUDIO #49 (SLOT4)` — *Why your game pulls you back through a doorway*
+- **Core Executive Takeaway:** *Your game corrects your position and plays your newer inputs again from there.*
+- **YouTube Title:** `Why your game pulls you back through a doorway`
+- **Source Signal:** *Why your game pulls you back through a doorway*
 - **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.
 
 ---

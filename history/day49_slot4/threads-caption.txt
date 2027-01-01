@@ -1,0 +1,1 @@
+Ever made it through a door in a game, then snapped right back outside? Sometimes the server knows something you don't. Another player already closed that door.

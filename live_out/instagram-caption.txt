@@ -1,1 +1,1 @@
-You approve a quote for five hundred dollars. Accounting gets an invoice for five thousand. Store the approved version separately. When the total changes, ask for a fresh decision.
+Ever made it through a door in a game, then snapped right back outside? Your game corrects your position and plays your newer inputs again from there.
