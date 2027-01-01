@@ -1,1 +1,0 @@
-A 2.6 GB model beating 24B parameter baselines at 115 tokens per second reveals where modern LLM bottlenecks actually live. Standard transformer architectures choke on linear KV cache growth rather than pure compute capacity. Recurrent KV architectures bound memory usage to commodity hardware footprints without sacrificing long-context reasoning.

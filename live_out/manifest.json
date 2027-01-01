@@ -1,47 +1,169 @@
 {
   "direction": {
-    "topic": "order-208-bakery",
-    "character": "chef208",
-    "shots": [],
-    "approved": true
+    "topic": "release-without-outage",
+    "character": 21,
+    "shots": [
+      {
+        "id": 247,
+        "subject": "printed evidence",
+        "brief": "printed evidence, three quarter, diffused daylight"
+      },
+      {
+        "id": 357,
+        "subject": "physical product",
+        "brief": "physical product, tight crop, diffused daylight"
+      },
+      {
+        "id": 471,
+        "subject": "employee's hands",
+        "brief": "employee's hands, over the shoulder, early daylight"
+      },
+      {
+        "id": 939,
+        "subject": "physical consequence",
+        "brief": "physical consequence, side profile, golden rim"
+      },
+      {
+        "id": 501,
+        "subject": "working terminal",
+        "brief": "working terminal, overhead, early daylight"
+      },
+      {
+        "id": 450,
+        "subject": "employee's hands",
+        "brief": "employee's hands, tight crop, amber window"
+      },
+      {
+        "id": 717,
+        "subject": "work surface",
+        "brief": "work surface, eye level, diffused daylight"
+      },
+      {
+        "id": 246,
+        "subject": "printed evidence",
+        "brief": "printed evidence, three quarter, warm practical"
+      },
+      {
+        "id": 21,
+        "subject": "workplace exterior",
+        "brief": "workplace exterior, low angle, early daylight"
+      },
+      {
+        "id": 137,
+        "subject": "customer's device",
+        "brief": "customer's device, side profile, diffused daylight"
+      },
+      {
+        "id": 824,
+        "subject": "customer's surroundings",
+        "brief": "customer's surroundings, low angle, muted skylight"
+      },
+      {
+        "id": 951,
+        "subject": "physical consequence",
+        "brief": "physical consequence, tight crop, early daylight"
+      },
+      {
+        "id": 60,
+        "subject": "workplace exterior",
+        "brief": "workplace exterior, through glass, amber window"
+      },
+      {
+        "id": 123,
+        "subject": "customer's device",
+        "brief": "customer's device, low angle, soft side"
+      },
+      {
+        "id": 886,
+        "subject": "customer's surroundings",
+        "brief": "customer's surroundings, at counter height, warm practical"
+      },
+      {
+        "id": 994,
+        "subject": "physical consequence",
+        "brief": "physical consequence, detail, muted skylight"
+      },
+      {
+        "id": 18,
+        "subject": "workplace exterior",
+        "brief": "workplace exterior, eye level, soft tungsten"
+      },
+      {
+        "id": 170,
+        "subject": "customer's device",
+        "brief": "customer's device, over the shoulder, amber window"
+      },
+      {
+        "id": 821,
+        "subject": "customer's surroundings",
+        "brief": "customer's surroundings, low angle, early daylight"
+      },
+      {
+        "id": 920,
+        "subject": "physical consequence",
+        "brief": "physical consequence, low angle, amber window"
+      },
+      {
+        "id": 506,
+        "subject": "working terminal",
+        "brief": "working terminal, overhead, warm practical"
+      },
+      {
+        "id": 407,
+        "subject": "employee's hands",
+        "brief": "employee's hands, overhead, diffused daylight"
+      },
+      {
+        "id": 785,
+        "subject": "work surface",
+        "brief": "work surface, at counter height, late afternoon"
+      },
+      {
+        "id": 245,
+        "subject": "printed evidence",
+        "brief": "printed evidence, three quarter, late afternoon"
+      }
+    ],
+    "approved": false,
+    "portrait_first": true
   },
   "master_fps": 20,
-  "master_sha256": "20c59986972a4d1ee9905200252401d50a5766ba7a26233acab6df67b815e8be",
-  "day_label": "Day 48 (Slot4)",
-  "day_num": 48,
-  "slot": "Slot4",
-  "seq_index": 94,
+  "master_sha256": "578578bf123e9033a31a860cc3808e268a98bfefee5b1addd0e109b3da60c947",
+  "day_label": "Day 49 (Slot1)",
+  "day_num": 49,
+  "slot": "Slot1",
+  "seq_index": 95,
   "media_type": "video",
-  "video_format": "was_isometric_cloud",
-  "craft_format": "was_isometric_cloud",
-  "viral_format": "was_isometric_cloud",
+  "video_format": "agency_sizzle_fast",
+  "craft_format": "agency_sizzle_fast",
+  "viral_format": "agency_sizzle_fast",
   "engine_archetype": "isometric_systems_cinema",
-  "top100_id": 2094,
-  "diagram_type": "iso_db_cylinders",
+  "top100_id": 2095,
+  "diagram_type": "portfolio_3d_sweep",
   "content_pillar": "VIRAL_MECHANISM",
   "generation_mode": "OLVEN_SOFTWARE",
   "art_engine": "olven-18.0-isometric_systems_cinema",
-  "source_signal": "One payment. Why did the bakery make two cakes?",
+  "source_signal": "How do you ship a bug without breaking every order?",
   "source_url": "https://olventech.com",
-  "generated_at_utc": "2026-12-31T17:43:00Z",
-  "visual_archetype": "alabaster_brass",
-  "poster_layout": "alabaster_portfolio_triptych",
-  "reel_mode": "olven_18_0_isometric_systems_cinema_amber_mint",
-  "hn_top_signal": "Olven Technologies Studio",
-  "headline": "One payment. Why did the bakery make two cakes?",
-  "youtube_title": "One payment. Why did the bakery make two cakes?",
-  "tiktok_caption": "One birthday. One payment. So why did this bakery make two identical cakes? You might blame a shaky finger at checkout. But the customer only tapped once. #Software #Engineering #Tech #OlvenTech",
-  "linkedin_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day48_slot4/linkedin.png?v=d48_slot4_1798738980",
-  "facebook_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day48_slot4/facebook.png?v=d48_slot4_1798738980",
-  "instagram_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day48_slot4/instagram.png?v=d48_slot4_1798738980",
-  "instagram_media_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day48_slot4/reel_d48_slot4_1798738980.mp4",
-  "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day48_slot4/reel_d48_slot4_1798738980.mp4",
-  "x_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day48_slot4/x.png?v=d48_slot4_1798738980",
-  "threads_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day48_slot4/instagram.png?v=d48_slot4_1798738980",
-  "linkedin_caption": "One birthday. One payment. So why did this bakery make two identical cakes? You might blame a shaky finger at checkout. But the customer only tapped once. The second order came from a very polite piece of software. When the payment clears, the payment service sends the bakery a message. The bakery saves the order and fires off a reply. Got it. Keep the retries. Give each paid order a unique number. Have the kitchen system accept that number only once, even if two copies arrive together. Now the second message gets a friendly reply. The baker gets one ticket. And you get exactly one birthday cake. Unless, of course, you ordered two.",
-  "facebook_caption": "One birthday. One payment. So why did this bakery make two identical cakes? You might blame a shaky finger at checkout. But the customer only tapped once.",
-  "instagram_caption": "One birthday. One payment. So why did this bakery make two identical cakes? You might blame a shaky finger at checkout. But the customer only tapped once. Keep the retries. Give each paid order a unique number. Have the kitchen system accept that number only once, even if two copies arrive together.",
-  "x_caption": "One birthday. One payment. So why did this bakery make two identical cakes? You might blame a shaky finger at checkout. But the customer only tapped once.",
-  "threads_caption": "One birthday. One payment. So why did this bakery make two identical cakes? You might blame a shaky finger at checkout. But the customer only tapped once.",
-  "research_dossier": "# Olven Tech 14.0 \u2014 High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 48 (Slot4)`)\n\n- **Execution Timestamp (PKT):** `None`\n- **Generation Engine:** `OLVEN_SOFTWARE` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*\n- **Content Pillar:** `VIRAL_MECHANISM`\n- **Video Format:** `was_isometric_cloud` *(Opening world / archetype: `iso_db_cylinders`)*\n- **Billboard World:** `alabaster_brass` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*\n- **Episode:** `OLVEN STUDIO #48 (SLOT4)` \u2014 *One payment. Why did the bakery make two cakes?*\n- **Core Executive Takeaway:** *Keep the retries.*\n- **YouTube Title:** `One payment. Why did the bakery make two cakes?`\n- **Source Signal:** *One payment. Why did the bakery make two cakes?*\n- **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.\n\n---\n\n## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)\n- Drawn from original Olven Tech craft library.\n\n---\n\n## 2. Olven Tech 14.0 \u2014 $0-Forever High-Retention Shorts & Motion Standard\n1. **What-a-Story 11-Scene Motion Explainers (75%) \u00d7 Fast Agency Sizzle (25%):**\n   - Tight `24-30s` 1080\u00d71920 broadcast reels (`~2.0-2.7s` per visual cut) rotating 5 radically distinct opening thumbnails (`was_white_ai_agents`, `was_isometric_cloud`, `was_3d_telemetry_apm`, `was_orbital_architecture`, `agency_sizzle_fast`) so consecutive Shorts never look alike.\n2. **Curiosity-First Real Tech Hooks + 4-Beat Synced Audio:**\n   - 4 punchy ElevenLabs commercial VO beats with word-sync Shorts subtitles, scene-locked Mixkit morph/UI foley, restored `#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech` discovery metadata, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.\n3. **Zero-Fabrication Studio Craft:**\n   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated stats, zero cold brochure intros, zero clickbait, zero em-dashes."
+  "generated_at_utc": "2027-01-01T00:27:58Z",
+  "visual_archetype": "obsidian_brass",
+  "poster_layout": "obsidian_architecture_billboard",
+  "reel_mode": "olven_18_0_isometric_systems_cinema_rose_sky",
+  "hn_top_signal": "ChatGPT Desktop uploads local code with training and analytics off",
+  "headline": "How do you ship a bug without breaking every order?",
+  "youtube_title": "How do you ship a bug without breaking every order?",
+  "tiktok_caption": "Imagine finding a checkout bug on the busiest day of the year. The last thing you want is every customer testing your newest code at once. #Software #Engineering #Tech #OlvenTech",
+  "linkedin_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot1/linkedin.png?v=d49_slot1_1798763278",
+  "facebook_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot1/facebook.png?v=d49_slot1_1798763278",
+  "instagram_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot1/instagram.png?v=d49_slot1_1798763278",
+  "instagram_media_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot1/reel_d49_slot1_1798763278.mp4",
+  "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot1/reel_d49_slot1_1798763278.mp4",
+  "x_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot1/x.png?v=d49_slot1_1798763278",
+  "threads_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot1/instagram.png?v=d49_slot1_1798763278",
+  "linkedin_caption": "Imagine finding a checkout bug on the busiest day of the year. The last thing you want is every customer testing your newest code at once. Now you can route those shoppers back while the team fixes the bug. That's a canary release. The trick is measuring completed orders, because a broken checkout can still load perfectly.",
+  "facebook_caption": "Imagine finding a checkout bug on the busiest day of the year. The last thing you want is every customer testing your newest code at once.",
+  "instagram_caption": "Imagine finding a checkout bug on the busiest day of the year. Now you can route those shoppers back while the team fixes the bug.",
+  "x_caption": "Imagine finding a checkout bug on the busiest day of the year. The last thing you want is every customer testing your newest code at once.",
+  "threads_caption": "Imagine finding a checkout bug on the busiest day of the year. The old version keeps taking orders. On the new one, card payments start failing.",
+  "research_dossier": "# Olven Tech 14.0 \u2014 High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 49 (Slot1)`)\n\n- **Execution Timestamp (PKT):** `2027-01-01 05:14:06 PKT`\n- **Generation Engine:** `OLVEN_SOFTWARE` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*\n- **Content Pillar:** `VIRAL_MECHANISM`\n- **Video Format:** `agency_sizzle_fast` *(Opening world / archetype: `portfolio_3d_sweep`)*\n- **Billboard World:** `obsidian_brass` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*\n- **Episode:** `OLVEN STUDIO #49 (SLOT1)` \u2014 *How do you ship a bug without breaking every order?*\n- **Core Executive Takeaway:** *Now you can route those shoppers back while the team fixes the bug.*\n- **YouTube Title:** `How do you ship a bug without breaking every order?`\n- **Source Signal:** *How do you ship a bug without breaking every order?*\n- **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.\n\n---\n\n## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)\n- **[Hacker News] ChatGPT Desktop uploads local code with training and analytics off** (craft_score=89.0) \u2014 https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass\n- **[Hacker News] Researcher Used an iPhone Camera and AI to Reconstruct Sound from a Vinyl Record** (craft_score=70.5) \u2014 https://petapixel.com/2026/12/28/researcher-used-an-iphone-camera-and-ai-to-reconstruct-sound-from-a-vinyl-record/\n- **[Hacker News] \"Good Enough\" Local Inference on Mac** (craft_score=59.9) \u2014 https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/\n- **[Dev.to Cloud] OpenAI's researchers couldn't say what their own AI agents decided** (craft_score=57.3) \u2014 https://dev.to/ndcodes/openais-researchers-couldnt-say-what-their-own-ai-agents-decided-116g\n- **[Dev.to AI] Trying to Get Hired While AI Writes the Code?** (craft_score=56.6) \u2014 https://dev.to/codenewbie/trying-to-get-hired-while-ai-writes-the-code-2ad7\n- **[Dev.to AI] My AI agent said it cleared two queues. It never made the call.** (craft_score=56.6) \u2014 https://dev.to/aws-builders/my-ai-agent-said-it-cleared-two-queues-it-never-made-the-call-5bg\n- **[Dev.to Builder] Legacy Architecture vs. Modern Models: Modernizing the Core Before Ingesting the Cloud** (craft_score=55.2) \u2014 https://dev.to/debashish_ghosal/legacy-architecture-vs-modern-models-modernizing-the-core-before-ingesting-the-cloud-189m\n- **[Dev.to Builder] Stop Building Cloud Sync When Users Already Have Dropbox** (craft_score=54.0) \u2014 https://dev.to/tomerbendavid/stop-building-cloud-sync-when-users-already-have-dropbox-3k8b\n\n---\n\n## 2. Olven Tech 14.0 \u2014 $0-Forever High-Retention Shorts & Motion Standard\n1. **What-a-Story 11-Scene Motion Explainers (75%) \u00d7 Fast Agency Sizzle (25%):**\n   - Tight `24-30s` 1080\u00d71920 broadcast reels (`~2.0-2.7s` per visual cut) rotating 5 radically distinct opening thumbnails (`was_white_ai_agents`, `was_isometric_cloud`, `was_3d_telemetry_apm`, `was_orbital_architecture`, `agency_sizzle_fast`) so consecutive Shorts never look alike.\n2. **Curiosity-First Real Tech Hooks + 4-Beat Synced Audio:**\n   - 4 punchy ElevenLabs commercial VO beats with word-sync Shorts subtitles, scene-locked Mixkit morph/UI foley, restored `#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech` discovery metadata, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.\n3. **Zero-Fabrication Studio Craft:**\n   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated stats, zero cold brochure intros, zero clickbait, zero em-dashes."
 }

@@ -12,5 +12,52 @@
       "f58a524f2e3f9c66364465368044ac77b57acc1124855824902eecc0f28aa5cb",
       "d0e0aa41df3ba7d081056c79b8fe6cb475d73fb5541352aec644cedf686bf45f"
     ]
+  },
+  {
+    "topic": "release-without-outage",
+    "character": 21,
+    "visuals": [
+      247,
+      357,
+      471,
+      939,
+      501,
+      450,
+      717,
+      246,
+      21,
+      137,
+      824,
+      951,
+      60,
+      123,
+      886,
+      994,
+      18,
+      170,
+      821,
+      920,
+      506,
+      407,
+      785,
+      245
+    ],
+    "images": [
+      "75d5739a100efb003cfdf441cf82a1a1b166e43b366f060d256798327e678c44",
+      "6abdd6ade1ec3f1d91e8906ee2759641d75c2f507c0702a3ffbc8a070ed92ff5",
+      "b39da34c6a47eaa6c1a500f72494728932c07de52d87831e28a5b96dbcc207c0",
+      "6ed10a4d99e4ab9c787e465e614686250c9a724a9be7c81893c4676db3798542",
+      "bccb6fd762e7269064b6195404474517d8d9835aeee606a9e1ee8e370e4ab9e2",
+      "46346ed09c725e7c240ff85a225bc5dadffc94119fc77801a3d83c390ee70345",
+      "34bf845f28e5b2677baffda9da0a5d9d4225a576533a810f05484e62df5ab6e3",
+      "b33b65ddb07a33969c591739938c8013862c16bca58c3e342badd68cda384dcb",
+      "ec6c4e101dba49acd2d13d6283ab729ee5701e7187f04225dc8caf9bdd99b4f6",
+      "93276a2549b982b1c48f853f9df5f5a08496ebacd90e3a1b83d720317ae6b203",
+      "17ff3c4ae5fe8b246a6a2a5c71b6e30c0817bb0adb6e91a7d4e13340ab3af677",
+      "8b3e20f9fea2a160d80afc8f6a96ce316c10fe93dea0601bf87492469b1b5dc3",
+      "962e8ad084bbb5af920591c2e689a48ad2d1f2023d29074df8ece7f9b3c18d4e",
+      "98133a28ef6856c5d4a9afa212b023aced8d839e42459d7e36dedd18e9c997f2",
+      "cd5ef1090a1802c99623ee2c406c1a8596bb4dcf3d697e867dca234bf833c02a"
+    ]
   }
 ]

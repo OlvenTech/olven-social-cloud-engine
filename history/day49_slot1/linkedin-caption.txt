@@ -1,0 +1,1 @@
+Imagine finding a checkout bug on the busiest day of the year. The last thing you want is every customer testing your newest code at once. Now you can route those shoppers back while the team fixes the bug. That's a canary release. The trick is measuring completed orders, because a broken checkout can still load perfectly.
