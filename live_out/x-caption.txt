@@ -1,1 +1,1 @@
-Imagine finding a checkout bug on the busiest day of the year. The last thing you want is every customer testing your newest code at once.
+An inspector finishes a report in a basement. Upstairs, it's gone. The app needed a connection to save, and nobody had tested it underground.

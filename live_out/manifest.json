@@ -1,169 +1,169 @@
 {
   "direction": {
-    "topic": "release-without-outage",
-    "character": 21,
+    "topic": "offline-draft-sync",
+    "character": 54,
     "shots": [
       {
-        "id": 247,
+        "id": 248,
         "subject": "printed evidence",
-        "brief": "printed evidence, three quarter, diffused daylight"
+        "brief": "printed evidence, three quarter, soft tungsten"
       },
       {
-        "id": 357,
+        "id": 385,
         "subject": "physical product",
-        "brief": "physical product, tight crop, diffused daylight"
+        "brief": "physical product, at counter height, late afternoon"
       },
       {
-        "id": 471,
+        "id": 423,
         "subject": "employee's hands",
-        "brief": "employee's hands, over the shoulder, early daylight"
+        "brief": "employee's hands, low angle, soft side"
       },
       {
-        "id": 939,
+        "id": 910,
         "subject": "physical consequence",
-        "brief": "physical consequence, side profile, golden rim"
+        "brief": "physical consequence, eye level, amber window"
       },
       {
-        "id": 501,
+        "id": 186,
+        "subject": "customer's device",
+        "brief": "customer's device, at counter height, warm practical"
+      },
+      {
+        "id": 665,
+        "subject": "network hardware",
+        "brief": "network hardware, through glass, late afternoon"
+      },
+      {
+        "id": 508,
         "subject": "working terminal",
-        "brief": "working terminal, overhead, early daylight"
+        "brief": "working terminal, overhead, soft tungsten"
       },
       {
-        "id": 450,
-        "subject": "employee's hands",
-        "brief": "employee's hands, tight crop, amber window"
-      },
-      {
-        "id": 717,
-        "subject": "work surface",
-        "brief": "work surface, eye level, diffused daylight"
-      },
-      {
-        "id": 246,
-        "subject": "printed evidence",
-        "brief": "printed evidence, three quarter, warm practical"
-      },
-      {
-        "id": 21,
-        "subject": "workplace exterior",
-        "brief": "workplace exterior, low angle, early daylight"
-      },
-      {
-        "id": 137,
-        "subject": "customer's device",
-        "brief": "customer's device, side profile, diffused daylight"
-      },
-      {
-        "id": 824,
+        "id": 836,
         "subject": "customer's surroundings",
-        "brief": "customer's surroundings, low angle, muted skylight"
+        "brief": "customer's surroundings, side profile, warm practical"
       },
       {
-        "id": 951,
-        "subject": "physical consequence",
-        "brief": "physical consequence, tight crop, early daylight"
-      },
-      {
-        "id": 60,
-        "subject": "workplace exterior",
-        "brief": "workplace exterior, through glass, amber window"
-      },
-      {
-        "id": 123,
-        "subject": "customer's device",
-        "brief": "customer's device, low angle, soft side"
-      },
-      {
-        "id": 886,
-        "subject": "customer's surroundings",
-        "brief": "customer's surroundings, at counter height, warm practical"
-      },
-      {
-        "id": 994,
-        "subject": "physical consequence",
-        "brief": "physical consequence, detail, muted skylight"
-      },
-      {
-        "id": 18,
-        "subject": "workplace exterior",
-        "brief": "workplace exterior, eye level, soft tungsten"
-      },
-      {
-        "id": 170,
-        "subject": "customer's device",
-        "brief": "customer's device, over the shoulder, amber window"
-      },
-      {
-        "id": 821,
-        "subject": "customer's surroundings",
-        "brief": "customer's surroundings, low angle, early daylight"
-      },
-      {
-        "id": 920,
-        "subject": "physical consequence",
-        "brief": "physical consequence, low angle, amber window"
-      },
-      {
-        "id": 506,
+        "id": 552,
         "subject": "working terminal",
-        "brief": "working terminal, overhead, warm practical"
+        "brief": "working terminal, tight crop, copper reflections"
       },
       {
-        "id": 407,
+        "id": 462,
         "subject": "employee's hands",
-        "brief": "employee's hands, overhead, diffused daylight"
+        "brief": "employee's hands, through glass, copper reflections"
       },
       {
-        "id": 785,
+        "id": 780,
         "subject": "work surface",
-        "brief": "work surface, at counter height, late afternoon"
+        "brief": "work surface, at counter height, amber window"
       },
       {
-        "id": 245,
+        "id": 270,
         "subject": "printed evidence",
-        "brief": "printed evidence, three quarter, late afternoon"
+        "brief": "printed evidence, over the shoulder, amber window"
+      },
+      {
+        "id": 585,
+        "subject": "working terminal",
+        "brief": "working terminal, at counter height, late afternoon"
+      },
+      {
+        "id": 405,
+        "subject": "employee's hands",
+        "brief": "employee's hands, overhead, late afternoon"
+      },
+      {
+        "id": 738,
+        "subject": "work surface",
+        "brief": "work surface, side profile, soft tungsten"
+      },
+      {
+        "id": 294,
+        "subject": "printed evidence",
+        "brief": "printed evidence, detail, muted skylight"
+      },
+      {
+        "id": 153,
+        "subject": "customer's device",
+        "brief": "customer's device, tight crop, soft side"
+      },
+      {
+        "id": 627,
+        "subject": "network hardware",
+        "brief": "network hardware, low angle, diffused daylight"
+      },
+      {
+        "id": 553,
+        "subject": "working terminal",
+        "brief": "working terminal, tight crop, soft side"
+      },
+      {
+        "id": 879,
+        "subject": "customer's surroundings",
+        "brief": "customer's surroundings, over the shoulder, golden rim"
+      },
+      {
+        "id": 253,
+        "subject": "printed evidence",
+        "brief": "printed evidence, tight crop, soft side"
+      },
+      {
+        "id": 304,
+        "subject": "physical product",
+        "brief": "physical product, overhead, muted skylight"
+      },
+      {
+        "id": 451,
+        "subject": "employee's hands",
+        "brief": "employee's hands, tight crop, early daylight"
+      },
+      {
+        "id": 949,
+        "subject": "physical consequence",
+        "brief": "physical consequence, three quarter, golden rim"
       }
     ],
     "approved": false,
-    "portrait_first": true
+    "portrait_first": false
   },
   "master_fps": 20,
-  "master_sha256": "578578bf123e9033a31a860cc3808e268a98bfefee5b1addd0e109b3da60c947",
-  "day_label": "Day 49 (Slot1)",
+  "master_sha256": "8c1f24cb8f1a8d8e9f637df4fc940b4951b4fab8d49e28f163cb4cb959fa9f3a",
+  "day_label": "Day 49 (Slot2)",
   "day_num": 49,
-  "slot": "Slot1",
-  "seq_index": 95,
+  "slot": "Slot2",
+  "seq_index": 96,
   "media_type": "video",
-  "video_format": "agency_sizzle_fast",
-  "craft_format": "agency_sizzle_fast",
-  "viral_format": "agency_sizzle_fast",
+  "video_format": "was_white_ai_agents",
+  "craft_format": "was_white_ai_agents",
+  "viral_format": "was_white_ai_agents",
   "engine_archetype": "isometric_systems_cinema",
-  "top100_id": 2095,
-  "diagram_type": "portfolio_3d_sweep",
+  "top100_id": 2096,
+  "diagram_type": "white_hub_snap",
   "content_pillar": "VIRAL_MECHANISM",
   "generation_mode": "OLVEN_SOFTWARE",
   "art_engine": "olven-18.0-isometric_systems_cinema",
-  "source_signal": "How do you ship a bug without breaking every order?",
+  "source_signal": "Why your app forgot twenty minutes of work",
   "source_url": "https://olventech.com",
-  "generated_at_utc": "2027-01-01T00:27:58Z",
-  "visual_archetype": "obsidian_brass",
-  "poster_layout": "obsidian_architecture_billboard",
-  "reel_mode": "olven_18_0_isometric_systems_cinema_rose_sky",
+  "generated_at_utc": "2027-01-01T08:15:49Z",
+  "visual_archetype": "alabaster_emerald",
+  "poster_layout": "alabaster_portfolio_triptych",
+  "reel_mode": "olven_18_0_isometric_systems_cinema_crimson_emerald",
   "hn_top_signal": "ChatGPT Desktop uploads local code with training and analytics off",
-  "headline": "How do you ship a bug without breaking every order?",
-  "youtube_title": "How do you ship a bug without breaking every order?",
-  "tiktok_caption": "Imagine finding a checkout bug on the busiest day of the year. The last thing you want is every customer testing your newest code at once. #Software #Engineering #Tech #OlvenTech",
-  "linkedin_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot1/linkedin.png?v=d49_slot1_1798763278",
-  "facebook_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot1/facebook.png?v=d49_slot1_1798763278",
-  "instagram_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot1/instagram.png?v=d49_slot1_1798763278",
-  "instagram_media_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot1/reel_d49_slot1_1798763278.mp4",
-  "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot1/reel_d49_slot1_1798763278.mp4",
-  "x_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot1/x.png?v=d49_slot1_1798763278",
-  "threads_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot1/instagram.png?v=d49_slot1_1798763278",
-  "linkedin_caption": "Imagine finding a checkout bug on the busiest day of the year. The last thing you want is every customer testing your newest code at once. Now you can route those shoppers back while the team fixes the bug. That's a canary release. The trick is measuring completed orders, because a broken checkout can still load perfectly.",
-  "facebook_caption": "Imagine finding a checkout bug on the busiest day of the year. The last thing you want is every customer testing your newest code at once.",
-  "instagram_caption": "Imagine finding a checkout bug on the busiest day of the year. Now you can route those shoppers back while the team fixes the bug.",
-  "x_caption": "Imagine finding a checkout bug on the busiest day of the year. The last thing you want is every customer testing your newest code at once.",
-  "threads_caption": "Imagine finding a checkout bug on the busiest day of the year. The old version keeps taking orders. On the new one, card payments start failing.",
-  "research_dossier": "# Olven Tech 14.0 \u2014 High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 49 (Slot1)`)\n\n- **Execution Timestamp (PKT):** `2027-01-01 05:14:06 PKT`\n- **Generation Engine:** `OLVEN_SOFTWARE` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*\n- **Content Pillar:** `VIRAL_MECHANISM`\n- **Video Format:** `agency_sizzle_fast` *(Opening world / archetype: `portfolio_3d_sweep`)*\n- **Billboard World:** `obsidian_brass` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*\n- **Episode:** `OLVEN STUDIO #49 (SLOT1)` \u2014 *How do you ship a bug without breaking every order?*\n- **Core Executive Takeaway:** *Now you can route those shoppers back while the team fixes the bug.*\n- **YouTube Title:** `How do you ship a bug without breaking every order?`\n- **Source Signal:** *How do you ship a bug without breaking every order?*\n- **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.\n\n---\n\n## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)\n- **[Hacker News] ChatGPT Desktop uploads local code with training and analytics off** (craft_score=89.0) \u2014 https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass\n- **[Hacker News] Researcher Used an iPhone Camera and AI to Reconstruct Sound from a Vinyl Record** (craft_score=70.5) \u2014 https://petapixel.com/2026/12/28/researcher-used-an-iphone-camera-and-ai-to-reconstruct-sound-from-a-vinyl-record/\n- **[Hacker News] \"Good Enough\" Local Inference on Mac** (craft_score=59.9) \u2014 https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/\n- **[Dev.to Cloud] OpenAI's researchers couldn't say what their own AI agents decided** (craft_score=57.3) \u2014 https://dev.to/ndcodes/openais-researchers-couldnt-say-what-their-own-ai-agents-decided-116g\n- **[Dev.to AI] Trying to Get Hired While AI Writes the Code?** (craft_score=56.6) \u2014 https://dev.to/codenewbie/trying-to-get-hired-while-ai-writes-the-code-2ad7\n- **[Dev.to AI] My AI agent said it cleared two queues. It never made the call.** (craft_score=56.6) \u2014 https://dev.to/aws-builders/my-ai-agent-said-it-cleared-two-queues-it-never-made-the-call-5bg\n- **[Dev.to Builder] Legacy Architecture vs. Modern Models: Modernizing the Core Before Ingesting the Cloud** (craft_score=55.2) \u2014 https://dev.to/debashish_ghosal/legacy-architecture-vs-modern-models-modernizing-the-core-before-ingesting-the-cloud-189m\n- **[Dev.to Builder] Stop Building Cloud Sync When Users Already Have Dropbox** (craft_score=54.0) \u2014 https://dev.to/tomerbendavid/stop-building-cloud-sync-when-users-already-have-dropbox-3k8b\n\n---\n\n## 2. Olven Tech 14.0 \u2014 $0-Forever High-Retention Shorts & Motion Standard\n1. **What-a-Story 11-Scene Motion Explainers (75%) \u00d7 Fast Agency Sizzle (25%):**\n   - Tight `24-30s` 1080\u00d71920 broadcast reels (`~2.0-2.7s` per visual cut) rotating 5 radically distinct opening thumbnails (`was_white_ai_agents`, `was_isometric_cloud`, `was_3d_telemetry_apm`, `was_orbital_architecture`, `agency_sizzle_fast`) so consecutive Shorts never look alike.\n2. **Curiosity-First Real Tech Hooks + 4-Beat Synced Audio:**\n   - 4 punchy ElevenLabs commercial VO beats with word-sync Shorts subtitles, scene-locked Mixkit morph/UI foley, restored `#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech` discovery metadata, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.\n3. **Zero-Fabrication Studio Craft:**\n   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated stats, zero cold brochure intros, zero clickbait, zero em-dashes."
+  "headline": "Why your app forgot twenty minutes of work",
+  "youtube_title": "Why your app forgot twenty minutes of work",
+  "tiktok_caption": "An inspector finishes a report in a basement. Upstairs, it's gone. The app needed a connection to save, and nobody had tested it underground. #Software #Engineering #Tech #OlvenTech",
+  "linkedin_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot2/linkedin.png?v=d49_slot2_1798791349",
+  "facebook_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot2/facebook.png?v=d49_slot2_1798791349",
+  "instagram_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot2/instagram.png?v=d49_slot2_1798791349",
+  "instagram_media_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot2/reel_d49_slot2_1798791349.mp4",
+  "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot2/reel_d49_slot2_1798791349.mp4",
+  "x_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot2/x.png?v=d49_slot2_1798791349",
+  "threads_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot2/instagram.png?v=d49_slot2_1798791349",
+  "linkedin_caption": "An inspector finishes a report in a basement. Upstairs, it's gone. The app needed a connection to save, and nobody had tested it underground. When the connection comes back, compare the version you started with against the server's copy. If both changed, keep both drafts and ask which edits to merge. That's the part a save icon can't promise.",
+  "facebook_caption": "An inspector finishes a report in a basement. Upstairs, it's gone. The app needed a connection to save, and nobody had tested it underground.",
+  "instagram_caption": "An inspector finishes a report in a basement. Upstairs, it's gone. When the connection comes back, compare the version you started with against the server's copy.",
+  "x_caption": "An inspector finishes a report in a basement. Upstairs, it's gone. The app needed a connection to save, and nobody had tested it underground.",
+  "threads_caption": "An inspector finishes a report in a basement. Upstairs, it's gone. But what if someone in the office changed the same report while you were offline?",
+  "research_dossier": "# Olven Tech 14.0 \u2014 High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 49 (Slot2)`)\n\n- **Execution Timestamp (PKT):** `2027-01-01 13:02:56 PKT`\n- **Generation Engine:** `OLVEN_SOFTWARE` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*\n- **Content Pillar:** `VIRAL_MECHANISM`\n- **Video Format:** `was_white_ai_agents` *(Opening world / archetype: `white_hub_snap`)*\n- **Billboard World:** `alabaster_emerald` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*\n- **Episode:** `OLVEN STUDIO #49 (SLOT2)` \u2014 *Why your app forgot twenty minutes of work*\n- **Core Executive Takeaway:** *When the connection comes back, compare the version you started with against the server's copy.*\n- **YouTube Title:** `Why your app forgot twenty minutes of work`\n- **Source Signal:** *Why your app forgot twenty minutes of work*\n- **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.\n\n---\n\n## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)\n- **[Hacker News] ChatGPT Desktop uploads local code with training and analytics off** (craft_score=89.0) \u2014 https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass\n- **[Dev.to Web] Ultimate: the best web framework for AI coding agents** (craft_score=71.2) \u2014 https://dev.to/sebyx07/ultimate-the-best-web-framework-for-ai-coding-agents-10gd\n- **[Dev.to Systems] An Open-Source Rust GPU Driver in Early Alpha Runs Gemma 4 Within 5% of NVIDIA's** (craft_score=65.0) \u2014 https://dev.to/gde/an-open-source-rust-gpu-driver-in-early-alpha-runs-gemma-4-within-5-of-nvidias-2e74\n- **[Dev.to Systems] A Rust GPU Driver Against NVIDIA's Own: Gemma 4 on an RTX 3050, Side by Side** (craft_score=64.9) \u2014 https://dev.to/gde/a-rust-gpu-driver-against-nvidias-own-gemma-4-on-an-rtx-3050-side-by-side-57lj\n- **[Dev.to Systems] Build a Rust GPU Driver and Serve Gemma 4 on an RTX 3050, Step by Step** (craft_score=64.5) \u2014 https://dev.to/gde/build-a-rust-gpu-driver-and-serve-gemma-4-on-an-rtx-3050-step-by-step-3nbh\n- **[Hacker News] \"Good Enough\" Local Inference on Mac** (craft_score=61.2) \u2014 https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/\n- **[Dev.to Cloud] OpenAI's researchers couldn't say what their own AI agents decided** (craft_score=57.3) \u2014 https://dev.to/ndcodes/openais-researchers-couldnt-say-what-their-own-ai-agents-decided-116g\n- **[Hacker News] Honest errors or fraud? AI audits of scientific papers raise host of questions** (craft_score=57.2) \u2014 https://www.science.org/content/article/honest-errors-or-fraud-ai-audits-scientific-papers-raise-host-questions\n\n---\n\n## 2. Olven Tech 14.0 \u2014 $0-Forever High-Retention Shorts & Motion Standard\n1. **What-a-Story 11-Scene Motion Explainers (75%) \u00d7 Fast Agency Sizzle (25%):**\n   - Tight `24-30s` 1080\u00d71920 broadcast reels (`~2.0-2.7s` per visual cut) rotating 5 radically distinct opening thumbnails (`was_white_ai_agents`, `was_isometric_cloud`, `was_3d_telemetry_apm`, `was_orbital_architecture`, `agency_sizzle_fast`) so consecutive Shorts never look alike.\n2. **Curiosity-First Real Tech Hooks + 4-Beat Synced Audio:**\n   - 4 punchy ElevenLabs commercial VO beats with word-sync Shorts subtitles, scene-locked Mixkit morph/UI foley, restored `#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech` discovery metadata, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.\n3. **Zero-Fabrication Studio Craft:**\n   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated stats, zero cold brochure intros, zero clickbait, zero em-dashes."
 }

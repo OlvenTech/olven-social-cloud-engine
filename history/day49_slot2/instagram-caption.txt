@@ -1,0 +1,1 @@
+An inspector finishes a report in a basement. Upstairs, it's gone. When the connection comes back, compare the version you started with against the server's copy.
