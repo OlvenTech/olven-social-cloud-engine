@@ -207,7 +207,10 @@ poster (two short phrases, <=22 chars each), beats (six strings, 20-34 words eac
 Use receipt or ledger for records, split for two percentages such as 95% and 5%,
 trace for a request [trace,heading,event,sender,receiver,outcome,status].
 Headings and app names <=24 chars, labels <=16, values <=12. Use at least two
-kinds. Make the UI show real example data that complements the speech. No markdown."""
+kinds. Each frame stays on its matching spoken beat. Name the specific object or
+transaction in that beat in the frame. Put the first spoken state on the left,
+the later result on the right. Match every amount, unit, status and name in
+the speech exactly. Never illustrate a different scenario. No markdown."""
 
 # Keep the short studio scripts intact for the standalone checkout film.
 EXTENSIONS = {

@@ -1,3 +1,5 @@
+from pathlib import Path
+import tempfile
 import csv
 import json
 from copy import deepcopy
@@ -44,6 +46,8 @@ class ResearchSeries(unittest.TestCase):
             validate_story(bad)
 
     def test_live_provider_gets_service_and_invalid_copy_falls_back(self):
+        root = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch("lint_human_quality.BASE_DIR", Path(root)))
         memory = {"entries": [{"topic_slug": CHECKOUT["slug"]}]}
         with patch.object(studio, "load_topic_memory", return_value=memory), \
              patch.object(studio, "_detect_llm_provider", return_value=("gemini", "test")), \

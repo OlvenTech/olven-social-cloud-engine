@@ -48,6 +48,14 @@ def plan(spec,path=HISTORY):
         raise ValueError("Episode already staged")
     if slug==APPROVED:
         return dict(topic=slug,character="chef208",shots=[],approved=True)
+    if spec.get("render_style") == "story":
+        from cinema_story import CUTS
+        rows = CUTS.get(slug, [])
+        names = [item.split("@")[0] for row in rows for item in row.split()]
+        cast = next((name for name in names if name in {"hero","game","restore"}), None)
+        shots = [dict(id=f"{slug}/{i}",subject=frame[2],brief=frame[1])
+                 for i,frame in enumerate(spec["product_frames"])]
+        return dict(topic=slug,character=cast,shots=shots,approved=False)
     def rank(key):
         return hashlib.sha256(f"{slug}/{key}".encode()).digest()
     available=set(range(100))-{row["character"] for row in past}
@@ -77,6 +85,6 @@ def record(spec,path=HISTORY):
     if d!=plan(spec,path):
         raise ValueError("Stale visual selection")
     rows=history(path)
-    rows.append(dict(topic=d["topic"],character=d["character"],
+    rows.append(dict(topic=d["topic"],character=d["character"],cuts=spec.get("film_cuts",[]),
                      visuals=[s["id"] for s in d["shots"]],images=spec.get("film_hashes",[])))
     path.write_text(json.dumps(rows,indent=2)+"\n")

@@ -21,8 +21,9 @@ def select_episode(day, slot, index):
     used.update(row.get('topic_slug') for row in memory.get('entries',[]))
     if APPROVED not in used:
         return product_spec(approved_story(),memory,index,day,slot), {}
+    from cinema_story import CUTS
     for story in ORIGINALS:
-        if story['slug'] not in used and (FILM/story['slug']).is_dir():
+        if story["slug"] not in used and story["slug"] in CUTS:
             return product_spec(story,memory,index,day,slot), {}
     return build_spec_for_day(day,seq_index=index,slot=slot,media_type='video')
 
@@ -69,35 +70,18 @@ def render(spec,master,delivery,*,ledger=HISTORY):
             timing=json.loads((OPENING/'timing.json').read_text())
             timing.update(approved=True,frames=1331,duration=66.55,outro_start=63.55)
         else:
-            from cinema_art import prepare, pick_cutaways
-            library=prepare(spec,folder)
+            from cinema_story import storyboard
             build_audio_and_timings(spec,audio,meta)
             timing=json.loads(meta.read_text())
             if not timing['has_vo'] or not timing['exact_word_ts']:
                 raise ValueError("A timed narration is required")
             frames=round(timing['duration']*20)
             timing.update(approved=False,frames=frames,duration=frames/20,outro_start=(frames-60)/20)
-            timing['timeline']=timeline(timing,d['portrait_first'])
-            if library:
-                timing.update(library=d,examples=spec['product_frames'],extras=pick_cutaways(spec,folder))
-                for shot in timing['timeline'][:-1]:
-                    if shot[1] in (2,3):
-                        shot[2]+=12*(shot[1]-2)
-                        shot[1]=2
-                if d['character'] is not None:
-                    opening=timing['timeline'][0]
-                    length=timing['timeline'][1][0]
-                    if length>=1.8:
-                        opening[0]=1.0
-                        timing['timeline'].insert(0,[0,0,d['character']%25,1,1])
-                    else:
-                        timing['timeline'].insert(1,[length,0,d['character']%25,1,1])
-                        timing['timeline'][2][0]=length+.8
-                        if timing['timeline'][2][0]>=timing['timeline'][3][0]:
-                            timing['timeline'].pop(2)
+            storyboard(spec,timing,folder)
+            spec["film_cuts"]=timing["timeline"][:-1]
         meta.write_text(json.dumps(timing))
         hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.glob('*.png')
-                if not timing.get('library') or p.stem.startswith('insert') or p.stem in ('turn','compare','blink','offer')]
+                if p.stem not in ('paper','desk')]
         used={h for row in history(ledger) for h in row.get('images',[])}
         if len(set(hashes))!=len(hashes) or used.intersection(hashes):
             raise ValueError("Repeated artwork")

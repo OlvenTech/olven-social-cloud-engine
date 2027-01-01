@@ -144,6 +144,7 @@ def main():
 
     from live_content_generator import generate_bespoke_editorial_art
     from cinema_catalog import plan, record
+    spec["render_style"] = "story"
     spec["direction"] = plan(spec)
     generate_bespoke_editorial_art(spec, wave_dir)
 
@@ -240,6 +241,7 @@ def main():
     import hashlib
     manifest = {
         "direction": spec["direction"],
+        "film_cuts": spec.get("film_cuts", []),
         "master_fps": 20,
         "master_sha256": hashlib.sha256(master.read_bytes()).hexdigest(),
         "day_label": day_label,

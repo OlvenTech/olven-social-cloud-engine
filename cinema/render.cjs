@@ -16,7 +16,7 @@ if(timing.frames<900 || timing.frames>1800 || !timing.has_vo ||
  await page.route('**/*',route=>{
    const file=new URL(route.request().url()).pathname.slice(1)
    if(!/^(clips\/)?[a-zA-Z0-9_.-]+$/.test(file))return route.abort()
-   const root=['index.html','film.js'].includes(file)?__dirname:
+   const root=['index.html','film.js','scene.js'].includes(file)?__dirname:
      file.startsWith('logo_')||file.endsWith('woff2')?path.join(__dirname,'../assets'):dir
    return route.fulfill({path:path.join(root,file)})
  })
@@ -34,7 +34,7 @@ if(timing.frames<900 || timing.frames>1800 || !timing.has_vo ||
  await page.waitForFunction(()=>!!window.paint)
  const capture=async i=>Buffer.from(await page.evaluate(i=>window.paint(i),i),'base64')
  const ff=spawn('ffmpeg',['-v','error','-y','-f','image2pipe','-framerate','20','-vcodec','mjpeg','-i','pipe:0',
-   '-i','mix.wav','-map','0:v','-map','1:a','-c:v','libx264','-crf','16','-pix_fmt','yuv420p',
+   '-i','mix.wav','-map','0:v','-map','1:a','-c:v','libx264','-crf',timing.plates?'18':'16','-pix_fmt','yuv420p',
    '-preset','veryfast','-g','24','-keyint_min','24','-sc_threshold','0','-bf','0',
    '-c:a','aac','-b:a','224k','-movflags','+faststart',master],{stdio:['pipe','inherit','inherit']})
  const done=once(ff,'close')
