@@ -1,0 +1,1 @@
+Your backup ran every night. Then a disk failed, and nobody could open the files. The backup software had copied everything it was told to copy.

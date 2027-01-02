@@ -1,0 +1,1 @@
+Your backup ran every night. Then a disk failed, and nobody could open the files. Restore into an isolated environment and have someone complete a normal task.

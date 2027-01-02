@@ -1,5 +1,0 @@
-In this illustrative tabletop simulation, a model train stops after three sharp clicks. At one wheel turn per second, a single bearing notch looks like random track noise.
-
-When we raise speed to two turns per second, those clicks double in exact step with wheel rotation. Track bumps stay scattered, while the chipped bearing locks to the clock.
-
-Now double the wheel diameter at the same forward speed. Would those clicks speed up or slow down?

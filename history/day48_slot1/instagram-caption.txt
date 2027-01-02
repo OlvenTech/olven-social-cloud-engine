@@ -1,1 +1,0 @@
-A simulated train stops after three sharp clicks. Raising wheel speed to two turns per second doubles the spikes in lockstep with one damaged bearing. Double the wheel diameter next. Do the clicks speed up or slow down?

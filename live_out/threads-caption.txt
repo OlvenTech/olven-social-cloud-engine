@@ -1,1 +1,1 @@
-Ever made it through a door in a game, then snapped right back outside? Sometimes the server knows something you don't. Another player already closed that door.
+Your backup ran every night. Then a disk failed, and nobody could open the files. Checking the backup log again would never have exposed that missing dependency.

@@ -1,37 +1,37 @@
 {
   "direction": {
-    "topic": "online-game-prediction",
-    "character": "game",
+    "topic": "backup-restore-test",
+    "character": "restore",
     "shots": [
       {
-        "id": "online-game-prediction/0",
-        "subject": "Match replay",
-        "brief": "Back outside"
+        "id": "backup-restore-test/0",
+        "subject": "Nightly job",
+        "brief": "Can you recover?"
       },
       {
-        "id": "online-game-prediction/1",
-        "subject": "Movement",
-        "brief": "Round trip"
+        "id": "backup-restore-test/1",
+        "subject": "Backup report",
+        "brief": "Files copied"
       },
       {
-        "id": "online-game-prediction/2",
-        "subject": "Local movement",
-        "brief": "Predict first"
+        "id": "backup-restore-test/2",
+        "subject": "Restore set",
+        "brief": "Missing file"
       },
       {
-        "id": "online-game-prediction/3",
-        "subject": "World state",
-        "brief": "Same doorway"
+        "id": "backup-restore-test/3",
+        "subject": "Backup log",
+        "brief": "A blind spot"
       },
       {
-        "id": "online-game-prediction/4",
-        "subject": "Correction",
-        "brief": "Replay inputs"
+        "id": "backup-restore-test/4",
+        "subject": "Test environment",
+        "brief": "Recovery drill"
       },
       {
-        "id": "online-game-prediction/5",
-        "subject": "Multiplayer",
-        "brief": "The tradeoff"
+        "id": "backup-restore-test/5",
+        "subject": "Invoice archive",
+        "brief": "Real proof"
       }
     ],
     "approved": false
@@ -39,117 +39,107 @@
   "film_cuts": [
     [
       0.0,
-      "door",
+      "drive",
       0
     ],
     [
-      2.1,
-      "game",
+      3.85,
+      "restore",
       0
     ],
     [
-      6.95,
-      "desk",
+      8.1,
+      "queue",
       0
     ],
     [
-      9.45,
-      "server",
+      10.2,
+      "paper",
       1
     ],
     [
-      14.2,
-      "controller",
-      1
-    ],
-    [
-      16.9,
+      14.9,
       "desk",
       1
     ],
     [
-      19.7,
+      20.6,
       "desk",
       2
     ],
     [
-      25.15,
+      25.35,
       "paper",
       2
     ],
     [
-      29.55,
-      "desk",
-      3
-    ],
-    [
-      33.25,
-      "shut",
-      3
-    ],
-    [
-      35.2,
+      31.3,
       "paper",
       3
     ],
     [
-      39.1,
+      37.6,
+      "luggage",
+      3
+    ],
+    [
+      40.85,
       "desk",
       4
     ],
     [
-      43.35,
-      "paper",
+      49.4,
+      "printer",
       4
     ],
     [
-      50.05,
+      51.4,
       "paper",
       5
     ],
     [
-      54.0,
+      56.9,
       "desk",
       5
     ]
   ],
   "master_fps": 20,
-  "master_sha256": "160d244cb00c92c4e528f0fb374a1f643bbb5dffbaea79feb15d0608642c4c0d",
-  "day_label": "Day 49 (Slot4)",
-  "day_num": 49,
-  "slot": "Slot4",
-  "seq_index": 98,
+  "master_sha256": "8cb9dc33f7db5f9fc7d8e8f838e79874552d626eadf28e0d323eda503dd5c6c3",
+  "day_label": "Day 50 (Slot1)",
+  "day_num": 50,
+  "slot": "Slot1",
+  "seq_index": 99,
   "media_type": "video",
-  "video_format": "was_3d_telemetry_apm",
-  "craft_format": "was_3d_telemetry_apm",
-  "viral_format": "was_3d_telemetry_apm",
+  "video_format": "agency_sizzle_fast",
+  "craft_format": "agency_sizzle_fast",
+  "viral_format": "agency_sizzle_fast",
   "engine_archetype": "isometric_systems_cinema",
-  "top100_id": 2098,
-  "diagram_type": "tilted_3d_dashboard",
+  "top100_id": 2099,
+  "diagram_type": "portfolio_3d_sweep",
   "content_pillar": "VIRAL_MECHANISM",
   "generation_mode": "OLVEN_SOFTWARE",
   "art_engine": "olven-18.0-isometric_systems_cinema",
-  "source_signal": "Why your game pulls you back through a doorway",
+  "source_signal": "Your backup passed. Can you actually recover?",
   "source_url": "https://olventech.com",
-  "generated_at_utc": "2027-01-01T20:53:32Z",
-  "visual_archetype": "alabaster_brass",
-  "poster_layout": "alabaster_portfolio_triptych",
-  "reel_mode": "olven_18_0_isometric_systems_cinema_amber_mint",
+  "generated_at_utc": "2027-01-02T07:42:11Z",
+  "visual_archetype": "obsidian_brass",
+  "poster_layout": "obsidian_architecture_billboard",
+  "reel_mode": "olven_18_0_isometric_systems_cinema_rose_sky",
   "hn_top_signal": "Olven Technologies Studio",
-  "headline": "Why your game pulls you back through a doorway",
-  "youtube_title": "Why your game pulls you back through a doorway",
-  "tiktok_caption": "Ever made it through a door in a game, then snapped right back outside? Waiting for the server before every step would make your controls feel sluggish. #Software #Engineering #Tech #OlvenTech",
-  "linkedin_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot4/linkedin.png?v=d49_slot4_1798836812",
-  "facebook_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot4/facebook.png?v=d49_slot4_1798836812",
-  "instagram_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot4/instagram.png?v=d49_slot4_1798836812",
-  "instagram_media_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot4/reel_d49_slot4_1798836812.mp4",
-  "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day49_slot4/reel_d49_slot4_1798836812.mp4",
-  "x_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot4/x.png?v=d49_slot4_1798836812",
-  "threads_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day49_slot4/instagram.png?v=d49_slot4_1798836812",
-  "linkedin_caption": "Ever made it through a door in a game, then snapped right back outside? Waiting for the server before every step would make your controls feel sluggish. Your game corrects your position and plays your newer inputs again from there. That little jump is the price of making the first step feel instant.",
-  "facebook_caption": "Ever made it through a door in a game, then snapped right back outside? Waiting for the server before every step would make your controls feel sluggish.",
-  "instagram_caption": "Ever made it through a door in a game, then snapped right back outside? Your game corrects your position and plays your newer inputs again from there.",
-  "x_caption": "Ever made it through a door in a game, then snapped right back outside? Waiting for the server before every step would make your controls feel sluggish.",
-  "threads_caption": "Ever made it through a door in a game, then snapped right back outside? Sometimes the server knows something you don't. Another player already closed that door.",
-  "research_dossier": "# Olven Tech 14.0 \u2014 High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 49 (Slot4)`)\n\n- **Execution Timestamp (PKT):** `None`\n- **Generation Engine:** `OLVEN_SOFTWARE` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*\n- **Content Pillar:** `VIRAL_MECHANISM`\n- **Video Format:** `was_3d_telemetry_apm` *(Opening world / archetype: `tilted_3d_dashboard`)*\n- **Billboard World:** `alabaster_brass` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*\n- **Episode:** `OLVEN STUDIO #49 (SLOT4)` \u2014 *Why your game pulls you back through a doorway*\n- **Core Executive Takeaway:** *Your game corrects your position and plays your newer inputs again from there.*\n- **YouTube Title:** `Why your game pulls you back through a doorway`\n- **Source Signal:** *Why your game pulls you back through a doorway*\n- **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.\n\n---\n\n## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)\n- Drawn from original Olven Tech craft library.\n\n---\n\n## 2. Olven Tech 14.0 \u2014 $0-Forever High-Retention Shorts & Motion Standard\n1. **What-a-Story 11-Scene Motion Explainers (75%) \u00d7 Fast Agency Sizzle (25%):**\n   - Tight `24-30s` 1080\u00d71920 broadcast reels (`~2.0-2.7s` per visual cut) rotating 5 radically distinct opening thumbnails (`was_white_ai_agents`, `was_isometric_cloud`, `was_3d_telemetry_apm`, `was_orbital_architecture`, `agency_sizzle_fast`) so consecutive Shorts never look alike.\n2. **Curiosity-First Real Tech Hooks + 4-Beat Synced Audio:**\n   - 4 punchy ElevenLabs commercial VO beats with word-sync Shorts subtitles, scene-locked Mixkit morph/UI foley, restored `#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech` discovery metadata, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.\n3. **Zero-Fabrication Studio Craft:**\n   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated stats, zero cold brochure intros, zero clickbait, zero em-dashes."
+  "headline": "Your backup passed. Can you actually recover?",
+  "youtube_title": "Your backup passed. Can you actually recover?",
+  "tiktok_caption": "Your backup ran every night. Then a disk failed, and nobody could open the files. The backup software had copied everything it was told to copy. #Software #Engineering #Tech #OlvenTech",
+  "linkedin_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day50_slot1/linkedin.png?v=d50_slot1_1798875731",
+  "facebook_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day50_slot1/facebook.png?v=d50_slot1_1798875731",
+  "instagram_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day50_slot1/instagram.png?v=d50_slot1_1798875731",
+  "instagram_media_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day50_slot1/reel_d50_slot1_1798875731.mp4",
+  "video_url": "https://cdn.jsdelivr.net/gh/OlvenTech/olven-social-cloud-engine@main/history/day50_slot1/reel_d50_slot1_1798875731.mp4",
+  "x_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day50_slot1/x.png?v=d50_slot1_1798875731",
+  "threads_img_url": "https://raw.githubusercontent.com/OlvenTech/olven-social-cloud-engine/main/history/day50_slot1/instagram.png?v=d50_slot1_1798875731",
+  "linkedin_caption": "Your backup ran every night. Then a disk failed, and nobody could open the files. The backup software had copied everything it was told to copy. Restore into an isolated environment and have someone complete a normal task. If the team can't open yesterday's invoice, you haven't proved the business can recover.",
+  "facebook_caption": "Your backup ran every night. Then a disk failed, and nobody could open the files. The backup software had copied everything it was told to copy.",
+  "instagram_caption": "Your backup ran every night. Then a disk failed, and nobody could open the files. Restore into an isolated environment and have someone complete a normal task.",
+  "x_caption": "Your backup ran every night. Then a disk failed, and nobody could open the files. The backup software had copied everything it was told to copy.",
+  "threads_caption": "Your backup ran every night. Then a disk failed, and nobody could open the files. Checking the backup log again would never have exposed that missing dependency.",
+  "research_dossier": "# Olven Tech 14.0 \u2014 High-Retention 24-30s What-a-Story Motion Studio Dossier (`Day 50 (Slot1)`)\n\n- **Execution Timestamp (PKT):** `None`\n- **Generation Engine:** `OLVEN_SOFTWARE` *(Forever-Memory Deduplicated via `state/topic_memory.json`)*\n- **Content Pillar:** `VIRAL_MECHANISM`\n- **Video Format:** `agency_sizzle_fast` *(Opening world / archetype: `portfolio_3d_sweep`)*\n- **Billboard World:** `obsidian_brass` *(Obsidian Dark <-> Warm Alabaster Light Alternation)*\n- **Episode:** `OLVEN STUDIO #50 (SLOT1)` \u2014 *Your backup passed. Can you actually recover?*\n- **Core Executive Takeaway:** *Restore into an isolated environment and have someone complete a normal task.*\n- **YouTube Title:** `Your backup passed. Can you actually recover?`\n- **Source Signal:** *Your backup passed. Can you actually recover?*\n- **Founder Seed Queue (`config/founder_stories.json`):** No pending manual note; curated from vetted builder discussions.\n\n---\n\n## 1. High-Curiosity AI, Cloud & Engineering Signals Scanned (Tabloid Noise Filtered Out)\n- Drawn from original Olven Tech craft library.\n\n---\n\n## 2. Olven Tech 14.0 \u2014 $0-Forever High-Retention Shorts & Motion Standard\n1. **What-a-Story 11-Scene Motion Explainers (75%) \u00d7 Fast Agency Sizzle (25%):**\n   - Tight `24-30s` 1080\u00d71920 broadcast reels (`~2.0-2.7s` per visual cut) rotating 5 radically distinct opening thumbnails (`was_white_ai_agents`, `was_isometric_cloud`, `was_3d_telemetry_apm`, `was_orbital_architecture`, `agency_sizzle_fast`) so consecutive Shorts never look alike.\n2. **Curiosity-First Real Tech Hooks + 4-Beat Synced Audio:**\n   - 4 punchy ElevenLabs commercial VO beats with word-sync Shorts subtitles, scene-locked Mixkit morph/UI foley, restored `#Shorts #AI #Tech #SoftwareEngineering #Cloud #OlvenTech` discovery metadata, and the mandatory `2.50s` `OV Olventech` Pure White Curved Liquid Swash Outro.\n3. **Zero-Fabrication Studio Craft:**\n   - Grounded strictly in verified `olventech.com` services and builds; zero fabricated stats, zero cold brochure intros, zero clickbait, zero em-dashes."
 }

@@ -338,5 +338,91 @@
       "7cdfea6f5c4dc16b1c20cb36fe4c86548dd8bb91be7f9183785a1b5bde957f33",
       "7802a859f474c059c866b1e8b13ebb0e63796a477dfca84a348197695b846789"
     ]
+  },
+  {
+    "topic": "backup-restore-test",
+    "character": "restore",
+    "cuts": [
+      [
+        0.0,
+        "drive",
+        0
+      ],
+      [
+        3.85,
+        "restore",
+        0
+      ],
+      [
+        8.1,
+        "queue",
+        0
+      ],
+      [
+        10.2,
+        "paper",
+        1
+      ],
+      [
+        14.9,
+        "desk",
+        1
+      ],
+      [
+        20.6,
+        "desk",
+        2
+      ],
+      [
+        25.35,
+        "paper",
+        2
+      ],
+      [
+        31.3,
+        "paper",
+        3
+      ],
+      [
+        37.6,
+        "luggage",
+        3
+      ],
+      [
+        40.85,
+        "desk",
+        4
+      ],
+      [
+        49.4,
+        "printer",
+        4
+      ],
+      [
+        51.4,
+        "paper",
+        5
+      ],
+      [
+        56.9,
+        "desk",
+        5
+      ]
+    ],
+    "visuals": [
+      "backup-restore-test/0",
+      "backup-restore-test/1",
+      "backup-restore-test/2",
+      "backup-restore-test/3",
+      "backup-restore-test/4",
+      "backup-restore-test/5"
+    ],
+    "images": [
+      "d7f8a185fbf2b0c3aaaa8c84fbc20572127cb1ad50f94f688d6f1d6bce919281",
+      "0224367496539b79b02eda139785f309bec892e219ae4cd86ea3b8399795b439",
+      "7ea6352bb0cee7282fb83e223bba3620c79cc0bbc73599d237cd0595624bcdf1",
+      "668fa885b3a18d5119c6bd898da7ffcf1330c2d63473e856a09dd340df54fbf9",
+      "ab23ca3223d4d7e606132df426bad8777e5f6f6865a1125c4e5871bc6d24d48f"
+    ]
   }
 ]
