@@ -132,7 +132,7 @@ def main():
     LIVE_OUT_DIR.mkdir(parents=True, exist_ok=True)
 
     print(
-        f"[1/6] Running Olven 18.0 Top-100 Viral + Live R&D for {day_label} "
+        f"[1/6] Running 24-hour AI and tech research for {day_label} "
         f"(seq_index={seq_index}, media_type={media_type})..."
     )
     from cinema_pipeline import select_episode, render
@@ -182,7 +182,7 @@ def main():
         raise RuntimeError(f"3-Layer Quality Gate blocked {day_label} after {max_attempts} self-healing attempts.")
 
     reel_scope = "all active platforms" if media_type == "video" else "TikTok + YouTube Shorts (while active feed platforms get Mixed-Media Billboard Poster)"
-    print(f"[5/6] Rendering 45-90s 9:16 (1080x1920) 20 fps photographic film [{spec.get('engine_archetype', 'three_3d_globe_fiber')} | {spec.get('content_pillar')}] for {reel_scope}...", flush=True)
+    print(f"[5/6] Rendering 45-90s 9:16 (1080x1920) 20 fps product film [{spec.get('engine_archetype', 'three_3d_globe_fiber')} | {spec.get('content_pillar')}] for {reel_scope}...", flush=True)
     os.environ["OLVEN_SEQ_INDEX"] = str(seq_index)
     if os.getenv("OLVEN_PREVIEW") == "1":
         raise RuntimeError("Silent drafts cannot enter social delivery")
@@ -240,6 +240,7 @@ def main():
     record(spec)
     import hashlib
     manifest = {
+        "trend": spec.get("trend"),
         "direction": spec["direction"],
         "film_cuts": spec.get("film_cuts", []),
         "master_fps": 20,

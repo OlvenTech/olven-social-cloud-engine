@@ -1,0 +1,62 @@
+{
+ "llms": {
+  "service":"Custom software","slug":"llms-loop-budget","title":"Why LLMs can spend all night on one invoice",
+  "poster":["ONE INVOICE","ENDLESS LOOP"],
+  "beats":[
+   "How long should LLMs spend chasing a missing invoice? Imagine you ask for one receipt from a purchase last week before dinner. By breakfast, your assistant is still looking.",
+   "Each search comes back empty. The model tries another spelling, changes the date range, and eventually asks the very first question again.",
+   "A timeout sounds sensible. Trouble is, each individual search finishes in a second. The software keeps starting fresh searches that all finish on time.",
+   "Give the whole task a budget instead. Suppose we allow five searches across the entire conversation. Switching tools still counts against those five.",
+   "Olven Tech could build a progress check into that workflow. If two searches return exactly the same files, stop and ask for a clue.",
+   "Now the assistant asks which shop sent the receipt. You say the bike shop. Suddenly one useful answer beats an entire night of guessing."
+  ],
+  "frames":[
+   ["receipt","Still searching?","Missing invoice","Dinner","1 request","Breakfast","Searching"],
+   ["ledger","Same question","File search","First pass","Empty","Next pass","Empty"],
+   ["trace","Fast but stuck","Timeout test","Search","1 second","Task","Running"],
+   ["ledger","One shared limit","Search budget","Allowance","5","New tool","Counts"],
+   ["ledger","Any progress?","Compare results","Same files","Twice","Next step","Ask"],
+   ["receipt","Which shop?","Invoice assistant","Clue","Bike shop","Search","Narrowed"]
+  ]
+ },
+ "travis ci": {
+  "service":"DevOps","slug":"travis-ci-rehearsal","title":"Moving off Travis CI? Keep one switch disconnected",
+  "poster":["TWO BUILDS","ONE RELEASE"],
+  "beats":[
+   "Moving a release pipeline off Travis CI? Imagine shipping the same app twice because both your old and new systems thought they had the job.",
+   "A developer pushes one change. Two runners wake up. They both compile the code, and both pass every test. You want to know they agree. So far, that's perfect.",
+   "Now imagine each runner publishes a release. The second upload replaces the first, and nobody knows which version customers actually received.",
+   "Instead, let the new runner build in isolation. Give it test credentials and a private destination. Keep production access with the original runner.",
+   "Compare the packages from the same commit. Check the files, dependencies and startup behavior. Even the same code can behave differently with another runtime.",
+   "Once the builds agree, remove the old runner's release access before enabling the new one. Push one tiny change. How many releases appeared?"
+  ],
+  "frames":[
+   ["receipt","Double release?","Pipeline migration","App","1","Runners","2"],
+   ["ledger","Same change","Test results","Original","Passed","New","Passed"],
+   ["trace","Which build won?","Release history","First","Uploaded","Second","Replaced"],
+   ["ledger","Rehearsal mode","Publish access","Original","Production","New","Private"],
+   ["ledger","Compare builds","Same commit","Files","Check","Startup","Test"],
+   ["receipt","One publisher","Release access","Old runner","Revoked","New runner","Enabled"]
+  ]
+ },
+ "feature flags": {
+  "service":"DevOps","slug":"feature-flags-price-freeze","title":"Can feature flags change a price at checkout?",
+  "poster":["SAME CART","NEW PRICE"],
+  "beats":[
+   "Can feature flags change a price halfway through checkout? Imagine your cart says ninety dollars, but the payment page suddenly wants a hundred.",
+   "The store runs a ten percent promotion for returning customers. Your phone gets the new setting immediately. The checkout server still has the old setting in memory.",
+   "Both parts of the app calculate the discount correctly for the settings they have. Refreshing the cart might just send you to another server.",
+   "Try a different rule. Have the server issue a price quote before payment. Give that quote a short lifetime and a unique reference.",
+   "Olven Tech could build checkout around that reference. The payment service checks the quote belongs to your cart and verifies that it's still valid.",
+   "If time runs out, show the new price and ask again. Try turning the promotion off during checkout. Can the amount change without your consent?"
+  ],
+  "frames":[
+   ["receipt","A surprise charge?","Store checkout","Cart","$90","Payment","$100"],
+   ["ledger","Promotion active?","Discount settings","Phone","10%","Server","0%"],
+   ["trace","Two answers","Price calculation","Cart","Valid","Server","Valid"],
+   ["receipt","Hold the price","Server quote","Reference","Q7","Validity","Limited"],
+   ["ledger","Check the quote","Payment service","Cart","Matched","Quote","Valid"],
+   ["receipt","Expired quote","Price changed","New price","$100","Consent","Required"]
+  ]
+ }
+}

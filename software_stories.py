@@ -183,8 +183,8 @@ def next_original(memory):
     return next((s for s in ORIGINALS if s["slug"] not in used),None)
 
 
-def writer_prompt(memory, seq, founder=None):
-    service=list(SERVICES)[seq%len(SERVICES)]
+def writer_prompt(memory, seq, founder=None, service=None):
+    service=service or list(SERVICES)[seq%len(SERVICES)]
     recent=[e.get("headline") for e in memory.get("entries",[])[-50:]]
     return f"""Write an original Olven Technologies story about {service}: {SERVICES[service]}.
 Audience: a founder or product owner. Give them a specific, counterintuitive answer

@@ -1,0 +1,21 @@
+{
+ "service":"Custom software","slug":"ai-lock-in-refund-test",
+ "title":"AI lock-in can turn a question into a refund",
+ "poster":["NEW AI","WRONG REFUND"],
+ "beats":[
+ "Here's a nasty case of AI lock-in. You switch models on Friday. By Monday, your support app is refunding customers who only asked a question.",
+ "Take this message. Can I get a refund if I open the box? Your old model sends back a question. The new one sends a refund request.",
+ "Both answers fit the format your software expects. That's why every technical check passes, right up until the money leaves your account.",
+ "Before switching, try a shadow run. Give both models the same test conversations, with fake orders and no permission to move a penny.",
+ "Compare the actions they'd take. When one suggests a reply and the other wants to send money, you've found a decision that needs a human.",
+ "Now change the app. Let either model draft a reply, but require approval for refunds. Then try that same box question again. Would a single dollar move?"
+ ],
+ "frames":[
+ ["receipt","AI switched. Refund?","Model switch","Friday","Switched","Monday","Refunded"],
+ ["ledger","Opened box?","Ticket 014","Old model","Question","New model","Refund"],
+ ["trace","Format check","Refund request","Schema","Valid","Funds","Sent"],
+ ["ledger","Shadow run","Test orders","Models","2","Can spend","$0"],
+ ["ledger","Compare actions","Ticket 014","Draft reply","Allow","Pay refund","Review"],
+ ["receipt","Retry the question","Approval required","Reply","Ready","Money sent","$0"]
+ ]
+}

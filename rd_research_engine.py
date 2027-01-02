@@ -2366,6 +2366,11 @@ contact@olventech.com""",
 
 
 def write_research_dossier(day_num, spec, signals, out_dir):
+    if signals.get("selected"):
+        from daily_trends import dossier
+        path = out_dir / "research-dossier.md"
+        path.write_text(dossier(day_num,spec,signals),encoding="utf-8")
+        return path
     """Writes a transparent studio editorial dossier (`research-dossier.md`) for Olven 12.0."""
     craft_lines = "\n".join(
         f"- **[{item.get('source', 'Builder')}] {item['title']}** (craft_score={item.get('craft_score', 0)}) — {item.get('url', '')}"

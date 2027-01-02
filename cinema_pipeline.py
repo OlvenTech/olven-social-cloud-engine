@@ -1,4 +1,5 @@
 """Build a single isolated photographic film for the scheduled publisher."""
+import os
 import hashlib
 import json
 import shutil
@@ -13,19 +14,17 @@ OPENING = FILM / 'order208'
 
 
 def select_episode(day, slot, index):
-    from live_content_generator import load_topic_memory, product_spec
-    from generate_and_stage_day import build_spec_for_day
-    from software_stories import ORIGINALS
+    from live_content_generator import load_topic_memory
+    from human_craft_studio import load_pending_founder_story
+    from daily_trends import research, build_episode
+    if load_pending_founder_story():
+        from generate_and_stage_day import build_spec_for_day
+        return build_spec_for_day(day,seq_index=index,slot=slot,media_type='video')
     memory=load_topic_memory()
-    used={row['topic'] for row in history()}
-    used.update(row.get('topic_slug') for row in memory.get('entries',[]))
-    if APPROVED not in used:
-        return product_spec(approved_story(),memory,index,day,slot), {}
-    from cinema_story import CUTS
-    for story in ORIGINALS:
-        if story["slug"] not in used and story["slug"] in CUTS:
-            return product_spec(story,memory,index,day,slot), {}
-    return build_spec_for_day(day,seq_index=index,slot=slot,media_type='video')
+    cache=os.getenv("OLVEN_TRENDS")
+    report=json.loads(Path(cache).read_text()) if cache else research(memory)
+    print("Research feeds",report['feeds'],len(report['ranked']),"eligible topics")
+    return build_episode(day,slot,index,memory,report)
 
 
 def timeline(timing,portrait_first):
@@ -77,7 +76,10 @@ def render(spec,master,delivery,*,ledger=HISTORY):
                 raise ValueError("A timed narration is required")
             frames=round(timing['duration']*20)
             timing.update(approved=False,frames=frames,duration=frames/20,outro_start=(frames-60)/20)
-            storyboard(spec,timing,folder)
+            if timing.get("trend"):
+                timing["timeline"][-1]=[timing["outro_start"]]
+            else:
+                storyboard(spec,timing,folder)
             spec["film_cuts"]=timing["timeline"][:-1]
         meta.write_text(json.dumps(timing))
         hashes=[hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.glob('*.png')

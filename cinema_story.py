@@ -73,6 +73,9 @@ def storyboard(spec, timing, folder):
     shots.append([timing['outro_start']])
     if shots[0][0] != 0 or any(b[0]-a[0] < .55 for a,b in zip(shots,shots[1:])):
         raise ValueError('Invalid cut spacing')
+    if spec.get("trend_anchor"):
+        timing.update(plates=[], trend=True, variant=spec["seq_index"], timeline=shots)
+        return
     for _, scene, *_ in shots[:-1]:
         name = 'paper' if scene in ('paper','quote','invoice','compare','currency') else 'desk' if scene in SETS else scene
         sources.add(name)

@@ -825,6 +825,13 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path, *, rec
         "word_cues": all_cues,
     }
 
+    if spec.get("trend_anchor"):
+        from cinema_story import storyboard
+        storyboard(spec,timings,None)
+        for shot,cut in zip(shots,timings["timeline"][1::2]):
+            shot["hit"]=cut[0]
+        bed_label="Olven Pulse"
+        timings.update(music_label=bed_label,music_track="pulse-"+str(seq_index),music_offset=0)
     # Mix 3 clean buses: VO (broadcast EQ) + Procedural Cinema Foley (zero shreeep!) + Rotating Music Bed (sidechain ducked)
     n = int(round(total_dur * SR))
     vo_bus = np.zeros((n, 2), dtype=np.float32)
@@ -834,7 +841,10 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path, *, rec
     if has_vo:
         place(vo_bus, 0., level(voice, -18))
 
-    if not bed_fp.exists():
+    if spec.get("trend_anchor"):
+        from cinema.pulse import score
+        score(bed_bus, sfx_bus, timings, SR)
+    elif not bed_fp.exists():
         raise FileNotFoundError("No bundled music bed available")
     else:
         bed = load_looped_bed(
@@ -874,12 +884,12 @@ def build_audio_and_timings(spec: dict, out_m4a: Path, out_timings: Path, *, rec
         input=pcm,
         check=True,
     )
-    if record_music and has_vo:
+    if record_music and has_vo and not spec.get("trend_anchor"):
         _record_music_track(bed_fp.name)
     out_timings.write_text(json.dumps(timings, indent=2), encoding="utf-8")
     fmt_lbl = "48kHz WAV" if is_wav else "48kHz AAC"
     print(
-        f"[Olven 19.0 Audio Master OK] music='{bed_label}' ({bed_fp.name} +{bed_offset:.1f}s) | "
+        f"[Olven 19.0 Audio Master OK] music='{bed_label}' | "
         f"vo={vo_engine} | acts={len(scenes)} | cues={len(all_cues)} | "
         f"dur={total_dur:.2f}s ({total_frames}f, outro={OUTRO_DUR:.2f}s) | {fmt_lbl} -> {out_m4a}",
         flush=True,

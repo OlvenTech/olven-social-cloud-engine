@@ -152,6 +152,8 @@ def record_topic_memory(
         "linkedin_opener": _extract_opener(linkedin_text),
         "linkedin_4grams": sorted(set(_word_four_grams(linkedin_text))),
         "keywords": [k.lower() for k in spec.get("keywords", [])[:10]],
+        "trend_anchor": spec.get("trend_anchor", ""),
+        "trend_service": spec.get("trend_service", ""),
         "source_signal": spec.get("source_signal", ""),
         "source_url": spec.get("source_url", ""),
     }

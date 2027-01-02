@@ -16,7 +16,7 @@ if(timing.frames<900 || timing.frames>1800 || !timing.has_vo ||
  await page.route('**/*',route=>{
    const file=new URL(route.request().url()).pathname.slice(1)
    if(!/^(clips\/)?[a-zA-Z0-9_.-]+$/.test(file))return route.abort()
-   const root=['index.html','film.js','scene.js'].includes(file)?__dirname:
+   const root=['index.html','film.js','scene.js','trend.js'].includes(file)?__dirname:
      file.startsWith('logo_')||file.endsWith('woff2')?path.join(__dirname,'../assets'):dir
    return route.fulfill({path:path.join(root,file)})
  })

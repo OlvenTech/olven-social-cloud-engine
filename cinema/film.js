@@ -6,7 +6,9 @@ const canvas=document.querySelector('canvas'),c=canvas.getContext('2d',{alpha:fa
 c.imageSmoothingQuality='high'
 const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>1-(1-clamp(x))**3
 const shots=T.approved ? (await import('./shots.js')).default(T) : T.timeline
-const scene=T.plates?await (await import('./scene.js')).studio(c,T):null
+if(T.trend)await document.fonts.load('540 60px inter')
+const demo=T.trend?await (await import('./trend.js')).studio(c,T,imgs[5]):null
+const scene=T.plates&&!T.trend?await (await import('./scene.js')).studio(c,T):null
 const motion = new Map()
 const preparing=location.search==='?prepare'
 window.clips=shots.flatMap(([a,n,seq],k)=>Array.isArray(seq)?[[k,seq.length,Math.ceil(shots[k+1][0]*20)-Math.ceil(a*20)]]:[])
@@ -78,4 +80,4 @@ function renderOutro(c,ot){
   c.restore();
 }
 window.keyframe=(k,i)=>picture(shots[k][0]+.001,i)
-window.paint=i=>{const t=i/20;if(i>=T.frames-60)renderOutro(c,(i-T.frames+60)/20);else picture(t);return canvas.toDataURL('image/jpeg',.95).split(',')[1]}
+window.paint=i=>{const t=i/20;if(demo)demo(t);else if(i>=T.frames-60)renderOutro(c,(i-T.frames+60)/20);else picture(t);return canvas.toDataURL('image/jpeg',.95).split(',')[1]}
